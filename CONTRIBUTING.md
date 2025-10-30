@@ -23,10 +23,10 @@ src
 ├── app               # Next.js routes (App Router)
 │   ├── (auth)        # Auth layouts & screens
 │   ├── (main)        # Main dashboard routes
-│   │   └── (dashboard)
+│   │   └── (core)
 │   │       ├── crm
 │   │       ├── finance
-│   │       ├── default
+│   │       ├── dashboard
 │   │       └── ...
 │   └── layout.tsx
 ├── components        # Shared UI components
@@ -46,7 +46,7 @@ If you’d like a more detailed example of this setup, check out the [Next Coloc
 
 1. Fork the Repository
    
-   Click [here](https://github.com/arhamkhnz/next-shadcn-admin-dashboard/fork) to fork the repository.
+   Click [here](https://github.com/goDeskless/NextJS-GD-CRM.git/fork) to fork the repository.
 
 2. Clone the Repository  
    ```bash
