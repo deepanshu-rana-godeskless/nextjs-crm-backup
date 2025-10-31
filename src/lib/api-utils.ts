@@ -11,17 +11,3 @@ export function getApiBaseUrl(): string {
     // Fallback for SSR: use localhost
     return "http://localhost:3000";
 }
-
-export async function logoutApi({ token, login_id }: { token: string; login_id: string }) {
-    const baseUrl = getApiBaseUrl();
-    const url = `${baseUrl}/log-out/`;
-    const res = await fetch(url, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ token, login_id }),
-    });
-    return res.json();
-}

@@ -1,16 +1,15 @@
 "use client";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
-
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { getApiBaseUrl } from "@/lib/api-utils";
+import { useEffect, useState } from "react";
+import { loginAPI, fetchWhitelabelConfig } from "../services";
 
 const FormSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -32,46 +31,21 @@ export function LoginForm() {
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
     console.log("🔐 Starting login process...");
     try {
-      // Call login API using dynamic base URL
-      const baseUrl = getApiBaseUrl();
-      console.log("🌐 API Base URL:", baseUrl);
-
-      const res = await fetch(`${baseUrl}/admin/login/v2/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: data.email,
-          password: data.password,
-          source: "ACCOUNTADMIN_APP"
-        }),
-      });
-
-      console.log("📡 Response status:", res.status);
-      const response = await res.json();
+      const result = await loginAPI(data);
+      const response = result.data;
       console.log("📦 Login response:", response);
 
       if (response.status && response.data?.[0]?.access_token) {
         console.log("✅ Login successful, storing token and user data");
-
-        // Store token and user info in localStorage (like AngularJS $sessionStorage)
         localStorage.setItem("token", response.data[0].access_token);
         localStorage.setItem("user", JSON.stringify(response.data[0].personal_info));
-
-        console.log("💾 Data stored in localStorage");
-        console.log("🚀 Redirecting to dashboard...");
-
         toast.success(`Welcome, ${response.data[0].personal_info.full_name || data.email}!`, {
           description: "You have successfully logged in. Redirecting to your dashboard...",
         });
-
-        console.log("🔄 Executing router.push...");
-        // Use router.push for optimal Next.js navigation
         router.push("/core/dashboard");
-
       } else {
-        // Show API error message if available, otherwise default
         let errorMsg = "Invalid credentials or server error.";
-        if (res.status === 200 && response.error?.msg) {
+        if (result.status === 200 && response.error?.msg) {
           errorMsg = response.error.msg;
         }
         toast.error("Login failed", { description: errorMsg });
@@ -82,8 +56,37 @@ export function LoginForm() {
     }
   };
 
+  // Whitelabel state and effect
+  const [whitelabel, setWhitelabel] = useState<any>(null);
+  useEffect(() => {
+    const stored = sessionStorage.getItem('whitelabel');
+    if (stored) {
+      setWhitelabel(JSON.parse(stored));
+    } else {
+      fetchWhitelabelConfig('admin').then(data => {
+        if (data) {
+          sessionStorage.setItem('whitelabel', JSON.stringify(data));
+          setWhitelabel(data);
+        }
+      }).catch(() => {
+        setWhitelabel(null);
+      });
+    }
+  }, []);
+
   return (
     <Form {...form}>
+      {/* <div className="flex flex-col items-center mb-6">
+        {whitelabel?.admin_files?.find((f: any) => f.type === 'login_logo_image') ? (
+          <img
+            src={whitelabel.admin_files.find((f: any) => f.type === 'login_logo_image').link}
+            alt={whitelabel.company_name + ' logo'}
+            className="h-12 mb-2"
+          />
+        ) : (
+          <span className="font-bold text-2xl mb-2">FieldLink CRM</span>
+        )} 
+      </div> */}
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
           control={form.control}

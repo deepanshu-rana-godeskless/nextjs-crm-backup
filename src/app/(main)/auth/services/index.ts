@@ -1,0 +1,42 @@
+import { getApiBaseUrl } from '@/lib/api-utils';
+
+const baseUrl = getApiBaseUrl();
+
+export async function loginAPI(data: { email: string; password: string }) {
+    const res = await fetch(`${baseUrl}/admin/login/v2/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            username: data.email,
+            password: data.password,
+            source: 'ACCOUNTADMIN_APP',
+        }),
+    });
+    const response = await res.json();
+    return { status: res.status, data: response };
+}
+
+export async function logoutAPI({ token, login_id }: { token: string; login_id: string }) {
+    const baseUrl = getApiBaseUrl();
+    const url = `${baseUrl}/log-out/`;
+    const res = await fetch(url, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ token, login_id }),
+    });
+    return res.json();
+}
+
+export async function fetchWhitelabelConfig(platform: string) {
+    const res = await fetch(`${baseUrl}/web/tenant/white/labels/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ platform }),
+    });
+    if (!res.ok) throw new Error('Failed to fetch whitelabel config');
+    const json = await res.json();
+    return json.data?.[0] || null;
+}
