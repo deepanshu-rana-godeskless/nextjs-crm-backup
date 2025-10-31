@@ -3,7 +3,7 @@
 
 **FieldLink CRM** is a modern field service management and work order platform, built for GoDeskless Inc. Includes dashboards, asset management, ticketing, scheduling, and more.
 
-<img src="https://github.com/arhamkhnz/next-shadcn-admin-dashboard/blob/main/media/dashboard.png?version=5" alt="Dashboard Screenshot">
+<img src="https://github.com/goDeskless/NextJS-GD-CRM/blob/fb86381ab200cc2e713f0fe9d61b72d4dda5c86f/media/dashboard.png" alt="Dashboard Screenshot">
 
 
 FieldLink CRM by GoDeskless Inc. is designed for modern field service teams. It is scalable, customizable, and ready for enterprise use.
