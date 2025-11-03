@@ -1,4 +1,4 @@
-// Auth utility functions for managing authentication state
+// Auth utility functions for managing api authentication state
 
 export const authUtils = {
     // Get token from localStorage

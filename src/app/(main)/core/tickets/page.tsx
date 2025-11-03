@@ -24,9 +24,10 @@ import type {
 } from "./types/ticket";
 import { authUtils } from "@/lib/auth-utils";
 import { TicketsHeader } from "./components/tickets-header";
-import { TicketsFilters } from "./components/tickets-filters";
+
 import { TicketsViewContainer } from "./components/tickets-view-container";
 import { TicketCreateModal } from "./components/ticket-create-modal";
+import { SpinnerCustom } from "@/components/ui/spinner";
 
 export default function TicketsPage() {
     const VIEW_KEY = "ticketsView";
@@ -39,7 +40,9 @@ export default function TicketsPage() {
 
     // --- API Data State ---
     const [loading, setLoading] = useState(true);
+    const [ticketsLoading, setTicketsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [currentPage, setCurrentPage] = useState(1);
     const [apiData, setApiData] = useState<{
         validateToken?: ValidateTokenResponse;
         userAccess?: UserAccessPermissionsResponse;
@@ -83,7 +86,7 @@ export default function TicketsPage() {
                     getServiceCatalog(token),
                     getTicketDropdownV2(token),
                     getTicketListFilterData(token),
-                    getAllTicketsList(token, { fr_id: '', search_text: '', status: '' })
+                    getAllTicketsList(token, { fr_id: '', search_text: '', status: '' }, 1)
                 ]);
                 setApiData({
                     validateToken: validateTokenRes,
@@ -105,12 +108,45 @@ export default function TicketsPage() {
         fetchAll();
     }, []);
 
+    // --- Fetch tickets for pagination ---
+    const fetchTicketsData = async (page: number) => {
+        setTicketsLoading(true);
+        try {
+            const token = authUtils.getToken() || '';
+            const allTicketsListRes = await getAllTicketsList(
+                token,
+                { fr_id: '', search_text: '', status: '' },
+                page
+            );
+
+            setApiData(prevData => ({
+                ...prevData,
+                allTicketsList: allTicketsListRes
+            }));
+            setCurrentPage(page);
+        } catch (err: any) {
+            setError(err?.message || 'Failed to load tickets');
+        } finally {
+            setTicketsLoading(false);
+        }
+    };
+
+    // Handle page changes
+    const handlePageChange = (page: number) => {
+        fetchTicketsData(page);
+    };
+
     // Modal state
     const [showCreate, setShowCreate] = useState(false);
 
     if (loading) {
-        return <div>Loading tickets data...</div>;
+        return (
+            <div className="flex items-center justify-center h-64">
+                <SpinnerCustom />
+            </div>
+        );
     }
+
     if (error) {
         return <div className="text-red-500">{error}</div>;
     }
@@ -122,9 +158,15 @@ export default function TicketsPage() {
                 onViewChange={setView}
                 onCreateTicket={() => setShowCreate(true)}
             />
-            <TicketsFilters />
-            {/* Pass apiData as needed to child components */}
-            <TicketsViewContainer view={view} apiData={apiData} />
+            {/* Filters are now integrated in the list view */}
+            <TicketsViewContainer
+                view={view}
+                apiData={apiData}
+                loading={loading || ticketsLoading}
+                error={error}
+                currentPage={currentPage}
+                onPageChange={handlePageChange}
+            />
             <TicketCreateModal open={showCreate} onClose={() => setShowCreate(false)} />
         </div>
     );
