@@ -3,7 +3,7 @@
 import * as React from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { EllipsisVertical } from "lucide-react";
-
+import { getTicketDisplayId, getRequesterDisplay, getTicketActions, getUserRole } from "@/app/(main)/core/tickets/lib/ticket-utils";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -134,7 +134,7 @@ export const columns: ColumnDef<TicketRow>[] = [
               : "bg-gray-400"
           )}
         />
-        TC-{String(row.original.id).padStart(4, "0")}
+        {getTicketDisplayId(row.original)}
       </div>
     ),
     enableHiding: false,
@@ -215,13 +215,16 @@ export const columns: ColumnDef<TicketRow>[] = [
     },
   },
 
-  // ✅ Requester
+  // ✅ Requester (modular, uses getRequesterDisplay)
   {
-    accessorKey: "requester_name",
+    id: "requester",
     header: ({ column }) => (
       <DataTableColumnHeader column={column} title="Requester" />
     ),
-    cell: ({ row }) => row.original.requester_name ?? "Unknown",
+    cell: ({ row }) => {
+      const userRole = getUserRole();
+      return getRequesterDisplay(row.original, userRole);
+    },
   },
 
   // ✅ Date
@@ -234,40 +237,23 @@ export const columns: ColumnDef<TicketRow>[] = [
       const date = row.original.reported_date;
       return date
         ? new Date(date).toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-          })
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
         : "-";
     },
   },
 
-  // ✅ Actions menu (unchanged, just safer)
+  // ✅ Actions menu (modular, uses getTicketActions)
   {
     id: "actions",
     enableHiding: false,
-    cell: ({ row }) => (
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0">
-            <EllipsisVertical className="h-4 w-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-          <DropdownMenuItem
-            onClick={() =>
-              navigator.clipboard.writeText(row.original.id.toString())
-            }
-          >
-            Copy ticket ID
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem>View details</DropdownMenuItem>
-          <DropdownMenuItem>Edit ticket</DropdownMenuItem>
-          <DropdownMenuItem>Assign agent</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    ),
+    cell: ({ row, table }) => {
+      // You must get isCustomerTrialExpired from your user access permissions state/context
+      // For demo, we assume it's available on table.options.meta (customize as needed)
+      const isCustomerTrialExpired = table.options?.meta?.isCustomerTrialExpired;
+      return getTicketActions(row.original, isCustomerTrialExpired);
+    },
   },
 ];

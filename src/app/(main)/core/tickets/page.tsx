@@ -8,7 +8,6 @@ import {
     getAssetTypes,
     getServiceCatalog,
     getTicketDropdownV2,
-    getTicketListFilterData,
     getAllTicketsList
 } from "./services";
 import type {
@@ -19,12 +18,10 @@ import type {
     AssetTypesResponse,
     ServiceCatalogResponse,
     TicketDropdownV2Response,
-    TicketListFilterDataResponse,
     AllTicketsListResponse
 } from "./types/ticket";
 import { authUtils } from "@/lib/auth-utils";
 import { TicketsHeader } from "./components/tickets-header";
-
 import { TicketsViewContainer } from "./components/tickets-view-container";
 import { TicketCreateModal } from "./components/ticket-create-modal";
 import { SpinnerCustom } from "@/components/ui/spinner";
@@ -51,7 +48,6 @@ export default function TicketsPage() {
         assetTypes?: AssetTypesResponse;
         serviceCatalog?: ServiceCatalogResponse;
         ticketDropdownV2?: TicketDropdownV2Response;
-        ticketListFilterData?: TicketListFilterDataResponse;
         allTicketsList?: AllTicketsListResponse;
     }>({});
 
@@ -75,7 +71,6 @@ export default function TicketsPage() {
                     assetTypesRes,
                     serviceCatalogRes,
                     ticketDropdownV2Res,
-                    ticketListFilterDataRes,
                     allTicketsListRes
                 ] = await Promise.all([
                     validateToken(token),
@@ -85,7 +80,6 @@ export default function TicketsPage() {
                     getAssetTypes(token),
                     getServiceCatalog(token),
                     getTicketDropdownV2(token),
-                    getTicketListFilterData(token),
                     getAllTicketsList(token, { fr_id: '', search_text: '', status: '' }, 1)
                 ]);
                 setApiData({
@@ -96,7 +90,6 @@ export default function TicketsPage() {
                     assetTypes: assetTypesRes,
                     serviceCatalog: serviceCatalogRes,
                     ticketDropdownV2: ticketDropdownV2Res,
-                    ticketListFilterData: ticketListFilterDataRes,
                     allTicketsList: allTicketsListRes
                 });
             } catch (err: any) {

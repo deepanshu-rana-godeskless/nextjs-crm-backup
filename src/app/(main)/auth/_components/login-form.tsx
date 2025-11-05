@@ -39,6 +39,14 @@ export function LoginForm() {
         console.log("✅ Login successful, storing token and user data");
         localStorage.setItem("token", response.data[0].access_token);
         localStorage.setItem("user", JSON.stringify(response.data[0].personal_info));
+        // Store client_info (contains crm_type) in localStorage if present
+        if (response.data[0]?.client_info) {
+          localStorage.setItem("client_info", JSON.stringify(response.data[0].client_info));
+        }
+        // Store timezone in sessionStorage if present
+        if (response.data[0]?.timezone) {
+          sessionStorage.setItem("timezone", response.data[0].timezone);
+        }
         toast.success(`Welcome, ${response.data[0].personal_info.full_name || data.email}!`, {
           description: "You have successfully logged in. Redirecting to your dashboard...",
         });

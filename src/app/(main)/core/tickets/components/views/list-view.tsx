@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Table } from "@tanstack/react-table";
 import { Card, CardContent } from "@/components/ui/card";
 import { TicketsDataTable } from "../tickets-data-table";
 import { TicketsFilters } from "../tickets-filters";
@@ -15,6 +14,9 @@ interface ListViewProps {
   totalPages?: number;
   totalCount?: number;
   onPageChange?: (page: number) => void;
+  table?: any;
+  setTable?: (table: any) => void;
+  isCustomerTrialExpired?: boolean;
 }
 
 export default function ListView({
@@ -22,12 +24,14 @@ export default function ListView({
   loading = false,
   error = null,
   currentPage = 1,
+  table,
+  setTable,
   totalPages = 1,
   totalCount = 0,
   onPageChange,
+  isCustomerTrialExpired = false,
 }: ListViewProps) {
-  
-  const [table, setTable] = React.useState<Table<TicketRow> | null>(null);
+
 
   return (
     <div className="w-full space-y-4">
@@ -43,8 +47,7 @@ export default function ListView({
         </Card>
       )}
 
-      {/* Filters */}
-      <TicketsFilters table={table} data={tickets} currentPage={currentPage} />
+
 
       {/* Table */}
       <TicketsDataTable
@@ -56,6 +59,7 @@ export default function ListView({
         loading={loading}
         onPageChange={onPageChange}
         onTableInstance={setTable}
+        meta={{ isCustomerTrialExpired }}
       />
     </div>
   );

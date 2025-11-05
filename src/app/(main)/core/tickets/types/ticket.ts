@@ -1,3 +1,23 @@
+// Main ticket row type for table and views
+export type TicketRow = {
+    id: number;
+    fw_ticket_id?: string | number;
+    name: string;
+    ticket_priority: string;
+    ticket_status: string;
+    requester_name: string;
+    requester_email?: string;
+    requestor_info?: { is_deleted?: boolean };
+    reported_date: string;
+    visit_details: Array<{
+        assigned_user?: {
+            first_name: string;
+            last_name: string;
+            full_name: string;
+        };
+    }>;
+    // ...other fields as needed
+};
 // TypeScript types for Tickets APIs and entities
 
 export interface ValidateTokenResponse {

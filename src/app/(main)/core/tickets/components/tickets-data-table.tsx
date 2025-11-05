@@ -48,6 +48,7 @@ interface TicketsDataTableProps<TData, TValue> {
   loading?: boolean;
   onPageChange?: (page: number) => void;
   onTableInstance?: (table: any) => void;
+  meta?: Record<string, any>;
 }
 
 export function TicketsDataTable<TData, TValue>({
@@ -59,8 +60,9 @@ export function TicketsDataTable<TData, TValue>({
   loading = false,
   onPageChange,
   onTableInstance,
+  meta,
 }: TicketsDataTableProps<TData, TValue>) {
-  
+
   // Table states
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
@@ -91,6 +93,7 @@ export function TicketsDataTable<TData, TValue>({
         pageSize: 20,
       },
     },
+    meta,
   });
 
   // Lift table instance upward only once
@@ -215,15 +218,29 @@ export function TicketsDataTable<TData, TValue>({
             {table
               .getAllColumns()
               .filter((col) => col.getCanHide())
-              .map((column) => (
-                <DropdownMenuCheckboxItem
-                  key={column.id}
-                  checked={column.getIsVisible()}
-                  onCheckedChange={(v) => column.toggleVisibility(!!v)}
-                >
-                  {column.id}
-                </DropdownMenuCheckboxItem>
-              ))}
+              .map((column) => {
+                let label = column.id;
+                if (typeof column.columnDef.header === "string") {
+                  label = column.columnDef.header;
+                } else if (column.columnDef.header && typeof column.columnDef.header === "function") {
+                  // Try to extract the title prop if using DataTableColumnHeader
+                  const headerFnStr = column.columnDef.header.toString();
+                  const match = headerFnStr.match(/title=\"([^"]+)\"/);
+                  if (match) label = match[1];
+                } else if (column.id) {
+                  // Fallback: prettify the id
+                  label = column.id.charAt(0).toUpperCase() + column.id.slice(1).replace(/_/g, " ");
+                }
+                return (
+                  <DropdownMenuCheckboxItem
+                    key={column.id}
+                    checked={column.getIsVisible()}
+                    onCheckedChange={(v) => column.toggleVisibility(!!v)}
+                  >
+                    {label}
+                  </DropdownMenuCheckboxItem>
+                );
+              })}
           </DropdownMenuContent>
         </DropdownMenu>
 

@@ -1,7 +1,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { List, Grid2X2, Kanban } from "lucide-react";
+import { List, Grid2X2, Kanban, AlignJustify } from "lucide-react";
 
 interface TicketsHeaderProps {
     view: string;
@@ -24,6 +24,9 @@ export function TicketsHeader({ view, onViewChange, onCreateTicket }: TicketsHea
                         </TabsTrigger>
                         <TabsTrigger value="card" className="flex items-center gap-1">
                             <Grid2X2 className="w-4 h-4" /> Grid
+                        </TabsTrigger>
+                        <TabsTrigger value="stack" className="flex items-center gap-1">
+                            <AlignJustify className="w-4 h-4" /> Stack
                         </TabsTrigger>
                         <TabsTrigger value="kanban" className="flex items-center gap-1">
                             <Kanban className="w-4 h-4" /> Kanban

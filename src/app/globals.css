@@ -8,6 +8,7 @@
 @import "../styles/presets/godeskless.css";
 @import "../styles/presets/light-green.css";
 @import "../styles/presets/amber-minimal.css";
+@import "../styles/presets/blue.css";
 
 @custom-variant dark (&:is(.dark *));
 
