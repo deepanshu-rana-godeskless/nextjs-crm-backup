@@ -1,15 +1,17 @@
 import { ReactNode } from "react";
 
 import ListView from "./views/list-view";
+import { TicketsHeader } from "./tickets-header";
 import CardView from "./views/card-view";
 import StackView from "./views/stack-view";
-import { TicketsFilters } from "./tickets-filters";
+// import { SearchFilter, FromDateFilter, ToDateFilter, AgentFilter, StatusFilter, RequestorFilter } from "./tickets-filters";
 import type { AllTicketsListResponse } from "../types/ticket";
 import { useEffect, useState } from "react";
 import { getUserAccessPermissions } from "../services/index";
 
 interface TicketsViewContainerProps {
     view: string;
+    setView?: (view: string) => void;
     apiData: {
         allTicketsList?: AllTicketsListResponse;
     };
@@ -26,7 +28,8 @@ export function TicketsViewContainer({
     loading = false,
     error = null,
     currentPage = 1,
-    onPageChange
+    onPageChange,
+    setView
 }: TicketsViewContainerProps) {
     // Table state for filters (only used in list view, but passed for consistency)
     const [table, setTable] = useState<any>(null);
@@ -57,7 +60,12 @@ export function TicketsViewContainer({
 
     return (
         <>
-            <TicketsFilters table={table} data={tickets} currentPage={currentPage} />
+            <TicketsHeader
+                view={view}
+                onViewChange={setView ? setView : () => { }}
+                onCreateTicket={() => { }}
+                table={table}
+            />
             {view === "list" && (
                 <ListView
                     tickets={tickets}
@@ -77,11 +85,6 @@ export function TicketsViewContainer({
                     tickets={tickets}
                     loading={loading}
                     error={error}
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    totalCount={totalCount}
-                    onPageChange={onPageChange}
-                    isCustomerTrialExpired={isCustomerTrialExpired}
                 />
             )}
             {view === "stack" && (
@@ -89,14 +92,11 @@ export function TicketsViewContainer({
                     tickets={tickets}
                     loading={loading}
                     error={error}
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    totalCount={totalCount}
-                    onPageChange={onPageChange}
-                    isCustomerTrialExpired={isCustomerTrialExpired}
                 />
             )}
-            {view === "kanban" && <KanbanView />}
+            {view === "kanban" && (
+                <KanbanView />
+            )}
         </>
     );
 }

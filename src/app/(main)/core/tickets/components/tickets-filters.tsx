@@ -12,6 +12,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 import { getTicketListFilterData, getRequestorDropdown } from "../services/index";
+import { formatToIST } from "@/lib/utils";
 
 // =============================================================
 // ComboBox Filter
@@ -21,16 +22,17 @@ function TicketFilterCombobox({
   listKey,
   labelKey,
   onChange,
+  value,
 }: {
   label: string;
   listKey: "fr_list" | "status_list" | "requester";
   labelKey: string;
   onChange: (value: string | null) => void;
+  value: string | null;
 }) {
   const [open, setOpen] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [options, setOptions] = React.useState<{ value: string; label: string }[]>([]);
-  const [value, setValue] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     if (!open || options.length > 0) return;
@@ -91,10 +93,10 @@ function TicketFilterCombobox({
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent className="w-48 p-0" align="start">
+      <PopoverContent className="w-48 p-0 max-h-80 overflow-y-auto" align="start" sideOffset={8}>
         <Command>
           <CommandInput placeholder={`Search ${label.toLowerCase()}...`} className="h-9" />
-          <CommandList>
+          <CommandList className="max-h-80 overflow-y-auto focus:outline-none" tabIndex={0}>
             <CommandEmpty>No results found.</CommandEmpty>
             <CommandGroup>
               {options
@@ -105,7 +107,6 @@ function TicketFilterCombobox({
                     value={option.label}
                     onSelect={() => {
                       const newValue = option.value === value ? null : option.value;
-                      setValue(newValue);
                       onChange(newValue);
                       setOpen(false);
                     }}
@@ -142,7 +143,16 @@ function DateFilterPicker({
   const [open, setOpen] = React.useState(false);
 
   const formatDate = (d?: Date) =>
-    d?.toLocaleDateString("en-US", { day: "2-digit", month: "long", year: "numeric" }) ?? "";
+    d
+      ? formatToIST(d.toISOString(), {
+        day: "2-digit",
+        month: "short",
+        year: "2-digit",
+        hour: undefined,
+        minute: undefined,
+        second: undefined,
+      }).replace(" ", " ") // keeps spacing consistent
+      : "";
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -150,7 +160,7 @@ function DateFilterPicker({
         <Button
           variant="outline"
           className={cn(
-            "w-56 justify-start text-sm font-normal",
+            "w-50 justify-start text-sm font-normal",
             !date && "text-muted-foreground"
           )}
         >
@@ -176,70 +186,64 @@ function DateFilterPicker({
 // =============================================================
 // Main TicketsFilters Component
 // =============================================================
-export function TicketsFilters<TData>({ table }: { table?: Table<TData> }) {
-  const [fromDate, setFromDate] = React.useState<Date | undefined>();
-  const [toDate, setToDate] = React.useState<Date | undefined>();
-
+export function SearchFilter({ table, value, onChange }: { table?: Table<any>; value: string; onChange: (v: string) => void }) {
   return (
-    <div className="flex flex-wrap items-end gap-4 mb-4">
-      {/* Search */}
-      <div className="grid gap-2">
-        <Label>Search</Label>
-        <Input
-          placeholder="Search by ID or subject..."
-          className="w-56 text-sm"
-          onChange={(e) => table?.setGlobalFilter(e.target.value || undefined)}
-        />
-      </div>
+    <div className="grid gap-4">
+      <Label>Search</Label>
+      <Input
+        placeholder="Search by ID or subject..."
+        className="w-full text-sm"
+        value={value}
+        onChange={(e) => {
+          onChange(e.target.value);
+          table?.setGlobalFilter(e.target.value || undefined);
+        }}
+      />
+    </div>
+  );
+}
 
-      <Separator orientation="vertical" className="h-10" />
+export function FromDateFilter({ date, onDateChange }: { date?: Date; onDateChange: (date: Date | undefined) => void }) {
+  return (
+    <div className="grid gap-4">
+      <Label>From Date</Label>
+      <DateFilterPicker label="From Date" date={date} onDateChange={onDateChange} />
+    </div>
+  );
+}
 
-      {/* From Date */}
-      <div className="grid gap-2">
-        <Label>From Date</Label>
-        <DateFilterPicker label="From Date" date={fromDate} onDateChange={setFromDate} />
-      </div>
+export function ToDateFilter({ date, onDateChange }: { date?: Date; onDateChange: (date: Date | undefined) => void }) {
+  return (
+    <div className="grid gap-4">
+      <Label>To Date</Label>
+      <DateFilterPicker label="To Date" date={date} onDateChange={onDateChange} />
+    </div>
+  );
+}
 
-      {/* To Date */}
-      <div className="grid gap-2">
-        <Label>To Date</Label>
-        <DateFilterPicker label="To Date" date={toDate} onDateChange={setToDate} />
-      </div>
+export function AgentFilter({ value, onChange }: { value: string | null; onChange: (value: string | null) => void }) {
+  return (
+    <div className="grid gap-4">
+      <Label>Agent</Label>
+      <TicketFilterCombobox label="Select Agent" listKey="fr_list" labelKey="full_name" onChange={onChange} value={value} />
+    </div>
+  );
+}
 
-      <Separator orientation="vertical" className="h-10" />
+export function StatusFilter({ value, onChange }: { value: string | null; onChange: (value: string | null) => void }) {
+  return (
+    <div className="grid gap-4">
+      <Label>Status</Label>
+      <TicketFilterCombobox label="Select Status" listKey="status_list" labelKey="name" onChange={onChange} value={value} />
+    </div>
+  );
+}
 
-      {/* Agent */}
-      <div className="grid gap-2">
-        <Label>Agent</Label>
-        <TicketFilterCombobox
-          label="Select Agent"
-          listKey="fr_list"
-          labelKey="full_name"
-          onChange={(v) => console.log("Agent:", v)}
-        />
-      </div>
-
-      {/* Status */}
-      <div className="grid gap-2">
-        <Label>Status</Label>
-        <TicketFilterCombobox
-          label="Select Status"
-          listKey="status_list"
-          labelKey="name"
-          onChange={(v) => console.log("Status:", v)}
-        />
-      </div>
-
-      {/* Requestor */}
-      <div className="grid gap-2">
-        <Label>Requestor</Label>
-        <TicketFilterCombobox
-          label="Select Requestor"
-          listKey="requester"
-          labelKey="full_name"
-          onChange={(v) => console.log("Requestor:", v)}
-        />
-      </div>
+export function RequestorFilter({ value, onChange }: { value: string | null; onChange: (value: string | null) => void }) {
+  return (
+    <div className="grid gap-4">
+      <Label>Requestor</Label>
+      <TicketFilterCombobox label="Select Requestor" listKey="requester" labelKey="full_name" onChange={onChange} value={value} />
     </div>
   );
 }

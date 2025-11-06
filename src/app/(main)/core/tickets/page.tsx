@@ -146,12 +146,7 @@ export default function TicketsPage() {
 
     return (
         <div className="flex flex-col gap-2 w-full max-w-full">
-            <TicketsHeader
-                view={view}
-                onViewChange={setView}
-                onCreateTicket={() => setShowCreate(true)}
-            />
-            {/* Filters are now integrated in the list view */}
+            {/* Only render TicketsViewContainer, which now includes TicketsHeader */}
             <TicketsViewContainer
                 view={view}
                 apiData={apiData}
@@ -159,6 +154,7 @@ export default function TicketsPage() {
                 error={error}
                 currentPage={currentPage}
                 onPageChange={handlePageChange}
+                setView={setView}
             />
             <TicketCreateModal open={showCreate} onClose={() => setShowCreate(false)} />
         </div>
