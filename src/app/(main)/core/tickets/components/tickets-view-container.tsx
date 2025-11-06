@@ -8,6 +8,7 @@ import StackView from "./views/stack-view";
 import type { AllTicketsListResponse } from "../types/ticket";
 import { useEffect, useState } from "react";
 import { getUserAccessPermissions } from "../services/index";
+import KanbanView from "./views/kanban-view";
 
 interface TicketsViewContainerProps {
     view: string;
@@ -95,13 +96,19 @@ export function TicketsViewContainer({
                 />
             )}
             {view === "kanban" && (
-                <KanbanView />
+                <KanbanView
+                    tickets={tickets}
+                    loading={loading}
+                    error={error}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    totalCount={totalCount}
+                    onPageChange={onPageChange}
+                    isCustomerTrialExpired={isCustomerTrialExpired}
+                />
             )}
         </>
     );
 }
 
 
-function KanbanView() {
-    return <div>Kanban/Board View goes here</div>;
-}

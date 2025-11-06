@@ -14,6 +14,11 @@ import { cn } from "@/lib/utils";
 import { getTicketListFilterData, getRequestorDropdown } from "../services/index";
 import { formatToIST } from "@/lib/utils";
 
+interface TicketsFiltersProps<TData> {
+  table?: Table<TData>;
+  data?: TData[];
+  currentPage?: number;
+}
 // =============================================================
 // ComboBox Filter
 // =============================================================
