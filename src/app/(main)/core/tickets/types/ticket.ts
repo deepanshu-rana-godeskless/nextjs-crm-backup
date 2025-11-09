@@ -16,7 +16,6 @@ export type TicketRow = {
             full_name: string;
         };
     }>;
-    // ...other fields as needed
 };
 // TypeScript types for Tickets APIs and entities
 
@@ -112,6 +111,6 @@ export interface AllTicketsListRequest {
 }
 export interface AllTicketsListResponse {
     status: boolean;
-    data: Record<string, any>; // You can refine this as per actual API response
+    data: Record<string, any>; 
     error: Record<string, unknown>;
 }

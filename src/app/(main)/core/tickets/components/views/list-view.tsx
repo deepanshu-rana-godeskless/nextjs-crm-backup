@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { TicketsDataTable } from "../tickets-data-table";
-import { TicketsFilters } from "../tickets-filters";
-import { columns, type TicketRow } from "../columns";
+import { TicketsDataTable } from "../helpers/tickets-data-table";
+// import filter components directly from tickets-filters
+import { columns } from "../helpers/columns";
+import type { TicketRow } from "../../types/ticket";
 
 interface ListViewProps {
   tickets?: TicketRow[];

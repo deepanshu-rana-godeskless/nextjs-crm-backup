@@ -21,9 +21,8 @@ import type {
     AllTicketsListResponse
 } from "./types/ticket";
 import { authUtils } from "@/lib/auth-utils";
-import { TicketsHeader } from "./components/tickets-header";
-import { TicketsViewContainer } from "./components/tickets-view-container";
-import { TicketCreateModal } from "./components/ticket-create-modal";
+import { TicketsHeader } from "./components/containers/ticket-header";
+import { TicketsViewContainer } from "./components/containers/tickets-view-container";
 import { SpinnerCustom } from "@/components/ui/spinner";
 
 export default function TicketsPage() {
@@ -156,7 +155,6 @@ export default function TicketsPage() {
                 onPageChange={handlePageChange}
                 setView={setView}
             />
-            <TicketCreateModal open={showCreate} onClose={() => setShowCreate(false)} />
         </div>
     );
 }

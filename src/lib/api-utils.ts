@@ -3,7 +3,7 @@
 export function getApiBaseUrl(): string {
     // TEMP: Use remote dev API for local development
     if (typeof window !== "undefined" && window.location.hostname === "localhost") {
-        return "https://circledev.godeskless.com/api";
+        return "https://mi.godeskless.com/api";
     }
     // Use window.location.origin on the client
     if (typeof window !== "undefined") {
@@ -12,34 +12,78 @@ export function getApiBaseUrl(): string {
     // Fallback for SSR: use localhost
     return "http://localhost:3000";
 }
+interface FetchApiOptions {
+  endpoint: string;
+  token: string;
+  method?: "GET" | "POST" | "PUT" | "DELETE";
+  body?: any;
+  cookies?: string;
+  isFormData?: boolean;
+}
 
 // Shared fetchApi utility for authenticated API calls
-export async function fetchApi({ endpoint, token, method = 'GET', body, cookies }: {
-    endpoint: string;
-    token: string;
-    method?: 'GET' | 'POST';
-    body?: any;
-    cookies?: string;
-}) {
-    const url = `${getApiBaseUrl()}${endpoint}`;
-    const headers: Record<string, string> = {
-        'Accept': 'application/json, text/plain, */*',
-        'Authorization': `Bearer ${token}`,
-    };
-    if (method === 'POST') headers['Content-Type'] = 'application/json';
-    if (cookies) headers['cookie'] = cookies;
-    const res = await fetch(url, {
-        method,
-        headers,
-        credentials: cookies ? 'include' : 'same-origin',
-        ...(body ? { body: JSON.stringify(body) } : {}),
+export async function fetchApi<T = any>({
+  endpoint,
+  token,
+  method = "GET",
+  body,
+  cookies,
+  isFormData = false,
+}: FetchApiOptions): Promise<T> {
+  const url = `${getApiBaseUrl()}${endpoint}`;
+
+  const headers: Record<string, string> = {
+    Accept: "application/json, text/plain, */*",
+    Authorization: `Bearer ${token}`,
+  };
+
+  // Only set Content-Type for JSON bodies
+  if (!isFormData && method !== "GET") {
+    headers["Content-Type"] = "application/json";
+  }
+
+  if (cookies) headers["cookie"] = cookies;
+
+  try {
+    const response = await fetch(url, {
+      method,
+      headers,
+      credentials: cookies ? "include" : "same-origin",
+      body:
+        method !== "GET"
+          ? isFormData
+            ? body
+            : JSON.stringify(body)
+          : undefined,
     });
-    if (!res.ok) {
-        return { status: false, data: null, error: { message: res.statusText, status: res.status } };
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      return {
+        status: false,
+        data: null,
+        error: {
+          message: errorText || response.statusText,
+          status: response.status,
+        },
+      } as any;
     }
+
+    // Parse JSON safely
     try {
-        return await res.json();
+      return await response.json();
     } catch {
-        return { status: false, data: null, error: { message: 'Invalid JSON', status: res.status } };
+      return {
+        status: false,
+        data: null,
+        error: { message: "Invalid JSON", status: response.status },
+      } as any;
     }
+  } catch (error: any) {
+    return {
+      status: false,
+      data: null,
+      error: { message: error.message, status: 500 },
+    } as any;
+  }
 }

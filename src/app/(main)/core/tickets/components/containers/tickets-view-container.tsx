@@ -1,26 +1,27 @@
 import { ReactNode } from "react";
-
-import ListView from "./views/list-view";
-import { TicketsHeader } from "./tickets-header";
-import CardView from "./views/card-view";
-import StackView from "./views/stack-view";
-// import { SearchFilter, FromDateFilter, ToDateFilter, AgentFilter, StatusFilter, RequestorFilter } from "./tickets-filters";
-import type { AllTicketsListResponse } from "../types/ticket";
+import ListView from "../views/list-view";
+import { TicketsHeader } from "./ticket-header";
+import { CreateTicketSheet } from "./create-ticket-sheet";
+import CardView from "../views/card-view";
+import StackView from "../views/stack-view";
+import { TicketFooterPagination } from "./ticket-footer-pagination";
+import type { AllTicketsListResponse } from "../../types/ticket";
 import { useEffect, useState } from "react";
-import { getUserAccessPermissions } from "../services/index";
+import { getUserAccessPermissions } from "../../services/index";
 
 interface TicketsViewContainerProps {
     view: string;
     setView?: (view: string) => void;
     apiData: {
         allTicketsList?: AllTicketsListResponse;
+        userAccess?: any; // Add userAccess if needed
     };
     loading?: boolean;
     error?: string | null;
     currentPage?: number;
     onPageChange?: (page: number) => void;
+    pageSize?: number;
 }
-
 
 export function TicketsViewContainer({
     view,
@@ -29,52 +30,52 @@ export function TicketsViewContainer({
     error = null,
     currentPage = 1,
     onPageChange,
-    setView
+    setView,
+    pageSize = 10,
 }: TicketsViewContainerProps) {
-    // Table state for filters (only used in list view, but passed for consistency)
     const [table, setTable] = useState<any>(null);
-    // Extract tickets and pagination info from API response
     const tickets = apiData.allTicketsList?.data?.[0]?.results || [];
     const totalPages = apiData.allTicketsList?.data?.[0]?.total_pages || 1;
     const totalCount = apiData.allTicketsList?.data?.[0]?.count || 0;
-
-    // Trial expired flag state
-    const [isCustomerTrialExpired, setIsCustomerTrialExpired] = useState<boolean>(false);
+    const [isCustomerTrialExpiredState, setIsCustomerTrialExpiredState] = useState<boolean>(false);
+    const [createSheetOpen, setCreateSheetOpen] = useState(false);
 
     useEffect(() => {
         async function fetchPermissions() {
             try {
-                // You may want to get the token from context/auth utils
                 const token = localStorage.getItem("access_token");
                 if (!token) return;
                 const resp = await getUserAccessPermissions(token);
-                // Defensive: check for data[0] and the correct field
                 const flag = resp?.data?.[0]?.is_customer_trial_expired ?? false;
-                setIsCustomerTrialExpired(!!flag);
+                setIsCustomerTrialExpiredState(!!flag);
             } catch {
-                setIsCustomerTrialExpired(false);
+                setIsCustomerTrialExpiredState(false);
             }
         }
         fetchPermissions();
     }, []);
+
+    // Extract flags from userAccess
+    const userAccessData = apiData.userAccess?.data?.[0] || {};
+    const isTicketAllowed = !!userAccessData.is_ticket_allowed;
+    const isCustomerTrialExpired = !!userAccessData.is_customer_trail_expired || isCustomerTrialExpiredState;
 
     return (
         <>
             <TicketsHeader
                 view={view}
                 onViewChange={setView ? setView : () => { }}
-                onCreateTicket={() => { }}
+                onCreateTicket={() => setCreateSheetOpen(true)}
                 table={table}
+                isTicketAllowed={isTicketAllowed}
+                isCustomerTrialExpired={isCustomerTrialExpired}
             />
+            <CreateTicketSheet open={createSheetOpen} onOpenChange={setCreateSheetOpen} />
             {view === "list" && (
                 <ListView
                     tickets={tickets}
                     loading={loading}
                     error={error}
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    totalCount={totalCount}
-                    onPageChange={onPageChange}
                     isCustomerTrialExpired={isCustomerTrialExpired}
                     table={table}
                     setTable={setTable}
@@ -97,10 +98,16 @@ export function TicketsViewContainer({
             {view === "kanban" && (
                 <KanbanView />
             )}
+            <TicketFooterPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalCount={totalCount}
+                pageSize={pageSize}
+                onPageChange={onPageChange}
+            />
         </>
     );
 }
-
 
 function KanbanView() {
     return <div>Kanban/Board View goes here</div>;

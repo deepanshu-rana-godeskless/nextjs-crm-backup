@@ -2,8 +2,8 @@
 import * as React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TicketsTablePagination } from "../tickets-table-pagination";
-import { type TicketRow } from "../columns";
+import { TicketFooterPagination } from "../containers/ticket-footer-pagination";
+import type { TicketRow } from "../../types/ticket";
 import { getTicketDisplayId, getRequesterDisplay, getUserRole } from "../../lib/ticket-utils";
 import { Ticket } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -141,9 +141,6 @@ export default function StackView({
                             const agentColor = getAgentAvatarColor(agent?.full_name || agent?.first_name || agentInitial);
                             const requesterInitial = ticket.requester_name?.split(" ").map((n) => n[0]?.toUpperCase()).join("") || "?";
                             const reportedDate = ticket.reported_date ? formatToIST(ticket.reported_date) : "-";
-                            const city = ticket.location_address?.city || "";
-                            const state = ticket.location_address?.state || "";
-                            const cityState = city && state ? `${city}, ${state}` : city || state || "-";
                             return (
                                 <Card key={ticket.id} className="h-28 flex flex-col justify-center group rounded-md shadow-sm border border-border/60 bg-background/80">
                                     <CardContent className="flex flex-row items-center gap-4 h-full p-4 sm:p-6">
@@ -172,10 +169,6 @@ export default function StackView({
                                                     Reported on <span className="text-primary font-medium">{reportedDate}</span>
                                                 </span>
                                                 <span className="hidden sm:inline-block">|</span>
-                                                <span className="flex items-center gap-1">
-                                                    <MapPin size={14} className="text-primary/70" />
-                                                    <span className="truncate max-w-[120px]" title={cityState}>{cityState}</span>
-                                                </span>
                                             </div>
                                         </div>
                                         {/* Right: Agent and Requester avatars (mobile responsive, spaced, shifted left) */}
@@ -206,7 +199,7 @@ export default function StackView({
             </div>
             {/* Pagination always visible when data exists */}
             {totalCount > 0 && (
-                <TicketsTablePagination
+                <TicketFooterPagination
                     currentPage={currentPage}
                     totalPages={totalPages}
                     totalCount={totalCount}
