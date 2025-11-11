@@ -1,7 +1,15 @@
+import { getApiBaseUrl } from "@/lib/api-utils";
 import * as React from "react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { EllipsisVertical } from "lucide-react";
+
+// Handler for opening ticket details in new tab using baseUrl
+export function handleViewDetails(ticketId: string | number) {
+    const baseUrl = getApiBaseUrl();
+    const url = `${baseUrl}/#/ticket/details/${ticketId}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+}
 
 // Utility function to get the display ticket ID (fw_ticket_id or fallback to id)
 export function getTicketDisplayId(ticket: { fw_ticket_id?: string | number; id: string | number }): string {
@@ -82,7 +90,12 @@ export function getTicketActions(
                     Copy ticket ID
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem disabled={isDisabled}>View details</DropdownMenuItem>
+                <DropdownMenuItem
+                    disabled={isDisabled}
+                    onClick={() => !isDisabled && handleViewDetails(ticket.id)}
+                >
+                    View details
+                </DropdownMenuItem>
                 <DropdownMenuItem disabled={isDisabled}>Edit ticket</DropdownMenuItem>
                 <DropdownMenuItem disabled={isDisabled}>Assign agent</DropdownMenuItem>
             </DropdownMenuContent>
