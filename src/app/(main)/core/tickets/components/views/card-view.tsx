@@ -216,16 +216,6 @@ export default function CardView({
                 {/* Tickets display — using memoized TicketCard */}
                 {!loading && tickets.map((ticket) => <TicketCard key={ticket.id} ticket={ticket} />)}
             </div>
-            {/* Pagination always visible when data exists */}
-            {totalCount > 0 && (
-                <TicketFooterPagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    totalCount={totalCount}
-                    pageSize={pageSize}
-                    onPageChange={onPageChange}
-                />
-            )}
         </div>
     );
 }

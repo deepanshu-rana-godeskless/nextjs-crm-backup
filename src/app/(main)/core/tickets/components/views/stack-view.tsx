@@ -168,7 +168,6 @@ export default function StackView({
                                                 <span>
                                                     Reported on <span className="text-primary font-medium">{reportedDate}</span>
                                                 </span>
-                                                <span className="hidden sm:inline-block">|</span>
                                             </div>
                                         </div>
                                         {/* Right: Agent and Requester avatars (mobile responsive, spaced, shifted left) */}
@@ -197,16 +196,6 @@ export default function StackView({
                             );
                         })}
             </div>
-            {/* Pagination always visible when data exists */}
-            {totalCount > 0 && (
-                <TicketFooterPagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    totalCount={totalCount}
-                    pageSize={pageSize}
-                    onPageChange={onPageChange}
-                />
-            )}
         </div>
     );
 }
