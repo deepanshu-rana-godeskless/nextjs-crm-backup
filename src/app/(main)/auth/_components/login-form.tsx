@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useEffect, useState } from "react";
-import { loginAPI, fetchWhitelabelConfig, getUserAccessPermissions } from "../services";
+import { loginAPI, fetchWhitelabelConfig, getUserAccessPermissions, getStepsData } from "../services";
 
 const FormSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -39,57 +39,169 @@ export function LoginForm() {
         console.log("✅ Login successful, storing token and user data");
         const accessToken = response.data[0].access_token;
         const loginData = response.data[0];
-        const hostname = window.location.hostname;
 
         localStorage.setItem("token", accessToken);
         localStorage.setItem("user", JSON.stringify(loginData.personal_info));
 
-        // Store access token in cookies for cross-domain/subdomain access
+        // Store all fields from Primary Login API Response (Screenshot 1)
         document.cookie = `access_token=${accessToken}; path=/; secure; samesite=strict`;
 
-        // Store client_info in cookies
         if (loginData.client_info) {
-          document.cookie = `client_info=${encodeURIComponent(JSON.stringify(loginData.client_info))}; path=/; secure; samesite=strict`;
+          document.cookie = `clientInfo=${encodeURIComponent(JSON.stringify(loginData.client_info))}; path=/; secure; samesite=strict`;
         }
 
-        // Store is_customer_trail_expired as trialExpired in cookies
+        if (loginData.personal_info) {
+          document.cookie = `personal_info=${encodeURIComponent(JSON.stringify(loginData.personal_info))}; path=/; secure; samesite=strict`;
+        }
+
         if (loginData.is_customer_trail_expired !== undefined) {
           document.cookie = `trialExpired=${loginData.is_customer_trail_expired}; path=/; secure; samesite=strict`;
         }
 
-        // Fetch user access permissions to get additional fields for cookies
+        if (loginData.login_id) {
+          document.cookie = `login_id=${loginData.login_id}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.language_code) {
+          document.cookie = `language_code=${loginData.language_code}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.field_agent_label) {
+          document.cookie = `fieldAgentLabel=${loginData.field_agent_label}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.timezone) {
+          document.cookie = `timezone_name=${loginData.timezone}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.plan_config && loginData.plan_config.features) {
+          document.cookie = `plansFeature=${encodeURIComponent(JSON.stringify(loginData.plan_config.features))}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.plan_config) {
+          document.cookie = `plansConfig=${encodeURIComponent(JSON.stringify(loginData.plan_config))}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.snaphelp_whitelabel) {
+          document.cookie = `snaphelpWhitelabel=${encodeURIComponent(JSON.stringify(loginData.snaphelp_whitelabel))}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.trackhelp_greylabel) {
+          document.cookie = `trackhelpGreylabel=${encodeURIComponent(JSON.stringify(loginData.trackhelp_greylabel))}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.admin_white_label) {
+          document.cookie = `adminGreylabel=${encodeURIComponent(JSON.stringify(loginData.admin_white_label))}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.checklist_scr_cover_border_enabled) {
+          document.cookie = `pdfWhiteLabel=${encodeURIComponent(JSON.stringify(loginData.checklist_scr_cover_border_enabled))}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.css_crm) {
+          document.cookie = `cssCrm=${encodeURIComponent(JSON.stringify(loginData.css_crm))}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.payment_flow_config) {
+          document.cookie = `payment_flow_config=${encodeURIComponent(JSON.stringify(loginData.payment_flow_config))}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.payment_on) {
+          document.cookie = `payment_on=${encodeURIComponent(JSON.stringify(loginData.payment_on))}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.currency) {
+          document.cookie = `currency=${encodeURIComponent(JSON.stringify(loginData.currency))}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.custom_form_url) {
+          document.cookie = `customFormUrl=${loginData.custom_form_url}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.preferred_time_limit) {
+          document.cookie = `preferred_time_limit=${loginData.preferred_time_limit}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.show_location_fields) {
+          document.cookie = `show_location_fields=${encodeURIComponent(JSON.stringify(loginData.show_location_fields))}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.inventory_third_party_sync) {
+          document.cookie = `inv_third_party_sync=${encodeURIComponent(JSON.stringify(loginData.inventory_third_party_sync))}; path=/; secure; samesite=strict`;
+        }
+
+        if (loginData.cust_using_snaphelp_app) {
+          document.cookie = `cust_using_snaphelp_app=${encodeURIComponent(JSON.stringify(loginData.cust_using_snaphelp_app))}; path=/; secure; samesite=strict`;
+        }
+
+        // Fetch user access permissions to get additional fields for cookies (Screenshot 2)
         try {
           const permissionsResponse = await getUserAccessPermissions(accessToken);
           if (permissionsResponse.status && permissionsResponse.data?.[0]) {
             const permissions = permissionsResponse.data[0];
 
-            // Store inventory_third_party_sync as inv_third_party_sync
-            if (permissions.inventory_third_party_sync !== undefined) {
-              document.cookie = `inv_third_party_sync=${permissions.inventory_third_party_sync}; path=/; secure; samesite=strict`;
+            // Store all boolean permission fields
+            if (permissions.is_user_allowed !== undefined) {
+              document.cookie = `is_user_allowed=${permissions.is_user_allowed}; path=/; secure; samesite=strict`;
             }
 
-            // Store show_location_fields
-            if (permissions.show_location_fields !== undefined) {
-              document.cookie = `show_location_fields=${permissions.show_location_fields}; path=/; secure; samesite=strict`;
+            if (permissions.is_customer_trail_expired !== undefined) {
+              document.cookie = `trialExpired=${permissions.is_customer_trail_expired}; path=/; secure; samesite=strict`;
             }
 
-            // Store godeskless_calendar
             if (permissions.godeskless_calendar !== undefined) {
-              document.cookie = `godeskless_calendar=${permissions.godeskless_calendar}; path=/; secure; samesite=strict`;
+              document.cookie = `godeskless_calendar=${encodeURIComponent(JSON.stringify(permissions.godeskless_calendar))}; path=/; secure; samesite=strict`;
             }
 
-            // Store godeskless_tracking
             if (permissions.godeskless_tracking !== undefined) {
-              document.cookie = `godeskless_tracking=${permissions.godeskless_tracking}; path=/; secure; samesite=strict`;
+              document.cookie = `godeskless_tracking=${encodeURIComponent(JSON.stringify(permissions.godeskless_tracking))}; path=/; secure; samesite=strict`;
             }
 
-            // Store cust_using_snaphelp_app
-            if (permissions.cust_using_snaphelp_app !== undefined) {
-              document.cookie = `cust_using_snaphelp_app=${permissions.cust_using_snaphelp_app}; path=/; secure; samesite=strict`;
+            if (permissions.is_asset_allowed !== undefined) {
+              document.cookie = `is_asset_allowed=${permissions.is_asset_allowed}; path=/; secure; samesite=strict`;
+            }
+
+            if (permissions.is_groups_allowed !== undefined) {
+              document.cookie = `is_groups_allowed=${permissions.is_groups_allowed}; path=/; secure; samesite=strict`;
+            }
+
+            if (permissions.is_requestor_allowed !== undefined) {
+              document.cookie = `is_requestor_allowed=${permissions.is_requestor_allowed}; path=/; secure; samesite=strict`;
+            }
+
+            if (permissions.is_roles_allowed !== undefined) {
+              document.cookie = `is_roles_allowed=${permissions.is_roles_allowed}; path=/; secure; samesite=strict`;
+            }
+
+            if (permissions.inventory_third_party_sync !== undefined) {
+              document.cookie = `inv_third_party_sync=${encodeURIComponent(JSON.stringify(permissions.inventory_third_party_sync))}; path=/; secure; samesite=strict`;
             }
           }
         } catch (permErr) {
           console.warn("Could not fetch user permissions for additional cookie data:", permErr);
+        }
+
+        // Fetch steps status data (Screenshot 3)
+        try {
+          const stepsResponse = await getStepsData(accessToken);
+          if (stepsResponse.status && stepsResponse.data) {
+            const steps = stepsResponse.data;
+
+            if (steps.current_step !== undefined) {
+              document.cookie = `current_step=${steps.current_step}; path=/; secure; samesite=strict`;
+            }
+
+            if (steps.pending_step !== undefined) {
+              document.cookie = `pending_steps=${encodeURIComponent(JSON.stringify(steps.pending_step))}; path=/; secure; samesite=strict`;
+            }
+
+            // Store pending_step array length as pending_step_count
+            if (steps.pending_step && Array.isArray(steps.pending_step)) {
+              document.cookie = `pending_step_count=${encodeURIComponent(JSON.stringify({ length: steps.pending_step.length }))}; path=/; secure; samesite=strict`;
+            }
+          }
+        } catch (stepsErr) {
+          console.warn("Could not fetch steps data for additional cookie data:", stepsErr);
         }
         // Store client_info (contains crm_type) in localStorage if present
         if (response.data[0]?.client_info) {
