@@ -134,7 +134,6 @@ interface CardViewProps {
     totalCount?: number;
     pageSize?: number;
     onPageChange?: (page: number) => void;
-    isCustomerTrialExpired?: boolean;
 }
 
 export default function CardView({
@@ -146,7 +145,6 @@ export default function CardView({
     totalCount = 0,
     pageSize = 20,
     onPageChange,
-    isCustomerTrialExpired = false,
 }: CardViewProps) {
     return (
         <div className="w-full space-y-4">

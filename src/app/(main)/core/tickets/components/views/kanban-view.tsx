@@ -10,7 +10,6 @@ interface KanbanViewProps {
     totalCount?: number;
     pageSize?: number;
     onPageChange?: (page: number) => void;
-    isCustomerTrialExpired?: boolean;
 }
 
 export default function KanbanView({
@@ -22,7 +21,6 @@ export default function KanbanView({
     totalCount = 0,
     pageSize = 20,
     onPageChange,
-    isCustomerTrialExpired = false,
 }: KanbanViewProps) {
     return (
         <div className="w-full space-y-4">
