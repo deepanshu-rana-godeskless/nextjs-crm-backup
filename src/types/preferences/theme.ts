@@ -33,7 +33,7 @@ export const THEME_PRESET_OPTIONS = [
     },
   },
   {
-    label: "Blue",
+    label: "blue",
     value: "blue",
     primary: {
       light: "oklch(0.488 0.243 264.376)",
