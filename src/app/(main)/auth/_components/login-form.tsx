@@ -37,7 +37,12 @@ export function LoginForm() {
 
       if (response.status && response.data?.[0]?.access_token) {
         console.log("✅ Login successful, storing token and user data");
-        localStorage.setItem("token", response.data[0].access_token);
+        const accessToken = response.data[0].access_token;
+        localStorage.setItem("token", accessToken);
+        
+        // Store access token in cookies for cross-domain/subdomain access
+        const hostname = window.location.hostname;
+        document.cookie = `access_token=${accessToken}; path=/; domain=.${hostname}; secure; samesite=strict`;
         localStorage.setItem("user", JSON.stringify(response.data[0].personal_info));
         // Store client_info (contains crm_type) in localStorage if present
         if (response.data[0]?.client_info) {
