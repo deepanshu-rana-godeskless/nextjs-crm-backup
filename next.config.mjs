@@ -4,7 +4,8 @@ const nextConfig = {
   compiler: {
     removeConsole: process.env.NODE_ENV === "production",
   },
-  output: 'export',
+  basePath: '/fieldlink',
+  assetPrefix: '/fieldlink/',
   async redirects() {
     return [
       {
