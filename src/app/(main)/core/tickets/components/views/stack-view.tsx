@@ -70,7 +70,6 @@ interface StackViewProps {
     totalCount?: number;
     pageSize?: number;
     onPageChange?: (page: number) => void;
-    isCustomerTrialExpired?: boolean;
 }
 
 export default function StackView({
@@ -82,7 +81,6 @@ export default function StackView({
     totalCount = 0,
     pageSize = 20,
     onPageChange,
-    isCustomerTrialExpired = false,
 }: StackViewProps) {
     const userRole = getUserRole();
 

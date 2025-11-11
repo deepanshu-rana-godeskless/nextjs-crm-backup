@@ -17,7 +17,6 @@ interface ListViewProps {
   onPageChange?: (page: number) => void;
   table?: any;
   setTable?: (table: any) => void;
-  isCustomerTrialExpired?: boolean;
 }
 
 export default function ListView({
@@ -30,7 +29,6 @@ export default function ListView({
   totalPages = 1,
   totalCount = 0,
   onPageChange,
-  isCustomerTrialExpired = false,
 }: ListViewProps) {
 
 
@@ -60,7 +58,6 @@ export default function ListView({
         loading={loading}
         onPageChange={onPageChange}
         onTableInstance={setTable}
-        meta={{ isCustomerTrialExpired }}
       />
     </div>
   );
