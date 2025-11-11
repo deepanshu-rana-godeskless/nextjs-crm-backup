@@ -45,16 +45,16 @@ export function LoginForm() {
         localStorage.setItem("user", JSON.stringify(loginData.personal_info));
         
         // Store access token in cookies for cross-domain/subdomain access
-        document.cookie = `access_token=${accessToken}; path=/; domain=.${hostname}; secure; samesite=strict`;
+        document.cookie = `access_token=${accessToken}; path=/; domain=${hostname}; secure; samesite=strict`;
         
         // Store client_info in cookies
         if (loginData.client_info) {
-          document.cookie = `client_info=${encodeURIComponent(JSON.stringify(loginData.client_info))}; path=/; domain=.${hostname}; secure; samesite=strict`;
+          document.cookie = `client_info=${encodeURIComponent(JSON.stringify(loginData.client_info))}; path=/; domain=${hostname}; secure; samesite=strict`;
         }
         
         // Store is_customer_trail_expired as trialExpired in cookies
         if (loginData.is_customer_trail_expired !== undefined) {
-          document.cookie = `trialExpired=${loginData.is_customer_trail_expired}; path=/; domain=.${hostname}; secure; samesite=strict`;
+          document.cookie = `trialExpired=${loginData.is_customer_trail_expired}; path=/; domain=${hostname}; secure; samesite=strict`;
         }
         
         // Fetch user access permissions to get additional fields for cookies
@@ -65,27 +65,27 @@ export function LoginForm() {
             
             // Store inventory_third_party_sync as inv_third_party_sync
             if (permissions.inventory_third_party_sync !== undefined) {
-              document.cookie = `inv_third_party_sync=${permissions.inventory_third_party_sync}; path=/; domain=.${hostname}; secure; samesite=strict`;
+              document.cookie = `inv_third_party_sync=${permissions.inventory_third_party_sync}; path=/; domain=${hostname}; secure; samesite=strict`;
             }
             
             // Store show_location_fields
             if (permissions.show_location_fields !== undefined) {
-              document.cookie = `show_location_fields=${permissions.show_location_fields}; path=/; domain=.${hostname}; secure; samesite=strict`;
+              document.cookie = `show_location_fields=${permissions.show_location_fields}; path=/; domain=${hostname}; secure; samesite=strict`;
             }
             
             // Store godeskless_calendar
             if (permissions.godeskless_calendar !== undefined) {
-              document.cookie = `godeskless_calendar=${permissions.godeskless_calendar}; path=/; domain=.${hostname}; secure; samesite=strict`;
+              document.cookie = `godeskless_calendar=${permissions.godeskless_calendar}; path=/; domain=${hostname}; secure; samesite=strict`;
             }
             
             // Store godeskless_tracking
             if (permissions.godeskless_tracking !== undefined) {
-              document.cookie = `godeskless_tracking=${permissions.godeskless_tracking}; path=/; domain=.${hostname}; secure; samesite=strict`;
+              document.cookie = `godeskless_tracking=${permissions.godeskless_tracking}; path=/; domain=${hostname}; secure; samesite=strict`;
             }
             
             // Store cust_using_snaphelp_app
             if (permissions.cust_using_snaphelp_app !== undefined) {
-              document.cookie = `cust_using_snaphelp_app=${permissions.cust_using_snaphelp_app}; path=/; domain=.${hostname}; secure; samesite=strict`;
+              document.cookie = `cust_using_snaphelp_app=${permissions.cust_using_snaphelp_app}; path=/; domain=${hostname}; secure; samesite=strict`;
             }
           }
         } catch (permErr) {
