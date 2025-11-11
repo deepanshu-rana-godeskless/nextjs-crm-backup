@@ -15,6 +15,7 @@ import {
   Banknote,
   Gauge,
   GraduationCap,
+  Ticket,
   type LucideIcon,
 } from "lucide-react";
 
@@ -52,6 +53,11 @@ export const sidebarItems: NavGroup[] = [
         title: "Dashboard",
         url: "/core/dashboard",
         icon: LayoutDashboard,
+      },
+      {
+        title: "Tickets",
+        url: "/core/tickets",
+        icon: Ticket,
       },
       {
         title: "CRM",
