@@ -6,7 +6,8 @@ import { getTicketDisplayId, getRequesterDisplay, getUserRole } from "../../lib/
 import { Card, CardContent } from "@/components/ui/card";
 import { MapPin } from "lucide-react";
 import { formatToIST } from "@/lib/utils";
-import { TicketsTablePagination } from "../tickets-table-pagination";
+import { TicketFooterPagination } from "../containers/ticket-footer-pagination";
+import type { TicketRow } from "../../types/ticket";
 import { cn } from "@/lib/utils"; // for merging Tailwind classes safely
 
 const PRIORITY_STYLES = {
@@ -78,13 +79,10 @@ interface Ticket {
     reported_date?: string;
 }
 
-interface KanbanViewProps {
-    tickets: Ticket[];
-// Kanban/board view for tickets
-import type { TicketRow } from "../../types/ticket";
+
 
 interface KanbanViewProps {
-    tickets?: TicketRow[];
+    tickets: Ticket[];
     loading?: boolean;
     error?: string | null;
     currentPage?: number;
@@ -187,10 +185,10 @@ export default function KanbanView({
                         <span className="text-muted-foreground font-semibold text-sm">
                             #{getTicketDisplayId(ticket)}
                         </span>
-                        <span className={cn("inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs", priorityStyle.badge, priorityStyle.text)}>
+                        {/* <span className={cn("inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs", priorityStyle.badge, priorityStyle.text)}>
                             <span className={cn("w-2 h-2 rounded-full", priorityStyle.dot)} />
                             {ticket.ticket_priority?.charAt(0).toUpperCase() + ticket.ticket_priority?.slice(1)}
-                        </span>
+                        </span> */}
                     </div>
 
                     {/* Title */}
@@ -318,41 +316,10 @@ export default function KanbanView({
                 </div>
             </DragDropContext>
 
-            {totalCount > 0 && (
-                <div className="mt-6">
-                    <TicketsTablePagination
-                        currentPage={currentPage}
-                        totalPages={totalPages}
-                        totalCount={totalCount}
-                        pageSize={pageSize}
-                        onPageChange={onPageChange}
-                    />
-                </div>
-            )}
+
         </div>
 
 
-    isCustomerTrialExpired = false,
-}: KanbanViewProps) {
-    return (
-        <div className="w-full space-y-4">
-            {/* Error UI consistent with layout */}
-            {error && (
-                <div className="text-destructive font-medium text-center py-8">
-                    {error || "Failed to load tickets"}
-                </div>
-            )}
-            {/* Kanban/Board placeholder */}
-            <div className="h-48 flex items-center justify-center text-muted-foreground">
-                Kanban/Board View goes here
-            </div>
-            {/* Pagination always visible when data exists */}
-            {totalCount > 0 && onPageChange && (
-                <div className="flex justify-center mt-4">
-                    {/* Placeholder for pagination controls */}
-                    <span>Page {currentPage} of {totalPages}</span>
-                </div>
-            )}
-        </div>
     );
 }
+

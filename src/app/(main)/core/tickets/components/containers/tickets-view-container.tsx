@@ -8,6 +8,8 @@ import { TicketFooterPagination } from "./ticket-footer-pagination";
 import type { AllTicketsListResponse } from "../../types/ticket";
 import { useEffect, useState } from "react";
 import { getUserAccessPermissions, getAllTicketsList } from "../../services/index";
+import type { FilterState } from "../../types/ticket";
+import KanbanView from "../views/kanban-view";
 
 interface TicketsViewContainerProps {
     view: string;
@@ -250,7 +252,16 @@ export function TicketsViewContainer({
                 />
             )}
             {view === "kanban" && (
-                <KanbanView />
+                <KanbanView
+                    tickets={tickets}
+                    loading={loadingTickets}
+                    error={ticketsError}
+                    currentPage={currentPageState}
+                    totalPages={totalPages}
+                    totalCount={totalCount}
+                    pageSize={pageSize}
+                    onPageChange={handlePageChange}
+                />
             )}
             <TicketFooterPagination
                 currentPage={currentPageState}
@@ -263,6 +274,4 @@ export function TicketsViewContainer({
     );
 }
 
-function KanbanView() {
-    return <div>Kanban/Board View goes here</div>;
-}
+
