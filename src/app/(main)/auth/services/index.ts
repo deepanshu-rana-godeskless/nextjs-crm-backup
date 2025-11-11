@@ -52,3 +52,15 @@ export async function getUserAccessPermissions(token: string) {
     const response = await res.json();
     return { status: res.ok, data: response.data, error: response.error };
 }
+
+export async function getStepsData(token: string) {
+    const res = await fetch(`${baseUrl}/api/admin/steps_status/`, {
+        method: 'GET',
+        headers: {
+            'Accept': 'application/json, text/plain, */*',
+            'Authorization': `Bearer ${token}`,
+        },
+    });
+    const response = await res.json();
+    return { status: res.ok, data: response, error: response.error };
+}
