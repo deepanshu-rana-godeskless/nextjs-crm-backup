@@ -3,7 +3,7 @@ import { getApiBaseUrl } from '@/lib/api-utils';
 const baseUrl = getApiBaseUrl();
 
 export async function loginAPI(data: { email: string; password: string }) {
-    const res = await fetch(`${baseUrl}/admin/login/v2/`, {
+    const res = await fetch(`${baseUrl}/api/admin/login/v2/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -18,7 +18,7 @@ export async function loginAPI(data: { email: string; password: string }) {
 
 export async function logoutAPI({ token, login_id }: { token: string; login_id: string }) {
     const baseUrl = getApiBaseUrl();
-    const url = `${baseUrl}/log-out/`;
+    const url = `${baseUrl}/api/log-out/`;
     const res = await fetch(url, {
         method: "POST",
         headers: {
@@ -31,7 +31,7 @@ export async function logoutAPI({ token, login_id }: { token: string; login_id: 
 }
 
 export async function fetchWhitelabelConfig(platform: string) {
-    const res = await fetch(`${baseUrl}/web/tenant/white/labels/`, {
+    const res = await fetch(`${baseUrl}/api/web/tenant/white/labels/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ platform }),
