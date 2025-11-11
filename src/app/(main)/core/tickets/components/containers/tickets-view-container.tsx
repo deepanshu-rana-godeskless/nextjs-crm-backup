@@ -261,6 +261,7 @@ export function TicketsViewContainer({
                     totalCount={totalCount}
                     pageSize={pageSize}
                     onPageChange={handlePageChange}
+                    isCustomerTrialExpired={isCustomerTrialExpired}
                 />
             )}
             <TicketFooterPagination
