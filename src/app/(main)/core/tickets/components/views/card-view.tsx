@@ -4,8 +4,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MapPin } from "lucide-react";
 import { formatToIST } from "@/lib/utils";
-import { TicketsTablePagination } from "../tickets-table-pagination";
-import { type TicketRow } from "../columns";
+import { TicketFooterPagination } from "../containers/ticket-footer-pagination";
+import type { TicketRow } from "../../types/ticket";
 import { getTicketDisplayId, getRequesterDisplay, getUserRole } from "../../lib/ticket-utils";
 
 // Avatar Color Palette — constant outside render 
@@ -75,10 +75,6 @@ const TicketCard = React.memo(function TicketCard({ ticket }: { ticket: TicketRo
         ? formatToIST(ticket.reported_date)
         : "-";
 
-    // Get city and state from location_address
-    const city = ticket.location_address?.city || "";
-    const state = ticket.location_address?.state || "";
-    const cityState = city && state ? `${city}, ${state}` : city || state || "-";
 
     return (
         <Card key={ticket.id} className="h-60 py-2 flex flex-col justify-between hover:shadow-md transition-shadow group rounded-md">
@@ -99,12 +95,6 @@ const TicketCard = React.memo(function TicketCard({ ticket }: { ticket: TicketRo
                 <div className="flex items-center gap-2 text-xs text-muted-foreground mt-4">
                     <span>
                         Reported on <span className="text-primary font-medium">{reportedDate}</span>
-                    </span>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-muted-foreground mt-4">
-                    <span className="flex items-center gap-1">
-                        <MapPin size={14} className="text-primary/70" />
-                        <span className="truncate max-w-[120px]" title={cityState}>{cityState}</span>
                     </span>
                 </div>
                 {/* Agent & Requester row */}
@@ -228,7 +218,7 @@ export default function CardView({
             </div>
             {/* Pagination always visible when data exists */}
             {totalCount > 0 && (
-                <TicketsTablePagination
+                <TicketFooterPagination
                     currentPage={currentPage}
                     totalPages={totalPages}
                     totalCount={totalCount}

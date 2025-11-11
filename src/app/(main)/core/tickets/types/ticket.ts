@@ -16,7 +16,6 @@ export type TicketRow = {
             full_name: string;
         };
     }>;
-    // ...other fields as needed
 };
 // TypeScript types for Tickets APIs and entities
 
@@ -112,6 +111,80 @@ export interface AllTicketsListRequest {
 }
 export interface AllTicketsListResponse {
     status: boolean;
-    data: Record<string, any>; // You can refine this as per actual API response
+    data: Record<string, any>;
     error: Record<string, unknown>;
+}
+
+// Create Ticket API
+export interface CreateTicketRequest {
+    subject: string;
+    description: string;
+    requester_email: string;
+    priority: string;
+    assign_agent_email: string;
+}
+
+// Agent type for form state and API responses
+export interface AgentType {
+    id: number;
+    agent_id: number;
+    full_name: string;
+    email: string;
+    role: string;
+    agent_type?: string;
+    code?: string;
+    country_code?: string;
+    date_joined?: string;
+    dedicated_location?: any[];
+    first_name?: string;
+    last_name?: string;
+    fw_time_zone?: string;
+    group_name?: string[];
+    is_deactivated?: boolean;
+    is_delete?: boolean;
+    last_activity?: any;
+    location?: string;
+    manager?: string;
+    multi_role?: string;
+    phone_number?: string;
+    phone_with_code?: string;
+    profile_pic?: string;
+    role_id?: number;
+    role_list?: string[];
+    user_id?: number;
+    agent_roles?: {
+        fr_role: boolean;
+        fm_role: boolean;
+    };
+    additional_role?: any;
+}
+
+// Requester type for form state and API responses  
+export interface RequesterType {
+    id: number;
+    email: string;
+    full_name: string;
+    is_staff: boolean;
+    company_name?: string;
+    complete_address?: string;
+    country_code?: string;
+    date_joined?: string;
+    first_name?: string;
+    last_name?: string;
+    fw_time_zone?: string;
+    is_active?: boolean;
+    is_audetemi_user?: boolean;
+    is_deactivated?: boolean;
+    is_email_verified?: boolean;
+    is_superuser?: boolean;
+    location_name?: string;
+    phone_number?: string;
+    role?: string;
+    source?: string;
+}
+
+// Priority type for form state (same as TicketPriority but with cleaner naming)
+export interface PriorityType {
+    name: string;
+    value: string;
 }

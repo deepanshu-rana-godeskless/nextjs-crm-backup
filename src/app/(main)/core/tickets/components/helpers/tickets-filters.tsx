@@ -1,0 +1,187 @@
+"use client";
+import * as React from "react";
+import { Table } from "@tanstack/react-table";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { CalendarIcon, ChevronsUpDown, Check } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/ui/spinner";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { cn } from "@/lib/utils";
+import { getTicketListFilterData, getRequestorDropdown } from "../../services/index";
+import { formatToIST } from "@/lib/utils";
+import { ComboBox } from "@/components/ui/combobox";
+function useComboBoxOptions(listKey: "fr_list" | "status_list" | "requester", labelKey: string) {
+    const [options, setOptions] = React.useState<{ value: string; label: string }[]>([]);
+    const [loading, setLoading] = React.useState(false);
+    React.useEffect(() => {
+        const token = localStorage.getItem("token");
+        setLoading(true);
+        const fetchOptions = async () => {
+            try {
+                if (listKey === "requester") {
+                    const resp = await getRequestorDropdown(token!);
+                    setOptions(
+                        (resp?.data ?? []).map((item: any) => ({
+                            value: String(item.id),
+                            label: item.full_name,
+                        }))
+                    );
+                } else {
+                    const resp = await getTicketListFilterData(token!);
+                    const list = resp?.data?.[0]?.[listKey] ?? [];
+                    setOptions(
+                        list.map((item: any) => ({
+                            value: String(item.id || item[labelKey]),
+                            label: item[labelKey] ?? "Unknown",
+                        }))
+                    );
+                }
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchOptions();
+    }, [listKey, labelKey]);
+    return { options, loading };
+}
+// =============================================================
+// Date Picker
+// =============================================================
+function DateFilterPicker({
+    label,
+    date,
+    onDateChange,
+}: {
+    label: string;
+    date?: Date;
+    onDateChange: (date: Date | undefined) => void;
+}) {
+    const [open, setOpen] = React.useState(false);
+
+    const formatDate = (d?: Date) =>
+        d
+            ? formatToIST(d.toISOString(), {
+                day: "2-digit",
+                month: "short",
+                year: "2-digit",
+                hour: undefined,
+                minute: undefined,
+                second: undefined,
+            }).replace(" ", " ") // keeps spacing consistent
+            : "";
+
+    return (
+        <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+                <Button
+                    variant="outline"
+                    className={cn(
+                        "w-50 justify-start text-sm font-normal",
+                        !date && "text-muted-foreground"
+                    )}
+                >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    <span className="truncate">{date ? formatDate(date) : "Select date"}</span>
+                    <ChevronsUpDown className="ml-auto h-3.5 w-3.5 shrink-0 opacity-50" />
+                </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                    mode="single"
+                    selected={date}
+                    onSelect={(d) => {
+                        onDateChange(d);
+                        setOpen(false);
+                    }}
+                />
+            </PopoverContent>
+        </Popover>
+    );
+}
+
+// =============================================================
+// Main TicketsFilters Component
+// =============================================================
+export function SearchFilter({ table, value, onChange }: { table?: Table<any>; value: string; onChange: (v: string) => void }) {
+    return (
+        <div className="grid gap-4">
+            <Label>Search</Label>
+            <Input
+                placeholder="Search by ID or subject..."
+                className="w-full text-sm"
+                value={value}
+                onChange={(e) => {
+                    // Only update local state, do not trigger table/global filter
+                    onChange(e.target.value);
+                }}
+            />
+        </div>
+    );
+}
+
+export function FromDateFilter({ date, onDateChange }: { date?: Date; onDateChange: (date: Date | undefined) => void }) {
+    return (
+        <div className="grid gap-4">
+            <Label>From Date</Label>
+            <DateFilterPicker label="From Date" date={date} onDateChange={onDateChange} />
+        </div>
+    );
+}
+
+export function ToDateFilter({ date, onDateChange }: { date?: Date; onDateChange: (date: Date | undefined) => void }) {
+    return (
+        <div className="grid gap-4">
+            <Label>To Date</Label>
+            <DateFilterPicker label="To Date" date={date} onDateChange={onDateChange} />
+        </div>
+    );
+}
+
+export function AgentFilter({ value, onChange }: { value: string | null; onChange: (value: string | null) => void }) {
+    const { options, loading } = useComboBoxOptions("fr_list", "full_name");
+    return (
+        <div className="grid gap-4">
+            <Label>Agent</Label>
+            <ComboBox
+                options={options}
+                value={value}
+                onChange={onChange}
+                placeholder={loading ? "Loading..." : "Select Agent"}
+            />
+        </div>
+    );
+}
+
+export function StatusFilter({ value, onChange }: { value: string | null; onChange: (value: string | null) => void }) {
+    const { options, loading } = useComboBoxOptions("status_list", "name");
+    return (
+        <div className="grid gap-4">
+            <Label>Status</Label>
+            <ComboBox
+                options={options}
+                value={value}
+                onChange={onChange}
+                placeholder={loading ? "Loading..." : "Select Status"}
+            />
+        </div>
+    );
+}
+
+export function RequestorFilter({ value, onChange }: { value: string | null; onChange: (value: string | null) => void }) {
+    const { options, loading } = useComboBoxOptions("requester", "full_name");
+    return (
+        <div className="grid gap-4">
+            <Label>Requestor</Label>
+            <ComboBox
+                options={options}
+                value={value}
+                onChange={onChange}
+                placeholder={loading ? "Loading..." : "Select Requestor"}
+            />
+        </div>
+    );
+}

@@ -47,6 +47,13 @@ export function LoginForm() {
         if (response.data[0]?.timezone) {
           sessionStorage.setItem("timezone", response.data[0].timezone);
         }
+        // Store payment_flow_config and payment_on in localStorage
+        if (response.data[0]?.payment_flow_config !== undefined) {
+          localStorage.setItem("payment_flow_config", JSON.stringify(response.data[0].payment_flow_config));
+        }
+        if (response.data[0]?.payment_on !== undefined) {
+          localStorage.setItem("payment_on", response.data[0].payment_on);
+        }
         toast.success(`Welcome, ${response.data[0].personal_info.full_name || data.email}!`, {
           description: "You have successfully logged in. Redirecting to your dashboard...",
         });

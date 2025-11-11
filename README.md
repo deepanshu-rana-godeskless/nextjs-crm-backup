@@ -35,28 +35,6 @@ Shared UI, hooks, and configuration live at the top level, making the codebase m
 
 For a full breakdown of the structure with examples, see the [Next Colocation Template](https://github.com/arhamkhnz/next-colocation-template).
 
-
-## Getting Started
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/godesklessinc/fieldlink-crm.git
-   ```
-2. **Navigate into the project**
-   ```bash
-   cd fieldlink-crm
-   ```
-3. **Install dependencies**
-   ```bash
-   npm install
-   ```
-4. **Start the development server**
-   ```bash
-   npm run dev
-   ```
-
-Your app will be running at [http://localhost:3000](http://localhost:3000)
-
 ---
 
 **FieldLink CRM is a product of GoDeskless Inc.**
