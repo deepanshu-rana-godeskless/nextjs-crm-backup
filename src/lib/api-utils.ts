@@ -3,7 +3,7 @@
 export function getApiBaseUrl(): string {
     // TEMP: Use remote dev API for local development
     if (typeof window !== "undefined" && window.location.hostname === "localhost") {
-        return "https://mi.godeskless.com/api";
+        return "https://circledev.godeskless.com";
     }
     // Use window.location.origin on the client
     if (typeof window !== "undefined") {

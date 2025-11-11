@@ -2,13 +2,6 @@ import { X, ChevronDown } from "lucide-react";
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import {
-    Command,
-    CommandEmpty,
-    CommandGroup,
-    CommandInput,
-    CommandItem,
-} from "@/components/ui/command";
-import {
     Popover,
     PopoverContent,
     PopoverTrigger,
@@ -68,8 +61,8 @@ export const ComboBox: React.FC<ComboBoxProps> = ({
     const filteredOptions = search
         ? options.filter(
             (opt) =>
-                opt.label.toLowerCase().includes(search.toLowerCase()) ||
-                opt.value.toLowerCase().includes(search.toLowerCase())
+                (opt.label?.toLowerCase().includes(search.toLowerCase()) || false) ||
+                (opt.value?.toLowerCase().includes(search.toLowerCase()) || false)
         )
         : options;
 
@@ -132,34 +125,47 @@ export const ComboBox: React.FC<ComboBoxProps> = ({
                 side={side}
                 align={align}
                 avoidCollisions={avoidCollisions}
-                className="w-[var(--radix-popover-trigger-width)] p-0 max-h-140 overflow-y-auto"
+                className="w-[var(--radix-popover-trigger-width)] p-0"
                 onOpenAutoFocus={(e) => e.preventDefault()}
             >
-                <Command shouldFilter={false}>
-                    <CommandInput
-                        placeholder={placeholder}
-                        value={search}
-                        onValueChange={setSearch}
-                    />
+                <div className="flex flex-col max-h-80">
+                    {/* Search Input */}
+                    <div className="border-b p-2">
+                        <input
+                            type="text"
+                            placeholder={placeholder}
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="w-full px-2 py-1 text-sm border-0 outline-none bg-transparent placeholder:text-muted-foreground"
+                        />
+                    </div>
 
-                    {error ? (
-                        <div className="text-destructive text-xs px-4 py-2">{error}</div>
-                    ) : (
-                        <CommandEmpty>No options found.</CommandEmpty>
-                    )}
-
-                    <CommandGroup>
-                        {filteredOptions.map((option) => (
-                            <CommandItem
-                                key={option.value}
-                                value={option.value}
-                                onSelect={() => handleSelect(option.value)}
-                            >
-                                {option.label}
-                            </CommandItem>
-                        ))}
-                    </CommandGroup>
-                </Command>
+                    {/* Scrollable Options List */}
+                    <div className="max-h-64 overflow-y-auto overflow-x-hidden p-1"
+                        style={{ scrollBehavior: 'smooth' }}
+                        onWheel={(e) => e.stopPropagation()}>
+                        {error ? (
+                            <div className="text-destructive text-xs px-4 py-2">{error}</div>
+                        ) : filteredOptions.length === 0 ? (
+                            <div className="py-6 text-center text-sm text-muted-foreground">No options found.</div>
+                        ) : (
+                            filteredOptions.map((option) => (
+                                <div
+                                    key={option.value}
+                                    className={cn(
+                                        "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none",
+                                        "hover:bg-accent hover:text-accent-foreground",
+                                        "data-[selected=true]:bg-accent data-[selected=true]:text-accent-foreground",
+                                        value === option.value && "bg-accent text-accent-foreground"
+                                    )}
+                                    onClick={() => handleSelect(option.value)}
+                                >
+                                    {option.label}
+                                </div>
+                            ))
+                        )}
+                    </div>
+                </div>
             </PopoverContent>
         </Popover>
     );

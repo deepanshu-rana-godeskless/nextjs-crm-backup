@@ -13,41 +13,22 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { cn } from "@/lib/utils";
 import { getTicketListFilterData, getRequestorDropdown } from "../../services/index";
 import { formatToIST } from "@/lib/utils";
-
-// =============================================================
-// ComboBox Filter
-// =============================================================
-function TicketFilterCombobox({
-    label,
-    listKey,
-    labelKey,
-    onChange,
-    value,
-}: {
-    label: string;
-    listKey: "fr_list" | "status_list" | "requester";
-    labelKey: string;
-    onChange: (value: string | null) => void;
-    value: string | null;
-}) {
-    const [open, setOpen] = React.useState(false);
-    const [loading, setLoading] = React.useState(false);
+import { ComboBox } from "@/components/ui/combobox";
+function useComboBoxOptions(listKey: "fr_list" | "status_list" | "requester", labelKey: string) {
     const [options, setOptions] = React.useState<{ value: string; label: string }[]>([]);
-
+    const [loading, setLoading] = React.useState(false);
     React.useEffect(() => {
-        if (!open || options.length > 0) return;
-        setLoading(true);
         const token = localStorage.getItem("token");
-
+        setLoading(true);
         const fetchOptions = async () => {
             try {
                 if (listKey === "requester") {
                     const resp = await getRequestorDropdown(token!);
                     setOptions(
-                        resp?.data?.map((item: any) => ({
+                        (resp?.data ?? []).map((item: any) => ({
                             value: String(item.id),
                             label: item.full_name,
-                        })) ?? []
+                        }))
                     );
                 } else {
                     const resp = await getTicketListFilterData(token!);
@@ -63,71 +44,10 @@ function TicketFilterCombobox({
                 setLoading(false);
             }
         };
-
         fetchOptions();
-    }, [open, options.length, listKey, labelKey]);
-
-    const selectedLabel = value ? options.find((o) => o.value === value)?.label : null;
-
-    return (
-        <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-                <Button
-                    variant="outline"
-                    role="combobox"
-                    aria-expanded={open}
-                    className="w-44 justify-between text-sm font-normal"
-                >
-                    <span className="truncate">
-                        {loading ? (
-                            <span className="flex items-center gap-2">
-                                <Spinner className="h-3 w-3" /> Loading...
-                            </span>
-                        ) : selectedLabel ? (
-                            selectedLabel
-                        ) : (
-                            label
-                        )}
-                    </span>
-                    <ChevronsUpDown className="ml-2 h-3.5 w-3.5 shrink-0 opacity-50" />
-                </Button>
-            </PopoverTrigger>
-
-            <PopoverContent className="w-48 p-0 max-h-80 overflow-y-auto" align="start" sideOffset={8}>
-                <Command>
-                    <CommandInput placeholder={`Search ${label.toLowerCase()}...`} className="h-9" />
-                    <CommandList className="max-h-80 overflow-y-auto focus:outline-none" tabIndex={0}>
-                        <CommandEmpty>No results found.</CommandEmpty>
-                        <CommandGroup>
-                            {options
-                                .filter((option) => option && option.value && option.label)
-                                .map((option) => (
-                                    <CommandItem
-                                        key={option.value}
-                                        value={option.label}
-                                        onSelect={() => {
-                                            const newValue = option.value === value ? null : option.value;
-                                            onChange(newValue);
-                                            setOpen(false);
-                                        }}
-                                    >
-                                        {option.label}
-                                        <Check
-                                            className={cn(
-                                                "ml-auto h-4 w-4",
-                                                value === option.value ? "opacity-100" : "opacity-0"
-                                            )}
-                                        />
-                                    </CommandItem>
-                                ))}
-                        </CommandGroup>
-                    </CommandList>
-                </Command>
-            </PopoverContent>
-        </Popover>
-    );
+    }, [listKey, labelKey]);
+    return { options, loading };
 }
-
 // =============================================================
 // Date Picker
 // =============================================================
@@ -195,8 +115,8 @@ export function SearchFilter({ table, value, onChange }: { table?: Table<any>; v
                 className="w-full text-sm"
                 value={value}
                 onChange={(e) => {
+                    // Only update local state, do not trigger table/global filter
                     onChange(e.target.value);
-                    table?.setGlobalFilter(e.target.value || undefined);
                 }}
             />
         </div>
@@ -222,28 +142,46 @@ export function ToDateFilter({ date, onDateChange }: { date?: Date; onDateChange
 }
 
 export function AgentFilter({ value, onChange }: { value: string | null; onChange: (value: string | null) => void }) {
+    const { options, loading } = useComboBoxOptions("fr_list", "full_name");
     return (
         <div className="grid gap-4">
             <Label>Agent</Label>
-            <TicketFilterCombobox label="Select Agent" listKey="fr_list" labelKey="full_name" onChange={onChange} value={value} />
+            <ComboBox
+                options={options}
+                value={value}
+                onChange={onChange}
+                placeholder={loading ? "Loading..." : "Select Agent"}
+            />
         </div>
     );
 }
 
 export function StatusFilter({ value, onChange }: { value: string | null; onChange: (value: string | null) => void }) {
+    const { options, loading } = useComboBoxOptions("status_list", "name");
     return (
         <div className="grid gap-4">
             <Label>Status</Label>
-            <TicketFilterCombobox label="Select Status" listKey="status_list" labelKey="name" onChange={onChange} value={value} />
+            <ComboBox
+                options={options}
+                value={value}
+                onChange={onChange}
+                placeholder={loading ? "Loading..." : "Select Status"}
+            />
         </div>
     );
 }
 
 export function RequestorFilter({ value, onChange }: { value: string | null; onChange: (value: string | null) => void }) {
+    const { options, loading } = useComboBoxOptions("requester", "full_name");
     return (
         <div className="grid gap-4">
             <Label>Requestor</Label>
-            <TicketFilterCombobox label="Select Requestor" listKey="requester" labelKey="full_name" onChange={onChange} value={value} />
+            <ComboBox
+                options={options}
+                value={value}
+                onChange={onChange}
+                placeholder={loading ? "Loading..." : "Select Requestor"}
+            />
         </div>
     );
 }
