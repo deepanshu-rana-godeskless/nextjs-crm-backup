@@ -40,6 +40,7 @@ interface TicketsHeaderProps {
     onCreateTicket: () => void;
     table: any;
     isTicketAllowed: boolean;
+    isCustomerTrialExpired: boolean;
     filterState: {
         search: string;
         fromDate?: Date;
@@ -66,6 +67,7 @@ export function TicketsHeader({
     onCreateTicket,
     table,
     isTicketAllowed,
+    isCustomerTrialExpired,
     filterState,
     setFilterState,
     onApplyFilters,
@@ -91,6 +93,7 @@ export function TicketsHeader({
                             variant="outline"
                             className="flex-1 sm:flex-initial"
                             onClick={onCreateTicket}
+                            disabled={isCustomerTrialExpired}
                         >
                             + New Ticket
                         </Button>

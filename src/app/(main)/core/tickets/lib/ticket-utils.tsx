@@ -69,12 +69,13 @@ export function getTicketActions(
         ticket_status?: string;
         disable_schedule?: boolean;
     },
+    isCustomerTrialExpired?: boolean
 ): React.ReactNode {
     // Hide dropdown if crmType !== 'GoDeskless' or userRole === 'Normal User'
     const crmType = getCrmType();
     const userRole = getUserRole();
     if (crmType !== 'GoDeskless' || userRole === 'Normal User') return null;
-    const isDisabled = ticket.ticket_status === "Closed" || ticket.disable_schedule;
+    const isDisabled = isCustomerTrialExpired || ticket.ticket_status === "Closed" || ticket.disable_schedule;
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>

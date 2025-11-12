@@ -229,7 +229,10 @@ export const columns: ColumnDef<TicketRow>[] = [
     {
         id: "actions",
         cell: ({ row, table }) => {
-            return getTicketActions(row.original);
+            // You must get isCustomerTrialExpired from your user access permissions state/context
+            // For demo, we assume it's available on table.options.meta (customize as needed)
+            const isCustomerTrialExpired = table.options?.meta?.isCustomerTrialExpired;
+            return getTicketActions(row.original, isCustomerTrialExpired);
         },
     },
 ];
