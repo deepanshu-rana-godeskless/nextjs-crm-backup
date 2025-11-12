@@ -10,6 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { useEffect, useState } from "react";
 import { loginAPI, fetchWhitelabelConfig, getUserAccessPermissions, getStepsData } from "../services";
+import { defaultDashboardServices } from "../../core/dashboard/services";
 
 const FormSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
@@ -72,6 +73,17 @@ export function LoginForm() {
 
         if (loginData.timezone) {
           document.cookie = `timezone_name=${loginData.timezone}; path=/; secure; samesite=strict`;
+          // Stage 1: Store incomplete selectedTz with name only
+          const timezoneName = { name: loginData.timezone };
+          document.cookie = `selectedTz=${encodeURIComponent(JSON.stringify(timezoneName))}; path=/; secure; samesite=strict`;
+        } else {
+          // Stage 2: Auto-detect fallback when no timezone from login
+          let detectedTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          // Handle legacy Asia/Calcutta mapping
+          detectedTimezone = detectedTimezone === 'Asia/Calcutta' ? 'Asia/Kolkata' : detectedTimezone;
+          document.cookie = `timezone_code=${detectedTimezone}; path=/; secure; samesite=strict`;
+          const timezoneCode = { code: detectedTimezone };
+          document.cookie = `selectedTz=${encodeURIComponent(JSON.stringify(timezoneCode))}; path=/; secure; samesite=strict`;
         }
 
         if (loginData.plan_config && loginData.plan_config.features) {
@@ -202,6 +214,59 @@ export function LoginForm() {
           }
         } catch (stepsErr) {
           console.warn("Could not fetch steps data for additional cookie data:", stepsErr);
+        }
+
+        // Fetch timezone data to match timezone name with timezone code
+        try {
+          const timezoneResponse = await defaultDashboardServices.getTimezones(accessToken);
+          if (timezoneResponse.status && timezoneResponse.data && loginData.timezone) {
+            const timezones = timezoneResponse.data;
+            const currentTimezoneName = loginData.timezone; // e.g., "Kolkata"
+            
+            // Find matching timezone by name
+            const matchingTimezone = timezones.find((tz: any) => tz.name === currentTimezoneName);
+            if (matchingTimezone) {
+              // Store timezone code in cookie (e.g., "Asia/Kolkata")
+              document.cookie = `timezone_code=${matchingTimezone.code}; path=/; secure; samesite=strict`;
+              // Stage 3: Store complete selectedTz object with both name and code
+              document.cookie = `selectedTz=${encodeURIComponent(JSON.stringify(matchingTimezone))}; path=/; secure; samesite=strict`;
+              console.log(`✅ Timezone matched: "${currentTimezoneName}" → "${matchingTimezone.code}"`);
+              
+              // Calculate timezone offset
+              try {
+                const current = new Date();
+                current.setMilliseconds(0);
+                
+                // Get browser's timezone offset (in hours, inverted)
+                const currentOffset = current.getTimezoneOffset() / 60 * -1;
+                
+                // Convert current time to selected timezone
+                const newTime = current.toLocaleString("en-US", { timeZone: matchingTimezone.code });
+                const newTimeFormat = new Date(newTime);
+                
+                // Calculate difference in hours
+                const diffHrs = (newTimeFormat.getTime() - current.getTime()) / 1000 / 60 / 60 * -1;
+                
+                // Final offset difference
+                const offsetDiff = currentOffset - diffHrs;
+                
+                // Save with proper sign
+                let timezoneOffsetValue = `+${offsetDiff}`;
+                if (offsetDiff < 0) {
+                  timezoneOffsetValue = `${offsetDiff}`;
+                }
+                
+                document.cookie = `timezoneOffset=${timezoneOffsetValue}; path=/; secure; samesite=strict`;
+                console.log(`✅ Timezone offset calculated: ${timezoneOffsetValue}`);
+              } catch (offsetErr) {
+                console.warn("Could not calculate timezone offset:", offsetErr);
+              }
+            } else {
+              console.warn(`⚠️ No timezone match found for: "${currentTimezoneName}"`);
+            }
+          }
+        } catch (timezoneErr) {
+          console.warn("Could not fetch timezone data for matching:", timezoneErr);
         }
         // Store client_info (contains crm_type) in localStorage if present
         if (response.data[0]?.client_info) {
