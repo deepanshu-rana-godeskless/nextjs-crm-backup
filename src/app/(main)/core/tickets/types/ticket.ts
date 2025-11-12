@@ -188,3 +188,13 @@ export interface PriorityType {
     name: string;
     value: string;
 }
+
+// Filter state type for tickets view container
+export interface FilterState {
+    search: string;
+    fromDate?: Date | undefined;
+    toDate?: Date | undefined;
+    agent: string | null;
+    requester: string | null;
+    status: string | null;
+}
