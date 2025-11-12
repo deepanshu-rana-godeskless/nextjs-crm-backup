@@ -47,7 +47,7 @@ export function TicketsViewContainer({
     const [totalPages, setTotalPages] = useState(apiData.allTicketsList?.data?.[0]?.total_pages || 1);
     const [totalCount, setTotalCount] = useState(apiData.allTicketsList?.data?.[0]?.count || 0);
     // Filter state
-    const [filterState, setFilterState] = useState({
+    const [filterState, setFilterState] = useState<FilterState>({
         search: "",
         fromDate: undefined,
         toDate: undefined,
