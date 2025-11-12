@@ -9,6 +9,7 @@ import type { AllTicketsListResponse } from "../../types/ticket";
 import { useEffect, useState } from "react";
 import { getUserAccessPermissions, getAllTicketsList } from "../../services/index";
 import type { FilterState } from "../../types/ticket";
+import KanbanView from "../views/kanban-view";
 
 interface TicketsViewContainerProps {
     view: string;
@@ -46,7 +47,7 @@ export function TicketsViewContainer({
     const [totalPages, setTotalPages] = useState(apiData.allTicketsList?.data?.[0]?.total_pages || 1);
     const [totalCount, setTotalCount] = useState(apiData.allTicketsList?.data?.[0]?.count || 0);
     // Filter state
-    const [filterState, setFilterState] = useState<FilterState>({
+    const [filterState, setFilterState] = useState({
         search: "",
         fromDate: undefined,
         toDate: undefined,
@@ -57,10 +58,27 @@ export function TicketsViewContainer({
     // Sheet open state
     const [createSheetOpen, setCreateSheetOpen] = useState(false);
     // Customer trial expired state
+    const [isCustomerTrialExpiredState, setIsCustomerTrialExpiredState] = useState<boolean>(false);
+
+    useEffect(() => {
+        async function fetchPermissions() {
+            try {
+                const token = localStorage.getItem("access_token");
+                if (!token) return;
+                const resp = await getUserAccessPermissions(token);
+                const flag = resp?.data?.[0]?.is_customer_trial_expired ?? false;
+                setIsCustomerTrialExpiredState(!!flag);
+            } catch {
+                setIsCustomerTrialExpiredState(false);
+            }
+        }
+        fetchPermissions();
+    }, []);
 
     // Extract flags from userAccess
     const userAccessData = apiData.userAccess?.data?.[0] || {};
     const isTicketAllowed = !!userAccessData.is_ticket_allowed;
+    const isCustomerTrialExpired = !!userAccessData.is_customer_trail_expired || isCustomerTrialExpiredState;
 
     // Helper to get formatted date string (YYYY-MM-DD)
     const formatDate = (date?: Date) =>
@@ -186,6 +204,7 @@ export function TicketsViewContainer({
                 onCreateTicket={() => setCreateSheetOpen(true)}
                 table={table}
                 isTicketAllowed={isTicketAllowed}
+                isCustomerTrialExpired={isCustomerTrialExpired}
                 filterState={filterState}
                 setFilterState={setFilterState}
                 onApplyFilters={handleApplyFilters}
@@ -197,6 +216,7 @@ export function TicketsViewContainer({
                     tickets={tickets}
                     loading={loadingTickets}
                     error={ticketsError}
+                    isCustomerTrialExpired={isCustomerTrialExpired}
                     table={table}
                     setTable={setTable}
                     currentPage={currentPageState}
@@ -215,6 +235,7 @@ export function TicketsViewContainer({
                     totalCount={totalCount}
                     pageSize={pageSize}
                     onPageChange={handlePageChange}
+                    isCustomerTrialExpired={isCustomerTrialExpired}
                 />
             )}
             {view === "stack" && (
@@ -227,10 +248,21 @@ export function TicketsViewContainer({
                     totalCount={totalCount}
                     pageSize={pageSize}
                     onPageChange={handlePageChange}
+                    isCustomerTrialExpired={isCustomerTrialExpired}
                 />
             )}
             {view === "kanban" && (
-                <KanbanView />
+                <KanbanView
+                    tickets={tickets}
+                    loading={loadingTickets}
+                    error={ticketsError}
+                    currentPage={currentPageState}
+                    totalPages={totalPages}
+                    totalCount={totalCount}
+                    pageSize={pageSize}
+                    onPageChange={handlePageChange}
+                    isCustomerTrialExpired={isCustomerTrialExpired}
+                />
             )}
             <TicketFooterPagination
                 currentPage={currentPageState}
@@ -243,6 +275,4 @@ export function TicketsViewContainer({
     );
 }
 
-function KanbanView() {
-    return <div>Kanban/Board View goes here</div>;
-}
+
