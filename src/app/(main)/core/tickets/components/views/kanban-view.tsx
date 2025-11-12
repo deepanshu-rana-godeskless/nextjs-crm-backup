@@ -98,11 +98,6 @@ export default function KanbanView({
     tickets = [],
     loading = false,
     error = null,
-    currentPage = 1,
-    totalPages = 1,
-    totalCount = 0,
-    pageSize = 20,
-    onPageChange,
     isCustomerTrialExpired,
 }: KanbanViewProps) {
     const userRole = getUserRole();
@@ -184,7 +179,6 @@ export default function KanbanView({
             return (
                 <div
                     key={colIndex}
-                    // className="flex flex-col gap-4 min-w-[250px] bg-muted/30 p-3 rounded-xl border border-border"
                     className="flex flex-col gap-4 min-w-[250px] bg-muted/30 p-3 rounded-xl border border-border shadow-sm"
 
                 >
@@ -208,14 +202,10 @@ export default function KanbanView({
                                 </div>
 
                                 {/* Title */}
-                                {/* <Skeleton className="h-20 w-16 mt-2 rounded" /> */}
                                 <div className="flex items-center gap-2 text-xl mt-2">
                                     <Skeleton className="h-4 w-full rounded" />
                                 </div>
                                 {/* Meta rows */}
-                                {/* <div className="flex items-center gap-2 text-xs mt-4">
-                                    <Skeleton className="h-4 w-24 rounded" />
-                                </div> */}
                                 <div className="flex items-center gap-2 text-xs mt-2">
                                     <Skeleton className="h-4 w-4 rounded-full" />
                                     <Skeleton className="h-4 w-20 rounded" />
@@ -279,10 +269,6 @@ export default function KanbanView({
                         <span className="text-muted-foreground font-semibold text-sm">
                             #{getTicketDisplayId(ticket)}
                         </span>
-                        {/* <span className={cn("inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs", priorityStyle.badge, priorityStyle.text)}>
-                            <span className={cn("w-2 h-2 rounded-full", priorityStyle.dot)} />
-                            {ticket.ticket_priority?.charAt(0).toUpperCase() + ticket.ticket_priority?.slice(1)}
-                        </span> */}
                     </div>
 
                     {/* Title */}
