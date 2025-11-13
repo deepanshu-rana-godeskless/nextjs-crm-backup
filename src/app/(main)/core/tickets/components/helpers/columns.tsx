@@ -228,8 +228,9 @@ export const columns: ColumnDef<TicketRow>[] = [
     // ✅ Actions menu (modular, uses getTicketActions)
     {
         id: "actions",
-        cell: ({ row }) => {
-            return getTicketActions(row.original);
+        cell: ({ row, table }) => {
+            // Pass meta from table to getTicketActions for dialog integration
+            return getTicketActions(row.original, table.options.meta);
         },
     },
 ];

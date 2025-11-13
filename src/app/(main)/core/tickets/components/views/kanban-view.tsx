@@ -4,12 +4,13 @@ import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea
 import { useEffect, useState } from "react";
 import { getTicketDisplayId, getRequesterDisplay, getUserRole } from "../../lib/ticket-utils";
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin } from "lucide-react";
+import { MapPin, Eye } from "lucide-react";
 import { formatToIST } from "@/lib/utils";
 import { TicketFooterPagination } from "../containers/ticket-footer-pagination";
 import type { TicketRow } from "../../types/ticket";
 import { cn } from "@/lib/utils"; // for merging Tailwind classes safely
 import { Skeleton } from "@/components/ui/skeleton";
+import { TicketDetailsDialog } from "../containers/ticket-details-dialog";
 
 const PRIORITY_STYLES = {
     low: {
@@ -260,6 +261,21 @@ export default function KanbanView({
         const city = ticket.location_address?.city || "";
         const state = ticket.location_address?.state || "";
         const cityState = city && state ? `${city}, ${state}` : city || state || "-";
+        const [detailsOpen, setDetailsOpen] = useState(false);
+        const [token, setToken] = useState("");
+
+        const handleViewDetails = () => {
+            // Read token from cookies
+            const match = document.cookie.match(/(?:^|; )access_token=([^;]*)/);
+            const tokenValue = match ? decodeURIComponent(match[1]) : "";
+            if (!tokenValue) {
+                console.error(`[TicketDetailsDialog] KanbanView: Missing access token for ticket ${ticket.id}`);
+            } else {
+                console.log(`[TicketDetailsDialog] KanbanView access token for ticket ${ticket.id} :`, tokenValue);
+            }
+            setToken(tokenValue);
+            setDetailsOpen(true);
+        };
 
         return (
             <Card key={ticket.id} className="mb-3 hover:shadow-md rounded-lg transition-shadow py-1">
@@ -274,6 +290,23 @@ export default function KanbanView({
                     {/* Title */}
                     <div className="text-sm font-medium whitespace-pre-wrap break-words leading-snug">
                         {ticket.name}
+                    </div>
+
+                    {/* View Details button */}
+                    <div className="flex justify-end mt-2">
+                        <button
+                            className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded bg-primary/10 text-primary hover:bg-primary/20 transition"
+                            onClick={handleViewDetails}
+                            aria-label="View Details"
+                        >
+                            <Eye className="w-4 h-4 mr-1" /> View Details
+                        </button>
+                        <TicketDetailsDialog
+                            open={detailsOpen}
+                            ticketId={ticket.id}
+                            token={token}
+                            onClose={() => setDetailsOpen(false)}
+                        />
                     </div>
 
                     {/* Meta info */}

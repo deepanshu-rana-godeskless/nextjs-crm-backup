@@ -68,7 +68,8 @@ export function getTicketActions(
         fw_ticket_id?: string | number;
         ticket_status?: string;
         disable_schedule?: boolean;
-    }
+    },
+    meta?: Record<string, any>
 ): React.ReactNode {
     // Hide dropdown if crmType !== 'GoDeskless' or userRole === 'Normal User'
     const crmType = getCrmType();
@@ -96,7 +97,12 @@ export function getTicketActions(
                 >
                     View details
                 </DropdownMenuItem>
-                <DropdownMenuItem disabled={isDisabled}>Edit ticket</DropdownMenuItem>
+                <DropdownMenuItem
+                    disabled={isDisabled}
+                    onClick={() => !isDisabled && meta?.handleEditTicket && meta.handleEditTicket(ticket.id)}
+                >
+                    Edit ticket
+                </DropdownMenuItem>
                 <DropdownMenuItem disabled={isDisabled}>Assign agent</DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>

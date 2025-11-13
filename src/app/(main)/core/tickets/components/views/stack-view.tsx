@@ -5,7 +5,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { TicketFooterPagination } from "../containers/ticket-footer-pagination";
 import type { TicketRow } from "../../types/ticket";
 import { getTicketDisplayId, getRequesterDisplay, getUserRole } from "../../lib/ticket-utils";
-import { Ticket } from "lucide-react";
+import { Ticket, Eye } from "lucide-react";
+import { TicketDetailsDialog } from "../containers/ticket-details-dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { MapPin } from "lucide-react";
 import { formatToIST } from "@/lib/utils";
@@ -141,6 +142,19 @@ export default function StackView({
                             const agentColor = getAgentAvatarColor(agent?.full_name || agent?.first_name || agentInitial);
                             const requesterInitial = ticket.requester_name?.split(" ").map((n) => n[0]?.toUpperCase()).join("") || "?";
                             const reportedDate = ticket.reported_date ? formatToIST(ticket.reported_date) : "-";
+                            const [detailsOpen, setDetailsOpen] = React.useState(false);
+                            const [token, setToken] = React.useState("");
+                            const handleViewDetails = () => {
+                                const match = document.cookie.match(/(?:^|; )access_token=([^;]*)/);
+                                const tokenValue = match ? decodeURIComponent(match[1]) : "";
+                                if (!tokenValue) {
+                                    console.error(`[TicketDetailsDialog] StackView: Missing access token for ticket ${ticket.id}`);
+                                } else {
+                                    console.log(`[TicketDetailsDialog] StackView access token for ticket ${ticket.id} :`, tokenValue);
+                                }
+                                setToken(tokenValue);
+                                setDetailsOpen(true);
+                            };
                             return (
                                 <Card key={ticket.id} className="h-28 flex flex-col justify-center group rounded-md shadow-sm border border-border/60 bg-background/80">
                                     <CardContent className="flex flex-row items-center gap-4 h-full p-4 sm:p-6">
@@ -168,6 +182,22 @@ export default function StackView({
                                                 <span>
                                                     Reported on <span className="text-primary font-medium">{reportedDate}</span>
                                                 </span>
+                                            </div>
+                                            {/* View Details button */}
+                                            <div className="flex justify-end mt-2">
+                                                <button
+                                                    className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded bg-primary/10 text-primary hover:bg-primary/20 transition"
+                                                    onClick={handleViewDetails}
+                                                    aria-label="View Details"
+                                                >
+                                                    <Eye className="w-4 h-4 mr-1" /> View Details
+                                                </button>
+                                                <TicketDetailsDialog
+                                                    open={detailsOpen}
+                                                    ticketId={ticket.id}
+                                                    token={token}
+                                                    onClose={() => setDetailsOpen(false)}
+                                                />
                                             </div>
                                         </div>
                                         {/* Right: Agent and Requester avatars (mobile responsive, spaced, shifted left) */}

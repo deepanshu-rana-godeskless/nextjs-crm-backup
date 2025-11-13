@@ -62,19 +62,31 @@ function getAgentAvatarColor(name: string | undefined) {
 }
 
 // Extracted and memoized TicketCard for better performance and reusability
+const { useState } = React;
+import { Eye } from "lucide-react";
+import { TicketDetailsDialog } from "../containers/ticket-details-dialog";
 const TicketCard = React.memo(function TicketCard({ ticket }: { ticket: TicketRow }) {
     const userRole = getUserRole();
     const priorityStyle = PRIORITY_STYLES[(ticket.ticket_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES] ?? PRIORITY_STYLES.low;
-
     const agent = ticket.visit_details?.[0]?.assigned_user;
     const agentInitial = agent?.first_name?.[0]?.toUpperCase() ?? "?";
     const agentColor = getAgentAvatarColor(agent?.full_name || agent?.first_name || agentInitial);
+    const reportedDate = ticket.reported_date ? formatToIST(ticket.reported_date) : "-";
 
-    // Use formatToIST for reported date in 'DD MMM, YY' format — memoized implicitly via React.memo
-    const reportedDate = ticket.reported_date
-        ? formatToIST(ticket.reported_date)
-        : "-";
-
+    // Dialog state per card
+    const [detailsOpen, setDetailsOpen] = useState(false);
+    const [token, setToken] = useState("");
+    const handleViewDetails = () => {
+        const match = document.cookie.match(/(?:^|; )access_token=([^;]*)/);
+        const tokenValue = match ? decodeURIComponent(match[1]) : "";
+        if (!tokenValue) {
+            console.error(`[TicketDetailsDialog] CardView: Missing access token for ticket ${ticket.id}`);
+        } else {
+            console.log(`[TicketDetailsDialog] CardView access token for ticket ${ticket.id} :`, tokenValue);
+        }
+        setToken(tokenValue);
+        setDetailsOpen(true);
+    };
 
     return (
         <Card key={ticket.id} className="h-60 py-2 flex flex-col justify-between hover:shadow-md transition-shadow group rounded-md">
@@ -96,6 +108,22 @@ const TicketCard = React.memo(function TicketCard({ ticket }: { ticket: TicketRo
                     <span>
                         Reported on <span className="text-primary font-medium">{reportedDate}</span>
                     </span>
+                </div>
+                {/* View Details button */}
+                <div className="flex justify-end mt-2">
+                    <button
+                        className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded bg-primary/10 text-primary hover:bg-primary/20 transition"
+                        onClick={handleViewDetails}
+                        aria-label="View Details"
+                    >
+                        <Eye className="w-4 h-4 mr-1" /> View Details
+                    </button>
+                    <TicketDetailsDialog
+                        open={detailsOpen}
+                        ticketId={ticket.id}
+                        token={token}
+                        onClose={() => setDetailsOpen(false)}
+                    />
                 </div>
                 {/* Agent & Requester row */}
                 <div className="flex items-center justify-between mt-auto pt-2 gap-2">

@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { TicketsDataTable } from "../helpers/tickets-data-table";
 // import filter components directly from tickets-filters
 import { columns } from "../helpers/columns";
+import { TicketDetailsDialog } from "../containers/ticket-details-dialog";
 import type { TicketRow } from "../../types/ticket";
 
 interface ListViewProps {
@@ -34,8 +35,35 @@ export default function ListView({
 }: ListViewProps) {
 
 
+  // Dialog state for Edit Ticket
+  const [detailsOpen, setDetailsOpen] = React.useState(false);
+  const [selectedTicketId, setSelectedTicketId] = React.useState<string | number | null>(null);
+  const [token, setToken] = React.useState("");
+
+  // Provide dialog open handler to actions via context
+  const handleEditTicket = (ticketId: string | number) => {
+    // Read token from cookies
+    const match = document.cookie.match(/(?:^|; )access_token=([^;]*)/);
+    const tokenValue = match ? decodeURIComponent(match[1]) : "";
+    if (!tokenValue) {
+      console.error(`[TicketDetailsDialog] ListView: Missing access token for ticket ${ticketId}`);
+    } else {
+      console.log(`[TicketDetailsDialog] ListView access token:`, tokenValue);
+    }
+    setSelectedTicketId(ticketId);
+    setToken(tokenValue);
+    setDetailsOpen(true);
+  };
+
+  // Render TicketDetailsDialog globally for this view
   return (
     <div className="w-full space-y-4">
+      <TicketDetailsDialog
+        open={detailsOpen}
+        ticketId={selectedTicketId}
+        token={token}
+        onClose={() => { setDetailsOpen(false); setSelectedTicketId(null); setToken(""); }}
+      />
       {/* Error display inside layout for consistency */}
       {error && (
         <Card>
@@ -47,9 +75,6 @@ export default function ListView({
           </CardContent>
         </Card>
       )}
-
-
-
       {/* Table */}
       <TicketsDataTable
         columns={columns}
@@ -60,7 +85,7 @@ export default function ListView({
         loading={loading}
         onPageChange={onPageChange}
         onTableInstance={setTable}
-        meta={{ isCustomerTrialExpired }}
+        meta={{ isCustomerTrialExpired, handleEditTicket }}
       />
     </div>
   );
