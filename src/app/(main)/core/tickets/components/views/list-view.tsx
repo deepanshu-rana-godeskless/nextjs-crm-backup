@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { TicketsDataTable } from "../helpers/tickets-data-table";
+import { deleteTicket, getAllTicketsList } from "../../services";
 // import filter components directly from tickets-filters
 import { columns } from "../helpers/columns";
 import { TicketDetailsDialog } from "../containers/ticket-details-dialog";
@@ -19,6 +20,8 @@ interface ListViewProps {
   table?: any;
   setTable?: (table: any) => void;
   isCustomerTrialExpired?: boolean;
+  params?: any; // filter/search params for ticket list API
+  cookies?: string;
 }
 
 export default function ListView({
@@ -32,6 +35,8 @@ export default function ListView({
   totalCount = 0,
   onPageChange,
   isCustomerTrialExpired = false,
+  params = {},
+  cookies = "",
 }: ListViewProps) {
 
 
@@ -53,6 +58,21 @@ export default function ListView({
     setSelectedTicketId(ticketId);
     setToken(tokenValue);
     setDetailsOpen(true);
+  };
+
+  // Get access token for API actions
+  const match = typeof document !== "undefined" ? document.cookie.match(/(?:^|; )access_token=([^;]*)/) : null;
+  const accessToken = match ? decodeURIComponent(match[1]) : "";
+
+  // Get trialExpired from cookies
+  const trialExpiredMatch = typeof document !== "undefined" ? document.cookie.match(/(?:^|; )trialExpired=([^;]*)/) : null;
+  const trialExpired = trialExpiredMatch ? trialExpiredMatch[1] === "true" : false;
+
+  // Callback to refresh tickets after delete
+  const handleTicketDeleted = (updatedList: any) => {
+    // If you want to update tickets in parent, call a prop/callback here
+    // For now, just reload the page (or you can set state)
+    window.location.reload();
   };
 
   // Render TicketDetailsDialog globally for this view
@@ -85,7 +105,18 @@ export default function ListView({
         loading={loading}
         onPageChange={onPageChange}
         onTableInstance={setTable}
-        meta={{ isCustomerTrialExpired, handleEditTicket }}
+        meta={{
+          isCustomerTrialExpired,
+          handleEditTicket,
+          deleteTicket,
+          getAllTicketsList,
+          token: accessToken,
+          params,
+          page: currentPage,
+          cookies,
+          trialExpired,
+          onTicketDeleted: handleTicketDeleted,
+        }}
       />
     </div>
   );

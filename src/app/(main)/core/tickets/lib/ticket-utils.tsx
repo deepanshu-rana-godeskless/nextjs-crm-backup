@@ -1,4 +1,5 @@
 import { getApiBaseUrl } from "@/lib/api-utils";
+import { toast } from "sonner";
 import * as React from "react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
@@ -68,6 +69,7 @@ export function getTicketActions(
         fw_ticket_id?: string | number;
         ticket_status?: string;
         disable_schedule?: boolean;
+        is_child_ticket_open?: boolean;
     },
     meta?: Record<string, any>
 ): React.ReactNode {
@@ -76,6 +78,35 @@ export function getTicketActions(
     const userRole = getUserRole();
     if (crmType !== 'GoDeskless' || userRole === 'Normal User') return null;
     const isDisabled = ticket.ticket_status === "Closed" || ticket.disable_schedule;
+    // trialExpired from cookies (pass via meta)
+    const trialExpired = meta?.trialExpired;
+    const token = meta?.token;
+    const params = meta?.params;
+    const page = meta?.page;
+    const cookies = meta?.cookies;
+    const onTicketDeleted = meta?.onTicketDeleted;
+    // Move async delete logic to a separate function
+    function handleDeleteTicket() {
+        if (isDisabled || ticket.is_child_ticket_open || trialExpired) return;
+        (async () => {
+            try {
+                const res = await meta.deleteTicket(token, ticket.id, cookies);
+                if (res.status) {
+                    if (res.data?.[0]?.msg) {
+                        toast.success(res.data[0].msg);
+                    }
+                    if (meta.getAllTicketsList && token && params) {
+                        const updated = await meta.getAllTicketsList(token, params, page, cookies);
+                        onTicketDeleted?.(updated);
+                    }
+                } else {
+                    toast.error("Failed to delete ticket");
+                }
+            } catch (err) {
+                toast.error("Error deleting ticket");
+            }
+        })();
+    }
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -103,7 +134,13 @@ export function getTicketActions(
                 >
                     Edit ticket
                 </DropdownMenuItem>
-                <DropdownMenuItem disabled={isDisabled}>Assign agent</DropdownMenuItem>
+                <DropdownMenuItem
+                    disabled={isDisabled || ticket.is_child_ticket_open || trialExpired}
+                    aria-label="Delete Ticket"
+                    onClick={handleDeleteTicket}
+                >
+                    Delete Ticket
+                </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
     );
