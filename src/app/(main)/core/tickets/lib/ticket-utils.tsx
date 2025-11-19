@@ -72,6 +72,7 @@ export function getTicketActions(
         is_child_ticket_open?: boolean;
     },
     meta?: Record<string, any>
+    }
 ): React.ReactNode {
     // Hide dropdown if crmType !== 'GoDeskless' or userRole === 'Normal User'
     const crmType = getCrmType();
