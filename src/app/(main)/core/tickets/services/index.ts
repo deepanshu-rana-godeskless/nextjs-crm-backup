@@ -117,19 +117,6 @@ export async function createTicket(
     });
 }
 
-// --- Get Ticket Details API ---
-export async function getTicketDetails(
-    token: string,
-    ticketId: number | string,
-    cookies?: string
-): Promise<TicketDetailsResponse> {
-    return fetchApi({
-        endpoint: `/api/admin/ticket/${ticketId}/`,
-        token,
-        method: 'GET',
-        cookies,
-    });
-}
 
 // --- Delete Ticket API ---
 export async function deleteTicket(

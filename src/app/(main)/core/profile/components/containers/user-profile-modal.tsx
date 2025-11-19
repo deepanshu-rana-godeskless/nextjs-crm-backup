@@ -19,7 +19,7 @@ export function UserProfileModal({ isOpen, mode, userData, onClose, onSave }: Us
                 {mode === "view" ? (
                     <UserProfileView userData={userData} />
                 ) : (
-                    <UserProfileEditForm userData={userData} onSave={onSave} onCancel={onClose} />
+                    <UserProfileEditForm userData={userData} onSave={onSave ?? (() => { })} onCancel={onClose} />
                 )}
             </DialogContent>
         </Dialog>

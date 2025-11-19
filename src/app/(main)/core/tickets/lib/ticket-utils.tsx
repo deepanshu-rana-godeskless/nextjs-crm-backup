@@ -5,12 +5,6 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLab
 import { Button } from "@/components/ui/button";
 import { EllipsisVertical } from "lucide-react";
 
-// Handler for opening ticket details in new tab using baseUrl
-export function handleViewDetails(ticketId: string | number) {
-    const baseUrl = getApiBaseUrl();
-    const url = `${baseUrl}/#/ticket/details/${ticketId}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-}
 
 // Utility function to get the display ticket ID (fw_ticket_id or fallback to id)
 export function getTicketDisplayId(ticket: { fw_ticket_id?: string | number; id: string | number }): string {
@@ -72,7 +66,6 @@ export function getTicketActions(
         is_child_ticket_open?: boolean;
     },
     meta?: Record<string, any>
-    }
 ): React.ReactNode {
     // Hide dropdown if crmType !== 'GoDeskless' or userRole === 'Normal User'
     const crmType = getCrmType();
@@ -91,12 +84,12 @@ export function getTicketActions(
         if (isDisabled || ticket.is_child_ticket_open || trialExpired) return;
         (async () => {
             try {
-                const res = await meta.deleteTicket(token, ticket.id, cookies);
-                if (res.status) {
+                const res = await meta?.deleteTicket?.(token, ticket.id, cookies);
+                if (res?.status) {
                     if (res.data?.[0]?.msg) {
                         toast.success(res.data[0].msg);
                     }
-                    if (meta.getAllTicketsList && token && params) {
+                    if (meta?.getAllTicketsList && token && params) {
                         const updated = await meta.getAllTicketsList(token, params, page, cookies);
                         onTicketDeleted?.(updated);
                     }
@@ -125,13 +118,11 @@ export function getTicketActions(
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                     disabled={isDisabled}
-                    onClick={() => !isDisabled && handleViewDetails(ticket.id)}
                 >
                     View details
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     disabled={isDisabled}
-                    onClick={() => !isDisabled && meta?.handleEditTicket && meta.handleEditTicket(ticket.id)}
                 >
                     Edit ticket
                 </DropdownMenuItem>

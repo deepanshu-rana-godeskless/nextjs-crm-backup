@@ -6,7 +6,6 @@ import { TicketFooterPagination } from "../containers/ticket-footer-pagination";
 import type { TicketRow } from "../../types/ticket";
 import { getTicketDisplayId, getRequesterDisplay, getUserRole } from "../../lib/ticket-utils";
 import { Ticket, Eye } from "lucide-react";
-import { TicketDetailsDialog } from "../containers/ticket-details-dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { MapPin } from "lucide-react";
 import { formatToIST } from "@/lib/utils";
@@ -182,22 +181,6 @@ export default function StackView({
                                                 <span>
                                                     Reported on <span className="text-primary font-medium">{reportedDate}</span>
                                                 </span>
-                                            </div>
-                                            {/* View Details button */}
-                                            <div className="flex justify-end mt-2">
-                                                <button
-                                                    className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded bg-primary/10 text-primary hover:bg-primary/20 transition"
-                                                    onClick={handleViewDetails}
-                                                    aria-label="View Details"
-                                                >
-                                                    <Eye className="w-4 h-4 mr-1" /> View Details
-                                                </button>
-                                                <TicketDetailsDialog
-                                                    open={detailsOpen}
-                                                    ticketId={ticket.id}
-                                                    token={token}
-                                                    onClose={() => setDetailsOpen(false)}
-                                                />
                                             </div>
                                         </div>
                                         {/* Right: Agent and Requester avatars (mobile responsive, spaced, shifted left) */}
