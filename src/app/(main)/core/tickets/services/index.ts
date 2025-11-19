@@ -9,9 +9,10 @@ import type {
     TicketListFilterDataResponse,
     AllTicketsListRequest,
     AllTicketsListResponse,
-    CreateTicketRequest
+    CreateTicketRequest,
+    TicketDetailsResponse
 } from '../types/ticket';
-import { fetchApi } from '@/lib/api-utils';
+import { fetchApi, getApiBaseUrl } from '@/lib/api-utils';
 
 
 export async function validateToken(token: string, cookies?: string): Promise<ValidateTokenResponse> {
@@ -116,3 +117,30 @@ export async function createTicket(
     });
 }
 
+// --- Get Ticket Details API ---
+export async function getTicketDetails(
+    token: string,
+    ticketId: number | string,
+    cookies?: string
+): Promise<TicketDetailsResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/ticket/${ticketId}/`,
+        token,
+        method: 'GET',
+        cookies,
+    });
+}
+
+// --- Delete Ticket API ---
+export async function deleteTicket(
+    token: string,
+    ticketId: number | string,
+    cookies?: string
+): Promise<any> {
+    return fetchApi({
+        endpoint: `/api/admin/ticket/${ticketId}/`,
+        token,
+        method: 'DELETE',
+        cookies,
+    });
+}

@@ -4,11 +4,13 @@ import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea
 import { useEffect, useState } from "react";
 import { getTicketDisplayId, getRequesterDisplay, getUserRole } from "../../lib/ticket-utils";
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin } from "lucide-react";
+import { MapPin, Eye } from "lucide-react";
 import { formatToIST } from "@/lib/utils";
 import { TicketFooterPagination } from "../containers/ticket-footer-pagination";
 import type { TicketRow } from "../../types/ticket";
 import { cn } from "@/lib/utils"; // for merging Tailwind classes safely
+import { Skeleton } from "@/components/ui/skeleton";
+import { TicketDetailsDialog } from "../containers/ticket-details-dialog";
 
 const PRIORITY_STYLES = {
     low: {
@@ -97,11 +99,6 @@ export default function KanbanView({
     tickets = [],
     loading = false,
     error = null,
-    currentPage = 1,
-    totalPages = 1,
-    totalCount = 0,
-    pageSize = 20,
-    onPageChange,
     isCustomerTrialExpired,
 }: KanbanViewProps) {
     const userRole = getUserRole();
@@ -130,27 +127,115 @@ export default function KanbanView({
         setBoardData(grouped);
     }, [tickets]);
 
+    useEffect(() => {
+        const savedBoard = sessionStorage.getItem("kanban-board");
+        if (savedBoard) {
+            try {
+                const parsed = JSON.parse(savedBoard);
+                setBoardData(parsed);
+            } catch (err) {
+                console.error("Failed to parse session board data:", err);
+            }
+        }
+    }, []);
+    useEffect(() => {
+        // Only save if boardData actually has content
+        if (Object.values(boardData).some((col) => col.length > 0)) {
+            sessionStorage.setItem("kanban-board", JSON.stringify(boardData));
+        }
+    }, [boardData]);
+
+
     const onDragEnd = (result: DropResult) => {
         const { source, destination } = result;
         if (!destination) return;
 
         const sourceId = source.droppableId as TicketStatus;
         const destId = destination.droppableId as TicketStatus;
-        const sourceCol = [...boardData[sourceId]];
-        const destCol = [...boardData[destId]];
-        const [movedItem] = sourceCol.splice(source.index, 1);
 
-        if (sourceId === destId) {
-            sourceCol.splice(destination.index, 0, movedItem);
-            setBoardData({ ...boardData, [sourceId]: sourceCol });
-        } else {
-            movedItem.ticket_status = STATUS_MAP[destId];
-            destCol.splice(destination.index, 0, movedItem);
-            setBoardData({ ...boardData, [sourceId]: sourceCol, [destId]: destCol });
-        }
+        // ❌ Prevent moving to another column
+        if (sourceId !== destId) return;
+
+        // ✅ Reorder within same column
+        const updatedColumn = Array.from(boardData[sourceId]);
+        const [movedItem] = updatedColumn.splice(source.index, 1);
+        updatedColumn.splice(destination.index, 0, movedItem);
+
+        const updatedBoard = {
+            ...boardData,
+            [sourceId]: updatedColumn,
+        };
+
+        setBoardData(updatedBoard);
+        // 🔁 Save instantly (optional redundancy, but ensures snappy UX)
+        sessionStorage.setItem("kanban-board", JSON.stringify(updatedBoard));
     };
 
-    if (loading) return <div className="text-center py-8">Loading tickets...</div>;
+    const columns = Array.from({ length: 5 })
+    if (loading) return <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 w-full overflow-x-auto">
+        {columns.map((_, colIndex) => {
+            // Random number of cards between 1 and 3 for this column
+            const cards = Array.from({ length: Math.floor(Math.random() * 3) + 1 })
+
+            return (
+                <div
+                    key={colIndex}
+                    className="flex flex-col gap-4 min-w-[250px] bg-muted/30 p-3 rounded-xl border border-border shadow-sm"
+
+                >
+                    {/* Column Header */}
+                    <div className="flex items-center justify-between mb-2">
+                        <Skeleton className="h-5 w-24 rounded" />
+                        <Skeleton className="h-5 w-5 rounded-full" />
+                    </div>
+
+                    {/* Cards */}
+                    {cards.map((_, cardIndex) => (
+                        <Card
+                            key={cardIndex}
+                            className="h-52 py-2 flex flex-col justify-between group rounded-md"
+                        >
+                            <CardContent className="flex flex-col h-full p-4">
+                                {/* Header */}
+                                <div className="flex flex-col gap-2">
+                                    <Skeleton className="h-4 w-12 rounded" />
+                                    <Skeleton className="h-4 w-3/4 rounded" />
+                                </div>
+
+                                {/* Title */}
+                                <div className="flex items-center gap-2 text-xl mt-2">
+                                    <Skeleton className="h-4 w-full rounded" />
+                                </div>
+                                {/* Meta rows */}
+                                <div className="flex items-center gap-2 text-xs mt-2">
+                                    <Skeleton className="h-4 w-4 rounded-full" />
+                                    <Skeleton className="h-4 w-20 rounded" />
+                                </div>
+
+                                {/* Footer with avatars */}
+                                <div className="flex flex-col  mt-auto pt-2 gap-2">
+                                    <div className="flex items-center gap-2">
+                                        <Skeleton className="h-8 w-8 rounded-full" />
+                                        <div className="flex flex-col">
+                                            <Skeleton className="h-4 w-30 mb-1 rounded" />
+                                            <Skeleton className="h-3 w-12 rounded" />
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <Skeleton className="h-8 w-8 rounded-full" />
+                                        <div className="flex flex-col">
+                                            <Skeleton className="h-4 w-20 mb-1 rounded" />
+                                            <Skeleton className="h-3 w-12 rounded" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    ))}
+                </div>
+            )
+        })}
+    </div>;
     if (error) return <div className="text-red-500 text-center">{error}</div>;
     if (isCustomerTrialExpired)
         return <div className="text-center text-gray-500 py-8">Trial expired. Upgrade to access the Kanban view.</div>;
@@ -176,6 +261,21 @@ export default function KanbanView({
         const city = ticket.location_address?.city || "";
         const state = ticket.location_address?.state || "";
         const cityState = city && state ? `${city}, ${state}` : city || state || "-";
+        const [detailsOpen, setDetailsOpen] = useState(false);
+        const [token, setToken] = useState("");
+
+        const handleViewDetails = () => {
+            // Read token from cookies
+            const match = document.cookie.match(/(?:^|; )access_token=([^;]*)/);
+            const tokenValue = match ? decodeURIComponent(match[1]) : "";
+            if (!tokenValue) {
+                console.error(`[TicketDetailsDialog] KanbanView: Missing access token for ticket ${ticket.id}`);
+            } else {
+                console.log(`[TicketDetailsDialog] KanbanView access token for ticket ${ticket.id} :`, tokenValue);
+            }
+            setToken(tokenValue);
+            setDetailsOpen(true);
+        };
 
         return (
             <Card key={ticket.id} className="mb-3 hover:shadow-md rounded-lg transition-shadow py-1">
@@ -185,15 +285,28 @@ export default function KanbanView({
                         <span className="text-muted-foreground font-semibold text-sm">
                             #{getTicketDisplayId(ticket)}
                         </span>
-                        {/* <span className={cn("inline-flex items-center gap-1.5 px-2 py-1 rounded-sm text-xs", priorityStyle.badge, priorityStyle.text)}>
-                            <span className={cn("w-2 h-2 rounded-full", priorityStyle.dot)} />
-                            {ticket.ticket_priority?.charAt(0).toUpperCase() + ticket.ticket_priority?.slice(1)}
-                        </span> */}
                     </div>
 
                     {/* Title */}
                     <div className="text-sm font-medium whitespace-pre-wrap break-words leading-snug">
                         {ticket.name}
+                    </div>
+
+                    {/* View Details button */}
+                    <div className="flex justify-end mt-2">
+                        <button
+                            className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded bg-primary/10 text-primary hover:bg-primary/20 transition"
+                            onClick={handleViewDetails}
+                            aria-label="View Details"
+                        >
+                            <Eye className="w-4 h-4 mr-1" /> View Details
+                        </button>
+                        <TicketDetailsDialog
+                            open={detailsOpen}
+                            ticketId={ticket.id}
+                            token={token}
+                            onClose={() => setDetailsOpen(false)}
+                        />
                     </div>
 
                     {/* Meta info */}
@@ -257,7 +370,7 @@ export default function KanbanView({
                         style={{ alignItems: "stretch" }} // ⬅️ ensures equal height for all columns
                     >
                         {(Object.entries(boardData) as [TicketStatus, Ticket[]][]).map(([statusKey, tasks]) => (
-                            <Droppable droppableId={statusKey} key={statusKey} isDropDisabled>
+                            <Droppable droppableId={statusKey} key={statusKey}>
                                 {(provided) => (
                                     <div
                                         {...provided.droppableProps}
