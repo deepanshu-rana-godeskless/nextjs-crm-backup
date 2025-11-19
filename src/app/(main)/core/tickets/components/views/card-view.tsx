@@ -2,11 +2,12 @@
 import * as React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MapPin } from "lucide-react";
+import { MapPin, Eye } from "lucide-react";
 import { formatToIST } from "@/lib/utils";
 import { TicketFooterPagination } from "../containers/ticket-footer-pagination";
 import type { TicketRow } from "../../types/ticket";
 import { getTicketDisplayId, getRequesterDisplay, getUserRole } from "../../lib/ticket-utils";
+const { useState } = React;
 
 // Avatar Color Palette — constant outside render 
 const AGENT_AVATAR_COLORS = [
@@ -62,9 +63,7 @@ function getAgentAvatarColor(name: string | undefined) {
 }
 
 // Extracted and memoized TicketCard for better performance and reusability
-const { useState } = React;
-import { Eye } from "lucide-react";
-import { TicketDetailsDialog } from "../containers/ticket-details-dialog";
+
 const TicketCard = React.memo(function TicketCard({ ticket }: { ticket: TicketRow }) {
     const userRole = getUserRole();
     const priorityStyle = PRIORITY_STYLES[(ticket.ticket_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES] ?? PRIORITY_STYLES.low;
@@ -108,22 +107,6 @@ const TicketCard = React.memo(function TicketCard({ ticket }: { ticket: TicketRo
                     <span>
                         Reported on <span className="text-primary font-medium">{reportedDate}</span>
                     </span>
-                </div>
-                {/* View Details button */}
-                <div className="flex justify-end mt-2">
-                    <button
-                        className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded bg-primary/10 text-primary hover:bg-primary/20 transition"
-                        onClick={handleViewDetails}
-                        aria-label="View Details"
-                    >
-                        <Eye className="w-4 h-4 mr-1" /> View Details
-                    </button>
-                    <TicketDetailsDialog
-                        open={detailsOpen}
-                        ticketId={ticket.id}
-                        token={token}
-                        onClose={() => setDetailsOpen(false)}
-                    />
                 </div>
                 {/* Agent & Requester row */}
                 <div className="flex items-center justify-between mt-auto pt-2 gap-2">

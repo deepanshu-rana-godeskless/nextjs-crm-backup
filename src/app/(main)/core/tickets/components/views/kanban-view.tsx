@@ -10,7 +10,6 @@ import { TicketFooterPagination } from "../containers/ticket-footer-pagination";
 import type { TicketRow } from "../../types/ticket";
 import { cn } from "@/lib/utils"; // for merging Tailwind classes safely
 import { Skeleton } from "@/components/ui/skeleton";
-import { TicketDetailsDialog } from "../containers/ticket-details-dialog";
 
 const PRIORITY_STYLES = {
     low: {
@@ -290,23 +289,6 @@ export default function KanbanView({
                     {/* Title */}
                     <div className="text-sm font-medium whitespace-pre-wrap break-words leading-snug">
                         {ticket.name}
-                    </div>
-
-                    {/* View Details button */}
-                    <div className="flex justify-end mt-2">
-                        <button
-                            className="inline-flex items-center gap-1 px-2 py-1 text-xs rounded bg-primary/10 text-primary hover:bg-primary/20 transition"
-                            onClick={handleViewDetails}
-                            aria-label="View Details"
-                        >
-                            <Eye className="w-4 h-4 mr-1" /> View Details
-                        </button>
-                        <TicketDetailsDialog
-                            open={detailsOpen}
-                            ticketId={ticket.id}
-                            token={token}
-                            onClose={() => setDetailsOpen(false)}
-                        />
                     </div>
 
                     {/* Meta info */}

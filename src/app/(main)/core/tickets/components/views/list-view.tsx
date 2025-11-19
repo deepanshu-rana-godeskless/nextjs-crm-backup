@@ -6,7 +6,6 @@ import { TicketsDataTable } from "../helpers/tickets-data-table";
 import { deleteTicket, getAllTicketsList } from "../../services";
 // import filter components directly from tickets-filters
 import { columns } from "../helpers/columns";
-import { TicketDetailsDialog } from "../containers/ticket-details-dialog";
 import type { TicketRow } from "../../types/ticket";
 
 interface ListViewProps {
@@ -78,12 +77,6 @@ export default function ListView({
   // Render TicketDetailsDialog globally for this view
   return (
     <div className="w-full space-y-4">
-      <TicketDetailsDialog
-        open={detailsOpen}
-        ticketId={selectedTicketId}
-        token={token}
-        onClose={() => { setDetailsOpen(false); setSelectedTicketId(null); setToken(""); }}
-      />
       {/* Error display inside layout for consistency */}
       {error && (
         <Card>
