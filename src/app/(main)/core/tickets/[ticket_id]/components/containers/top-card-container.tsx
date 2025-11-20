@@ -1,11 +1,16 @@
 import React from 'react';
 import { Card } from "@/components/ui/card";
 import TopCard from '../views/topcard-view';
+import type { TicketDetails } from '../../types/ticket-details';
 
-export default function TopCardContainer() {
+interface TopCardContainerProps {
+  ticket: TicketDetails | null;
+}
+
+export default function TopCardContainer({ ticket }: TopCardContainerProps) {
   return (
     <Card className="w-full p-4 rounded-lg shadow-sm overflow-hidden" style={{ height: '18vh', minHeight: '18vh', maxHeight: '18vh' }}>
-      <TopCard />
+      <TopCard ticket={ticket} />
     </Card>
   );
 }
