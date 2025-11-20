@@ -18,8 +18,8 @@ export default function TabsView({ activeTab, setActiveTab }: { activeTab: strin
         ))}
       </TabsList>
       <div className="border-dotted border-2 border-muted rounded-lg flex-1 p-4 overflow-hidden">
-        <TabsContent value="schedule-visit" className="h-full overflow-hidden"><ScheduleVisitView /></TabsContent>
         <TabsContent value="child-ticket" className="h-full overflow-hidden"><ChildTicketView /></TabsContent>
+        <TabsContent value="schedule-visit" className="h-full overflow-hidden"><ScheduleVisitView /></TabsContent>
         <TabsContent value="engage" className="h-full overflow-hidden"><EngageView /></TabsContent>
         <TabsContent value="map" className="h-full overflow-hidden"><MapView /></TabsContent>
         <TabsContent value="activities" className="h-full overflow-hidden"><ActivitiesView /></TabsContent>

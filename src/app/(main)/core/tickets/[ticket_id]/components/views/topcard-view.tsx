@@ -31,25 +31,10 @@ export default function TopCard({ ticket }: TopCardProps) {
   }
 
   return (
-    <div className="flex items-center justify-between h-full">
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-3 mb-2">
-          <Badge variant="outline" className="text-xs font-mono">
-            #{ticket.id}
-          </Badge>
-          <Badge variant={getStatusVariant(ticket.ticket_status)}>
-            {ticket.ticket_status}
-          </Badge>
-        </div>
-        <h1 className="text-lg font-semibold text-foreground truncate pr-4">
-          {ticket.name}
-        </h1>
-        {ticket.description && ticket.description !== '-' && (
-          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
-            {ticket.description}
-          </p>
-        )}
-      </div>
+    <div className="flex items-center h-full pl-0">
+      <h1 className="text-2xl font-bold text-foreground truncate">
+        #{ticket.id} : {ticket.name}
+      </h1>
     </div>
   );
 }
