@@ -1,22 +1,58 @@
-// Main page for /core/tickets/[ticket_id]
-// Follows Next.js App Router conventions
+// app/core/tickets/[ticket_id]/page.tsx
+"use client";
 
-import { getTicketDetails } from './services';
-import type { TicketDetails } from './types';
+import { useState, useEffect } from "react";
+import { useParams } from "next/navigation";
+import { getTicketDetails } from "./services";
+import type { TicketDetailsResponse } from "./types/ticket-details";
+import { authUtils } from "@/lib/auth-utils";
+import TicketDetailsLayout from './components/containers/ticket-details-layout';
 
-export default async function TicketDetailsPage({ params }: { params: { ticket_id: string } }) {
-  // Fetch ticket details (replace with actual data fetching logic)
-  const ticket: TicketDetails = await getTicketDetails(params.ticket_id, 'TOKEN_HERE');
+export default function TicketDetailsPage() {
+  const params = useParams();
+  const ticketId = params.ticket_id as string;
 
-  return (
-    <main className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Ticket #{ticket.id}</h1>
-      <p className="mb-2">{ticket.title}</p>
-      <p className="mb-2">Status: {ticket.status}</p>
-      <p className="mb-2">Priority: {ticket.priority}</p>
-      <p className="mb-2">Created: {ticket.created_at}</p>
-      <p className="mb-2">Updated: {ticket.updated_at}</p>
-      {/* Add more details and components as needed */}
-    </main>
-  );
+  const [ticket, setTicket] = useState<TicketDetailsResponse["data"][0] | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchTicket() {
+      if (!ticketId) return;
+
+      try {
+        setLoading(true);
+        setError(null);
+
+        const token = authUtils.getToken();
+
+        if (!token) {
+          setError("You are not authenticated");
+          setLoading(false);
+          return;
+        }
+
+        const response: TicketDetailsResponse = await getTicketDetails(token, ticketId);
+
+        if (!response.status || !response.data?.[0]) {
+          setError("Ticket not found");
+        } else {
+          setTicket(response.data[0]);
+        }
+      } catch (err: any) {
+        console.error("Failed to load ticket:", err);
+        setError(err.message || "Something went wrong");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchTicket();
+  }, [ticketId]);
+
+  return(
+    <div className="h-screen w-full overflow-hidden ">
+      <TicketDetailsLayout />
+    </div>
+  )
 }
