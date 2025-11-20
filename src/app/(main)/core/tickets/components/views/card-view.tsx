@@ -7,7 +7,7 @@ import { formatToIST } from "@/lib/utils";
 import { TicketFooterPagination } from "../containers/ticket-footer-pagination";
 import type { TicketRow } from "../../types/ticket";
 import { getTicketDisplayId, getRequesterDisplay, getUserRole } from "../../lib/ticket-utils";
-const { useState } = React;
+import { useGoToTicketDetails } from "../../lib/ticket-utils";
 
 // Avatar Color Palette — constant outside render 
 const AGENT_AVATAR_COLORS = [
@@ -52,7 +52,7 @@ const PRIORITY_STYLES = {
     },
 };
 
-// Hash function to pick a color based on agent name/initial — pure function
+// Hash function to pick a color based based on agent name/initial
 function getAgentAvatarColor(name: string | undefined) {
     if (!name) return AGENT_AVATAR_COLORS[0];
     let hash = 0;
@@ -62,33 +62,35 @@ function getAgentAvatarColor(name: string | undefined) {
     return AGENT_AVATAR_COLORS[Math.abs(hash) % AGENT_AVATAR_COLORS.length];
 }
 
-// Extracted and memoized TicketCard for better performance and reusability
+// ===============================
+//      TICKET CARD COMPONENT
+// ===============================
 
 const TicketCard = React.memo(function TicketCard({ ticket }: { ticket: TicketRow }) {
+    const goToTicketDetails = useGoToTicketDetails();   // ✅ hook called safely at top
+
     const userRole = getUserRole();
-    const priorityStyle = PRIORITY_STYLES[(ticket.ticket_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES] ?? PRIORITY_STYLES.low;
+    const priorityStyle =
+        PRIORITY_STYLES[(ticket.ticket_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES] ??
+        PRIORITY_STYLES.low;
+
     const agent = ticket.visit_details?.[0]?.assigned_user;
     const agentInitial = agent?.first_name?.[0]?.toUpperCase() ?? "?";
     const agentColor = getAgentAvatarColor(agent?.full_name || agent?.first_name || agentInitial);
+
     const reportedDate = ticket.reported_date ? formatToIST(ticket.reported_date) : "-";
 
-    // Dialog state per card
-    const [detailsOpen, setDetailsOpen] = useState(false);
-    const [token, setToken] = useState("");
-    const handleViewDetails = () => {
-        const match = document.cookie.match(/(?:^|; )access_token=([^;]*)/);
-        const tokenValue = match ? decodeURIComponent(match[1]) : "";
-        if (!tokenValue) {
-            console.error(`[TicketDetailsDialog] CardView: Missing access token for ticket ${ticket.id}`);
-        } else {
-            console.log(`[TicketDetailsDialog] CardView access token for ticket ${ticket.id} :`, tokenValue);
-        }
-        setToken(tokenValue);
-        setDetailsOpen(true);
-    };
-
     return (
-        <Card key={ticket.id} className="h-60 py-2 flex flex-col justify-between hover:shadow-md transition-shadow group rounded-md">
+        <Card
+            key={ticket.id}
+            className="h-60 py-2 flex flex-col justify-between hover:shadow-md transition-shadow group rounded-md cursor-pointer"
+            tabIndex={0}
+            aria-label={`View details for ticket ${ticket.id}`}
+            onClick={() => goToTicketDetails(ticket.id)}   // ✅ VALID
+            onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") goToTicketDetails(ticket.id);  // ✅ VALID
+            }}
+        >
             <CardContent className="flex flex-col h-full p-4">
                 {/* Header */}
                 <div className="flex items-center justify-between font-semibold mb-1 w-full">
@@ -98,26 +100,34 @@ const TicketCard = React.memo(function TicketCard({ ticket }: { ticket: TicketRo
                         {ticket.ticket_priority?.charAt(0).toUpperCase() + ticket.ticket_priority?.slice(1)}
                     </span>
                 </div>
+
                 {/* Subject row */}
                 <div className="text-base font-normal mt-4 truncate" title={ticket.name}>
                     {ticket.name}
                 </div>
-                {/* Reported date and location row */}
+
+                {/* Reported date */}
                 <div className="flex items-center gap-2 text-xs text-muted-foreground mt-4">
                     <span>
                         Reported on <span className="text-primary font-medium">{reportedDate}</span>
                     </span>
                 </div>
-                {/* Agent & Requester row */}
+
+                {/* Agent & Requester */}
                 <div className="flex items-center justify-between mt-auto pt-2 gap-2">
                     {/* Agent */}
                     <div className="flex items-center gap-2 min-w-2">
-                        <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${agentColor}`}>{agentInitial}</div>
+                        <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${agentColor}`}>
+                            {agentInitial}
+                        </div>
                         <div className="flex flex-col min-w-0">
-                            <span className="truncate font-semibold text-sm">{agent?.full_name || <span className="italic text-muted-foreground pr-1 overflow-visible">Unassigned</span>}</span>
+                            <span className="truncate font-semibold text-sm">
+                                {agent?.full_name || <span className="italic text-muted-foreground pr-1 overflow-visible">Unassigned</span>}
+                            </span>
                             <span className="text-xs text-muted-foreground">Agent</span>
                         </div>
                     </div>
+
                     {/* Requester */}
                     {getRequesterDisplay(ticket, userRole) && (
                         <div className="flex items-center gap-2 min-w-0">
@@ -135,6 +145,10 @@ const TicketCard = React.memo(function TicketCard({ ticket }: { ticket: TicketRo
         </Card>
     );
 });
+
+// ===============================
+//         CARD VIEW WRAPPER
+// ===============================
 
 interface CardViewProps {
     tickets?: TicketRow[];
@@ -161,24 +175,22 @@ export default function CardView({
 }: CardViewProps) {
     return (
         <div className="w-full space-y-4">
-            {/* Error UI consistent with layout */}
+            {/* Error UI */}
             {error && (
                 <Card>
                     <CardContent className="flex items-center justify-center h-48">
-                        <p className="text-destructive font-medium text-center">
-                            {error || "Failed to load tickets"}
-                        </p>
+                        <p className="text-destructive font-medium text-center">{error || "Failed to load tickets"}</p>
                     </CardContent>
                 </Card>
             )}
+
             {/* Card Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {/* Loading skeleton state — dynamic based on pageSize for better UX */}
+                {/* Skeleton */}
                 {loading &&
                     Array.from({ length: Math.min(pageSize, 12) }).map((_, i) => (
                         <Card className="h-60 py-2 flex flex-col justify-between group rounded-md" key={i}>
                             <CardContent className="flex flex-col h-full p-4">
-                                {/* Header */}
                                 <div className="flex items-center justify-between font-semibold mb-1 w-full">
                                     <Skeleton className="h-4 w-12 rounded" />
                                     <div className="inline-flex items-center gap-2">
@@ -186,19 +198,11 @@ export default function CardView({
                                         <Skeleton className="h-4 w-16 rounded" />
                                     </div>
                                 </div>
-                                {/* Subject row */}
                                 <Skeleton className="h-5 w-3/4 mt-4 rounded" />
-                                {/* Reported date and location row */}
                                 <div className="flex items-center gap-2 text-xs mt-4">
                                     <Skeleton className="h-4 w-28 rounded" />
                                 </div>
-                                <div className="flex items-center gap-2 text-xs mt-4">
-                                    <Skeleton className="h-4 w-4 rounded-full" />
-                                    <Skeleton className="h-4 w-20 rounded" />
-                                </div>
-                                {/* Agent & Requester row */}
                                 <div className="flex items-center justify-between mt-auto pt-2 gap-2">
-                                    {/* Agent */}
                                     <div className="flex items-center gap-2 min-w-2">
                                         <Skeleton className="h-8 w-8 rounded-full" />
                                         <div className="flex flex-col min-w-0">
@@ -206,7 +210,6 @@ export default function CardView({
                                             <Skeleton className="h-3 w-12 rounded" />
                                         </div>
                                     </div>
-                                    {/* Requester */}
                                     <div className="flex items-center gap-2 min-w-0">
                                         <Skeleton className="h-8 w-8 rounded-full" />
                                         <div className="flex flex-col min-w-0">
@@ -218,13 +221,15 @@ export default function CardView({
                             </CardContent>
                         </Card>
                     ))}
+
                 {/* Empty state */}
                 {!loading && tickets.length === 0 && !error && (
                     <div className="col-span-full h-48 flex items-center justify-center text-muted-foreground">
                         No tickets found
                     </div>
                 )}
-                {/* Tickets display — using memoized TicketCard */}
+
+                {/* Render Tickets */}
                 {!loading && tickets.map((ticket) => <TicketCard key={ticket.id} ticket={ticket} />)}
             </div>
         </div>

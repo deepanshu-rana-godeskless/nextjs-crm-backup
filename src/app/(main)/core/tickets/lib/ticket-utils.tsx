@@ -1,3 +1,5 @@
+// Navigation utility for ticket details page
+import { useRouter } from 'next/navigation';
 import { getApiBaseUrl } from "@/lib/api-utils";
 import { toast } from "sonner";
 import * as React from "react";
@@ -5,6 +7,19 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLab
 import { Button } from "@/components/ui/button";
 import { EllipsisVertical } from "lucide-react";
 
+
+export function useGoToTicketDetails() {
+    const router = useRouter();
+    return (ticketId: string | number) => {
+        router.push(`/core/tickets/${ticketId}`);
+    };
+}
+
+export function handleViewDetails(ticketId: string | number) {
+    const baseUrl = getApiBaseUrl();
+    const url = `${baseUrl}/#/ticket/details/${ticketId}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+}
 
 // Utility function to get the display ticket ID (fw_ticket_id or fallback to id)
 export function getTicketDisplayId(ticket: { fw_ticket_id?: string | number; id: string | number }): string {
@@ -116,15 +131,20 @@ export function getTicketActions(
                     Copy ticket ID
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem
+                 <DropdownMenuItem
                     disabled={isDisabled}
+                    onClick={() => !isDisabled && handleViewDetails(ticket.id)}
                 >
-                    View details
+                    Schedule Visit
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     disabled={isDisabled}
+                    onClick={() => meta?.goToTicketDetails?.(ticket.id)}
+                    tabIndex={0}
+                    aria-label={`View details for ticket ${ticket.id}`}
+                    onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !isDisabled) meta?.goToTicketDetails?.(ticket.id); }}
                 >
-                    Edit ticket
+                    View Ticket Details
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     disabled={isDisabled || ticket.is_child_ticket_open || trialExpired}
