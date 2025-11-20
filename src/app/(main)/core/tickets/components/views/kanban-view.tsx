@@ -10,6 +10,7 @@ import { TicketFooterPagination } from "../containers/ticket-footer-pagination";
 import type { TicketRow } from "../../types/ticket";
 import { cn } from "@/lib/utils"; // for merging Tailwind classes safely
 import { Skeleton } from "@/components/ui/skeleton";
+import { useGoToTicketDetails } from '../../lib/ticket-utils';
 
 const PRIORITY_STYLES = {
     low: {
@@ -101,6 +102,8 @@ export default function KanbanView({
     isCustomerTrialExpired,
 }: KanbanViewProps) {
     const userRole = getUserRole();
+
+    const goToTicketDetails = useGoToTicketDetails();
 
     const [boardData, setBoardData] = useState<Record<TicketStatus, Ticket[]>>(
         Object.keys(STATUS_MAP).reduce((acc, key) => {
@@ -277,7 +280,14 @@ export default function KanbanView({
         };
 
         return (
-            <Card key={ticket.id} className="mb-3 hover:shadow-md rounded-lg transition-shadow py-1">
+            <Card
+                key={ticket.id}
+                className="mb-3 hover:shadow-md rounded-lg transition-shadow py-1 cursor-pointer"
+                tabIndex={0}
+                aria-label={`View details for ticket ${ticket.id}`}
+                onClick={() => goToTicketDetails(ticket.id)}
+                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') goToTicketDetails(ticket.id); }}
+            >
                 <CardContent className="flex flex-col gap-3 p-4">
                     {/* Header */}
                     <div className="flex items-center justify-between">

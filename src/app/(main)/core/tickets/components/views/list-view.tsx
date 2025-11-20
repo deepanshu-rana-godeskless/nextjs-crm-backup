@@ -7,6 +7,7 @@ import { deleteTicket, getAllTicketsList } from "../../services";
 // import filter components directly from tickets-filters
 import { columns } from "../helpers/columns";
 import type { TicketRow } from "../../types/ticket";
+import { useGoToTicketDetails } from '../../lib/ticket-utils';
 
 interface ListViewProps {
   tickets?: TicketRow[];
@@ -74,6 +75,7 @@ export default function ListView({
     window.location.reload();
   };
 
+  const goToTicketDetails = useGoToTicketDetails();
   // Render TicketDetailsDialog globally for this view
   return (
     <div className="w-full space-y-4">
@@ -109,6 +111,7 @@ export default function ListView({
           cookies,
           trialExpired,
           onTicketDeleted: handleTicketDeleted,
+          goToTicketDetails,
         }}
       />
     </div>

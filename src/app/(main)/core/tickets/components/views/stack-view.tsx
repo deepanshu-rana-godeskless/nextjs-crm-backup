@@ -9,6 +9,7 @@ import { Ticket, Eye } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { MapPin } from "lucide-react";
 import { formatToIST } from "@/lib/utils";
+import { useGoToTicketDetails } from '../../lib/ticket-utils';
 
 // Priority styles (keep in sync with list/card views)
 const PRIORITY_STYLES = {
@@ -86,6 +87,8 @@ export default function StackView({
 }: StackViewProps) {
     const userRole = getUserRole();
 
+    const goToTicketDetails = useGoToTicketDetails();
+
     return (
         <div className="w-full space-y-4">
             {/* Error display */}
@@ -155,7 +158,14 @@ export default function StackView({
                                 setDetailsOpen(true);
                             };
                             return (
-                                <Card key={ticket.id} className="h-28 flex flex-col justify-center group rounded-md shadow-sm border border-border/60 bg-background/80">
+                                <Card
+                                    key={ticket.id}
+                                    className="h-28 flex flex-col justify-center group rounded-md shadow-sm border border-border/60 bg-background/80 cursor-pointer"
+                                    tabIndex={0}
+                                    aria-label={`View details for ticket ${ticket.id}`}
+                                    onClick={() => goToTicketDetails(ticket.id)}
+                                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') goToTicketDetails(ticket.id); }}
+                                >
                                     <CardContent className="flex flex-row items-center gap-4 h-full p-4 sm:p-6">
                                         {/* Left: Ticket icon avatar */}
                                         <div className="flex items-center justify-center h-12 w-12 rounded-full bg-primary/10 text-primary">
