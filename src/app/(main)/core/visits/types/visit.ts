@@ -1,0 +1,85 @@
+// Assigned User
+export interface AssignedUser {
+  id: number;
+  agent_id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: string;
+  additional_role: string | null;
+  role: string;
+  role_id: number;
+  location: string;
+  manager: string;
+  full_name: string;
+  is_delete: boolean;
+  country_code: string;
+  code: string;
+  user_id: number;
+  fw_time_zone: string;
+  is_deactivated: boolean;
+  phone_with_code: string;
+  agent_type: string;
+  profile_pic: string;
+}
+
+// Visit Location
+export interface VisitLocation {
+  primary_contact_id: number | null;
+  name: string;
+  city: string;
+  country: string;
+  zipcode: string;
+  line1: string;
+  line2: string;
+  state: string;
+  fw_location_id: string;
+  latitude: number | null;
+  longitude: number | null;
+  fw_updated_at: string;
+  source: number | null;
+  location_type: string | null;
+  company: string | null;
+}
+
+// Main Visit Item
+export interface VisitItem {
+  id: number;
+  name: string;
+  description: string;
+  description_text: string | null;
+  visit_priority: string;
+  status: string;
+  expected_start_time: string;
+  expected_end_time: string;
+  scheduled_date: string;
+  latitude: number;
+  longitude: number;
+  assigned_user: AssignedUser;
+  visit_location_source: number;
+  visit_location: VisitLocation;
+  group_id: number | null;
+  child_ticket_id: number | null;
+  accept_reject_flag: number;
+  travel_visit_flag: boolean;
+  is_recurring: boolean;
+  accept_reject: number;
+  ticket_id: number;
+  note: Record<string, unknown>;
+  reassign_request: boolean;
+  reshedule_request: boolean;
+  reassign_detail: any[];
+  reshedule_detail: any[];
+  rfc_id: number | null;
+  selected_assets: any[];
+  visit_type: string;
+  payment_details: Record<string, unknown>;
+  part_required: number | null;
+  is_payment_required: boolean;
+  service_task_details: Record<string, unknown>;
+  disable_update: boolean;
+  collect_on: string | null;
+}
+
+// Response type (array)
+export type VisitListResponse = VisitItem[];
