@@ -1,5 +1,10 @@
+import { Checkbox } from "@/components/ui/checkbox";
+import { TicketDetails } from "../../[visit_id]/types/visit";
+import { Button } from "@/components/ui/button";
+
 export function ChildTicketContainer({
     selectedVisits,
+    ticket,
     onSelectAll,
     onBulkDelete,
     onBulkUpdate,
@@ -9,41 +14,27 @@ export function ChildTicketContainer({
     onSelectAll: (checked: boolean) => void;
     onBulkDelete: () => void;
     onBulkUpdate: () => void;
+    ticket: TicketDetails | null;
     totalVisits: number;
 }) {
-
     const allSelected = selectedVisits.length === totalVisits;
 
     return (
-        <div className="flex items-center gap-4 p-2 border-b">
+        <div className="flex items-center gap-4 p-2 ">
             {/* Select All */}
-            <input
-                type="checkbox"
+            <Checkbox
                 checked={allSelected}
-                onChange={(e) => onSelectAll(e.target.checked)}
+                onCheckedChange={(checked) => onSelectAll(checked === true)}
             />
-
             <span className="text-sm">
                 {selectedVisits.length} selected
             </span>
 
             {/* Delete */}
-            <button
-                disabled={selectedVisits.length === 0}
-                className="px-3 py-1 bg-red-500 text-white rounded disabled:opacity-50"
-                onClick={onBulkDelete}
-            >
-                Delete
-            </button>
-
+            <Button variant="destructive" size="sm" disabled={selectedVisits.length === 0} onClick={onBulkDelete}>Delete</Button>
             {/* Update */}
-            <button
-                disabled={selectedVisits.length === 0}
-                className="px-3 py-1 bg-blue-600 text-white rounded disabled:opacity-50"
-                onClick={onBulkUpdate}
-            >
-                Update
-            </button>
+            <Button variant="default" size="sm" disabled={selectedVisits.length === 0} onClick={onBulkUpdate}>Update</Button>
+
         </div>
     );
 }

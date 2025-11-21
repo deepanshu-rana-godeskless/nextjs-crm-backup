@@ -1,20 +1,22 @@
 "use client";
 
-import * as React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Ticket } from "lucide-react";
-import { formatToIST } from "@/lib/utils";
-import { VisitItem, VisitListResponse } from "../../types/visit";
-import { formatDateTime, AVATAR_COLORS, getAvatarColor, PRIORITY_STYLES } from "../helper/visit-helpers";
-import { Button } from "@/components/ui/button";
-
-// PRIORITY STYLES (same as ticket stack view)
+import { Edit, Trash2 } from "lucide-react";
+import { deleteVisitRequest, deleteVisitResponse, VisitItem } from "../../types/visit";
+import { formatDateTime, getAvatarColor } from "../helper/visit-helpers";
+import Link from "next/link";
+import { TicketDetails } from "../../[visit_id]/types/visit";
+import { deleteVisit } from "../../services";
+import { getTicketDetails } from "../../../tickets/[ticket_id]/services/";
+import { toast } from "sonner";
+import { authUtils } from "@/lib/auth-utils";
+import { Checkbox } from "@/components/ui/checkbox";
 
 
 interface VisitStackViewProps {
     visits?: VisitItem[];
+    ticket?: TicketDetails | null;
     loading?: boolean;
     error?: string | null;
     selectedVisits: number[];
@@ -23,11 +25,43 @@ interface VisitStackViewProps {
 
 export default function VisitStackView({
     visits = [],
+    ticket = null,
     loading = false,
     error = null,
     selectedVisits,
     onSelectVisit
 }: VisitStackViewProps) {
+    const handleTicketDeleted = (updatedList: any) => {
+        window.location.reload();
+    };
+    function handleOnVisitDelete(id: number): void {
+        const token = authUtils.getToken();
+        if (!token) return;
+        (async () => {
+            try {
+                const payload: deleteVisitRequest = {
+                    visit_ids: [id],
+                    ticket_id: ticket?.id || 0
+                }
+                const res: deleteVisitResponse = await deleteVisit(token, payload);
+                if (res?.status) {
+                    if (res.data?.[0]?.msg) {
+                        toast.success(res.data[0].msg);
+                    }
+                    if (getTicketDetails && token && ticket?.id) {
+                        const updated = await getTicketDetails(token, ticket?.id);
+                        handleTicketDeleted?.(updated);
+                    }
+                } else {
+                    toast.error("Failed to delete ticket");
+                }
+            } catch (err) {
+                toast.error("Error deleting ticket");
+            }
+        })();
+
+
+    }
     return (
         <>
             {/* ❌ Error */}
@@ -60,47 +94,59 @@ export default function VisitStackView({
                             No visits found
                         </div>
                     )
-                    : (<div className="flex flex-col space-y-4">{visits.map((visit, index: number) => {
+                    : (<div className="flex flex-col space-y-4 overflow-y-auto h-full pr-2 pb-20">{visits.map((visit, index: number) => {
                         const checked = selectedVisits.includes(visit.id);
-                        const priority = (visit.visit_priority ?? "low").toLowerCase();
-                        const assigned = visit?.assigned_user;
-                        const fullName = assigned?.full_name ?? "Unassigned";
-                        const avatarInitial =
-                            assigned?.first_name?.[0]?.toUpperCase() ??
-                            fullName[0]?.toUpperCase() ??
-                            "?";
                         const agent = visit.assigned_user;
                         const agentInitial = agent?.full_name?.[0] || agent?.first_name?.[0] || "?";
                         const agentColor = getAvatarColor(agent?.full_name);
-                        // const avatarColor = getAvatarColor(fullName);
-
                         return (
                             <Card
                                 key={visit.id}
-                                className="flex flex-row flex-nowrap items-center justify-start gap-6 rounded-md p-4 bg-card shadow-sm hover:shadow-md transition border "
+                                className="flex flex-row flex-nowrap items-center justify-start gap-4 rounded-md p-4 bg-card shadow-sm hover:shadow-md transition border "
                             >
 
                                 {/* Checkbox */}
-                                <input
-                                    type="checkbox"
+                                <Checkbox
                                     checked={checked}
-                                    onChange={(e) =>
-                                        onSelectVisit(visit.id, e.target.checked)
-                                    }
-                                    className="cursor-pointer mt-1"
+                                    onCheckedChange={(checked) => onSelectVisit(visit.id, checked === true)}
                                 />
+                                {/* 1️⃣ AGENT BLOCK (LEFT SIDE NOW) */}
+                                <div className="flex flex-col items-start min-w-[60px] mr-2">
+                                    <div
+                                        className="h-9 w-9 rounded-full flex items-center justify-center text-xs font-semibold"
+                                    >
+                                        {agent?.profile_pic ? (
+                                            <img
+                                                src={agent.profile_pic}
+                                                className="h-9 w-9 rounded-full object-cover"
+                                                alt="Agent"
+                                            />
+                                        ) : (
+                                            <div
+                                                className={`h-9 w-9 rounded-full flex items-center justify-center text-xs font-semibold ${agentColor}`}
+                                            >
+                                                {agentInitial}
+                                            </div>
+                                        )}
+                                    </div>
 
-                                {/* 2️⃣ VISIT DETAILS */}
+                                    <span className="text-xs font-medium text-foreground mt-1 truncate max-w-[90px] text-center">
+                                        {agent?.full_name || "Unassigned"}
+                                    </span>
+
+                                    <span className="text-[10px] text-muted-foreground text-center">
+                                        Field Agent
+                                    </span>
+                                </div>
+
+                                {/* 2️⃣ VISIT DETAILS (NOW PLACED AFTER AGENT BLOCK) */}
                                 <div className="flex flex-col flex-1 min-w-[250px] gap-1">
                                     <div className="flex items-center gap-2">
-                                        {/* <span className="font-bold text-sm text-muted-foreground">
-                                                #{visit.id}-{visit.name}
+                                        <Link href={`/core/visits/${visit.id}`}>
+                                            <span className="font-medium text-foreground cursor-pointer hover:underline">
+                                                #{visit.id} – <b>{visit.name}</b>
                                             </span>
-                                            <span className="font-bold text-sm text-foreground truncate">
-                                                {visit.name}
-                                            </span> */}
-                                        <span className="font-medium text-sm text-foreground">#{visit.id}-<b>{visit.name}</b></span>
-
+                                        </Link>
                                     </div>
 
                                     <span className="text-xs text-muted-foreground">
@@ -117,43 +163,38 @@ export default function VisitStackView({
                                     </span>
                                 </div>
 
-                                {/* 3️⃣ AGENT BLOCK (CENTER-RIGHT) */}
-                                <div className="flex flex-col flex-1 items-start min-w-[90px]">
-                                    <div
-                                        className={`h-9 w-9 rounded-full flex items-center justify-center text-xs font-semibold ${agentColor}`}
-                                    >
-                                        {agent?.profile_pic ? (
-                                            <img
-                                                src={agent.profile_pic}
-                                                className="h-8 w-8 rounded-full object-cover"
-                                                alt="Agent"
-                                            />
-                                        ) : (
-                                            <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-semibold ${agentColor}`}>
-                                                {agentInitial}
-                                            </div>
-                                        )}
-
-                                    </div>
-
-                                    <span className="text-xs font-medium text-foreground mt-1 truncate max-w-[80px] text-center">
-                                        {agent?.full_name || "Unassigned"}
-                                    </span>
-
-                                    <span className="text-[10px] text-muted-foreground text-center">
-                                        Field Agent
-                                    </span>
-                                </div>
-
                                 {/* 4️⃣ ACTION BUTTONS (Rightmost) */}
                                 <div className="flex items-center gap-2 ml-4">
-                                    <Button size="icon" variant="ghost" title="Edit">
-                                        edit
-                                    </Button>
-                                       { visit.status == 'Open' && (
-                                    <Button size="icon" variant="ghost" title="Delete">
-                                        trash
-                                    </Button>)}
+
+                                    <button
+                                        type="button"
+                                        className="
+                                            flex items-center justify-center
+                                            h-8 w-8 rounded-md
+                                            border border-border
+                                            text-foreground
+                                            hover:bg-accent hover:text-accent-foreground
+                                            transition
+                                        "
+                                    >
+                                        <Edit className="h-4 w-4" />
+                                    </button>
+                                    {visit.status == 'Open' && (
+
+                                        <button
+                                            type="button"
+                                            className="
+                                                flex items-center justify-center
+                                                h-8 w-8 rounded-md
+                                                border border-border
+                                                text-red-600 dark:text-red-400
+                                                hover:bg-red-100 dark:hover:bg-red-900
+                                                transition
+                                            "
+                                            onClick={() => handleOnVisitDelete(visit.id)}
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </button>)}
                                 </div>
 
                             </Card>

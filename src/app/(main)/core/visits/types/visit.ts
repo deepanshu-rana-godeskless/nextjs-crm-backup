@@ -41,7 +41,20 @@ export interface VisitLocation {
   location_type: string | null;
   company: string | null;
 }
+export interface deleteVisitResponse {
+    status: boolean;
+    data: Record<string, deleteVisitInDataResponse>; // You can refine this as per actual API response
+    error: Record<string, unknown>;
+}
 
+export interface deleteVisitInDataResponse {
+  success: boolean;
+  msg: string;
+}
+export interface deleteVisitRequest {
+  visit_ids: number[];
+  ticket_id: number;
+  }
 // Main Visit Item
 export interface VisitItem {
   id: number;

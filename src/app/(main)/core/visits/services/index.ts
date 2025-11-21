@@ -13,6 +13,7 @@ import type {
     TicketDetailsResponse
 } from '../../tickets/types/ticket';
 import { fetchApi, getApiBaseUrl } from '@/lib/api-utils';
+import { deleteVisitRequest, deleteVisitResponse } from '../types/visit';
 
 
 export async function validateToken(token: string, cookies?: string): Promise<ValidateTokenResponse> {
@@ -128,6 +129,20 @@ export async function deleteTicket(
         endpoint: `/api/admin/ticket/${ticketId}/`,
         token,
         method: 'DELETE',
+        cookies,
+    });
+}
+
+export async function deleteVisit(
+    token: string,
+    payload: deleteVisitRequest,
+    cookies?: string
+): Promise<deleteVisitResponse> {
+    return fetchApi({
+        endpoint: `/api/delete/recurring/visit/`,
+        token,
+        method: 'POST',
+        body: payload,
         cookies,
     });
 }
