@@ -1,4 +1,7 @@
 import React from 'react';
-export default function RightSidebarCardContainer() {
-  return <div>Right Sidebar Card Container</div>;
+import RightSidebarCard from '../views/right-sidebar-card-view';
+
+export default function RightSidebarCardContainer({ ticket }) {
+  return <RightSidebarCard ticket={ticket} />;
 }
+

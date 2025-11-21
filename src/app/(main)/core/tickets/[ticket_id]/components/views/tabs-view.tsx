@@ -10,14 +10,26 @@ import ActivitiesView from './activities-view';
 export default function TabsView({ activeTab, setActiveTab }: { activeTab: string, setActiveTab: (tab: string) => void }) {
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full flex flex-col overflow-hidden">
-      <TabsList className="flex gap-2 border-b mb-2 bg-card flex-shrink-0">
+      <TabsList className="flex gap-6 border-b border-border bg-transparent flex-shrink-0 px-2 shadow-none border-none rounded-none overflow-x-auto whitespace-nowrap scrollbar-hide w-full max-w-full">
         {TABS.map(tab => (
-          <TabsTrigger key={tab.key} value={tab.key} className="capitalize">
+          <TabsTrigger
+            key={tab.key}
+            value={tab.key}
+            className={
+              `relative capitalize px-0 pb-2 text-base font-medium text-muted-foreground transition-colors duration-200
+              bg-transparent border-none rounded-none shadow-none outline-none focus:outline-none active:outline-none`
+            }
+            style={{ boxShadow: 'none', background: 'none', border: 'none', borderRadius: 0 }}
+          >
             {tab.label}
+            <span
+              className="absolute left-0 right-0 -bottom-0.5 h-[2px] bg-primary transition-all duration-200"
+              style={{ opacity: activeTab === tab.key ? 1 : 0, borderRadius: 0 }}
+            />
           </TabsTrigger>
         ))}
       </TabsList>
-      <div className="border-dotted border-2 border-muted rounded-lg flex-1 p-4 overflow-hidden">
+      <div className="border-dotted border-2 rounded-lg flex-1 p-4 overflow-hidden">
         <TabsContent value="child-ticket" className="h-full overflow-hidden"><ChildTicketView /></TabsContent>
         <TabsContent value="schedule-visit" className="h-full overflow-hidden"><ScheduleVisitView /></TabsContent>
         <TabsContent value="engage" className="h-full overflow-hidden"><EngageView /></TabsContent>
