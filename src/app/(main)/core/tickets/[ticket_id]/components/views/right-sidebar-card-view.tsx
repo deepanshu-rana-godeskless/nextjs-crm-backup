@@ -38,7 +38,7 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
   }
 
   return (
-    <Card className="h-full p-4 rounded-lg shadow-sm overflow-y-auto bg-gray-50 dark:bg-background border">
+    <Card className="h-full p-4 rounded-lg shadow-sm overflow-y-auto bg-muted dark:bg-background border">
       <div className="flex flex-col gap-4">
         {/* Section Title with Edit button */}
         <div className="flex items-center justify-between w-full">
