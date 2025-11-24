@@ -62,3 +62,114 @@ export interface TicketDetails {
     disable_schedule?: boolean;
     is_payment_required?: boolean;
 }
+
+export interface frListRequest {   
+    scheduled_date?: string,
+    city? : string,
+    ticket_id: number,
+    radius:number,
+    latitude: number,
+    longitude: number,
+    email: string,
+    fr_location: string,
+    part_required: string,
+    reported_by: number,
+    timezone: string
+}
+
+
+export interface frListDataResponse {
+  status: boolean;
+  data: frListDataResponse[];
+  error: Record<string, any>;
+}
+
+export interface frListDataResponse {
+  calender_sync: boolean;
+  visits: Visit[];
+  agent_id: number;
+  is_admin: boolean;
+  is_supervisor: boolean;
+  user_id: number;
+  assendents: number;
+  is_active: boolean;
+  created_by: number;
+  created_at: string;
+  total_resolved_issues: number;
+  total_open_issue: number;
+  field_rep_name: string;
+  location_service_active: boolean;
+  base_latitude: number;
+  base_longitude: number;
+  current_latitude: number;
+  current_longitude: number;
+  status: string;
+  rating: number;
+  read_only: boolean;
+}
+
+export interface Visit {
+  id: number;
+  fr_name: string;
+  is_active: boolean;
+  name: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  scheduled_date: string;
+  scheduled_slot: number;
+  status: number;
+  description: string;
+  assigned_user: number;
+  ticket: number;
+  priority: string;
+  site_name: string;
+  site_address: string;
+  expected_start_time: string;
+  expected_end_time: string;
+  child_ticket_id: string;
+  accept_reject: number;
+  accept_reject_flag: number;
+  start_travel_time: string;
+  end_travel_time: string;
+  visit_type: string;
+  parent_subject: string;
+  expected_start_time_converted: string;
+  expected_end_time_converted: string;
+  group: Group;
+  parent_case_address: ParentCaseAddress;
+  instance_url: string;
+  crm_ticket_id: number;
+  customer_name: string;
+  company_name: string;
+  fr_status: string;
+}
+
+export interface Group {
+  id: number;
+  name: string;
+  group_id: string;
+  description: string;
+  fw_business_hours_id: number | null;
+  fw_updated_at: string;
+  source: string;
+  is_system_generated: boolean;
+  is_deleted: boolean;
+  colour: string | null;
+  read_only: boolean;
+  permissions: any[];
+}
+
+export interface ParentCaseAddress {
+  id: number;
+  street1: string;
+  street2: string;
+  city: string;
+  state: string;
+  pincode: string;
+  country: string;
+  latitude: string;
+  longitude: string;
+  is_primary: boolean;
+  location_name: string;
+}

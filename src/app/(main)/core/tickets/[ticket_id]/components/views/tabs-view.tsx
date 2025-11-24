@@ -6,8 +6,15 @@ import ChildTicketView from './child-ticket-view';
 import EngageView from './engage-view';
 import MapView from './map-view';
 import ActivitiesView from './activities-view';
-
-export default function TabsView({ activeTab, setActiveTab }: { activeTab: string, setActiveTab: (tab: string) => void }) {
+import { TicketDetails } from '../../types/ticket-details';
+import MapWithToggle from './map-view';
+interface TabsCardProps {
+  ticket: TicketDetails | null;
+}
+export default function TabsView({ activeTab, setActiveTab, ticket }: { activeTab: string, setActiveTab: (tab: string) => void, ticket: TicketDetails | null }) {
+  console.log('ticket: ', ticket?.location_address?.latitude, ticket?.location_address?.longitude);
+  const lat = ticket?.location_address?.latitude ? parseFloat(ticket.location_address.latitude) : 19.0760;
+  const lng = ticket?.location_address?.longitude ? parseFloat(ticket.location_address.longitude) : 72.8777;
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full flex flex-col overflow-hidden">
       <TabsList className="flex gap-2 border-b mb-2 bg-card flex-shrink-0">
@@ -21,7 +28,15 @@ export default function TabsView({ activeTab, setActiveTab }: { activeTab: strin
         <TabsContent value="child-ticket" className="h-full overflow-hidden"><ChildTicketView /></TabsContent>
         <TabsContent value="schedule-visit" className="h-full overflow-hidden"><ScheduleVisitView /></TabsContent>
         <TabsContent value="engage" className="h-full overflow-hidden"><EngageView /></TabsContent>
-        <TabsContent value="map" className="h-full overflow-hidden"><MapView /></TabsContent>
+        <TabsContent value="map" className="h-full overflow-hidden">
+          {/* <MapView lat={lat} lng={lng} ticket={ticket} /> */}
+          <MapWithToggle
+            token={""} // pass the token if required
+            homeLocation={{ latitude: lat, longitude: lng }}
+            ticketId={ticket?.id}
+            ticket={ticket}
+          />
+        </TabsContent>
         <TabsContent value="activities" className="h-full overflow-hidden"><ActivitiesView /></TabsContent>
       </div>
     </Tabs>
