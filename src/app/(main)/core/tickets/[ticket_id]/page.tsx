@@ -15,7 +15,7 @@ export default function TicketDetailsPage() {
   const [error, setError] = useState<string | null>(null);
 
   return(
-    <div className="h-screen w-full overflow-hidden ">
+    <div className="h-screen w-full overflow-hidden">
       <TicketDetailsLayout />
     </div>
   )
