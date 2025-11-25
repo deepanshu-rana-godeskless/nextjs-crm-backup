@@ -160,7 +160,7 @@ export default function VisitStackView({
                                     </div>
 
                                     <span className="text-xs text-muted-foreground">
-                                        <b>Scheduled on:</b> {visit.scheduled_date}
+                                        <b>Scheduled on:</b> {formatToIST(visit.scheduled_date)}
                                     </span>
 
                                     <span className="text-xs text-muted-foreground">

@@ -11,22 +11,6 @@ export const AGENT_AVATAR_COLORS = [
   "bg-lime-500 text-white",
 ];
 
-
-export function formatDateTime(date: string) {
-  try {
-    return new Date(date).toLocaleString("en-IN", {
-      timeZone: "Asia/Kolkata",
-      hour: "2-digit",
-      minute: "2-digit",
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  } catch {
-    return "-";
-  }
-}
-
 export const PRIORITY_STYLES = {
     low: {
         badge: "bg-green-100 dark:bg-green-800/60 border border-green-200 dark:border-green-700",
