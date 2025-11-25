@@ -1,5 +1,5 @@
 import { Checkbox } from "@/components/ui/checkbox";
-import { TicketDetails } from "../../[visit_id]/types/visit";
+import { TicketDetails } from "../../../tickets/[ticket_id]/types/ticket-details";
 import { Button } from "@/components/ui/button";
 
 export function ChildTicketContainer({

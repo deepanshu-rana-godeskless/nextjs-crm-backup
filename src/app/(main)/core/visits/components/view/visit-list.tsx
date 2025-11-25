@@ -6,7 +6,7 @@ import { Edit, Trash2 } from "lucide-react";
 import { deleteVisitRequest, deleteVisitResponse, VisitItem } from "../../types/visit";
 import { formatDateTime, getAvatarColor } from "../helper/visit-helpers";
 import Link from "next/link";
-import { TicketDetails } from "../../[visit_id]/types/visit";
+import { TicketDetails } from "../../../tickets/[ticket_id]/types/ticket-details";
 import { deleteVisit } from "../../services";
 import { getTicketDetails } from "../../../tickets/[ticket_id]/services/";
 import { toast } from "sonner";
