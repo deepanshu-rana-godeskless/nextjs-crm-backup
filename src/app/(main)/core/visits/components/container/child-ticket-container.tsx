@@ -1,6 +1,7 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { TicketDetails } from "../../../tickets/[ticket_id]/types/ticket-details";
 import { Button } from "@/components/ui/button";
+import { Trash2, Pencil } from "lucide-react"
 
 export function ChildTicketContainer({
     selectedVisits,
@@ -20,21 +21,42 @@ export function ChildTicketContainer({
     const allSelected = selectedVisits.length === totalVisits;
 
     return (
-        <div className="flex items-center gap-4 p-2 ">
-            {/* Select All */}
-            <Checkbox
-                checked={allSelected}
-                onCheckedChange={(checked) => onSelectAll(checked === true)}
-            />
-            <span className="text-sm">
-                {selectedVisits.length} selected
-            </span>
+        <div className="flex items-center justify-between gap-4 p-2 w-full">
+    
+    {/* LEFT SECTION */}
+    <div className="flex items-center gap-3">
+        <Checkbox
+            checked={allSelected}
+            onCheckedChange={(checked) => onSelectAll(checked === true)}
+        />
+        <span className="text-sm">{selectedVisits.length} selected</span>
+    </div>
 
-            {/* Delete */}
-            <Button variant="destructive" size="sm" disabled={selectedVisits.length === 0} onClick={onBulkDelete}>Delete</Button>
-            {/* Update */}
-            <Button variant="default" size="sm" disabled={selectedVisits.length === 0} onClick={onBulkUpdate}>Update</Button>
+    {/* RIGHT SECTION */}
+    <div className="flex items-center gap-2">
+        <Button
+            variant="destructive"
+            size="sm"
+            disabled={selectedVisits.length === 0}
+            onClick={onBulkDelete}
+            className="flex items-center gap-1"
+        >
+            <Trash2 className="w-4 h-4" />
+            Delete
+        </Button>
 
-        </div>
+        <Button
+            variant="default"
+            size="sm"
+            disabled={selectedVisits.length === 0}
+            onClick={onBulkUpdate}
+            className="flex items-center gap-1"
+        >
+            <Pencil className="w-4 h-4" />
+            Update
+        </Button>
+    </div>
+
+</div>
     );
 }
