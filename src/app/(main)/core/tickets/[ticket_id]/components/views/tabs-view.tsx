@@ -6,8 +6,10 @@ import ChildTicketView from './child-ticket-view';
 import EngageView from './engage-view';
 import MapView from './map-view';
 import ActivitiesView from './activities-view';
+import { TicketDetails } from '../../types/ticket-details';
 
-export default function TabsView({ activeTab, setActiveTab }: { activeTab: string, setActiveTab: (tab: string) => void }) {
+export default function TabsView({ activeTab, setActiveTab , ticket}: { activeTab: string, setActiveTab: (tab: string) => void, ticket: TicketDetails | null }) {
+  console.log("TabsView ticket:", ticket?.visit_details);
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full flex flex-col overflow-hidden">
       <TabsList className="flex gap-6 border-b border-border bg-transparent flex-shrink-0 px-2 shadow-none border-none rounded-none overflow-x-auto whitespace-nowrap scrollbar-hide w-full max-w-full">
@@ -36,7 +38,7 @@ export default function TabsView({ activeTab, setActiveTab }: { activeTab: strin
         ))}
       </TabsList>
       <div className="border-dotted border-2 rounded-lg flex-1 p-4 overflow-hidden">
-        <TabsContent value="child-ticket" className="h-full overflow-hidden"><ChildTicketView /></TabsContent>
+        <TabsContent value="child-ticket" className="h-full overflow-hidden"><ChildTicketView ticket={ticket} /></TabsContent>
         <TabsContent value="schedule-visit" className="h-full overflow-hidden"><ScheduleVisitView /></TabsContent>
         <TabsContent value="engage" className="h-full overflow-hidden"><EngageView /></TabsContent>
         <TabsContent value="map" className="h-full overflow-hidden"><MapView /></TabsContent>

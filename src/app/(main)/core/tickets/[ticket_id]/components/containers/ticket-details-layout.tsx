@@ -55,7 +55,7 @@ export default function TicketDetailsLayout() {
 
         {/* Tabs and Content Area */}
         <div className="flex-1 px-4 pb-4 overflow-hidden">
-          <TabsContainer />
+          <TabsContainer ticket={ticket} />
         </div>
       </div>
 
