@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Edit, Trash2 } from "lucide-react";
 import { deleteVisitRequest, deleteVisitResponse, VisitItem } from "../../types/visit";
-import { formatDateTime, getAvatarColor } from "../helper/visit-helpers";
+import { getAvatarColor } from "../helper/visit-helpers";
 import Link from "next/link";
 import { TicketDetails } from "../../../tickets/[ticket_id]/types/ticket-details";
 import { deleteVisit } from "../../services";
@@ -12,6 +12,7 @@ import { getTicketDetails } from "../../../tickets/[ticket_id]/services/";
 import { toast } from "sonner";
 import { authUtils } from "@/lib/auth-utils";
 import { Checkbox } from "@/components/ui/checkbox";
+import { formatToIST } from "@/lib/utils";
 
 
 interface VisitStackViewProps {
@@ -53,10 +54,19 @@ export default function VisitStackView({
                         handleTicketDeleted?.(updated);
                     }
                 } else {
-                    toast.error("Failed to delete ticket");
+                    let errMsg = "Failed to delete visits";
+                    try {
+                        if (res?.error?.message) {
+                            const parsed = JSON.parse(res.error.message);
+                            errMsg = parsed?.error?.msg || errMsg;
+                        }
+                    } catch (e) {
+                        console.error("Error parsing message:", e);
+                    }
+                    toast.error(errMsg);
                 }
             } catch (err) {
-                toast.error("Error deleting ticket");
+                toast.error("Error deleting visits");
             }
         })();
 
@@ -158,8 +168,8 @@ export default function VisitStackView({
                                     </span>
 
                                     <span className="text-xs text-muted-foreground">
-                                        <b>Timing:</b> {formatDateTime(visit.expected_start_time)} →
-                                        {formatDateTime(visit.expected_end_time)}
+                                        <b>Timing:</b> {formatToIST(visit.expected_start_time)} →
+                                        {formatToIST(visit.expected_end_time)}
                                     </span>
                                 </div>
 

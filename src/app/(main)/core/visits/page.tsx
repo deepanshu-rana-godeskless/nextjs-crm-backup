@@ -26,6 +26,7 @@ export function VisitsListPage({ visits, ticket }: { visits: VisitItem[], ticket
     const handleTicketDeleted = (updatedList: any) => {
         window.location.reload();
     };
+
     const handleBulkDelete = () => {
         // API call here
         const token = authUtils.getToken();
@@ -37,6 +38,7 @@ export function VisitsListPage({ visits, ticket }: { visits: VisitItem[], ticket
                     ticket_id: ticket?.id || 0
                 }
                 const res: deleteVisitResponse = await deleteVisit?.(token, payload,);
+                console.log("RAW DELETE RESPONSE:", JSON.stringify(res, null, 2));
                 if (res?.status) {
                     if (res.data?.[0]?.msg) {
                         toast.success(res.data[0].msg);
@@ -46,10 +48,20 @@ export function VisitsListPage({ visits, ticket }: { visits: VisitItem[], ticket
                         handleTicketDeleted?.(updated);
                     }
                 } else {
-                    toast.error("Failed to delete ticket");
+                    let errMsg = "Failed to delete visits";
+                    try {
+                        if (res?.error?.message) {
+                            const parsed = JSON.parse(res.error.message);
+                            errMsg = parsed?.error?.msg || errMsg;
+                        }
+                    } catch (e) {
+                        console.error("Error parsing message:", e);
+                    }
+                    toast.error(errMsg);
                 }
+
             } catch (err) {
-                toast.error("Error deleting ticket");
+                toast.error("Error deleting visits");
             }
         })();
     };
