@@ -23,7 +23,6 @@ import type {
     RequesterType,
     PriorityType
 } from "../../types/ticket";
-import Image from "next/image";
 
 interface CreateTicketSheetProps {
     open: boolean;
