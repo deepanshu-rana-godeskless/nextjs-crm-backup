@@ -2,7 +2,7 @@
 
 import { Settings } from "lucide-react";
 import { IsraLogo } from "../../isra/components/isra-logo";
-import { IsraSheet } from "../../isra/components/isra-sheet";
+import { IsraSheet } from "../../isra/components/views/isra-sheet";
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
