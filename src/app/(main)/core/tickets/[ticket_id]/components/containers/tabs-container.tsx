@@ -5,7 +5,7 @@ import type { TicketDetails } from '../../types/ticket-details';
 interface TabsContainerProps {
   ticket: TicketDetails | null;
 }
-export default function TabsContainer({ ticket }: TabsContainerProps)  {
+export default function TabsContainer({ ticket }: TabsContainerProps) {
   const [activeTab, setActiveTab] = useState(TABS[0].key);
   return <TabsView activeTab={activeTab} setActiveTab={setActiveTab} ticket={ticket} />;
 }
