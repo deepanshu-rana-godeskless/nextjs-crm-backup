@@ -12,7 +12,7 @@ const containerStyle = { width: "100%", height: "600px" };
 type Mode = "base" | "current" | "both";
 
 
-export default function MapWithToggle({
+export default function MapView({
 
   homeLocation,
   ticketId,
@@ -26,8 +26,6 @@ export default function MapWithToggle({
   ticketId?: number;
   ticket?: TicketDetails | null;
 }) {
-  console.log("MapWithToggle homeLocation:", ticket);
-  console.log("homeLocation homeLocation:", homeLocation);
   const { isLoaded, loadError } = useLoadScript({
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
   });
@@ -79,7 +77,6 @@ export default function MapWithToggle({
     async (frLocation: Mode) => {
       setLoading(true);
       setError(null);
-      console.log("Calling API with mode:", `${ticket?.id}, ${ticketId}`);
       try {
         const payload: frListRequest = {
           scheduled_date: ticket?.location_address?.scheduled_date || new Date().toISOString().slice(0, 10), // or pass prop
@@ -97,7 +94,6 @@ export default function MapWithToggle({
 
         // use your helper
         const res: any = await frListLocation(token, payload);
-        console.log("frListLocation response:", res);
         // your API returns { status: true, data: [...] }
         if (res?.status && Array.isArray(res.data)) {
           setAgents(res.data);
@@ -125,7 +121,6 @@ export default function MapWithToggle({
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const c = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        console.log("geo current pos:", c);
         setCurrentPos(c);
       },
       (err) => {
@@ -253,7 +248,6 @@ export default function MapWithToggle({
 
           // generate a dataUrl for the user icon
           const avatarUrl = generateAvatarDataUrl(name, a.status === "available" ? "#22c55e" : "#FF0000");
-          console.log("Agent avatar URL:", a.field_rep_name, a.base_longitude, a.status);
           return (
             <Marker
               key={a.agent_id}

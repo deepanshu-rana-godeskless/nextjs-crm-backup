@@ -7,7 +7,6 @@ import EngageView from './engage-view';
 import MapView from './map-view';
 import ActivitiesView from './activities-view';
 import { TicketDetails } from '../../types/ticket-details';
-import MapWithToggle from './map-view';
 interface TabsCardProps {
   ticket: TicketDetails | null;
 }
@@ -48,8 +47,7 @@ export default function TabsView({ activeTab, setActiveTab, ticket }: { activeTa
         <TabsContent value="schedule-visit" className="h-full overflow-hidden"><ScheduleVisitView /></TabsContent>
         <TabsContent value="engage" className="h-full overflow-hidden"><EngageView /></TabsContent>
         <TabsContent value="map" className="h-full overflow-hidden">
-          {/* <MapView lat={lat} lng={lng} ticket={ticket} /> */}
-          <MapWithToggle
+          <MapView
             homeLocation={{ latitude: lat, longitude: lng }}
             ticketId={ticket?.id}
             ticket={ticket}
