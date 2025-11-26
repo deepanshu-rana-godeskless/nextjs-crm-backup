@@ -168,3 +168,8 @@ These serve as the fallback; there is no separate default.css file. */
 .disable-transitions * {
   transition: none !important;
 }
+
+[data-sonner-toast][data-styled="true"][data-description] {
+  color: #3f3f3f !important;
+  font-weight: 500;
+}

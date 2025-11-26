@@ -320,7 +320,7 @@ export function LoginForm() {
 
   return (
     <Form {...form}>
-      {/* <div className="flex flex-col items-center mb-6">
+      <div className="flex flex-col items-center mb-6">
         {whitelabel?.admin_files?.find((f: any) => f.type === 'login_logo_image') ? (
           <img
             src={whitelabel.admin_files.find((f: any) => f.type === 'login_logo_image').link}
@@ -330,7 +330,7 @@ export function LoginForm() {
         ) : (
           <span className="font-bold text-2xl mb-2">FieldLink CRM</span>
         )} 
-      </div> */}
+      </div>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
           control={form.control}
