@@ -6,90 +6,10 @@ import { frListLocation } from "../../services"; // <- adjust path to your helpe
 import type { frListRequest, frListDataResponse, TicketDetails } from '../../types/ticket-details';
 import { authUtils } from "@/lib/auth-utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { darkMapStyle } from "../../lib/ticket-details-utils";
 const containerStyle = { width: "100%", height: "600px" };
 
 type Mode = "base" | "current" | "both";
-const darkMapStyle = [
-  { elementType: "geometry", stylers: [{ color: "#1d2c4d" }] },
-  { elementType: "labels.text.fill", stylers: [{ color: "#8ec3b9" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#1a3646" }] },
-  {
-    featureType: "administrative.country",
-    elementType: "geometry.stroke",
-    stylers: [{ color: "#4b6878" }],
-  },
-  {
-    featureType: "administrative.land_parcel",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#64779e" }],
-  },
-  {
-    featureType: "administrative.province",
-    elementType: "geometry.stroke",
-    stylers: [{ color: "#4b6878" }],
-  },
-  {
-    featureType: "landscape.man_made",
-    elementType: "geometry.stroke",
-    stylers: [{ color: "#334e87" }],
-  },
-  {
-    featureType: "landscape.natural",
-    elementType: "geometry",
-    stylers: [{ color: "#023e58" }],
-  },
-  {
-    featureType: "poi",
-    elementType: "geometry",
-    stylers: [{ color: "#283d6a" }],
-  },
-  {
-    featureType: "poi",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#6f9ba5" }],
-  },
-  {
-    featureType: "poi",
-    elementType: "labels.text.stroke",
-    stylers: [{ color: "#1d2c4d" }],
-  },
-  {
-    featureType: "poi.business",
-    stylers: [{ visibility: "off" }],
-  },
-  {
-    featureType: "road",
-    elementType: "geometry",
-    stylers: [{ color: "#304a7d" }],
-  },
-  {
-    featureType: "road",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#98a5be" }],
-  },
-  {
-    featureType: "road",
-    elementType: "labels.text.stroke",
-    stylers: [{ color: "#1d2c4d" }],
-  },
-  {
-    featureType: "transit",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#98a5be" }],
-  },
-  {
-    featureType: "water",
-    elementType: "geometry",
-    stylers: [{ color: "#0e1626" }],
-  },
-  {
-    featureType: "water",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#4e6d70" }],
-  },
-];
-
-
 
 
 export default function MapWithToggle({
@@ -197,7 +117,6 @@ export default function MapWithToggle({
 
   // get browser geolocation when 'current' or 'both' is selected
   useEffect(() => {
-    // if (mode === "current" || mode === "both") {
     // ask for geolocation
     if (!navigator.geolocation) {
       setError("Geolocation not supported");
@@ -215,7 +134,6 @@ export default function MapWithToggle({
       },
       { enableHighAccuracy: true, timeout: 10000 }
     );
-    // }
   }, [mode]);
 
   // fetch when mode changes or when currentPos updates (to ensure we include current lat/lng)
@@ -265,7 +183,6 @@ export default function MapWithToggle({
   if (!isLoaded) return <div>Loading map...</div>;
 
   const getAgentIcon = (status: string, name: string) => {
-    //  const avatarUrl =typeof window !== "undefined" ? generateAvatarDataUrl(name, status || "#4b5563") : "";
     // Choose icon based on agent status
     const url =
       status === "available"
@@ -299,9 +216,6 @@ export default function MapWithToggle({
         mapContainerStyle={containerStyle}
         center={center}
         zoom={13}
-        // onLoad={(map) => {
-        //   mapRef.current = map;
-        // }}
         options={{
           styles: darkMapStyle,
           disableDefaultUI: true,
@@ -311,21 +225,13 @@ export default function MapWithToggle({
       >
         {/* Home marker */}
 
-        {/* <Marker position={{ lat: homeLat, lng: homeLng }} title={ticket?.location_address?.location_name ?? "Home"}
-        /> */}
         <Marker
           position={{ lat: homeLat, lng: homeLng }}
           title={ticket?.location_address?.location_name ?? "Home"}
-        // icon={{
-        //   url: "/icons/home-pin.png",
-        //   scaledSize: new google.maps.Size(42, 42),
-        //   anchor: new google.maps.Point(21, 42)
-        // }}
         />
 
 
         {/* Current position marker (if available and mode includes it) */}
-        {/* {(mode === "current" || mode === "both") && currentToShow && ( */}
         <Marker
           position={currentPos}
           title="Current location"
@@ -416,20 +322,6 @@ export default function MapWithToggle({
                 >
                   Assign
                 </button>
-
-                {/* <button
-                  className="px-3 py-1 rounded bg-gray-200 dark:bg-gray-700 text-sm hover:bg-gray-300 dark:hover:bg-gray-600"
-                  onClick={() => alert("View details clicked")}
-                >
-                  Details
-                </button>
-
-                <button
-                  className="px-3 py-1 rounded bg-green-600 text-white text-sm hover:bg-green-700"
-                  onClick={() => alert("Call clicked")}
-                >
-                  Call
-                </button> */}
               </div>
 
               {/* Close */}
