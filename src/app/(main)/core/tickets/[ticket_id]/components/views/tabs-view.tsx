@@ -15,6 +15,7 @@ export default function TabsView({ activeTab, setActiveTab, ticket }: { activeTa
   console.log('ticket: ', ticket?.location_address?.latitude, ticket?.location_address?.longitude);
   const lat = ticket?.location_address?.latitude ? parseFloat(ticket.location_address.latitude) : 19.0760;
   const lng = ticket?.location_address?.longitude ? parseFloat(ticket.location_address.longitude) : 72.8777;
+
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full flex flex-col overflow-hidden">
       <TabsList className="flex gap-6 border-b border-border bg-transparent flex-shrink-0 px-2 shadow-none border-none rounded-none overflow-x-auto whitespace-nowrap scrollbar-hide w-full max-w-full">
