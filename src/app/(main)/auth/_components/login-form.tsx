@@ -286,7 +286,10 @@ export function LoginForm() {
           localStorage.setItem("payment_on", response.data[0].payment_on);
         }
         toast.success(`Welcome, ${response.data[0].personal_info.full_name || data.email}!`, {
-          description: "You have successfully logged in. Redirecting to your dashboard...",
+          description: 
+          <span className="text-foreground">
+          You have successfully logged in. Redirecting to your dashboard...
+          </span>,
         });
         router.push("/core/dashboard");
       } else {
@@ -294,11 +297,12 @@ export function LoginForm() {
         if (result.status === 200 && response.error?.msg) {
           errorMsg = response.error.msg;
         }
-        toast.error("Login failed", { description: errorMsg });
+        toast.error(
+          "Login failed", { description: <span className="text-foreground">{errorMsg}</span> });
       }
     } catch (err) {
       console.error("💥 Login error:", err);
-      toast.error("Login failed", { description: err instanceof Error ? err.message : "Unknown error" });
+      toast.error("Login failed", { description:<span className="text-foreground">{err instanceof Error ? err.message : "Unknown error"}</span> });
     }
   };
 
