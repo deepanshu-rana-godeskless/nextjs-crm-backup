@@ -45,24 +45,24 @@ export default function TicketDetailsLayout() {
   }
 
   return (
-    <div className="flex bg-background text-foreground w-full h-full overflow-hidden">
+    <div className="flex bg-background text-foreground w-full">
       {/* Main Content Area */}
-      <div className="flex flex-col flex-1 h-full overflow-hidden">
+      <div className="flex flex-col flex-1 min-h-0">
         {/* Top Card */}
         <div className="w-full p-2 flex-shrink-0">
           <TopCardContainer ticket={ticket} />
         </div>
 
         {/* Tabs and Content Area */}
-        <div className="flex-1 px-4 pb-4 overflow-hidden">
+        <div className="px-4 pb-4 flex-1 flex flex-col">
           <TabsContainer ticket={ticket} />
         </div>
       </div>
 
-      {/* Right Sidebar Card (full height, fixed width) */}
-      <div className="hidden lg:flex flex-col h-full w-[22vw] min-w-[200px] max-w-[300px] flex-shrink-0 p-2">
+        {/* Right Sidebar Card (expands to fit content, never scrollable) */}
+        <div className="hidden lg:flex flex-col w-[22vw] min-w-[200px] max-w-[300px] flex-shrink-0 p-2">
           <RightSidebarCardContainer ticket={ticket} />
-      </div>
+        </div>
     </div>
   );
 }

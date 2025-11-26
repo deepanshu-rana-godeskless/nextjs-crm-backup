@@ -20,8 +20,9 @@ export default function LoginV2() {
       <div className="absolute top-5 flex w-full justify-end px-10">
         <div className="text-muted-foreground text-sm">
          <Link className="text-foreground underline" href="register">
-            Forgot password / Activate Account ?&nbsp;
+            Forgot password / Activate Account&nbsp;
           </Link>
+          <span className="text-foreground font-normal">?</span>
         </div>
       </div>
 
