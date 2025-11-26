@@ -140,11 +140,11 @@ export default function VisitStackView({
                                         )}
                                     </div>
 
-                                    <span className="text-xs font-medium text-foreground mt-1 truncate max-w-[90px] text-center">
+                                    <span className="text-xs font-semibold text-foreground mt-1 truncate max-w-[90px] text-center">
                                         {agent?.full_name || "Unassigned"}
                                     </span>
 
-                                    <span className="text-[10px] text-muted-foreground text-center">
+                                    <span className="text-[10px] text-foreground text-center">
                                         Field Agent
                                     </span>
                                 </div>
@@ -159,15 +159,15 @@ export default function VisitStackView({
                                         </Link>
                                     </div>
 
-                                    <span className="text-xs text-muted-foreground">
+                                    <span className="text-xs text-foreground font-normal">
                                         <b>Scheduled on:</b> {formatToIST(visit.scheduled_date)}
                                     </span>
 
-                                    <span className="text-xs text-muted-foreground">
+                                    <span className="text-xs text-foreground font-normal">
                                         <b>Status:</b> {visit.status}
                                     </span>
 
-                                    <span className="text-xs text-muted-foreground">
+                                    <span className="text-xs text-foreground font-normal">
                                         <b>Timing:</b> {formatToIST(visit.expected_start_time)} →
                                         {formatToIST(visit.expected_end_time)}
                                     </span>
