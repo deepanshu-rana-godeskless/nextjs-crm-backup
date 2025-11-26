@@ -64,3 +64,22 @@ export async function getStepsData(token: string) {
     const response = await res.json();
     return { status: res.ok, data: response, error: response.error };
 }
+
+// API for Forgot Password / Activate Account
+export async function requestAccountLinkAPI({ email, isForgetPassword }: { email: string; isForgetPassword: boolean }) {
+    const url = `${baseUrl}/api/stb/create/link/`;
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json, text/plain, */*',
+        },
+        body: JSON.stringify({
+            agent: true,
+            email,
+            is_forget_password: isForgetPassword,
+        }),
+    });
+    const response = await res.json();
+    return { status: res.ok, data: response.data, error: response.error };
+}
