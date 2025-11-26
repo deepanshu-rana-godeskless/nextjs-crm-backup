@@ -1,6 +1,6 @@
 
 import { fetchApi } from '@/lib/api-utils';
-import type { TicketDetailsResponse } from '../types/ticket-details';
+import type { frListDataResponse, frListRequest, TicketDetailsResponse } from '../types/ticket-details';
 
 /**
  * Fetch ticket details by ticketId
@@ -17,6 +17,19 @@ export async function getTicketDetails(
 		endpoint: `/api/admin/ticket/${ticketId}/`,
 		token,
 		method: 'GET',
+		cookies,
+	});
+}
+export async function frListLocation(
+	token: string,
+	payload: frListRequest,
+	cookies?: string
+): Promise<frListDataResponse> {
+	return fetchApi({
+		endpoint: `/api/v2/FR/list/`,
+		token,
+		method: 'POST',
+		body: payload,
 		cookies,
 	});
 }
