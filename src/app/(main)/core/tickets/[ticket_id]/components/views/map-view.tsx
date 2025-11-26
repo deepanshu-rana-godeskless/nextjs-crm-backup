@@ -409,15 +409,15 @@ export default function MapWithToggle({
 
 
               {/* Buttons */}
-              <div className="mt-4 flex gap-2 justify-between">
+              <div className="mt-4 flex gap-2 justify-center">
                 <button
-                  className="px-3 py-1 rounded bg-blue-600 text-white text-sm hover:bg-blue-700"
+                  className="px-3 py-1 rounded bg-blue-200 dark:bg-blue-700 text-sm hover:bg-blue-300 dark:hover:bg-blue-600"
                   onClick={() => alert("Assign clicked")}
                 >
                   Assign
                 </button>
 
-                <button
+                {/* <button
                   className="px-3 py-1 rounded bg-gray-200 dark:bg-gray-700 text-sm hover:bg-gray-300 dark:hover:bg-gray-600"
                   onClick={() => alert("View details clicked")}
                 >
@@ -429,7 +429,7 @@ export default function MapWithToggle({
                   onClick={() => alert("Call clicked")}
                 >
                   Call
-                </button>
+                </button> */}
               </div>
 
               {/* Close */}
