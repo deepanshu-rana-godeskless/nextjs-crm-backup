@@ -1,13 +1,16 @@
 "use client";
-
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GoogleMap, useLoadScript, Marker, InfoWindow, InfoBox } from "@react-google-maps/api";
 import { frListLocation } from "../../services"; // <- adjust path to your helper
 import type { frListRequest, frListDataResponse, TicketDetails } from '../../types/ticket-details';
 import { authUtils } from "@/lib/auth-utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import { darkMapStyle } from "../../lib/ticket-details-utils";
-const containerStyle = { width: "100%", height: "600px" };
+import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
+const containerStyle = { width: "100%", height: "700px" };
 
 type Mode = "base" | "current" | "both";
 
@@ -30,7 +33,10 @@ export default function MapView({
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY!,
   });
 
+  const themeMode = usePreferencesStore((s) => s.themeMode);
   const [mode, setMode] = useState<Mode>("base"); // default = home/base
+  const [radius, setRadius] = useState(25); // Visual state
+  const [appliedRadius, setAppliedRadius] = useState(25); // Applied state
   const [currentPos, setCurrentPos] = useState<{ lat: number; lng: number } | null>(null);
   const [agents, setAgents] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -43,6 +49,14 @@ export default function MapView({
   const homeLng = Number(homeLocation.longitude);
 
   const center = useMemo(() => ({ lat: homeLat, lng: homeLng }), [homeLat, homeLng]);
+  
+  const mapOptions = useMemo(() => ({
+    styles: themeMode === "dark" ? darkMapStyle : undefined,
+    disableDefaultUI: true,
+    clickableIcons: false,
+    gestureHandling: "greedy" as const,
+  }), [themeMode]);
+
   const token = authUtils.getToken();
   if (!token) return;
   // generate a circular avatar dataURL with initials (used as marker icon)
@@ -74,7 +88,7 @@ export default function MapView({
 
   // call API with correct payload
   const callApi = useCallback(
-    async (frLocation: Mode) => {
+    async (frLocation: Mode, radiusValue: number) => {
       setLoading(true);
       setError(null);
       try {
@@ -82,7 +96,7 @@ export default function MapView({
           scheduled_date: ticket?.location_address?.scheduled_date || new Date().toISOString().slice(0, 10), // or pass prop
           city: frLocation === "current" ? "" : ticket?.location_address?.city || "",
           ticket_id: frLocation === "current" ? ticket?.id || 0 : ticketId || 0,
-          radius: 25,
+          radius: radiusValue,
           latitude: homeLat,
           longitude: homeLng,
           email: ticket?.assign_dispatcher?.email || "",
@@ -134,8 +148,8 @@ export default function MapView({
   // fetch when mode changes or when currentPos updates (to ensure we include current lat/lng)
   useEffect(() => {
     // Only call API if google key loaded? Not required but fine.
-    callApi(mode);
-  }, [mode, currentPos]); // eslint-disable-line react-hooks/exhaustive-deps
+    callApi(mode, appliedRadius);
+  }, [mode, currentPos, appliedRadius]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // fit bounds to markers when map and agents change
   useEffect(() => {
@@ -194,7 +208,7 @@ export default function MapView({
 
   return (
     <div className="w-full">
-      <div className="flex items-center gap-3 mb-3">
+      <div className="flex items-center gap-3 mb-3 justify-between">
         <Select value={mode} onValueChange={(v) => setMode(v as Mode)}>
           <SelectTrigger className="w-[200px] bg-white">
             <SelectValue placeholder="Select location mode" />
@@ -205,18 +219,35 @@ export default function MapView({
             <SelectItem value="both">Both</SelectItem>
           </SelectContent>
         </Select>
-      </div>
 
+        <div className="flex items-center gap-2">
+          <Label className="text-sm font-medium whitespace-nowrap">Radius:</Label>
+          <Slider
+            value={[radius]}
+            onValueChange={(value) => setRadius(value[0])}
+            min={0}
+            max={50}
+            step={1}
+            className="w-[200px]"
+          />
+          <span className="text-sm font-medium w-12">{radius} km</span>
+
+        <Button
+          size="sm"
+          variant={radius !== appliedRadius ? "default" : "outline"}
+          onClick={() => setAppliedRadius(radius)}
+          disabled={radius === appliedRadius}
+        >
+          Apply {radius !== appliedRadius && `(${radius} km)`}
+        </Button>
+        </div>
+      </div>
+      <div className="border rounded-2xl overflow-hidden">
       <GoogleMap
         mapContainerStyle={containerStyle}
         center={center}
         zoom={13}
-        options={{
-          styles: darkMapStyle,
-          disableDefaultUI: true,
-          clickableIcons: false, // disables POI clicks
-          gestureHandling: "greedy", // allow drag/zoom but ignore POI taps
-        }}
+        options={mapOptions}
       >
         {/* Home marker */}
 
@@ -329,6 +360,7 @@ export default function MapView({
           </InfoBox>
         )}
       </GoogleMap>
+      </div>
     </div>
   );
 }
