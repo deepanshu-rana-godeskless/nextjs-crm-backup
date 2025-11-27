@@ -33,3 +33,17 @@ export async function frListLocation(
 		cookies,
 	});
 }
+
+export async function getTicketComments(
+	token: string,
+	payload: { visit_id: string; ticket_id: string },
+	cookies?: string
+): Promise<TicketDetailsResponse> {
+	return fetchApi({
+		endpoint: `/api/visit/comments/list/`,
+		token,
+		method: 'POST',
+		cookies,
+		body: payload,
+	});
+}

@@ -53,7 +53,7 @@ export default function TabsView({ activeTab, setActiveTab, ticket }: { activeTa
             ticket={ticket}
           />
         </TabsContent>
-        <TabsContent value="activities" className="h-full overflow-hidden"><ActivitiesView /></TabsContent>
+        <TabsContent value="activities" className="h-full overflow-hidden"><ActivitiesView ticket={ticket}/></TabsContent>
       </div>
     </Tabs>
   );

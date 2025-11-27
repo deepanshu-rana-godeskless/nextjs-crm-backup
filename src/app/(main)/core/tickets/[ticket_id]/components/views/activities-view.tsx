@@ -1,4 +1,10 @@
 import React from 'react';
-export default function ActivitiesView() {
-  return <div>Activities Tab View</div>;
+import { TicketDetails } from '../../types/ticket-details';
+import TimeLine from '../helpers/timeline';
+export default function ActivitiesView({ ticket }: { ticket: TicketDetails | null }) {
+  return (
+    <>
+      <div>ACTIVITIES <TimeLine ticket={ticket}></TimeLine></div>
+    </>
+  );
 }
