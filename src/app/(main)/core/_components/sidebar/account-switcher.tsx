@@ -81,69 +81,44 @@ export function AccountSwitcher({
     readonly role: string;
   }>;
 }) {
-  const [activeUser, setActiveUser] = useState(users[0]);
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
   const router = useRouter();
 
   const userInfo = (() => {
     try {
       const userString = localStorage.getItem("user");
-      console.log("🔍 Debug: Raw user string from localStorage:", userString);
       const parsed = userString ? JSON.parse(userString) : {};
-      console.log("🔍 Debug: Parsed user object:", parsed);
       return parsed;
     } catch (e) {
-      console.log("🔍 Debug: Error parsing user from localStorage:", e);
       return {};
     }
   })();
 
-  const userFirstName = userInfo.first_name || activeUser?.name || "User";
-  console.log("🔍 Debug: Final userFirstName for logout dialog:", userFirstName);
+  const userFirstName = userInfo.first_name || "User";
+  const userFullName = userInfo.full_name || "User";
+  const role = userInfo.role || "User";
+  const profilepic = userInfo.profile_picture || "";
 
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Avatar className="size-9 rounded-lg">
-            <AvatarImage src={activeUser.avatar || undefined} alt={activeUser.name} />
-            <AvatarFallback className="rounded-lg">{getInitials(activeUser.name)}</AvatarFallback>
+            <AvatarImage src={profilepic || undefined} alt={userFullName} />
+            <AvatarFallback className="rounded-lg">{getInitials(userFullName)}</AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="min-w-56 space-y-1 rounded-lg" side="bottom" align="end" sideOffset={4}>
-          {users.map((user) => (
-            <DropdownMenuItem
-              key={user.email}
-              className={cn("p-0", user.id === activeUser.id && "bg-accent/50 border-l-primary border-l-2")}
-              onClick={() => setActiveUser(user)}
-            >
-              <div className="flex w-full items-center justify-between gap-2 px-1 py-1.5">
-                <Avatar className="size-9 rounded-lg">
-                  <AvatarImage src={user.avatar || undefined} alt={user.name} />
-                  <AvatarFallback className="rounded-lg">{getInitials(user.name)}</AvatarFallback>
-                </Avatar>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">{user.name}</span>
-                  <span className="truncate text-xs capitalize">{user.role}</span>
-                </div>
-              </div>
-            </DropdownMenuItem>
-          ))}
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuItem>
-              <BadgeCheck />
-              Account
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <CreditCard />
-              Billing
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Bell />
-              Notifications
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
+          <div className="flex w-full items-center gap-2 px-1 py-2">
+            <Avatar className="size-9 rounded-lg">
+              <AvatarImage src={profilepic || undefined} alt={userFullName} />
+              <AvatarFallback className="rounded-lg">{getInitials(userFullName)}</AvatarFallback>
+            </Avatar>
+            <div className="grid flex-1 text-left text-sm leading-tight">
+              <span className="truncate font-semibold">{userFullName}</span>
+              <span className="truncate text-xs capitalize">{role}</span>
+            </div>
+          </div>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => setShowLogoutDialog(true)}>
             <LogOut />

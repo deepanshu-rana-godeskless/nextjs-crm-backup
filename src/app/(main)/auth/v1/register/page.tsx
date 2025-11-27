@@ -1,11 +1,12 @@
+"use client";
 import Link from "next/link";
-
 import { Command } from "lucide-react";
-
 import { RegisterForm } from "../../_components/register-form";
 import { GoogleButton } from "../../_components/social-auth/google-button";
+import { useState } from "react";
 
 export default function RegisterV1() {
+  const [mode, setMode] = useState<"forgot" | "activate">("forgot");
   return (
     <div className="flex h-dvh">
       <div className="bg-background flex w-full items-center justify-center p-8 lg:w-2/3">
@@ -17,7 +18,7 @@ export default function RegisterV1() {
             </div>
           </div>
           <div className="space-y-4">
-            <RegisterForm />
+            <RegisterForm mode={mode} setMode={setMode} />
             <GoogleButton className="w-full" variant="outline" />
             <p className="text-muted-foreground text-center text-xs">
               Already have an account?{" "}
