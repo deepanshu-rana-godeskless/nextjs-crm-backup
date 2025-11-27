@@ -43,10 +43,10 @@ export default function TabsView({ activeTab, setActiveTab, ticket }: { activeTa
         ))}
       </TabsList>
       <div className="border-dotted border-2 rounded-lg flex-1 p-4 overflow-hidden">
-        <TabsContent value="child-ticket" className="h-full overflow-hidden"><ChildTicketView ticket={ticket} /></TabsContent>
-        <TabsContent value="schedule-visit" className="h-full overflow-hidden"><ScheduleVisitView /></TabsContent>
-        <TabsContent value="engage" className="h-full overflow-hidden"><EngageView /></TabsContent>
-        <TabsContent value="map" className="h-full overflow-hidden">
+        <TabsContent value="child-ticket" className="h-full overflow-auto" ><ChildTicketView ticket={ticket} /></TabsContent>
+        <TabsContent value="schedule-visit" className="h-full overflow-auto" ><ScheduleVisitView /></TabsContent>
+        <TabsContent value="engage" className="h-full overflow-auto" ><EngageView /></TabsContent>
+        <TabsContent value="map" className="h-full overflow-auto" >
           <MapView
             homeLocation={{ latitude: lat, longitude: lng }}
             ticketId={ticket?.id}

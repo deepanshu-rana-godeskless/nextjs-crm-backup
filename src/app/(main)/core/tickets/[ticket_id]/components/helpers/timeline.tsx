@@ -98,11 +98,16 @@ export default function ActivitiesView({ ticket }: { ticket: TicketDetails | nul
     };
 
     return (
-        <Flex vertical gap="middle">
-            <Typography.Title level={5} style={{ margin: 0 }}>
-            </Typography.Title>
-            <Timeline {...sharedProps} titleSpan={crmType === 'GoDeskless' ? "50%" : "25%"} styles={styles} variant='filled'
-            />
-        </Flex>
+        <div className="h-185 overflow-auto pr-4  custom-scroll">  {/* 👈 ENABLE SCROLL HERE */}
+            <Flex vertical gap="middle">
+                <Typography.Title level={5} style={{ margin: 0 }} />
+                <Timeline
+                    {...sharedProps}
+                    titleSpan={crmType === "GoDeskless" ? "50%" : "25%"}
+                    styles={styles}
+                    variant="filled"
+                />
+            </Flex>
+        </div>
     );
 }

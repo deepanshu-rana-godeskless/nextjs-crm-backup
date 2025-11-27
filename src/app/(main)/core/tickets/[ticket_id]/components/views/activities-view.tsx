@@ -4,7 +4,7 @@ import TimeLine from '../helpers/timeline';
 export default function ActivitiesView({ ticket }: { ticket: TicketDetails | null }) {
   return (
     <>
-      <div>ACTIVITIES <TimeLine ticket={ticket}></TimeLine></div>
+      <div><TimeLine ticket={ticket}></TimeLine></div>
     </>
   );
 }
