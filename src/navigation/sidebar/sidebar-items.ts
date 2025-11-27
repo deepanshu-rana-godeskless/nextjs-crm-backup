@@ -63,11 +63,14 @@ export const sidebarItems: NavGroup[] = [
         title: "CRM",
         url: "/core/crm",
         icon: ChartBar,
+        comingSoon: true,
       },
       {
         title: "Finance",
         url: "/core/finance",
         icon: Banknote,
+        comingSoon: true,
+
       },
       {
         title: "Analytics",
@@ -79,18 +82,6 @@ export const sidebarItems: NavGroup[] = [
         title: "E-commerce",
         url: "/core/coming-soon",
         icon: ShoppingBag,
-        comingSoon: true,
-      },
-      {
-        title: "Academy",
-        url: "/core/coming-soon",
-        icon: GraduationCap,
-        comingSoon: true,
-      },
-      {
-        title: "Logistics",
-        url: "/core/coming-soon",
-        icon: Forklift,
         comingSoon: true,
       },
     ],
@@ -151,6 +142,7 @@ export const sidebarItems: NavGroup[] = [
           { title: "Register v1", url: "/auth/v1/register", newTab: true },
           { title: "Register v2", url: "/auth/v2/register", newTab: true },
         ],
+        comingSoon: true,
       },
     ],
   },
