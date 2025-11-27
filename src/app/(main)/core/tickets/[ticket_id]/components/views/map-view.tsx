@@ -49,7 +49,7 @@ export default function MapView({
   const homeLng = Number(homeLocation.longitude);
 
   const center = useMemo(() => ({ lat: homeLat, lng: homeLng }), [homeLat, homeLng]);
-  
+
   const mapOptions = useMemo(() => ({
     styles: themeMode === "dark" ? darkMapStyle : undefined,
     disableDefaultUI: true,
@@ -226,11 +226,11 @@ export default function MapView({
             value={[radius]}
             onValueChange={(value) => setRadius(value[0])}
             min={0}
-            max={50}
+            max={1000}
             step={1}
             className="w-[200px]"
           />
-          <span className="text-sm font-medium w-12">{radius} km</span>
+          <span className="text-sm font-medium w-12">1000</span>
 
         <Button
           size="sm"
