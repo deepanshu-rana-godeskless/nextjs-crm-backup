@@ -16,7 +16,29 @@ export type TicketRow = {
             full_name: string;
         };
     }>;
+    assign_dispatcher?: {
+        first_name: string;
+        last_name: string;
+        full_name: string;
 };
+        location_address?: {
+            id: number;
+            street1: string;
+            street2: string;
+            city: string;
+            state: string;
+            pincode: string;
+            country: string;
+            address_type: string;
+            latitude: string;
+            longitude: string;
+            is_primary: boolean;
+            created_at: string;
+            updated_at: string;
+            nearby_places: any;
+            location_name: string;
+        };
+}
 // TypeScript types for Tickets APIs and entities
 
 export interface ValidateTokenResponse {

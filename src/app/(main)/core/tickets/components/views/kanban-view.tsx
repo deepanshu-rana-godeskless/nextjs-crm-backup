@@ -146,7 +146,11 @@ function KanbanTicketCard({
     /* ----------------------------- DELETE + REFRESH ------------------------- */
 
     const token = getBearerToken();
-    const params = {};
+    const params = {
+        status: "",
+        fr_id: "",
+        search_text: ""
+    };
     const cookies = "";
 
     const [refreshing, setRefreshing] = React.useState(false);
