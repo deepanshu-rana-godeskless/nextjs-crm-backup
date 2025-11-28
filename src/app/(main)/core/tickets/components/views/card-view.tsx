@@ -74,7 +74,7 @@ const TicketCard = React.memo(function TicketCard({ ticket }: { ticket: TicketRo
         PRIORITY_STYLES[(ticket.ticket_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES] ??
         PRIORITY_STYLES.low;
 
-    const agent = ticket.visit_details?.[0]?.assigned_user;
+    const agent = ticket?.assign_dispatcher;
     const agentInitial = agent?.first_name?.[0]?.toUpperCase() ?? "?";
     const agentColor = getAgentAvatarColor(agent?.full_name || agent?.first_name || agentInitial);
 

@@ -255,7 +255,7 @@ export default function KanbanView({
         const priorityStyle =
             PRIORITY_STYLES[(ticket.ticket_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES] ??
             PRIORITY_STYLES.low;
-        const agent = ticket.visit_details?.[0]?.assigned_user;
+        const agent = ticket?.assign_dispatcher;
         const agentInitial = agent?.first_name?.[0]?.toUpperCase() ?? "?";
         const agentColor = getAgentAvatarColor(agent?.full_name || agent?.first_name || agentInitial);
         const requesterDisplay = getRequesterDisplay(ticket, userRole);
@@ -354,12 +354,12 @@ export default function KanbanView({
                 <div className="w-full">
                     <div
                         className={cn(
-                            "flex flex-nowrap gap-4",
-                            "min-h-[calc(100vh-200px)]", // ⬅️ increased slightly for taller columns
-                            "sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5",
+                            "flex flex-nowrap gap-4 overflow-x-auto",
+                            "md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 md:overflow-x-hidden",
+                            "min-h-[calc(100vh-200px)]",
                             "transition-all duration-200 ease-in-out"
                         )}
-                        style={{ alignItems: "stretch" }} // ⬅️ ensures equal height for all columns
+                        style={{ alignItems: "stretch" }}
                     >
                         {(Object.entries(boardData) as [TicketStatus, Ticket[]][]).map(([statusKey, tasks]) => (
                             <Droppable droppableId={statusKey} key={statusKey}>
@@ -369,7 +369,7 @@ export default function KanbanView({
                                         ref={provided.innerRef}
                                         className={cn(
                                             "flex flex-col rounded-lg border shadow-sm bg-card",
-                                            "min-w-[280px] sm:min-w-0",
+                                            "min-w-[280px] md:min-w-0",
                                             "h-full", // ⬅️ ensures column fills full height of parent
                                             "transition-all duration-200 ease-in-out"
                                         )}
@@ -419,10 +419,10 @@ export default function KanbanView({
                         ))}
                     </div>
                 </div>
-            </DragDropContext>
+            </DragDropContext >
 
 
-        </div>
+        </div >
 
 
     );

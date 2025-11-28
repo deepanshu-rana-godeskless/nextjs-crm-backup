@@ -139,7 +139,7 @@ export default function StackView({
                         : tickets.map((ticket) => {
                             const userRole = getUserRole();
                             const priorityStyle = PRIORITY_STYLES[(ticket.ticket_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES] ?? PRIORITY_STYLES.low;
-                            const agent = ticket.visit_details?.[0]?.assigned_user;
+                            const agent = ticket.assign_dispatcher;
                             const agentInitial = agent?.first_name?.[0]?.toUpperCase() ?? "?";
                             const agentColor = getAgentAvatarColor(agent?.full_name || agent?.first_name || agentInitial);
                             const requesterInitial = ticket.requester_name?.split(" ").map((n) => n[0]?.toUpperCase()).join("") || "?";
@@ -197,19 +197,19 @@ export default function StackView({
                                         <div className="flex flex-col justify-center min-w-[120px] pr-2 sm:pr-0">
                                             <div className="flex flex-row gap-4 sm:gap-6 justify-start">
                                                 {/* Agent avatar */}
-                                                <div className="flex flex-col items-center min-w-0 w-16">
+                                                <div className="flex flex-col items-center min-w-0 w-25">
                                                     <Avatar className="h-8 w-8">
                                                         <AvatarFallback className={`text-xs ${agentColor}`}>{agentInitial}</AvatarFallback>
                                                     </Avatar>
-                                                    <span className="truncate text-xs font-semibold mt-1 max-w-[70px] text-center">{agent?.full_name || <span className="italic text-muted-foreground">Unassigned</span>}</span>
+                                                    <span className=" text-xs font-semibold mt-1 text-center">{agent?.full_name || <span className="italic text-muted-foreground">Unassigned</span>}</span>
                                                     <span className="text-[10px] text-muted-foreground text-center">Agent</span>
                                                 </div>
                                                 {/* Requester avatar */}
-                                                <div className="flex flex-col items-center min-w-0 w-16">
+                                                <div className="flex flex-col items-center min-w-0 w-25">
                                                     <Avatar className="h-8 w-8 bg-muted-foreground/20 text-muted-foreground">
                                                         <AvatarFallback className="text-xs">{requesterInitial}</AvatarFallback>
                                                     </Avatar>
-                                                    <span className="truncate text-xs font-semibold mt-1 max-w-[70px] text-center">{getRequesterDisplay(ticket, userRole)}</span>
+                                                    <span className="text-xs font-semibold mt-1 text-center">{getRequesterDisplay(ticket, userRole)}</span>
                                                     <span className="text-[10px] text-muted-foreground text-center">Requester</span>
                                                 </div>
                                             </div>

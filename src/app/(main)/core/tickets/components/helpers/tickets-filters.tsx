@@ -64,14 +64,11 @@ function DateFilterPicker({
 
     const formatDate = (d?: Date) =>
         d
-            ? formatToIST(d.toISOString(), {
+            ? d.toLocaleDateString("en-GB", {
                 day: "2-digit",
                 month: "short",
-                year: "2-digit",
-                hour: undefined,
-                minute: undefined,
-                second: undefined,
-            }).replace(" ", " ") // keeps spacing consistent
+                year: "numeric",
+            })
             : "";
 
     return (
