@@ -4,11 +4,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TicketFooterPagination } from "../containers/ticket-footer-pagination";
 import type { TicketRow } from "../../types/ticket";
-import { getTicketDisplayId, getRequesterDisplay, getUserRole } from "../../lib/ticket-utils";
+import { getTicketDisplayId, getRequesterDisplay, getUserRole, TicketActionsIcons } from "../../lib/ticket-utils";
+import { deleteTicket, getAllTicketsList } from "../../services";
 import { Ticket, Eye } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { MapPin } from "lucide-react";
-import { formatToIST } from "@/lib/utils";
+import { formatToIST, getBearerToken } from "@/lib/utils";
 import { useGoToTicketDetails } from '../../lib/ticket-utils';
 
 // Priority styles (keep in sync with list/card views)
@@ -144,26 +145,17 @@ export default function StackView({
                             const agentColor = getAgentAvatarColor(agent?.full_name || agent?.first_name || agentInitial);
                             const requesterInitial = ticket.requester_name?.split(" ").map((n) => n[0]?.toUpperCase()).join("") || "?";
                             const reportedDate = ticket.reported_date ? formatToIST(ticket.reported_date) : "-";
-                            const [detailsOpen, setDetailsOpen] = React.useState(false);
-                            const [token, setToken] = React.useState("");
-                            const handleViewDetails = () => {
-                                const match = document.cookie.match(/(?:^|; )access_token=([^;]*)/);
-                                const tokenValue = match ? decodeURIComponent(match[1]) : "";
-                                if (!tokenValue) {
-                                    console.error(`[TicketDetailsDialog] StackView: Missing access token for ticket ${ticket.id}`);
-                                } else {
-                                    console.log(`[TicketDetailsDialog] StackView access token for ticket ${ticket.id} :`, tokenValue);
-                                }
-                                setToken(tokenValue);
-                                setDetailsOpen(true);
-                            };
+                            const token = getBearerToken();
+                            const params = {};
+                            const page = currentPage;
+                            const cookies = "";
+                            const goToTicketDetails = useGoToTicketDetails();
                             return (
                                 <Card
                                     key={ticket.id}
                                     className="h-28 flex flex-col justify-center group rounded-md shadow-sm border border-border/60 bg-background/80 cursor-pointer"
                                     tabIndex={0}
                                     aria-label={`View details for ticket ${ticket.id}`}
-                                    onClick={() => goToTicketDetails(ticket.id)}
                                     onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') goToTicketDetails(ticket.id); }}
                                 >
                                     <CardContent className="flex flex-row items-center gap-4 h-full p-4 sm:p-6">
@@ -181,6 +173,18 @@ export default function StackView({
                                                     <span className={`w-2 h-2 rounded-full ${priorityStyle.dot}`} />
                                                     {ticket.ticket_priority?.charAt(0).toUpperCase() + ticket.ticket_priority?.slice(1)}
                                                 </span>
+                                            </div>
+                                            {/* Ticket Actions Icons */}
+                                            <div className="flex justify-end mb-1">
+                                                <TicketActionsIcons ticket={ticket} meta={{
+                                                    deleteTicket,
+                                                    getAllTicketsList,
+                                                    token,
+                                                    params,
+                                                    page,
+                                                    cookies,
+                                                    goToTicketDetails: (id: string | number) => goToTicketDetails(id)
+                                                }} />
                                             </div>
                                             {/* Subject */}
                                             <div className="text-base font-medium truncate mt-1 mb-1" title={ticket.name}>

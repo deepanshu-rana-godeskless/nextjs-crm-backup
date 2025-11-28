@@ -1,12 +1,142 @@
-// Navigation utility for ticket details page
-import { useRouter } from 'next/navigation';
-import { getApiBaseUrl } from "@/lib/api-utils";
-import { toast } from "sonner";
+"use client";
 import * as React from "react";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuLabel, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { getApiBaseUrl } from "@/lib/api-utils";
+import {
+    DropdownMenu,
+    DropdownMenuTrigger,
+    DropdownMenuContent,
+    DropdownMenuLabel,
+    DropdownMenuItem,
+    DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { EllipsisVertical } from "lucide-react";
+import { EllipsisVertical, CalendarCheck2, Eye, Trash2 } from "lucide-react";
 
+/* -------------------------------------------------------------------------- */
+/*                            ACTION DISABLE LOGIC                             */
+/* -------------------------------------------------------------------------- */
+
+export function isTicketActionDisabled(ticket: any, meta: any) {
+    const baseDisabled = ticket.ticket_status === "Closed" || ticket.disable_schedule;
+    const trialExpired = meta?.trialExpired;
+
+    return {
+        schedule: baseDisabled,
+        view: baseDisabled,
+        delete: baseDisabled || ticket.is_child_ticket_open || trialExpired,
+    };
+}
+
+/* -------------------------------------------------------------------------- */
+/*                            ACTION HANDLERS                                  */
+/* -------------------------------------------------------------------------- */
+
+export function handleScheduleVisit(ticket: any, meta: any) {
+    const { schedule } = isTicketActionDisabled(ticket, meta);
+    if (schedule) return;
+
+    // Allow override
+    if (meta?.goToScheduleVisit) {
+        meta.goToScheduleVisit(ticket.id);
+        return;
+    }
+
+    // Default fallback
+    const baseUrl = getApiBaseUrl();
+    const url = `${baseUrl}/#/ticket/details/${ticket.id}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+}
+
+export function handleViewDetails(ticket: any, meta: any) {
+    const { view } = isTicketActionDisabled(ticket, meta);
+    if (view) return;
+
+    if (meta?.goToTicketDetails) {
+        meta.goToTicketDetails(ticket.id);
+        return;
+    }
+
+    toast.error("View Details action not available");
+}
+
+export async function handleDeleteTicket(ticket: any, meta: any) {
+    const { delete: deleteDisabled } = isTicketActionDisabled(ticket, meta);
+    if (deleteDisabled) return;
+
+    try {
+        const result = await meta?.deleteTicket?.(meta?.token, ticket.id, meta?.cookies);
+
+        if (result?.status) {
+            const message = result?.data?.[0]?.msg;
+            if (message) toast.success(message);
+
+            if (meta?.getAllTicketsList && meta?.token && meta?.params) {
+                const updated = await meta.getAllTicketsList(
+                    meta.token,
+                    meta.params,
+                    meta.page,
+                    meta.cookies
+                );
+                meta?.onTicketDeleted?.(updated);
+            }
+        } else {
+            toast.error("Failed to delete ticket");
+        }
+    } catch {
+        toast.error("Error deleting ticket");
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/*                           ICON ACTION COMPONENT                             */
+/* -------------------------------------------------------------------------- */
+
+export function TicketActionsIcons({ ticket, meta }: { ticket: any; meta: any }) {
+    const crmType = getCrmType();
+    const userRole = getUserRole();
+    const disabled = isTicketActionDisabled(ticket, meta);
+
+    if (crmType !== "GoDeskless" || userRole === "Normal User") return null;
+
+    return (
+        <div className="flex gap-2 items-center">
+            <button
+                aria-label="Schedule Visit"
+                disabled={disabled.schedule}
+                className={`p-1 rounded hover:bg-muted ${disabled.schedule ? "opacity-50 cursor-not-allowed" : ""}`}
+                onClick={() => handleScheduleVisit(ticket, meta)}
+            >
+                <CalendarCheck2 className="h-5 w-5" />
+            </button>
+
+            <button
+                aria-label="View Ticket Details"
+                disabled={disabled.view}
+                className={`p-1 rounded hover:bg-muted ${disabled.view ? "opacity-50 cursor-not-allowed" : ""}`}
+                onClick={() => handleViewDetails(ticket, meta)}
+            >
+                <Eye className="h-5 w-5" />
+            </button>
+
+            <button
+                aria-label="Delete Ticket"
+                disabled={disabled.delete}
+                className={`p-1 rounded hover:bg-muted text-destructive ${
+                    disabled.delete ? "opacity-50 cursor-not-allowed" : ""
+                }`}
+                onClick={() => handleDeleteTicket(ticket, meta)}
+            >
+                <Trash2 className="h-5 w-5" />
+            </button>
+        </div>
+    );
+}
+
+/* -------------------------------------------------------------------------- */
+/*                             NAVIGATION HOOK                                 */
+/* -------------------------------------------------------------------------- */
 
 export function useGoToTicketDetails() {
     const router = useRouter();
@@ -15,107 +145,61 @@ export function useGoToTicketDetails() {
     };
 }
 
-export function handleViewDetails(ticketId: string | number) {
-    const baseUrl = getApiBaseUrl();
-    const url = `${baseUrl}/#/ticket/details/${ticketId}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+/* -------------------------------------------------------------------------- */
+/*                               UTILITIES                                      */
+/* -------------------------------------------------------------------------- */
+
+export function getTicketDisplayId(ticket: any): string {
+    const id = ticket.fw_ticket_id ?? ticket.id;
+    return id ? `TC-${id}` : "TC-NA";
 }
 
-// Utility function to get the display ticket ID (fw_ticket_id or fallback to id)
-export function getTicketDisplayId(ticket: { fw_ticket_id?: string | number; id: string | number }): string {
-    return ticket.fw_ticket_id || ticket.id ? `TC-${ticket.fw_ticket_id ?? ticket.id}` : "TC-NA";
-}
-
-// Utility to get user role from localStorage (client-side only)
 export function getUserRole(): string | undefined {
-    if (typeof window !== "undefined") {
-        const info = localStorage.getItem("personal_info");
-        if (info) {
-            try {
-                return JSON.parse(info).role;
-            } catch { }
-        }
+    if (typeof window === "undefined") return;
+
+    try {
+        return JSON.parse(localStorage.getItem("personal_info") || "{}")?.role;
+    } catch {
+        return undefined;
     }
-    return undefined;
 }
 
-// Utility for modular requester display logic
-export function getRequesterDisplay(ticket: {
-    requester_name?: string;
-    requester_email?: string;
-    requestor_info?: { is_deleted?: boolean };
-}, userRole?: string): React.ReactNode {
-    // Hide for "Normal User" role
+export function getRequesterDisplay(ticket: any, userRole?: string): React.ReactNode {
     if (userRole === "Normal User") return null;
     if (ticket.requestor_info?.is_deleted) {
         return (
             <span className="text-xs text-muted-foreground">
                 {ticket.requester_email}
-                <span className="ml-1 px-1 rounded bg-destructive/10 text-destructive border border-destructive/20">DELETED</span>
+                <span className="ml-1 px-1 rounded bg-destructive/10 text-destructive border border-destructive/20">
+                    DELETED
+                </span>
             </span>
         );
     }
     return ticket.requester_name || ticket.requester_email || "Unknown";
 }
 
-// Utility to get crmType from localStorage (client-side only)
 export function getCrmType(): string | undefined {
-    if (typeof window !== "undefined") {
-        const info = localStorage.getItem("client_info");
-        if (info) {
-            try {
-                return JSON.parse(info).crm_type;
-            } catch { }
-        }
+    if (typeof window === "undefined") return;
+
+    try {
+        return JSON.parse(localStorage.getItem("client_info") || "{}")?.crm_type;
+    } catch {
+        return undefined;
     }
-    return undefined;
 }
 
-// Utility for modular actions menu logic
-export function getTicketActions(
-    ticket: {
-        id: string | number;
-        fw_ticket_id?: string | number;
-        ticket_status?: string;
-        disable_schedule?: boolean;
-        is_child_ticket_open?: boolean;
-    },
-    meta?: Record<string, any>
-): React.ReactNode {
-    // Hide dropdown if crmType !== 'GoDeskless' or userRole === 'Normal User'
+/* -------------------------------------------------------------------------- */
+/*                           DROPDOWN ACTION MENU                              */
+/* -------------------------------------------------------------------------- */
+
+export function getTicketActions(ticket: any, meta?: Record<string, any>) {
     const crmType = getCrmType();
     const userRole = getUserRole();
-    if (crmType !== 'GoDeskless' || userRole === 'Normal User') return null;
-    const isDisabled = ticket.ticket_status === "Closed" || ticket.disable_schedule;
-    // trialExpired from cookies (pass via meta)
-    const trialExpired = meta?.trialExpired;
-    const token = meta?.token;
-    const params = meta?.params;
-    const page = meta?.page;
-    const cookies = meta?.cookies;
-    const onTicketDeleted = meta?.onTicketDeleted;
-    // Move async delete logic to a separate function
-    function handleDeleteTicket() {
-        if (isDisabled || ticket.is_child_ticket_open || trialExpired) return;
-        (async () => {
-            try {
-                const res = await meta?.deleteTicket?.(token, ticket.id, cookies);
-                if (res?.status) {
-                    if (res.data?.[0]?.msg) {
-                        toast.success(res.data[0].msg);
-                    }
-                    if (meta?.getAllTicketsList && token && params) {
-                        const updated = await meta.getAllTicketsList(token, params, page, cookies);
-                        onTicketDeleted?.(updated);
-                    }
-                } else {
-                    toast.error("Failed to delete ticket");
-                }
-            } catch (err) {
-                toast.error("Error deleting ticket");
-            }
-        })();
-    }
+
+    if (crmType !== "GoDeskless" || userRole === "Normal User") return null;
+    const disabled = isTicketActionDisabled(ticket, meta);
+
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -125,31 +209,38 @@ export function getTicketActions(
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
+
                 <DropdownMenuItem
-                    onClick={() => navigator.clipboard.writeText(ticket.fw_ticket_id ? String(ticket.fw_ticket_id) : String(ticket.id))}
+                    onClick={() =>
+                        navigator.clipboard.writeText(
+                            String(ticket.fw_ticket_id ?? ticket.id)
+                        )
+                    }
                 >
-                    Copy ticket ID
+                    Copy Ticket ID
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                 <DropdownMenuItem
-                    disabled={isDisabled}
-                    onClick={() => !isDisabled && handleViewDetails(ticket.id)}
+                <DropdownMenuItem
+                    disabled={disabled.schedule}
+                    onClick={() => !disabled.schedule && handleScheduleVisit(ticket, meta)}
                 >
                     Schedule Visit
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                    disabled={isDisabled}
-                    onClick={() => meta?.goToTicketDetails?.(ticket.id)}
-                    tabIndex={0}
+                    disabled={disabled.view}
+                    onClick={() => handleViewDetails(ticket, meta)}
                     aria-label={`View details for ticket ${ticket.id}`}
-                    onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !isDisabled) meta?.goToTicketDetails?.(ticket.id); }}
+                    onKeyDown={(e) => {
+                        if ((e.key === "Enter" || e.key === " ") && !disabled.view) {
+                            handleViewDetails(ticket, meta);
+                        }
+                    }}
                 >
                     View Ticket Details
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                    disabled={isDisabled || ticket.is_child_ticket_open || trialExpired}
-                    aria-label="Delete Ticket"
-                    onClick={handleDeleteTicket}
+                    disabled={disabled.delete}
+                    onClick={() => handleDeleteTicket(ticket, meta)}
                 >
                     Delete Ticket
                 </DropdownMenuItem>
