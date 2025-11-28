@@ -156,7 +156,6 @@ export default function StackView({
                                     className="h-28 flex flex-col justify-center group rounded-md shadow-sm border border-border/60 bg-background/80 cursor-pointer"
                                     tabIndex={0}
                                     aria-label={`View details for ticket ${ticket.id}`}
-                                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') goToTicketDetails(ticket.id); }}
                                 >
                                     <CardContent className="flex flex-row items-center gap-4 h-full p-4 sm:p-6">
                                         {/* Left: Ticket icon avatar */}

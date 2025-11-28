@@ -132,9 +132,6 @@ const TicketCard = React.memo(function TicketCard({
             className="h-60 py-2 flex flex-col justify-between hover:shadow-md transition-shadow group rounded-md cursor-pointer"
             tabIndex={0}
             aria-label={`View details for ticket ${ticket.id}`}
-            onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") goToTicketDetails(ticket.id);
-            }}
         >
             <CardContent className="flex flex-col h-full p-4">
                 {/* Header */}

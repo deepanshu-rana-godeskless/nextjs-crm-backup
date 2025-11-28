@@ -169,10 +169,6 @@ function KanbanTicketCard({
             className="mb-3 hover:shadow-md rounded-lg transition-shadow py-1 cursor-pointer"
             tabIndex={0}
             aria-label={`View details for ticket ${ticket.id}`}
-            onKeyDown={(e) =>
-                (e.key === "Enter" || e.key === " ") && goToTicketDetails(ticket.id)
-            }
-            onClick={() => goToTicketDetails(ticket.id)}
         >
             <CardContent className="flex flex-col gap-3 p-4">
                 {/* ID */}
@@ -434,7 +430,15 @@ export default function KanbanView({
     return (
         <div className="p-2 w-full overflow-x-auto">
             <DragDropContext onDragEnd={onDragEnd}>
-                <div className="flex flex-nowrap gap-4 min-h-[calc(100vh-200px)] sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                <div
+                        className={cn(
+                            "flex flex-nowrap gap-4 overflow-x-auto",
+                            "md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 md:overflow-x-hidden",
+                            "min-h-[calc(100vh-200px)]",
+                            "transition-all duration-200 ease-in-out"
+                        )}
+                        style={{ alignItems: "stretch" }}
+                    >
                     {(Object.entries(boardData) as [TicketStatus, TicketRow[]][]).map(
                         ([statusKey, tasks]) => (
                             <Droppable droppableId={statusKey} key={statusKey}>
@@ -443,7 +447,7 @@ export default function KanbanView({
                                         ref={provided.innerRef}
                                         {...provided.droppableProps}
                                         className={cn(
-                                            "flex flex-col rounded-lg border shadow-sm bg-card min-w-[280px] sm:min-w-0 h-full",
+                                            "flex flex-col rounded-lg border shadow-sm bg-card min-w-[280px] md:min-w-0 h-full",
                                         )}
                                         style={{
                                             background:
