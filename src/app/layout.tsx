@@ -20,8 +20,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       const storedThemeMode = localStorage.getItem("themeMode");
       const storedThemePreset = localStorage.getItem("themePreset");
       if (storedThemeMode) {
-        setThemeMode(storedThemeMode);
-        updateThemeMode(storedThemeMode);
+        setThemeMode(storedThemeMode as "light" | "dark");
+        updateThemeMode(storedThemeMode as "light" | "dark");
       } else {
         updateThemeMode("light");
       }
@@ -30,8 +30,8 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       // Sync themeMode and themePreset across tabs
       const handleStorage = (e: StorageEvent) => {
         if (e.key === "themeMode" && e.newValue) {
-          setThemeMode(e.newValue);
-          updateThemeMode(e.newValue);
+          setThemeMode(e.newValue as "light" | "dark");
+          updateThemeMode(e.newValue as "light" | "dark");
         }
         if (e.key === "themePreset" && e.newValue) {
           setThemePreset(e.newValue);
@@ -50,7 +50,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       suppressHydrationWarning
     >
       <body className={`${inter.className} min-h-screen antialiased`}>
-        <PreferencesStoreProvider themeMode={themeMode} themePreset={themePreset}>
+        <PreferencesStoreProvider themeMode={themeMode as "light" | "dark"} themePreset={themePreset as import("@/types/preferences/theme").ThemePreset}>
           {children}
           <Toaster />
         </PreferencesStoreProvider>
