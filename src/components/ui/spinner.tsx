@@ -16,13 +16,13 @@ function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
 
 export { Spinner }
 
-function SpinnerCustom() {
+function SpinnerCustom({ className }: { className?: string }) {
   return (
     <div className="flex items-center gap-4">
       <LoaderIcon
         role="status"
         aria-label="Loading"
-        className={cn("size-8 animate-spin text-primary")}
+        className={cn("size-8 animate-spin text-primary", className)}
       />
     </div>
   )

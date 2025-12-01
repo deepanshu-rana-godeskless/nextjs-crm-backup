@@ -1,6 +1,7 @@
 "use client";
 
 import { Settings } from "lucide-react";
+import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -36,11 +37,17 @@ export function LayoutControls(props: LayoutControlsProps) {
     if (key === "theme_mode") {
       updateThemeMode(value);
       setThemeMode(value as ThemeMode);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('themeMode', value);
+      }
     }
 
     if (key === "theme_preset") {
       updateThemePreset(value);
       setThemePreset(value as ThemePreset);
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('themePreset', value);
+      }
     }
 
     if (key === "content_layout") {
@@ -61,6 +68,35 @@ export function LayoutControls(props: LayoutControlsProps) {
       setCollapsible(value);
     }
   };
+
+      // Sync theme mode and preset with localStorage and across tabs
+    useEffect(() => {
+      // On mount, initialize from localStorage
+      const storedThemeMode = typeof window !== 'undefined' ? localStorage.getItem('themeMode') : null;
+      const storedThemePreset = typeof window !== 'undefined' ? localStorage.getItem('themePreset') : null;
+      if (storedThemeMode && storedThemeMode !== themeMode) {
+        setThemeMode(storedThemeMode as ThemeMode);
+        updateThemeMode(storedThemeMode as ThemeMode);
+      }
+      if (storedThemePreset && storedThemePreset !== themePreset) {
+        setThemePreset(storedThemePreset as ThemePreset);
+        updateThemePreset(storedThemePreset as ThemePreset);
+      }
+
+      // Listen for changes in localStorage from other tabs
+      const handleStorage = (e: StorageEvent) => {
+        if (e.key === 'themeMode' && e.newValue && e.newValue !== themeMode) {
+          setThemeMode(e.newValue as ThemeMode);
+          updateThemeMode(e.newValue as ThemeMode);
+        }
+        if (e.key === 'themePreset' && e.newValue && e.newValue !== themePreset) {
+          setThemePreset(e.newValue as ThemePreset);
+          updateThemePreset(e.newValue as ThemePreset);
+        }
+      };
+      window.addEventListener('storage', handleStorage);
+      return () => window.removeEventListener('storage', handleStorage);
+    }, [themeMode, themePreset, setThemeMode, setThemePreset]);
 
   return (
     <Popover>

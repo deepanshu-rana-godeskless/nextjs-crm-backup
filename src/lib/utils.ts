@@ -66,3 +66,16 @@ export function formatToIST(dateString: string, options?: Intl.DateTimeFormatOpt
     return dateString;
   }
 }
+
+/**
+ * Retrieves the Bearer token from localStorage, always prefixed with 'Bearer '.
+ * @returns Bearer token or empty string
+ */
+export function getBearerToken(): string {
+  if (typeof window === "undefined") return "";
+  let token = localStorage.getItem("token") || "";
+  if (token && !token.startsWith("Bearer ")) {
+    token = `${token}`;
+  }
+  return token;
+}

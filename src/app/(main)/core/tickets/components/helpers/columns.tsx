@@ -160,6 +160,18 @@ export const columns: ColumnDef<TicketRow>[] = [
             );
         },
     },
+    // ✅ Status column
+    {
+        accessorKey: "ticket_status",
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Status" />
+        ),
+        cell: ({ row }) => (
+            <span className="capitalize px-2 py-1 rounded text-xs font-semibold bg-gray-100 dark:bg-gray-800">
+                {row.original.ticket_status}
+            </span>
+        ),
+    },
 
     // ✅ Assigned Agent
     {
@@ -168,7 +180,7 @@ export const columns: ColumnDef<TicketRow>[] = [
             <DataTableColumnHeader column={column} title="Agent" />
         ),
         cell: ({ row }) => {
-            const agent = row.original.visit_details?.[0]?.assigned_user;
+            const agent = row.original?.assign_dispatcher;
             if (agent) {
                 const initial = agent.first_name?.[0]?.toUpperCase() ?? "?";
                 const colorClass = getAgentAvatarColor(agent.full_name || agent.first_name || initial);

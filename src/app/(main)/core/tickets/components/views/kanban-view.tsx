@@ -1,16 +1,39 @@
 "use client";
-
-import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
-import { useEffect, useState } from "react";
-import { getTicketDisplayId, getRequesterDisplay, getUserRole } from "../../lib/ticket-utils";
+import * as React from "react";
+import {
+    DragDropContext,
+    Droppable,
+    Draggable,
+    DropResult,
+} from "@hello-pangea/dnd";
 import { Card, CardContent } from "@/components/ui/card";
-import { MapPin, Eye } from "lucide-react";
-import { formatToIST } from "@/lib/utils";
-import { TicketFooterPagination } from "../containers/ticket-footer-pagination";
-import type { TicketRow } from "../../types/ticket";
-import { cn } from "@/lib/utils"; // for merging Tailwind classes safely
 import { Skeleton } from "@/components/ui/skeleton";
-import { useGoToTicketDetails } from '../../lib/ticket-utils';
+import {
+    getTicketDisplayId,
+    getRequesterDisplay,
+    getUserRole,
+    TicketActionsIcons,
+    useGoToTicketDetails,
+} from "../../lib/ticket-utils";
+import { cn, formatToIST, getBearerToken } from "@/lib/utils";
+import { deleteTicket, getAllTicketsList } from "../../services";
+import type { TicketRow } from "../../types/ticket";
+import { MapPin } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+
+/* -------------------------------------------------------------------------- */
+/*                               CONSTANTS                                     */
+/* -------------------------------------------------------------------------- */
+
+const STATUS_MAP = {
+    OPEN: "Open",
+    PENDING: "Pending",
+    CLOSED: "Closed",
+    RESOLVED: "Resolved",
+    REOPEN: "Reopen",
+} as const;
+
+type TicketStatus = keyof typeof STATUS_MAP;
 
 const PRIORITY_STYLES = {
     low: {
@@ -53,38 +76,217 @@ const AGENT_AVATAR_COLORS = [
     "bg-lime-500 text-white",
 ];
 
-function getAgentAvatarColor(name: string | undefined) {
+function getAgentAvatarColor(name?: string) {
     if (!name) return AGENT_AVATAR_COLORS[0];
+
     let hash = 0;
-    for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    for (let i = 0; i < name.length; i++) {
+        hash = name.charCodeAt(i) + ((hash << 5) - hash);
+    }
     return AGENT_AVATAR_COLORS[Math.abs(hash) % AGENT_AVATAR_COLORS.length];
 }
 
-const STATUS_MAP = {
-    OPEN: "Open",
-    PENDING: "Pending",
-    CLOSED: "Closed",
-    RESOLVED: "Resolved",
-    REOPEN: "Reopen",
-} as const;
+/* -------------------------------------------------------------------------- */
+/*                               TICKET CARD                                   */
+/* -------------------------------------------------------------------------- */
 
-type TicketStatus = keyof typeof STATUS_MAP;
+function KanbanTicketCard({
+    ticket,
+    page,
+    userRole,
+}: {
+    ticket: TicketRow;
+    page: number;
+    userRole: string | undefined;
+}) {
+    const goToTicketDetails = useGoToTicketDetails();
 
-interface Ticket {
-    id: number;
-    name: string;
-    ticket_status: string;
-    ticket_priority?: string;
-    requester_name?: string;
-    visit_details?: any[];
-    location_address?: { city?: string; state?: string };
-    reported_date?: string;
+    /* ----------------------------- MEMO VALUES ------------------------------ */
+
+    const priorityStyle = React.useMemo(() => {
+        return (
+            PRIORITY_STYLES[
+                (ticket.ticket_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES
+            ] ?? PRIORITY_STYLES.low
+        );
+    }, [ticket.ticket_priority]);
+
+    const agent = ticket.assign_dispatcher;
+
+    const agentInitial = React.useMemo(
+        () => agent?.first_name?.[0]?.toUpperCase() ?? "?",
+        [agent?.first_name],
+    );
+
+    const agentColor = React.useMemo(
+        () => getAgentAvatarColor(agent?.full_name || agent?.first_name || agentInitial),
+        [agent?.full_name, agent?.first_name, agentInitial],
+    );
+
+    const requesterDisplay = React.useMemo(
+        () => getRequesterDisplay(ticket, userRole),
+        [ticket, userRole],
+    );
+
+    const reportedDate = React.useMemo(
+        () => (ticket.reported_date ? formatToIST(ticket.reported_date) : "-"),
+        [ticket.reported_date],
+    );
+
+    const cityState = React.useMemo(() => {
+        const city = ticket.location_address?.city || "";
+        const state = ticket.location_address?.state || "";
+        return city && state ? `${city}, ${state}` : city || state || "-";
+    }, [ticket.location_address]);
+
+    /* ----------------------------- DELETE + REFRESH ------------------------- */
+
+    const token = getBearerToken();
+    const params = {
+        status: "",
+        fr_id: "",
+        search_text: ""
+    };
+    const cookies = "";
+
+    const [refreshing, setRefreshing] = React.useState(false);
+
+    const handleDeleteAndRefresh = React.useCallback(async () => {
+        setRefreshing(true);
+
+        try {
+            await deleteTicket(token, ticket.id, cookies);
+            await getAllTicketsList(token, params, page, cookies);
+        } finally {
+            setRefreshing(false);
+        }
+    }, [token, ticket.id, cookies, params, page]);
+
+    /* ------------------------------ RENDER ---------------------------------- */
+
+    return (
+        <Card
+            className="mb-3 hover:shadow-md rounded-lg transition-shadow py-1 cursor-pointer"
+            tabIndex={0}
+            aria-label={`View details for ticket ${ticket.id}`}
+        >
+            <CardContent className="flex flex-col gap-3 p-4">
+                {/* ID */}
+                <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground font-semibold text-sm">
+                        #{getTicketDisplayId(ticket)}
+                    </span>
+                    <span className="capitalize px-2 py-1 rounded text-xs font-semibold bg-gray-100 dark:bg-gray-800">  
+                        {ticket.ticket_status ?? "NA"}
+                    </span>
+                    <span
+                        className={`inline-flex items-center gap-2 px-1 py-1 rounded-sm text-xs ${priorityStyle.badge} ${priorityStyle.text}`}
+                    >
+                        <span className={`w-2 h-2 rounded-full ${priorityStyle.dot}`} />
+                        {ticket.ticket_priority
+                            ? ticket.ticket_priority.charAt(0).toUpperCase() +
+                              ticket.ticket_priority.slice(1)
+                            : "NA"}
+                    </span>
+                </div>
+
+                {/* Title */}
+                <div className="text-sm font-medium whitespace-pre-wrap break-words leading-snug">
+                    {ticket.name}
+                </div>
+
+                {/* Meta */}
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                    <span>
+                        Reported on{" "}
+                        <span className="text-primary font-medium">{reportedDate}</span>
+                    </span>
+                </div>
+
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <MapPin size={14} className="text-primary/70" />
+                    <span className="truncate">{cityState}</span>
+                </div>
+
+                {/* Footer */}
+                <div className="flex flex-col gap-2 pt-1">
+                    {/* Agent */}
+                    <div className="flex items-center gap-2">
+                        <div
+                            className={cn(
+                                "h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold",
+                                agentColor,
+                            )}
+                        >
+                            {agentInitial}
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                            {agent?.full_name ? (
+                                <>
+                                    <span className="truncate font-semibold text-xs">
+                                        {agent.full_name}
+                                    </span>
+                                    <span className="text-[10px] text-muted-foreground">
+                                        Agent
+                                    </span>
+                                </>
+                            ) : (
+                                <span className="text-primary hover:underline text-xs">
+                                    + Assign
+                                </span>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Requester */}
+                    {requesterDisplay && (
+                        <div className="flex items-center gap-2">
+                            <div className="h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold bg-muted-foreground/20 text-muted-foreground">
+                                {ticket.requester_name
+                                    ?.split(" ")
+                                    .map((n) => n[0]?.toUpperCase())
+                                    .join("") || "?"}
+                            </div>
+
+                            <div className="flex flex-col min-w-0">
+                                <span className="truncate font-semibold text-xs">
+                                    {requesterDisplay}
+                                </span>
+                                <span className="text-[10px] text-muted-foreground">
+                                    Requester
+                                </span>
+                            </div>
+                        </div>
+                    )}
+                </div>
+                <Separator className="my-1" />
+                 {/* Actions */}
+                <div className="flex justify-evenly gap-2 items-center">
+                    <TicketActionsIcons
+                        ticket={ticket}
+                        meta={{
+                            deleteTicket,
+                            getAllTicketsList,
+                            token,
+                            params,
+                            page,
+                            cookies,
+                            onTicketDeleted: handleDeleteAndRefresh,
+                            goToTicketDetails,
+                        }}
+                    />
+                </div>
+            </CardContent>
+        </Card>
+    );
 }
 
-
+/* -------------------------------------------------------------------------- */
+/*                                 MAIN VIEW                                   */
+/* -------------------------------------------------------------------------- */
 
 interface KanbanViewProps {
-    tickets: Ticket[];
+    tickets: TicketRow[];
     loading?: boolean;
     error?: string | null;
     currentPage?: number;
@@ -99,29 +301,39 @@ export default function KanbanView({
     tickets = [],
     loading = false,
     error = null,
-    isCustomerTrialExpired,
+    isCustomerTrialExpired = false,
+    currentPage = 1,
 }: KanbanViewProps) {
+    /* ------------------------------ HOOKS ----------------------------------- */
+
     const userRole = getUserRole();
+    const token = getBearerToken();
 
-    const goToTicketDetails = useGoToTicketDetails();
-
-    const [boardData, setBoardData] = useState<Record<TicketStatus, Ticket[]>>(
-        Object.keys(STATUS_MAP).reduce((acc, key) => {
-            acc[key as TicketStatus] = [];
-            return acc;
-        }, {} as Record<TicketStatus, Ticket[]>)
+    const [boardData, setBoardData] = React.useState<
+        Record<TicketStatus, TicketRow[]>
+    >(() =>
+        Object.keys(STATUS_MAP).reduce(
+            (acc, key) => ({ ...acc, [key]: [] }),
+            {} as Record<TicketStatus, TicketRow[]>,
+        ),
     );
 
-    useEffect(() => {
-        const grouped: Record<TicketStatus, Ticket[]> = Object.keys(STATUS_MAP).reduce((acc, key) => {
-            acc[key as TicketStatus] = [];
-            return acc;
-        }, {} as Record<TicketStatus, Ticket[]>);
+    /* ------------------------------ EFFECTS --------------------------------- */
+
+    // Group tickets by status
+    React.useEffect(() => {
+        const grouped = Object.keys(STATUS_MAP).reduce(
+            (acc, key) => ({ ...acc, [key]: [] }),
+            {} as Record<TicketStatus, TicketRow[]>,
+        );
 
         for (const t of tickets) {
             const statusKey = (Object.keys(STATUS_MAP) as TicketStatus[]).find(
-                (s) => s.toLowerCase() === t.ticket_status.toLowerCase().replace(/\s+/g, "_")
+                (s) =>
+                    s.toLowerCase() ===
+                    t.ticket_status.toLowerCase().replace(/\s+/g, "_"),
             );
+
             if (statusKey) grouped[statusKey].push(t);
             else grouped.OPEN.push(t);
         }
@@ -129,120 +341,96 @@ export default function KanbanView({
         setBoardData(grouped);
     }, [tickets]);
 
-    useEffect(() => {
-        const savedBoard = sessionStorage.getItem("kanban-board");
-        if (savedBoard) {
-            try {
-                const parsed = JSON.parse(savedBoard);
-                setBoardData(parsed);
-            } catch (err) {
-                console.error("Failed to parse session board data:", err);
-            }
+    // Load from session
+    React.useEffect(() => {
+        const saved = sessionStorage.getItem("kanban-board");
+        if (!saved) return;
+
+        try {
+            const parsed = JSON.parse(saved);
+            setBoardData(parsed);
+        } catch {
+            console.error("Invalid session storage data for kanban-board");
         }
     }, []);
-    useEffect(() => {
-        // Only save if boardData actually has content
+
+    // Save to session
+    React.useEffect(() => {
         if (Object.values(boardData).some((col) => col.length > 0)) {
             sessionStorage.setItem("kanban-board", JSON.stringify(boardData));
         }
     }, [boardData]);
 
+    /* ------------------------------ CALLBACKS ------------------------------- */
 
-    const onDragEnd = (result: DropResult) => {
-        const { source, destination } = result;
-        if (!destination) return;
+    const onDragEnd = React.useCallback(
+        (result: DropResult) => {
+            const { source, destination } = result;
+            if (!destination) return;
 
-        const sourceId = source.droppableId as TicketStatus;
-        const destId = destination.droppableId as TicketStatus;
+            const sourceId = source.droppableId as TicketStatus;
+            const destId = destination.droppableId as TicketStatus;
 
-        // ❌ Prevent moving to another column
-        if (sourceId !== destId) return;
+            if (sourceId !== destId) return;
 
-        // ✅ Reorder within same column
-        const updatedColumn = Array.from(boardData[sourceId]);
-        const [movedItem] = updatedColumn.splice(source.index, 1);
-        updatedColumn.splice(destination.index, 0, movedItem);
+            const updatedCol = [...boardData[sourceId]];
+            const [moved] = updatedCol.splice(source.index, 1);
+            updatedCol.splice(destination.index, 0, moved);
 
-        const updatedBoard = {
-            ...boardData,
-            [sourceId]: updatedColumn,
-        };
+            const updatedBoard = { ...boardData, [sourceId]: updatedCol };
 
-        setBoardData(updatedBoard);
-        // 🔁 Save instantly (optional redundancy, but ensures snappy UX)
-        sessionStorage.setItem("kanban-board", JSON.stringify(updatedBoard));
-    };
+            setBoardData(updatedBoard);
+            sessionStorage.setItem("kanban-board", JSON.stringify(updatedBoard));
+        },
+        [boardData],
+    );
 
-    const columns = Array.from({ length: 5 })
-    if (loading) return <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 w-full overflow-x-auto">
-        {columns.map((_, colIndex) => {
-            // Random number of cards between 1 and 3 for this column
-            const cards = Array.from({ length: Math.floor(Math.random() * 3) + 1 })
+    /* ------------------------------ CONDITIONALS ----------------------------- */
 
-            return (
-                <div
-                    key={colIndex}
-                    className="flex flex-col gap-4 min-w-[250px] bg-muted/30 p-3 rounded-xl border border-border shadow-sm"
+    if (loading) {
+        const skeletonCols = Array.from({ length: 5 });
 
-                >
-                    {/* Column Header */}
-                    <div className="flex items-center justify-between mb-2">
-                        <Skeleton className="h-5 w-24 rounded" />
-                        <Skeleton className="h-5 w-5 rounded-full" />
+        return (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 w-full">
+                {skeletonCols.map((_, idx) => (
+                    <div
+                        key={idx}
+                        className="flex flex-col gap-4 min-w-[250px] bg-muted/30 p-3 rounded-xl border shadow-sm"
+                    >
+                        <div className="flex justify-between">
+                            <Skeleton className="h-5 w-24" />
+                            <Skeleton className="h-5 w-5 rounded-full" />
+                        </div>
+
+                        {[1, 2, 3].map((_, i) => (
+                            <Card key={i} className="h-52">
+                                <CardContent className="p-4 flex flex-col gap-3">
+                                    <Skeleton className="h-4 w-16" />
+                                    <Skeleton className="h-4 w-full" />
+                                    <Skeleton className="h-4 w-3/4" />
+                                </CardContent>
+                            </Card>
+                        ))}
                     </div>
+                ))}
+            </div>
+        );
+    }
 
-                    {/* Cards */}
-                    {cards.map((_, cardIndex) => (
-                        <Card
-                            key={cardIndex}
-                            className="h-52 py-2 flex flex-col justify-between group rounded-md"
-                        >
-                            <CardContent className="flex flex-col h-full p-4">
-                                {/* Header */}
-                                <div className="flex flex-col gap-2">
-                                    <Skeleton className="h-4 w-12 rounded" />
-                                    <Skeleton className="h-4 w-3/4 rounded" />
-                                </div>
+    if (error) {
+        return <div className="text-red-500 text-center">{error}</div>;
+    }
 
-                                {/* Title */}
-                                <div className="flex items-center gap-2 text-xl mt-2">
-                                    <Skeleton className="h-4 w-full rounded" />
-                                </div>
-                                {/* Meta rows */}
-                                <div className="flex items-center gap-2 text-xs mt-2">
-                                    <Skeleton className="h-4 w-4 rounded-full" />
-                                    <Skeleton className="h-4 w-20 rounded" />
-                                </div>
+    if (isCustomerTrialExpired) {
+        return (
+            <div className="text-center text-gray-500 py-8">
+                Trial expired. Upgrade to access the Kanban view.
+            </div>
+        );
+    }
 
-                                {/* Footer with avatars */}
-                                <div className="flex flex-col  mt-auto pt-2 gap-2">
-                                    <div className="flex items-center gap-2">
-                                        <Skeleton className="h-8 w-8 rounded-full" />
-                                        <div className="flex flex-col">
-                                            <Skeleton className="h-4 w-30 mb-1 rounded" />
-                                            <Skeleton className="h-3 w-12 rounded" />
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <Skeleton className="h-8 w-8 rounded-full" />
-                                        <div className="flex flex-col">
-                                            <Skeleton className="h-4 w-20 mb-1 rounded" />
-                                            <Skeleton className="h-3 w-12 rounded" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
-            )
-        })}
-    </div>;
-    if (error) return <div className="text-red-500 text-center">{error}</div>;
-    if (isCustomerTrialExpired)
-        return <div className="text-center text-gray-500 py-8">Trial expired. Upgrade to access the Kanban view.</div>;
+    /* ------------------------------ RENDER ---------------------------------- */
 
-    // 🎨 UI theme for each column
     const statusColors: Partial<Record<TicketStatus, string>> = {
         OPEN: "bg-gray-50 dark:bg-gray-900/50",
         PENDING: "bg-yellow-50 dark:bg-yellow-900/30",
@@ -251,135 +439,37 @@ export default function KanbanView({
         REOPEN: "bg-blue-50 dark:bg-blue-900/30",
     };
 
-    const renderTicketCard = (ticket: Ticket) => {
-        const priorityStyle =
-            PRIORITY_STYLES[(ticket.ticket_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES] ??
-            PRIORITY_STYLES.low;
-        const agent = ticket.visit_details?.[0]?.assigned_user;
-        const agentInitial = agent?.first_name?.[0]?.toUpperCase() ?? "?";
-        const agentColor = getAgentAvatarColor(agent?.full_name || agent?.first_name || agentInitial);
-        const requesterDisplay = getRequesterDisplay(ticket, userRole);
-        const reportedDate = ticket.reported_date ? formatToIST(ticket.reported_date) : "-";
-        const city = ticket.location_address?.city || "";
-        const state = ticket.location_address?.state || "";
-        const cityState = city && state ? `${city}, ${state}` : city || state || "-";
-        const [detailsOpen, setDetailsOpen] = useState(false);
-        const [token, setToken] = useState("");
-
-        const handleViewDetails = () => {
-            // Read token from cookies
-            const match = document.cookie.match(/(?:^|; )access_token=([^;]*)/);
-            const tokenValue = match ? decodeURIComponent(match[1]) : "";
-            if (!tokenValue) {
-                console.error(`[TicketDetailsDialog] KanbanView: Missing access token for ticket ${ticket.id}`);
-            } else {
-                console.log(`[TicketDetailsDialog] KanbanView access token for ticket ${ticket.id} :`, tokenValue);
-            }
-            setToken(tokenValue);
-            setDetailsOpen(true);
-        };
-
-        return (
-            <Card
-                key={ticket.id}
-                className="mb-3 hover:shadow-md rounded-lg transition-shadow py-1 cursor-pointer"
-                tabIndex={0}
-                aria-label={`View details for ticket ${ticket.id}`}
-                onClick={() => goToTicketDetails(ticket.id)}
-                onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') goToTicketDetails(ticket.id); }}
-            >
-                <CardContent className="flex flex-col gap-3 p-4">
-                    {/* Header */}
-                    <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground font-semibold text-sm">
-                            #{getTicketDisplayId(ticket)}
-                        </span>
-                    </div>
-
-                    {/* Title */}
-                    <div className="text-sm font-medium whitespace-pre-wrap break-words leading-snug">
-                        {ticket.name}
-                    </div>
-
-                    {/* Meta info */}
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
-                        <span>Reported on <span className="text-primary font-medium">{reportedDate}</span></span>
-                    </div>
-
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <MapPin size={14} className="text-primary/70 flex-shrink-0" />
-                        <span className="truncate" title={cityState}>{cityState}</span>
-                    </div>
-
-                    {/* Footer */}
-                    <div className="flex flex-col gap-2 pt-1">
-                        {/* Agent */}
-                        <div className="flex items-center gap-2 min-w-0">
-                            <div className={cn("h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0", agentColor)}>
-                                {agentInitial}
-                            </div>
-                            <div className="flex flex-col min-w-0 flex-1">
-                                {agent?.full_name ? (
-                                    <>
-                                        <span className="truncate font-semibold text-xs">{agent.full_name}</span>
-                                        <span className="text-[10px] text-muted-foreground">Agent</span>
-                                    </>
-                                ) : (
-                                    <span className="text-primary hover:underline text-xs">+ Assign</span>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Requester */}
-                        {requesterDisplay && (
-                            <div className="flex items-center gap-2 min-w-0">
-                                <div className="h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold bg-muted-foreground/20 text-muted-foreground flex-shrink-0">
-                                    {ticket.requester_name?.split(" ").map((n) => n[0]?.toUpperCase()).join("") || "?"}
-                                </div>
-                                <div className="flex flex-col min-w-0 flex-1">
-                                    <span className="truncate font-semibold text-xs">{requesterDisplay}</span>
-                                    <span className="text-[10px] text-muted-foreground">Requester</span>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                </CardContent>
-            </Card>
-        );
-    };
-
     return (
         <div className="p-2 w-full overflow-x-auto">
             <DragDropContext onDragEnd={onDragEnd}>
-                <div className="w-full">
-                    <div
+                <div
                         className={cn(
-                            "flex flex-nowrap gap-4",
-                            "min-h-[calc(100vh-200px)]", // ⬅️ increased slightly for taller columns
-                            "sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5",
+                            "flex flex-nowrap gap-4 overflow-x-auto",
+                            "md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 md:overflow-x-hidden",
+                            "min-h-[calc(100vh-200px)]",
                             "transition-all duration-200 ease-in-out"
                         )}
-                        style={{ alignItems: "stretch" }} // ⬅️ ensures equal height for all columns
+                        style={{ alignItems: "stretch" }}
                     >
-                        {(Object.entries(boardData) as [TicketStatus, Ticket[]][]).map(([statusKey, tasks]) => (
+                    {(Object.entries(boardData) as [TicketStatus, TicketRow[]][]).map(
+                        ([statusKey, tasks]) => (
                             <Droppable droppableId={statusKey} key={statusKey}>
                                 {(provided) => (
                                     <div
-                                        {...provided.droppableProps}
                                         ref={provided.innerRef}
+                                        {...provided.droppableProps}
                                         className={cn(
-                                            "flex flex-col rounded-lg border shadow-sm bg-card",
-                                            "min-w-[280px] sm:min-w-0",
-                                            "h-full", // ⬅️ ensures column fills full height of parent
-                                            "transition-all duration-200 ease-in-out"
+                                            "flex flex-col rounded-lg border shadow-sm bg-card min-w-[280px] md:min-w-0 h-full",
                                         )}
                                         style={{
-                                            background: statusColors[statusKey] || "var(--background)",
+                                            background:
+                                                statusColors[statusKey] ||
+                                                "var(--background)",
                                         }}
                                     >
-                                        {/* Column header */}
+                                        {/* Header */}
                                         <div className="flex items-center justify-between px-4 py-3 border-b bg-muted/40 rounded-t-lg">
-                                            <h2 className="text-sm font-semibold text-foreground">
+                                            <h2 className="text-sm font-semibold">
                                                 {STATUS_MAP[statusKey]}
                                             </h2>
                                             <span className="text-xs font-medium text-muted-foreground">
@@ -387,44 +477,45 @@ export default function KanbanView({
                                             </span>
                                         </div>
 
-                                        {/* Scrollable ticket area */}
-                                        <div
-                                            className="flex-1 overflow-y-auto px-3 py-3 space-y-3
-                    scrollbar-thin scrollbar-thumb-muted-foreground/30 scrollbar-track-transparent"
-                                        >
+                                        {/* Cards */}
+                                        <div className="flex-1 overflow-y-auto px-3 py-3 space-y-3 scrollbar-thin scrollbar-thumb-muted-foreground/30">
                                             {tasks.length > 0 ? (
-                                                tasks.map((task, index) => (
-                                                    <Draggable key={task.id.toString()} draggableId={task.id.toString()} index={index}>
+                                                tasks.map((t, index) => (
+                                                    <Draggable
+                                                        key={t.id}
+                                                        draggableId={String(t.id)}
+                                                        index={index}
+                                                    >
                                                         {(provided) => (
                                                             <div
                                                                 ref={provided.innerRef}
                                                                 {...provided.draggableProps}
                                                                 {...provided.dragHandleProps}
                                                             >
-                                                                {renderTicketCard(task)}
+                                                                <KanbanTicketCard
+                                                                    ticket={t}
+                                                                    page={currentPage}
+                                                                    userRole={userRole}
+                                                                />
                                                             </div>
                                                         )}
                                                     </Draggable>
                                                 ))
                                             ) : (
-                                                <div className="text-sm text-muted-foreground italic text-center py-6">
+                                                <div className="text-sm text-muted-foreground text-center py-6 italic">
                                                     No tickets
                                                 </div>
                                             )}
+
                                             {provided.placeholder}
                                         </div>
                                     </div>
                                 )}
                             </Droppable>
-                        ))}
-                    </div>
+                        ),
+                    )}
                 </div>
             </DragDropContext>
-
-
         </div>
-
-
     );
 }
-

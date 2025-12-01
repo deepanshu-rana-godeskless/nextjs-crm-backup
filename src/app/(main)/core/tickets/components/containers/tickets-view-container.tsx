@@ -82,7 +82,7 @@ export function TicketsViewContainer({
 
     // Helper to get formatted date string (YYYY-MM-DD)
     const formatDate = (date?: Date) =>
-        date ? date.toISOString().slice(0, 10) : "";
+        date ? date.toLocaleDateString("en-CA") : "";
 
     // Handler for Apply Filters
     const handleApplyFilters = async () => {

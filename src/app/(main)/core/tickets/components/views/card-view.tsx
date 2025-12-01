@@ -1,15 +1,25 @@
 "use client";
+
 import * as React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MapPin, Eye } from "lucide-react";
-import { formatToIST } from "@/lib/utils";
+import { formatToIST, getBearerToken } from "@/lib/utils";
 import { TicketFooterPagination } from "../containers/ticket-footer-pagination";
 import type { TicketRow } from "../../types/ticket";
-import { getTicketDisplayId, getRequesterDisplay, getUserRole } from "../../lib/ticket-utils";
+import {
+    getTicketDisplayId,
+    getRequesterDisplay,
+    getUserRole,
+    TicketActionsIcons,
+} from "../../lib/ticket-utils";
+import { deleteTicket, getAllTicketsList } from "../../services";
+import { Separator } from "@/components/ui/separator";
 import { useGoToTicketDetails } from "../../lib/ticket-utils";
 
-// Avatar Color Palette — constant outside render 
+/* -------------------------------------------------------------------------- */
+/*                               CONSTANTS                                     */
+/* -------------------------------------------------------------------------- */
+
 const AGENT_AVATAR_COLORS = [
     "bg-blue-500 dark:bg-blue-400 text-white",
     "bg-orange-500 dark:bg-orange-400 text-white",
@@ -23,7 +33,6 @@ const AGENT_AVATAR_COLORS = [
     "bg-lime-500 dark:bg-lime-400 text-white",
 ];
 
-// Priority Styles constant
 const PRIORITY_STYLES = {
     low: {
         badge: "bg-green-100 dark:bg-green-800/60 border border-green-200 dark:border-green-700",
@@ -52,64 +61,112 @@ const PRIORITY_STYLES = {
     },
 };
 
-// Hash function to pick a color based based on agent name/initial
+/* -------------------------------------------------------------------------- */
+/*                          PURE UTILITY FUNCTIONS                             */
+/* -------------------------------------------------------------------------- */
+
 function getAgentAvatarColor(name: string | undefined) {
     if (!name) return AGENT_AVATAR_COLORS[0];
+
     let hash = 0;
     for (let i = 0; i < name.length; i++) {
         hash = name.charCodeAt(i) + ((hash << 5) - hash);
     }
+
     return AGENT_AVATAR_COLORS[Math.abs(hash) % AGENT_AVATAR_COLORS.length];
 }
 
-// ===============================
-//      TICKET CARD COMPONENT
-// ===============================
+/* -------------------------------------------------------------------------- */
+/*                           TICKET CARD COMPONENT                             */
+/* -------------------------------------------------------------------------- */
 
-const TicketCard = React.memo(function TicketCard({ ticket }: { ticket: TicketRow }) {
-    const goToTicketDetails = useGoToTicketDetails();   // ✅ hook called safely at top
+const TicketCard = React.memo(function TicketCard({
+    ticket,
+    token,
+    params,
+    page,
+    cookies,
+    onTicketDeleted,
+}: {
+    ticket: TicketRow;
+    token: string;
+    params: any;
+    page: number;
+    cookies: string;
+    onTicketDeleted: (updated: any) => void;
+}) {
+    /* ---------------------------------------------------------------------- */
+    /*                            HOOKS AT TOP                                */
+    /* ---------------------------------------------------------------------- */
 
+    const goToTicketDetails = useGoToTicketDetails();
     const userRole = getUserRole();
-    const priorityStyle =
-        PRIORITY_STYLES[(ticket.ticket_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES] ??
-        PRIORITY_STYLES.low;
 
-    const agent = ticket.visit_details?.[0]?.assigned_user;
+    /* ---------------------------------------------------------------------- */
+    /*                            MEMOIZED VALUES                             */
+    /* ---------------------------------------------------------------------- */
+
+    const priorityStyle = React.useMemo(() => {
+        return (
+            PRIORITY_STYLES[
+                (ticket.ticket_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES
+            ] ?? PRIORITY_STYLES.low
+        );
+    }, [ticket.ticket_priority]);
+
+    const agent = ticket.assign_dispatcher;
     const agentInitial = agent?.first_name?.[0]?.toUpperCase() ?? "?";
     const agentColor = getAgentAvatarColor(agent?.full_name || agent?.first_name || agentInitial);
 
-    const reportedDate = ticket.reported_date ? formatToIST(ticket.reported_date) : "-";
+    const reportedDate = React.useMemo(
+        () => (ticket.reported_date ? formatToIST(ticket.reported_date) : "-"),
+        [ticket.reported_date]
+    );
+
+    /* ---------------------------------------------------------------------- */
+    /*                               RENDER                                   */
+    /* ---------------------------------------------------------------------- */
 
     return (
         <Card
             key={ticket.id}
-            className="h-60 py-2 flex flex-col justify-between hover:shadow-md transition-shadow group rounded-md cursor-pointer"
+            className="h-72 py-0 flex flex-col justify-between hover:shadow-md transition-shadow group rounded-md cursor-pointer"
             tabIndex={0}
             aria-label={`View details for ticket ${ticket.id}`}
-            onClick={() => goToTicketDetails(ticket.id)}   // ✅ VALID
-            onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") goToTicketDetails(ticket.id);  // ✅ VALID
-            }}
         >
             <CardContent className="flex flex-col h-full p-4">
                 {/* Header */}
                 <div className="flex items-center justify-between font-semibold mb-1 w-full">
-                    <span className="text-muted-foreground font-extrabold">#{getTicketDisplayId(ticket)}</span>
-                    <span className={`inline-flex items-center gap-2 px-3 py-1 rounded-sm text-xs ${priorityStyle.badge} ${priorityStyle.text}`}>
+                    <span className="text-muted-foreground font-extrabold">
+                        #{getTicketDisplayId(ticket)}
+                    </span>
+                    <span
+                        className={`inline-flex items-center gap-2 px-3 py-1 rounded-sm text-xs ${priorityStyle.badge} ${priorityStyle.text}`}
+                    >
                         <span className={`w-2 h-2 rounded-full ${priorityStyle.dot}`} />
-                        {ticket.ticket_priority?.charAt(0).toUpperCase() + ticket.ticket_priority?.slice(1)}
+                        {ticket.ticket_priority?.[0]?.toUpperCase() +
+                            ticket.ticket_priority?.slice(1)}
                     </span>
                 </div>
 
-                {/* Subject row */}
+                {/* Subject */}
                 <div className="text-base font-normal mt-4 truncate" title={ticket.name}>
                     {ticket.name}
                 </div>
 
-                {/* Reported date */}
+                {/* Reported */}
                 <div className="flex items-center gap-2 text-xs text-muted-foreground mt-4">
                     <span>
-                        Reported on <span className="text-primary font-medium">{reportedDate}</span>
+                        Reported on{" "}
+                        <span className="text-primary font-medium">{reportedDate}</span>
+                    </span>
+                </div>
+                
+                {/* Status */}
+                <div className="flex items-center gap-2 text-xs text-foreground mt-4">
+                    <span className="text-muted-foreground">Status:</span>
+                   <span className="capitalize px-2 py-1 rounded text-xs font-semibold bg-gray-100 dark:bg-gray-800">
+                        {ticket.ticket_status ?? "NA"}
                     </span>
                 </div>
 
@@ -117,12 +174,16 @@ const TicketCard = React.memo(function TicketCard({ ticket }: { ticket: TicketRo
                 <div className="flex items-center justify-between mt-auto pt-2 gap-2">
                     {/* Agent */}
                     <div className="flex items-center gap-2 min-w-2">
-                        <div className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${agentColor}`}>
+                        <div
+                            className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold ${agentColor}`}
+                        >
                             {agentInitial}
                         </div>
                         <div className="flex flex-col min-w-0">
                             <span className="truncate font-semibold text-sm">
-                                {agent?.full_name || <span className="italic text-muted-foreground pr-1 overflow-visible">Unassigned</span>}
+                                {agent?.full_name || (
+                                    <span className="italic text-muted-foreground">Unassigned</span>
+                                )}
                             </span>
                             <span className="text-xs text-muted-foreground">Agent</span>
                         </div>
@@ -132,23 +193,50 @@ const TicketCard = React.memo(function TicketCard({ ticket }: { ticket: TicketRo
                     {getRequesterDisplay(ticket, userRole) && (
                         <div className="flex items-center gap-2 min-w-0">
                             <div className="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold bg-muted-foreground/20 text-muted-foreground">
-                                {ticket.requester_name?.split(" ").map((n) => n[0]?.toUpperCase()).join("") || "?"}
+                                {ticket.requester_name
+                                    ?.split(" ")
+                                    .map((n) => n[0]?.toUpperCase())
+                                    .join("") || "?"}
                             </div>
+
                             <div className="flex flex-col min-w-0">
-                                <span className="truncate font-semibold text-sm">{getRequesterDisplay(ticket, userRole)}</span>
+                                <span className="truncate font-semibold text-sm">
+                                    {getRequesterDisplay(ticket, userRole)}
+                                </span>
                                 <span className="text-xs text-muted-foreground">Requester</span>
                             </div>
                         </div>
                     )}
                 </div>
+
+                {/* Separator */}
+                <Separator className="mt-4" />
+
+                {/* Ticket Actions */}
+                <div className="flex justify-evenly mt-2">
+                    <TicketActionsIcons
+                        ticket={ticket}
+                        meta={{
+                            deleteTicket,
+                            getAllTicketsList,
+                            token,
+                            params,
+                            page,
+                            cookies,
+                            onTicketDeleted,
+                            goToTicketDetails,
+                        }}
+                    />
+                </div>
+                
             </CardContent>
         </Card>
     );
 });
 
-// ===============================
-//         CARD VIEW WRAPPER
-// ===============================
+/* -------------------------------------------------------------------------- */
+/*                             CARD VIEW WRAPPER                               */
+/* -------------------------------------------------------------------------- */
 
 interface CardViewProps {
     tickets?: TicketRow[];
@@ -160,6 +248,8 @@ interface CardViewProps {
     pageSize?: number;
     onPageChange?: (page: number) => void;
     isCustomerTrialExpired?: boolean;
+    params?: any;
+    cookies?: string;
 }
 
 export default function CardView({
@@ -172,49 +262,68 @@ export default function CardView({
     pageSize = 20,
     onPageChange,
     isCustomerTrialExpired = false,
+    params = {},
+    cookies = "",
 }: CardViewProps) {
+    /* ---------------------------------------------------------------------- */
+    /*                                    HOOKS                               */
+    /* ---------------------------------------------------------------------- */
+
+    const token = getBearerToken();
+
+    /* ---------------------------------------------------------------------- */
+    /*                                  RENDER                                */
+    /* ---------------------------------------------------------------------- */
+
     return (
         <div className="w-full space-y-4">
-            {/* Error UI */}
+            {/* ERROR */}
             {error && (
                 <Card>
                     <CardContent className="flex items-center justify-center h-48">
-                        <p className="text-destructive font-medium text-center">{error || "Failed to load tickets"}</p>
+                        <p className="text-destructive font-medium text-center">
+                            {error || "Failed to load tickets"}
+                        </p>
                     </CardContent>
                 </Card>
             )}
 
-            {/* Card Grid */}
+            {/* GRID */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {/* Skeleton */}
+                {/* SKELETON */}
                 {loading &&
                     Array.from({ length: Math.min(pageSize, 12) }).map((_, i) => (
-                        <Card className="h-60 py-2 flex flex-col justify-between group rounded-md" key={i}>
+                        <Card
+                            className="h-60 py-2 flex flex-col justify-between group rounded-md"
+                            key={i}
+                        >
                             <CardContent className="flex flex-col h-full p-4">
-                                <div className="flex items-center justify-between font-semibold mb-1 w-full">
-                                    <Skeleton className="h-4 w-12 rounded" />
-                                    <div className="inline-flex items-center gap-2">
+                                <div className="flex items-center justify-between mb-1">
+                                    <Skeleton className="h-4 w-12" />
+                                    <div className="flex items-center gap-2">
                                         <Skeleton className="w-2 h-2 rounded-full" />
-                                        <Skeleton className="h-4 w-16 rounded" />
+                                        <Skeleton className="h-4 w-16" />
                                     </div>
                                 </div>
-                                <Skeleton className="h-5 w-3/4 mt-4 rounded" />
-                                <div className="flex items-center gap-2 text-xs mt-4">
-                                    <Skeleton className="h-4 w-28 rounded" />
-                                </div>
-                                <div className="flex items-center justify-between mt-auto pt-2 gap-2">
-                                    <div className="flex items-center gap-2 min-w-2">
+
+                                <Skeleton className="h-5 w-3/4 mt-4" />
+
+                                <Skeleton className="h-4 w-28 mt-4" />
+
+                                <div className="flex justify-between mt-auto pt-2">
+                                    <div className="flex items-center gap-2">
                                         <Skeleton className="h-8 w-8 rounded-full" />
-                                        <div className="flex flex-col min-w-0">
-                                            <Skeleton className="h-4 w-20 rounded mb-1" />
-                                            <Skeleton className="h-3 w-12 rounded" />
+                                        <div className="flex flex-col">
+                                            <Skeleton className="h-4 w-20 mb-1" />
+                                            <Skeleton className="h-3 w-12" />
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-2 min-w-0">
+
+                                    <div className="flex items-center gap-2">
                                         <Skeleton className="h-8 w-8 rounded-full" />
-                                        <div className="flex flex-col min-w-0">
-                                            <Skeleton className="h-4 w-20 rounded mb-1" />
-                                            <Skeleton className="h-3 w-12 rounded" />
+                                        <div className="flex flex-col">
+                                            <Skeleton className="h-4 w-20 mb-1" />
+                                            <Skeleton className="h-3 w-12" />
                                         </div>
                                     </div>
                                 </div>
@@ -222,15 +331,26 @@ export default function CardView({
                         </Card>
                     ))}
 
-                {/* Empty state */}
+                {/* EMPTY */}
                 {!loading && tickets.length === 0 && !error && (
                     <div className="col-span-full h-48 flex items-center justify-center text-muted-foreground">
                         No tickets found
                     </div>
                 )}
 
-                {/* Render Tickets */}
-                {!loading && tickets.map((ticket) => <TicketCard key={ticket.id} ticket={ticket} />)}
+                {/* TICKETS */}
+                {!loading &&
+                    tickets.map((ticket) => (
+                        <TicketCard
+                            key={ticket.id}
+                            ticket={ticket}
+                            token={token}
+                            params={params}
+                            page={currentPage}
+                            cookies={cookies}
+                            onTicketDeleted={() => {}}
+                        />
+                    ))}
             </div>
         </div>
     );

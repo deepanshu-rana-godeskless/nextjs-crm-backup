@@ -4,6 +4,7 @@ import { GripVertical, EyeOff, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
+import { getColumnDisplayName } from "../../lib/column-label";
 
 interface ShowColumnsDropdownProps {
     table: any;
@@ -46,21 +47,7 @@ export function ShowColumnsDropdown({ table }: ShowColumnsDropdownProps) {
         setDragIndex(null);
     };
 
-    // Get display name from column header
-    const getColumnDisplayName = (col: any) => {
-        if (typeof col.columnDef?.header === "function") {
-            // Try to render header function with dummy args
-            try {
-                const header = col.columnDef.header({ column: col });
-                if (typeof header === "string") return header;
-                if (header?.props?.title) return header.props.title;
-            } catch { }
-        }
-        if (typeof col.columnDef?.header === "string") return col.columnDef.header;
-        if (col.columnDef?.title) return col.columnDef.title;
-        return col.id;
-    };
-
+    // Render dropdown items using getColumnDisplayName
     return (
         <div className="space-y-2">
             <div className="font-semibold text-sm mb-2">Show & Reorder Columns</div>
