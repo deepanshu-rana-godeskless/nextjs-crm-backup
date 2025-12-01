@@ -1,36 +1,8 @@
 /**
- * Default Dashboard Services
+ *Dashboard Services
  * All API calls for the default dashboard page
  */
-
-import { getApiBaseUrl } from '@/lib/api-utils';
-
-async function fetchApi({ endpoint, token, method = 'GET', body }: {
-  endpoint: string;
-  token: string;
-  method?: 'GET' | 'POST';
-  body?: any;
-}) {
-  const url = `${getApiBaseUrl()}${endpoint}`;
-  const headers: Record<string, string> = {
-    'Accept': 'application/json, text/plain, */*',
-    'Authorization': `Bearer ${token}`,
-  };
-  if (method === 'POST') headers['Content-Type'] = 'application/json';
-  const res = await fetch(url, {
-    method,
-    headers,
-    ...(body ? { body: JSON.stringify(body) } : {}),
-  });
-  if (!res.ok) {
-    return { status: false, data: null, error: { message: res.statusText, status: res.status } };
-  }
-  try {
-    return await res.json();
-  } catch {
-    return { status: false, data: null, error: { message: 'Invalid JSON', status: res.status } };
-  }
-}
+import { fetchApi } from '@/lib/api-utils';
 
 export const defaultDashboardServices = {
   // 1. Get Timezones

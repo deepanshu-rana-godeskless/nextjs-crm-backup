@@ -1,5 +1,6 @@
-
 "use client";
+import { useEffect, useState } from "react";
+import { updateThemeMode } from "@/lib/theme-utils";
 import { ReactNode } from "react";
 import { Inter } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
@@ -10,9 +11,36 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  // Use static defaults for themeMode and themePreset for static export compatibility
-  const themeMode = "light";
-  const themePreset = "default";
+  // Initialize themeMode and themePreset from localStorage (client only)
+  const [themeMode, setThemeMode] = useState("light");
+  const [themePreset, setThemePreset] = useState("default");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const storedThemeMode = localStorage.getItem("themeMode");
+      const storedThemePreset = localStorage.getItem("themePreset");
+      if (storedThemeMode) {
+        setThemeMode(storedThemeMode as "light" | "dark");
+        updateThemeMode(storedThemeMode as "light" | "dark");
+      } else {
+        updateThemeMode("light");
+      }
+      if (storedThemePreset) setThemePreset(storedThemePreset);
+
+      // Sync themeMode and themePreset across tabs
+      const handleStorage = (e: StorageEvent) => {
+        if (e.key === "themeMode" && e.newValue) {
+          setThemeMode(e.newValue as "light" | "dark");
+          updateThemeMode(e.newValue as "light" | "dark");
+        }
+        if (e.key === "themePreset" && e.newValue) {
+          setThemePreset(e.newValue);
+        }
+      };
+      window.addEventListener("storage", handleStorage);
+      return () => window.removeEventListener("storage", handleStorage);
+    }
+  }, []);
 
   return (
     <html
@@ -22,7 +50,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       suppressHydrationWarning
     >
       <body className={`${inter.className} min-h-screen antialiased`}>
-        <PreferencesStoreProvider themeMode={themeMode} themePreset={themePreset}>
+        <PreferencesStoreProvider themeMode={themeMode as "light" | "dark"} themePreset={themePreset as import("@/types/preferences/theme").ThemePreset}>
           {children}
           <Toaster />
         </PreferencesStoreProvider>

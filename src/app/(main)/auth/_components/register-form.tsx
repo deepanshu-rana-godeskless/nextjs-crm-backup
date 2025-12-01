@@ -1,97 +1,90 @@
 "use client";
-
+import React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Switch as ShadcnSwitch } from "@/components/ui/switch";
+import { requestAccountLinkAPI } from "../services";
 
-const FormSchema = z
-  .object({
-    email: z.string().email({ message: "Please enter a valid email address." }),
-    password: z.string().min(6, { message: "Password must be at least 6 characters." }),
-    confirmPassword: z.string().min(6, { message: "Confirm Password must be at least 6 characters." }),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match.",
-    path: ["confirmPassword"],
-  });
+const FormSchema = z.object({
+  email: z.string().email({ message: "Please enter a valid email address." }),
+  mode: z.enum(["forgot", "activate"]),
+});
 
-export function RegisterForm() {
+
+
+// Expose Switch for parent usage
+RegisterForm.Switch = ShadcnSwitch;
+
+export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; setMode: (m: 'forgot' | 'activate') => void }) {
+  const [loading, setLoading] = React.useState(false);
+  const [responseMsg, setResponseMsg] = React.useState<string | null>(null);
+
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
       email: "",
-      password: "",
-      confirmPassword: "",
+      mode,
     },
   });
 
+  // Keep form mode in sync with parent
+  React.useEffect(() => {
+    form.setValue("mode", mode);
+  }, [mode, form]);
+
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
-    toast("You submitted the following values", {
-      description: (
-        <pre className="mt-2 w-[320px] rounded-md bg-neutral-950 p-4">
-          <code className="text-white">{JSON.stringify(data, null, 2)}</code>
-        </pre>
-      ),
-    });
+    setLoading(true);
+    setResponseMsg(null);
+    try {
+      const isForgetPassword = mode === "forgot";
+      const result = await requestAccountLinkAPI({
+        email: data.email,
+        isForgetPassword,
+      });
+      if (result.status && result.data?.[0]?.msg) {
+        setResponseMsg(result.data[0].msg);
+        toast.success(result.data[0].msg);
+      } else if (result.error?.msg) {
+        setResponseMsg(result.error.msg);
+        toast.error(result.error.msg);
+      } else {
+        setResponseMsg("Unknown error. Please try again.");
+        toast.error("Unknown error. Please try again.");
+      }
+    } catch (err: any) {
+      setResponseMsg(err?.message || "Unknown error");
+      toast.error(err?.message || "Unknown error");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 p-4 sm:p-6">
         <FormField
           control={form.control}
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Email Address</FormLabel>
+              <FormLabel className="text-base">Email Address</FormLabel>
               <FormControl>
-                <Input id="email" type="email" placeholder="you@example.com" autoComplete="email" {...field} />
+                <Input id="email" type="email" placeholder="you@example.com" autoComplete="email" {...field} className="h-12 text-lg px-4" />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-        <FormField
-          control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Password</FormLabel>
-              <FormControl>
-                <Input id="password" type="password" placeholder="••••••••" autoComplete="new-password" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="confirmPassword"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Confirm Password</FormLabel>
-              <FormControl>
-                <Input
-                  id="confirmPassword"
-                  type="password"
-                  placeholder="••••••••"
-                  autoComplete="new-password"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <Button className="w-full" type="submit">
-          Register
+        <Button className="w-full h-12 text-base font-semibold" type="submit" disabled={loading}>
+          {loading ? "Processing..." : mode === 'forgot' ? "Send Reset Link" : "Send Activation Link"}
         </Button>
       </form>
     </Form>
   );
 }
+
