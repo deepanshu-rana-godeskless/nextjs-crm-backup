@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ComboBox, type ComboBoxOption } from "@/components/ui/combobox";
+import { SpinnerCustom } from "@/components/ui/spinner"
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { authUtils } from "@/lib/auth-utils";
@@ -33,6 +34,8 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
 
     // Form state
     const [subject, setSubject] = React.useState('');
+    const SUBJECT_MAX_LENGTH = 100;
+    const DESCRIPTION_MAX_LENGTH = 1000;
     const [description, setDescription] = React.useState('');
     const [selectedRequester, setSelectedRequester] = React.useState<RequesterType | null>(null);
     const [selectedAgent, setSelectedAgent] = React.useState<AgentType | null>(null);
@@ -272,9 +275,21 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                     id="subject"
                                     placeholder="Enter ticket subject"
                                     value={subject}
-                                    onChange={(e) => setSubject(e.target.value)}
+                                    maxLength={SUBJECT_MAX_LENGTH + 1}
+                                    onChange={(e) => {
+                                        const value = e.target.value;
+                                        if (value.length <= SUBJECT_MAX_LENGTH) {
+                                            setSubject(value);
+                                            return;
+                                        }
+                                        toast.error(`Ticket subject cannot exceed ${SUBJECT_MAX_LENGTH} characters.`);
+                                    }}
                                     className="w-full"
                                 />
+                                <div className="text-xs text-muted-foreground text-right">
+                                    {subject.length}/{SUBJECT_MAX_LENGTH} characters
+                                </div>
+
                             </div>
 
                             {/* Description Field */}
@@ -286,9 +301,22 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                     id="description"
                                     placeholder="Describe the issue or request"
                                     value={description}
-                                    onChange={(e) => setDescription(e.target.value)}
+                                    maxLength={DESCRIPTION_MAX_LENGTH + 1}
+                                    onChange={(e) => {
+                                        const value = e.target.value;
+                                        if(value.length <= DESCRIPTION_MAX_LENGTH) {
+                                            setDescription(value);
+                                            return;
+                                        }
+                                        toast.error(`Ticket description cannot exceed ${DESCRIPTION_MAX_LENGTH} characters.`);  
+                                    }}
+                                    
                                     className="w-full min-h-[100px]"
                                 />
+                                <div className="text-xs text-muted-foreground text-right">
+                                    {description.length}/{DESCRIPTION_MAX_LENGTH} characters
+                                </div>
+
                             </div>
 
                             {/* Requester and Agent Row */}
@@ -361,7 +389,14 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                 onClick={handleSubmit}
                                 disabled={!isFormValid || loadingSubmit}
                             >
-                                {loadingSubmit ? "Creating..." : "Create"}
+                                {loadingSubmit ? (
+                                     <span className="flex items-center justify-center h-6 gap-2">
+                                        <SpinnerCustom className="text-secondary size-5" />
+                                        Creating...
+                                    </span>
+                                ) : (
+                                    "Create Ticket"
+                                )}
                             </Button>
                         </footer>
                     </motion.div>

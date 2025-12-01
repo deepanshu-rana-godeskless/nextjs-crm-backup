@@ -13,6 +13,7 @@ import {
     TicketActionsIcons,
 } from "../../lib/ticket-utils";
 import { deleteTicket, getAllTicketsList } from "../../services";
+import { Separator } from "@/components/ui/separator";
 import { useGoToTicketDetails } from "../../lib/ticket-utils";
 
 /* -------------------------------------------------------------------------- */
@@ -129,7 +130,7 @@ const TicketCard = React.memo(function TicketCard({
     return (
         <Card
             key={ticket.id}
-            className="h-60 py-2 flex flex-col justify-between hover:shadow-md transition-shadow group rounded-md cursor-pointer"
+            className="h-72 py-0 flex flex-col justify-between hover:shadow-md transition-shadow group rounded-md cursor-pointer"
             tabIndex={0}
             aria-label={`View details for ticket ${ticket.id}`}
         >
@@ -148,23 +149,6 @@ const TicketCard = React.memo(function TicketCard({
                     </span>
                 </div>
 
-                {/* Ticket Actions */}
-                <div className="flex justify-end mb-2">
-                    <TicketActionsIcons
-                        ticket={ticket}
-                        meta={{
-                            deleteTicket,
-                            getAllTicketsList,
-                            token,
-                            params,
-                            page,
-                            cookies,
-                            onTicketDeleted,
-                            goToTicketDetails,
-                        }}
-                    />
-                </div>
-
                 {/* Subject */}
                 <div className="text-base font-normal mt-4 truncate" title={ticket.name}>
                     {ticket.name}
@@ -175,6 +159,14 @@ const TicketCard = React.memo(function TicketCard({
                     <span>
                         Reported on{" "}
                         <span className="text-primary font-medium">{reportedDate}</span>
+                    </span>
+                </div>
+                
+                {/* Status */}
+                <div className="flex items-center gap-2 text-xs text-foreground mt-4">
+                    <span className="text-muted-foreground">Status:</span>
+                   <span className="capitalize px-2 py-1 rounded text-xs font-semibold bg-gray-100 dark:bg-gray-800">
+                        {ticket.ticket_status ?? "NA"}
                     </span>
                 </div>
 
@@ -216,6 +208,27 @@ const TicketCard = React.memo(function TicketCard({
                         </div>
                     )}
                 </div>
+
+                {/* Separator */}
+                <Separator className="mt-4" />
+
+                {/* Ticket Actions */}
+                <div className="flex justify-evenly mt-2">
+                    <TicketActionsIcons
+                        ticket={ticket}
+                        meta={{
+                            deleteTicket,
+                            getAllTicketsList,
+                            token,
+                            params,
+                            page,
+                            cookies,
+                            onTicketDeleted,
+                            goToTicketDetails,
+                        }}
+                    />
+                </div>
+                
             </CardContent>
         </Card>
     );

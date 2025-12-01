@@ -224,7 +224,7 @@ export function LoginForm() {
           if (timezoneResponse.status && timezoneResponse.data && loginData.timezone) {
             const timezones = timezoneResponse.data;
             const currentTimezoneName = loginData.timezone; // e.g., "Kolkata"
-            
+
             // Find matching timezone by name
             const matchingTimezone = timezones.find((tz: any) => tz.name === currentTimezoneName);
             if (matchingTimezone) {
@@ -233,31 +233,31 @@ export function LoginForm() {
               // Stage 3: Store complete selectedTz object with both name and code
               document.cookie = `selectedTz=${encodeURIComponent(JSON.stringify(matchingTimezone))}; path=/; secure; samesite=strict`;
               console.log(`✅ Timezone matched: "${currentTimezoneName}" → "${matchingTimezone.code}"`);
-              
+
               // Calculate timezone offset
               try {
                 const current = new Date();
                 current.setMilliseconds(0);
-                
+
                 // Get browser's timezone offset (in hours, inverted)
                 const currentOffset = current.getTimezoneOffset() / 60 * -1;
-                
+
                 // Convert current time to selected timezone
                 const newTime = current.toLocaleString("en-US", { timeZone: matchingTimezone.code });
                 const newTimeFormat = new Date(newTime);
-                
+
                 // Calculate difference in hours
                 const diffHrs = (newTimeFormat.getTime() - current.getTime()) / 1000 / 60 / 60 * -1;
-                
+
                 // Final offset difference
                 const offsetDiff = currentOffset - diffHrs;
-                
+
                 // Save with proper sign
                 let timezoneOffsetValue = `+${offsetDiff}`;
                 if (offsetDiff < 0) {
                   timezoneOffsetValue = `${offsetDiff}`;
                 }
-                
+
                 document.cookie = `timezoneOffset=${timezoneOffsetValue}; path=/; secure; samesite=strict`;
                 console.log(`✅ Timezone offset calculated: ${timezoneOffsetValue}`);
               } catch (offsetErr) {
@@ -286,10 +286,10 @@ export function LoginForm() {
           localStorage.setItem("payment_on", response.data[0].payment_on);
         }
         toast.success(`Welcome, ${response.data[0].personal_info.full_name || data.email}!`, {
-          description: 
-          <span className="text-foreground">
-          You have successfully logged in. Redirecting to your dashboard...
-          </span>,
+          description:
+            <span className="text-foreground">
+              You have successfully logged in. Redirecting to your dashboard...
+            </span>,
         });
         router.push("/core/dashboard");
       } else {
@@ -302,7 +302,7 @@ export function LoginForm() {
       }
     } catch (err) {
       console.error("💥 Login error:", err);
-      toast.error("Login failed", { description:<span className="text-foreground">{err instanceof Error ? err.message : "Unknown error"}</span> });
+      toast.error("Login failed", { description: <span className="text-foreground">{err instanceof Error ? err.message : "Unknown error"}</span> });
     }
   };
 
@@ -335,7 +335,7 @@ export function LoginForm() {
           />
         ) : (
           <span className="font-bold text-2xl mb-2">FieldLink CRM</span>
-        )} 
+        )}
       </div>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <FormField
@@ -386,25 +386,26 @@ export function LoginForm() {
             </FormItem>
           )}
         />
-        <FormField
-          control={form.control}
-          name="remember"
-          render={({ field }) => (
-            <FormItem className="flex flex-row items-center">
-              <FormControl>
-                <Checkbox
-                  id="login-remember"
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                  className="size-4"
-                />
-              </FormControl>
-              <FormLabel htmlFor="login-remember" className="text-muted-foreground ml-1 text-sm font-medium">
-                Remember me for 30 days
-              </FormLabel>
-            </FormItem>
-          )}
-        />
+        <p className="text-xs text-muted-foreground text-center mb-2">
+          By clicking sign in, you agree to our{" "}
+          <a
+            href="https://godeskless.com/termsofuse/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline text-primary hover:text-primary/80"
+          >
+            Terms & Conditions
+          </a>{" "}
+          and{" "}
+          <a
+            href="https://godeskless.com/privacy-policy/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline text-primary hover:text-primary/80"
+          >
+            Privacy Policy
+          </a>
+        </p>
         <Button className="w-full" type="submit">
           Login
         </Button>

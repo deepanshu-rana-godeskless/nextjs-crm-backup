@@ -168,22 +168,14 @@ export default function StackView({
                                             <div className="flex items-center gap-2 min-w-0">
                                                 <span className="text-muted-foreground font-extrabold text-sm truncate">#{getTicketDisplayId(ticket)}</span>
                                                 <span className="w-1 h-1 rounded-full bg-muted mx-1" />
+                                                <span className="capitalize px-2 py-1 rounded text-xs font-semibold bg-gray-100 dark:bg-gray-800">
+                                                    {ticket.ticket_status ?? "NA"}
+                                                </span>
+                                                <span className="w-1 h-1 rounded-full bg-muted mx-1" />
                                                 <span className={`inline-flex items-center gap-2 px-2 py-0.5 rounded-sm text-xs ${priorityStyle.badge} ${priorityStyle.text}`}>
                                                     <span className={`w-2 h-2 rounded-full ${priorityStyle.dot}`} />
                                                     {ticket.ticket_priority?.charAt(0).toUpperCase() + ticket.ticket_priority?.slice(1)}
                                                 </span>
-                                            </div>
-                                            {/* Ticket Actions Icons */}
-                                            <div className="flex justify-end mb-1">
-                                                <TicketActionsIcons ticket={ticket} meta={{
-                                                    deleteTicket,
-                                                    getAllTicketsList,
-                                                    token,
-                                                    params,
-                                                    page,
-                                                    cookies,
-                                                    goToTicketDetails: (id: string | number) => goToTicketDetails(id)
-                                                }} />
                                             </div>
                                             {/* Subject */}
                                             <div className="text-base font-medium truncate mt-1 mb-1" title={ticket.name}>
@@ -217,6 +209,18 @@ export default function StackView({
                                                 </div>
                                             </div>
                                         </div>
+                                          {/* Ticket Actions Icons */}
+                                            <div className="flex-cols justify-end mb-1">
+                                                <TicketActionsIcons ticket={ticket} meta={{
+                                                    deleteTicket,
+                                                    getAllTicketsList,
+                                                    token,
+                                                    params,
+                                                    page,
+                                                    cookies,
+                                                    goToTicketDetails: (id: string | number) => goToTicketDetails(id)
+                                                }} />
+                                            </div>
                                     </CardContent>
                                 </Card>
                             );

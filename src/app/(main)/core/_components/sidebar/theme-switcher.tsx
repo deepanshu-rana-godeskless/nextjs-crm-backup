@@ -14,6 +14,9 @@ export function ThemeSwitcher() {
     const newTheme = themeMode === "dark" ? "light" : "dark";
     updateThemeMode(newTheme);
     setThemeMode(newTheme);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('themeMode', newTheme);
+    }
   };
 
   return (

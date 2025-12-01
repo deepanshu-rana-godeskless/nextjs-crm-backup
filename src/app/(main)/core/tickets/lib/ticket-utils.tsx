@@ -25,7 +25,7 @@ export function isTicketActionDisabled(ticket: any, meta: any) {
     return {
         schedule: baseDisabled,
         view: baseDisabled,
-        delete: baseDisabled || ticket.is_child_ticket_open || trialExpired,
+        delete: ticket.is_child_ticket_open || trialExpired,
     };
 }
 
@@ -90,7 +90,7 @@ export async function handleDeleteTicket(ticket: any, meta: any) {
 }
 
 /* -------------------------------------------------------------------------- */
-/*                           ICON ACTION COMPONENT                             */
+/*                           ICON ACTION COMPONENT FOR GRID VIEW              */
 /* -------------------------------------------------------------------------- */
 
 export function TicketActionsIcons({ ticket, meta }: { ticket: any; meta: any }) {
@@ -101,7 +101,7 @@ export function TicketActionsIcons({ ticket, meta }: { ticket: any; meta: any })
     if (crmType !== "GoDeskless" || userRole === "Normal User") return null;
 
     return (
-        <div className="flex gap-2 items-center">
+        <div className="flex justify-evenly gap-2 items-center">
             <button
                 aria-label="Schedule Visit"
                 disabled={disabled.schedule}
@@ -113,8 +113,10 @@ export function TicketActionsIcons({ ticket, meta }: { ticket: any; meta: any })
 
             <button
                 aria-label="View Ticket Details"
-                disabled={disabled.view}
-                className={`p-1 rounded hover:bg-muted ${disabled.view ? "opacity-50 cursor-not-allowed" : ""}`}
+                // disabled={disabled.view}
+                disabled={true}
+                // className={`p-1 rounded hover:bg-muted ${disabled.view ? "opacity-50 cursor-not-allowed" : ""}`}
+                className={`p-1 rounded hover:bg-muted opacity-50 cursor-not-allowed`}
                 onClick={() => handleViewDetails(ticket, meta)}
             >
                 <Eye className="h-5 w-5" />

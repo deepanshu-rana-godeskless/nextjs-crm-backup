@@ -1,5 +1,4 @@
 "use client";
-
 import * as React from "react";
 import {
     DragDropContext,
@@ -7,10 +6,8 @@ import {
     Draggable,
     DropResult,
 } from "@hello-pangea/dnd";
-
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-
 import {
     getTicketDisplayId,
     getRequesterDisplay,
@@ -18,12 +15,11 @@ import {
     TicketActionsIcons,
     useGoToTicketDetails,
 } from "../../lib/ticket-utils";
-
 import { cn, formatToIST, getBearerToken } from "@/lib/utils";
-
 import { deleteTicket, getAllTicketsList } from "../../services";
 import type { TicketRow } from "../../types/ticket";
 import { MapPin } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 
 /* -------------------------------------------------------------------------- */
 /*                               CONSTANTS                                     */
@@ -180,23 +176,18 @@ function KanbanTicketCard({
                     <span className="text-muted-foreground font-semibold text-sm">
                         #{getTicketDisplayId(ticket)}
                     </span>
-                </div>
-
-                {/* Actions */}
-                <div className="flex justify-end">
-                    <TicketActionsIcons
-                        ticket={ticket}
-                        meta={{
-                            deleteTicket,
-                            getAllTicketsList,
-                            token,
-                            params,
-                            page,
-                            cookies,
-                            onTicketDeleted: handleDeleteAndRefresh,
-                            goToTicketDetails,
-                        }}
-                    />
+                    <span className="capitalize px-2 py-1 rounded text-xs font-semibold bg-gray-100 dark:bg-gray-800">  
+                        {ticket.ticket_status ?? "NA"}
+                    </span>
+                    <span
+                        className={`inline-flex items-center gap-2 px-1 py-1 rounded-sm text-xs ${priorityStyle.badge} ${priorityStyle.text}`}
+                    >
+                        <span className={`w-2 h-2 rounded-full ${priorityStyle.dot}`} />
+                        {ticket.ticket_priority
+                            ? ticket.ticket_priority.charAt(0).toUpperCase() +
+                              ticket.ticket_priority.slice(1)
+                            : "NA"}
+                    </span>
                 </div>
 
                 {/* Title */}
@@ -267,6 +258,23 @@ function KanbanTicketCard({
                             </div>
                         </div>
                     )}
+                </div>
+                <Separator className="my-1" />
+                 {/* Actions */}
+                <div className="flex justify-evenly gap-2 items-center">
+                    <TicketActionsIcons
+                        ticket={ticket}
+                        meta={{
+                            deleteTicket,
+                            getAllTicketsList,
+                            token,
+                            params,
+                            page,
+                            cookies,
+                            onTicketDeleted: handleDeleteAndRefresh,
+                            goToTicketDetails,
+                        }}
+                    />
                 </div>
             </CardContent>
         </Card>

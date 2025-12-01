@@ -160,6 +160,18 @@ export const columns: ColumnDef<TicketRow>[] = [
             );
         },
     },
+    // ✅ Status column
+    {
+        accessorKey: "ticket_status",
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Status" />
+        ),
+        cell: ({ row }) => (
+            <span className="capitalize px-2 py-1 rounded text-xs font-semibold bg-gray-100 dark:bg-gray-800">
+                {row.original.ticket_status}
+            </span>
+        ),
+    },
 
     // ✅ Assigned Agent
     {
