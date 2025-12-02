@@ -14,8 +14,18 @@ import { Eye, EyeOff } from "lucide-react";
 import { loginAPI, fetchWhitelabelConfig, getUserAccessPermissions, getStepsData } from "../services";
 import { defaultDashboardServices } from "../../core/dashboard/services";
 
+function isCustomEmailValid(val: string) {
+  if (!val.includes('@')) return false;
+  const domain = val.split('@')[1];
+  const tldPattern = /\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})+$/;
+  const consecutiveDots = /\.\./;
+  return !tldPattern.test(domain) && !consecutiveDots.test(val);
+}
+
 const FormSchema = z.object({
-  email: z.string().email({ message: "Please enter a valid email address." }),
+  email: z.string()
+    .email({ message: "Invalid email format." })
+    .refine(isCustomEmailValid, { message: "Invalid email format." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
   remember: z.boolean().optional(),
 });
@@ -378,11 +388,16 @@ export function LoginForm() {
                     value={field.value}
                     onChange={e => {
                       const value = e.target.value;
-                      if (value.length <= EMAIL_MAX_LENGTH) {
-                        field.onChange(value);
+                      if (value.length > EMAIL_MAX_LENGTH) {
+                        toast.error(`Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`);
                         return;
                       }
-                      toast.error(`Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`);
+                      if (!isCustomEmailValid(value)) {
+                        field.onChange(value);
+                        toast.error("Invalid email format.");
+                        return;
+                      }
+                      field.onChange(value);
                     }}
                   />
                 </FormControl>
@@ -456,7 +471,10 @@ export function LoginForm() {
           </p>
           <Button className="w-full" type="submit" disabled={loading}>
             {loading ? (
-              xdxa
+              <span className="flex items-center justify-center h-6 gap-2">
+                <SpinnerCustom className="text-secondary size-5" />
+                Logging In...
+              </span>
             ) : (
               "Login"
             )}

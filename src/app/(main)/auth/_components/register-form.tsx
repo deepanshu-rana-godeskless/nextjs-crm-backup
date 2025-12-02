@@ -11,8 +11,18 @@ import { SpinnerCustom } from "@/components/ui/spinner";
 import { Switch as ShadcnSwitch } from "@/components/ui/switch";
 import { requestAccountLinkAPI } from "../services";
 
+function isCustomEmailValid(val: string) {
+  if (!val.includes('@')) return false;
+  const domain = val.split('@')[1];
+  const tldPattern = /\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})+$/;
+  const consecutiveDots = /\.\./;
+  return !tldPattern.test(domain) && !consecutiveDots.test(val);
+}
+
 const FormSchema = z.object({
-  email: z.string().email({ message: "Please enter a valid email address." }),
+  email: z.string()
+    .email({ message: "Invalid email format." })
+    .refine(isCustomEmailValid, { message: "Invalid email format." }),
   mode: z.enum(["forgot", "activate"]),
 });
 
@@ -94,11 +104,16 @@ export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; s
                   value={field.value}
                   onChange={e => {
                     const value = e.target.value;
-                    if (value.length <= EMAIL_MAX_LENGTH) {
-                      field.onChange(value);
+                    if (value.length > EMAIL_MAX_LENGTH) {
+                      toast.error(`Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`);
                       return;
                     }
-                    toast.error(`Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`);
+                    if (!isCustomEmailValid(value)) {
+                      field.onChange(value);
+                      toast.error("Invalid email format.");
+                      return;
+                    }
+                    field.onChange(value);
                   }}
                   className="h-12 text-lg px-4"
                 />
