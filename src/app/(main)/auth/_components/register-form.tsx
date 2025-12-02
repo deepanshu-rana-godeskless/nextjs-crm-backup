@@ -7,6 +7,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { SpinnerCustom } from "@/components/ui/spinner";
 import { Switch as ShadcnSwitch } from "@/components/ui/switch";
 import { requestAccountLinkAPI } from "../services";
 
@@ -23,7 +24,6 @@ RegisterForm.Switch = ShadcnSwitch;
 export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; setMode: (m: 'forgot' | 'activate') => void }) {
   const [loading, setLoading] = React.useState(false);
   const [responseMsg, setResponseMsg] = React.useState<string | null>(null);
-
   const EMAIL_MAX_LENGTH = 100;
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
@@ -108,7 +108,12 @@ export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; s
           )}
         />
         <Button className="w-full h-12 text-base font-semibold" type="submit" disabled={loading}>
-          {loading ? "Processing..." : mode === 'forgot' ? "Send Reset Link" : "Send Activation Link"}
+          {loading ? (
+            <span className="flex items-center justify-center h-6 gap-2">
+              <SpinnerCustom className="text-secondary size-5" />
+              Processing...
+            </span>
+          ) : mode === 'forgot' ? "Send Reset Link" : "Send Activation Link"}
         </Button>
       </form>
     </Form>

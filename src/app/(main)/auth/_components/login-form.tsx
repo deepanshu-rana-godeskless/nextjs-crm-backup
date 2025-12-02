@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { SpinnerCustom } from "@/components/ui/spinner";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { loginAPI, fetchWhitelabelConfig, getUserAccessPermissions, getStepsData } from "../services";
@@ -22,6 +23,7 @@ const FormSchema = z.object({
 export function LoginForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const EMAIL_MAX_LENGTH = 100;
   const PASSWORD_MAX_LENGTH = 64;
   const form = useForm<z.infer<typeof FormSchema>>({
@@ -34,6 +36,7 @@ export function LoginForm() {
   });
 
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
+    setLoading(true);
     console.log("🔐 Starting login process...");
     try {
       const result = await loginAPI(data);
@@ -321,6 +324,8 @@ export function LoginForm() {
       toast.error("Login failed", {
         description: <span className="text-foreground">{userMessage}</span>,
       });
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -449,8 +454,12 @@ export function LoginForm() {
               Privacy Policy
             </a>
           </p>
-          <Button className="w-full" type="submit">
-            Login
+          <Button className="w-full" type="submit" disabled={loading}>
+            {loading ? (
+              xdxa
+            ) : (
+              "Login"
+            )}
           </Button>
         </form>
       </Form>
