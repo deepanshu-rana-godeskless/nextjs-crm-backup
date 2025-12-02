@@ -2,7 +2,7 @@
 import * as React from "react";
 import { Sheet } from "@/components/ui/sheet";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Ticket } from "lucide-react";
+import { X, Ticket, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -308,9 +308,9 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             setDescription(value);
                                             return;
                                         }
-                                        toast.error(`Ticket description cannot exceed ${DESCRIPTION_MAX_LENGTH} characters.`);  
+                                        toast.error(`Ticket description cannot exceed ${DESCRIPTION_MAX_LENGTH} characters.`);
                                     }}
-                                    
+
                                     className="w-full min-h-[100px]"
                                 />
                                 <div className="text-xs text-muted-foreground text-right">
@@ -332,7 +332,12 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             const priority = priorities.find(p => p.name === value);
                                             setSelectedPriority(priority || null);
                                         }}
-                                        placeholder="Select priority level"
+                                        placeholder={
+                                            <span className="flex items-center gap-2 text-muted-foreground">
+                                                <Search className="w-4 h-4" aria-hidden="true" />
+                                                Search Priority 
+                                            </span>
+                                        }
                                     />
                                 </div>
                                 {/* Assigned Agent ComboBox */}
@@ -347,7 +352,12 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             const agent = agents.find((a) => a.email === value);
                                             setSelectedAgent(agent || null);
                                         }}
-                                        placeholder="Select a dispatcher"
+                                        placeholder={
+                                            <span className="flex items-center gap-2 text-muted-foreground">
+                                                <Search className="w-4 h-4" aria-hidden="true" />
+                                                Search dispatcher
+                                            </span>
+                                        }
                                     />
                                 </div>
                             </div>
@@ -364,7 +374,12 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                         const requester = requesterOptions.find((r) => r.email === value);
                                         setSelectedRequester(requester || null);
                                     }}
-                                    placeholder="Search requester"
+                                    placeholder={
+                                            <span className="flex items-center gap-2 text-muted-foreground">
+                                                <Search className="w-4 h-4" aria-hidden="true" />
+                                                Start typing requester name…
+                                            </span>
+                                        }
                                     search={requesterSearch}
                                     onSearchChange={setRequesterSearch}
                                     error={loadingRequester ? "Searching..." : undefined}
@@ -390,7 +405,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                 disabled={!isFormValid || loadingSubmit}
                             >
                                 {loadingSubmit ? (
-                                     <span className="flex items-center justify-center h-6 gap-2">
+                                    <span className="flex items-center justify-center h-6 gap-2">
                                         <SpinnerCustom className="text-secondary size-5" />
                                         Creating...
                                     </span>

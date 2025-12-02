@@ -17,7 +17,7 @@ interface ComboBoxProps {
     options: ComboBoxOption[];
     value: string | null;
     onChange: (value: string | null) => void;
-    placeholder?: string;
+    placeholder?: React.ReactNode;
     disabled?: boolean;
     className?: string;
     search?: string;
@@ -90,7 +90,11 @@ export const ComboBox: React.FC<ComboBoxProps> = ({
                         {selected ? (
                             selected.label
                         ) : (
-                            <span className="text-muted-foreground">{placeholder}</span>
+                            typeof placeholder === 'string' ? (
+                                <span className="text-muted-foreground">{placeholder}</span>
+                            ) : (
+                                <span className="flex items-center gap-2 text-muted-foreground">{placeholder}</span>
+                            )
                         )}
                     </button>
 
@@ -130,14 +134,20 @@ export const ComboBox: React.FC<ComboBoxProps> = ({
             >
                 <div className="flex flex-col max-h-80">
                     {/* Search Input */}
-                    <div className="border-b p-2">
+                    <div className="border-b p-2 relative">
                         <input
                             type="text"
-                            placeholder={placeholder}
+                            placeholder={typeof placeholder === 'string' ? placeholder : ''}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             className="w-full px-2 py-1 text-sm border-0 outline-none bg-transparent placeholder:text-muted-foreground"
                         />
+                        {/* Custom placeholder rendering for icon+text */}
+                        {!search && typeof placeholder !== 'string' && (
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-2 text-muted-foreground pointer-events-none">
+                                {placeholder}
+                            </span>
+                        )}
                     </div>
 
                     {/* Scrollable Options List */}
