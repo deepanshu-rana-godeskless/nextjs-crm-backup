@@ -57,8 +57,18 @@ export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; s
         toast.error("Unknown error. Please try again.");
       }
     } catch (err: any) {
-      setResponseMsg(err?.message || "Unknown error");
-      toast.error(err?.message || "Unknown error");
+      let userMessage = "Unknown error. Please try again.";
+      if (
+        err?.message?.toLowerCase().includes("fetch") ||
+        err?.message?.toLowerCase().includes("network") ||
+        (typeof navigator !== "undefined" && !navigator.onLine)
+      ) {
+        userMessage = "No worries — it’s just a connection issue. Please check your internet and try again.";
+      } else if (err?.message) {
+        userMessage = err.message;
+      }
+      setResponseMsg(userMessage);
+      toast.error(userMessage);
     } finally {
       setLoading(false);
     }
