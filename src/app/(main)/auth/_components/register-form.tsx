@@ -12,7 +12,8 @@ import { Switch as ShadcnSwitch } from "@/components/ui/switch";
 import { requestAccountLinkAPI } from "../services";
 
 function isCustomEmailValid(val: string) {
-  if (!val.includes('@')) return false;
+  // Must contain exactly one '@'
+  if ((val.match(/@/g) || []).length !== 1) return false;
   const domain = val.split('@')[1];
   const tldPattern = /\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})+$/;
   const consecutiveDots = /\.\./;
@@ -108,7 +109,8 @@ export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; s
                       toast.error(`Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`);
                       return;
                     }
-                    if (!isCustomEmailValid(value)) {
+                    // Only show toast if input contains '@' and is not valid
+                    if (value && value.includes('@') && !isCustomEmailValid(value)) {
                       field.onChange(value);
                       toast.error("Invalid email format.");
                       return;
