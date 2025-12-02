@@ -24,6 +24,7 @@ export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; s
   const [loading, setLoading] = React.useState(false);
   const [responseMsg, setResponseMsg] = React.useState<string | null>(null);
 
+  const EMAIL_MAX_LENGTH = 100;
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -84,7 +85,23 @@ export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; s
             <FormItem>
               <FormLabel className="text-base">Email Address</FormLabel>
               <FormControl>
-                <Input id="email" type="email" placeholder="you@example.com" autoComplete="email" {...field} className="h-12 text-lg px-4" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  maxLength={EMAIL_MAX_LENGTH + 1}
+                  value={field.value}
+                  onChange={e => {
+                    const value = e.target.value;
+                    if (value.length <= EMAIL_MAX_LENGTH) {
+                      field.onChange(value);
+                      return;
+                    }
+                    toast.error(`Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`);
+                  }}
+                  className="h-12 text-lg px-4"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

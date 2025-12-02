@@ -22,6 +22,8 @@ const FormSchema = z.object({
 export function LoginForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const EMAIL_MAX_LENGTH = 100;
+  const PASSWORD_MAX_LENGTH = 64;
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -362,7 +364,22 @@ export function LoginForm() {
               <FormItem>
                 <FormLabel>Email Address</FormLabel>
                 <FormControl>
-                  <Input id="email" type="email" placeholder="you@example.com" autoComplete="email" {...field} />
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    maxLength={EMAIL_MAX_LENGTH + 1}
+                    value={field.value}
+                    onChange={e => {
+                      const value = e.target.value;
+                      if (value.length <= EMAIL_MAX_LENGTH) {
+                        field.onChange(value);
+                        return;
+                      }
+                      toast.error(`Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`);
+                    }}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -381,7 +398,16 @@ export function LoginForm() {
                       type={showPassword ? "text" : "password"}
                       placeholder="••••••••"
                       autoComplete="current-password"
-                      {...field}
+                      maxLength={PASSWORD_MAX_LENGTH + 1}
+                      value={field.value}
+                      onChange={e => {
+                        const value = e.target.value;
+                        if (value.length <= PASSWORD_MAX_LENGTH) {
+                          field.onChange(value);
+                          return;
+                        }
+                        toast.error(`Password cannot exceed ${PASSWORD_MAX_LENGTH} characters.`);
+                      }}
                       className="pr-10"
                     />
                     <button
