@@ -8,13 +8,25 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { SpinnerCustom } from "@/components/ui/spinner";
 import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { loginAPI, fetchWhitelabelConfig, getUserAccessPermissions, getStepsData } from "../services";
 import { defaultDashboardServices } from "../../core/dashboard/services";
 
+function isCustomEmailValid(val: string) {
+  // Must contain exactly one '@'
+  if ((val.match(/@/g) || []).length !== 1) return false;
+  const domain = val.split('@')[1];
+  const tldPattern = /\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})+$/;
+  const consecutiveDots = /\.\./;
+  return !tldPattern.test(domain) && !consecutiveDots.test(val);
+}
+
 const FormSchema = z.object({
-  email: z.string().email({ message: "Please enter a valid email address." }),
+  email: z.string()
+    .email({ message: "Invalid email format." })
+    .refine(isCustomEmailValid, { message: "Invalid email format." }),
   password: z.string().min(6, { message: "Password must be at least 6 characters." }),
   remember: z.boolean().optional(),
 });
@@ -22,6 +34,9 @@ const FormSchema = z.object({
 export function LoginForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const EMAIL_MAX_LENGTH = 100;
+  const PASSWORD_MAX_LENGTH = 64;
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -32,6 +47,7 @@ export function LoginForm() {
   });
 
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
+    setLoading(true);
     console.log("🔐 Starting login process...");
     try {
       const result = await loginAPI(data);
@@ -300,117 +316,173 @@ export function LoginForm() {
         toast.error(
           "Login failed", { description: <span className="text-foreground">{errorMsg}</span> });
       }
-    } catch (err) {
+    } catch (err: any) {
+      let userMessage = "Unknown error. Please try again.";
+
+      const isNetworkError =
+        err?.message?.toLowerCase().includes("fetch") ||
+        err?.message?.toLowerCase().includes("network") ||
+        (typeof navigator !== "undefined" && !navigator.onLine);
+
+      if (isNetworkError) {
+        userMessage = "No worries — it’s just a connection issue. Please check your internet and try again.";
+      } else if (err?.message) {
+        userMessage = err.message;
+      }
+
       console.error("💥 Login error:", err);
-      toast.error("Login failed", { description: <span className="text-foreground">{err instanceof Error ? err.message : "Unknown error"}</span> });
+
+      toast.error("Login failed", {
+        description: <span className="text-foreground">{userMessage}</span>,
+      });
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Whitelabel state and effect
-  const [whitelabel, setWhitelabel] = useState<any>(null);
-  useEffect(() => {
-    const stored = sessionStorage.getItem('whitelabel');
-    if (stored) {
-      setWhitelabel(JSON.parse(stored));
-    } else {
-      fetchWhitelabelConfig('admin').then(data => {
-        if (data) {
-          sessionStorage.setItem('whitelabel', JSON.stringify(data));
-          setWhitelabel(data);
-        }
-      }).catch(() => {
-        setWhitelabel(null);
-      });
-    }
-  }, []);
 
-  return (
-    <Form {...form}>
-      <div className="flex flex-col items-center mb-6">
-        {whitelabel?.admin_files?.find((f: any) => f.type === 'login_logo_image') ? (
-          <img
-            src={whitelabel.admin_files.find((f: any) => f.type === 'login_logo_image').link}
-            alt={whitelabel.company_name + ' logo'}
-            className="h-12 mb-2"
-          />
-        ) : (
-          <span className="font-bold text-2xl mb-2">FieldLink CRM</span>
-        )}
-      </div>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <FormField
-          control={form.control}
-          name="email"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Email Address</FormLabel>
-              <FormControl>
-                <Input id="email" type="email" placeholder="you@example.com" autoComplete="email" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+    // Whitelabel state and effect
+    const [whitelabel, setWhitelabel] = useState<any>(null);
+    useEffect(() => {
+      const stored = sessionStorage.getItem('whitelabel');
+      if (stored) {
+        setWhitelabel(JSON.parse(stored));
+      } else {
+        fetchWhitelabelConfig('admin').then(data => {
+          if (data) {
+            sessionStorage.setItem('whitelabel', JSON.stringify(data));
+            setWhitelabel(data);
+          }
+        }).catch(() => {
+          setWhitelabel(null);
+        });
+      }
+    }, []);
+
+    return (
+      <Form {...form}>
+        <div className="flex flex-col items-center mb-6">
+          {whitelabel?.admin_files?.find((f: any) => f.type === 'login_logo_image') ? (
+            <img
+              src={whitelabel.admin_files.find((f: any) => f.type === 'login_logo_image').link}
+              alt={whitelabel.company_name + ' logo'}
+              className="h-12 mb-2"
+            />
+          ) : (
+            <span className="font-bold text-2xl mb-2">FieldLink CRM</span>
           )}
-        />
-        <FormField
-          control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Password</FormLabel>
-              <FormControl>
-                <div className="relative">
+        </div>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email Address</FormLabel>
+                <FormControl>
                   <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
-                    autoComplete="current-password"
-                    {...field}
-                    className="pr-10"
+                    id="email"
+                    type="email"
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    maxLength={EMAIL_MAX_LENGTH + 1}
+                    value={field.value}
+                    onChange={e => {
+                      const value = e.target.value;
+                      if (value.length > EMAIL_MAX_LENGTH) {
+                        toast.error(`Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`);
+                        return;
+                      }
+                      // Only show toast if input contains '@' and is not valid
+                      if (value && value.includes('@') && !isCustomEmailValid(value)) {
+                        field.onChange(value);
+                        toast.error("Invalid email format.");
+                        return;
+                      }
+                      field.onChange(value);
+                    }}
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                  >
-                    {showPassword ? (
-                      <Eye className="h-4 w-4" />
-                    ) : (
-                      <EyeOff className="h-4 w-4" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Password</FormLabel>
+                <FormControl>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="••••••••"
+                      autoComplete="current-password"
+                      maxLength={PASSWORD_MAX_LENGTH + 1}
+                      value={field.value}
+                      onChange={e => {
+                        const value = e.target.value;
+                        if (value.length <= PASSWORD_MAX_LENGTH) {
+                          field.onChange(value);
+                          return;
+                        }
+                        toast.error(`Password cannot exceed ${PASSWORD_MAX_LENGTH} characters.`);
+                      }}
+                      className="pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                    >
+                      {showPassword ? (
+                        <Eye className="h-4 w-4" />
+                      ) : (
+                        <EyeOff className="h-4 w-4" />
 
-                    )}
-                  </button>
-                </div>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <p className="text-xs text-muted-foreground text-center mb-2">
-          By clicking sign in, you agree to our{" "}
-          <a
-            href="https://godeskless.com/termsofuse/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline text-primary hover:text-primary/80"
-          >
-            Terms & Conditions
-          </a>{" "}
-          and{" "}
-          <a
-            href="https://godeskless.com/privacy-policy/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline text-primary hover:text-primary/80"
-          >
-            Privacy Policy
-          </a>
-        </p>
-        <Button className="w-full" type="submit">
-          Login
-        </Button>
-      </form>
-    </Form>
-  );
-}
+                      )}
+                    </button>
+                  </div>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <p className="text-xs text-muted-foreground text-center mb-2">
+            By clicking sign in, you agree to our{" "}
+            <a
+              href="https://godeskless.com/termsofuse/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline text-primary hover:text-primary/80"
+            >
+              Terms & Conditions
+            </a>{" "}
+            and{" "}
+            <a
+              href="https://godeskless.com/privacy-policy/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline text-primary hover:text-primary/80"
+            >
+              Privacy Policy
+            </a>
+          </p>
+          <Button className="w-full" type="submit" disabled={loading}>
+            {loading ? (
+              <span className="flex items-center justify-center h-6 gap-2">
+                <SpinnerCustom className="text-secondary size-5" />
+                Logging In...
+              </span>
+            ) : (
+              "Login"
+            )}
+          </Button>
+        </form>
+      </Form>
+    );
+  }
 

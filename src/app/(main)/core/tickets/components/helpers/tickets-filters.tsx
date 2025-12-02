@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { CalendarIcon, ChevronsUpDown, Check } from "lucide-react";
+import { Search } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
@@ -147,7 +148,17 @@ export function AgentFilter({ value, onChange }: { value: string | null; onChang
                 options={options}
                 value={value}
                 onChange={onChange}
-                placeholder={loading ? "Loading..." : "Select Agent"}
+                placeholder={loading ? (
+                    <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                        <Spinner className="w-3 h-3 mr-1" />
+                        Loading...
+                    </span>
+                ) : (
+                    <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                        <Search className="w-3 h-3 mr-1" aria-hidden="true" />
+                        Search Agent
+                    </span>
+                )}
             />
         </div>
     );
@@ -162,7 +173,17 @@ export function StatusFilter({ value, onChange }: { value: string | null; onChan
                 options={options}
                 value={value}
                 onChange={onChange}
-                placeholder={loading ? "Loading..." : "Select Status"}
+                placeholder={loading ? (
+                    <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                        <Spinner className="w-3 h-3 mr-1" />
+                        Loading...
+                    </span>
+                ) : (
+                    <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                        <Search className="w-3 h-3 mr-1" aria-hidden="true" />
+                        Search Status
+                    </span>
+                )}
             />
         </div>
     );
@@ -177,7 +198,17 @@ export function RequestorFilter({ value, onChange }: { value: string | null; onC
                 options={options}
                 value={value}
                 onChange={onChange}
-                placeholder={loading ? "Loading..." : "Select Requestor"}
+                placeholder={loading ? (
+                    <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                        <Spinner className="w-3 h-3 mr-1" />
+                        Loading...
+                    </span>
+                ) : (
+                    <span className="flex items-center gap-1 text-sm text-muted-foreground">
+                        <Search className="w-3 h-3 mr-1" aria-hidden="true" />
+                        Search Requestor
+                    </span>
+                )}
             />
         </div>
     );

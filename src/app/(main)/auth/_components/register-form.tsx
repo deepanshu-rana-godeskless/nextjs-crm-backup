@@ -7,11 +7,23 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { SpinnerCustom } from "@/components/ui/spinner";
 import { Switch as ShadcnSwitch } from "@/components/ui/switch";
 import { requestAccountLinkAPI } from "../services";
 
+function isCustomEmailValid(val: string) {
+  // Must contain exactly one '@'
+  if ((val.match(/@/g) || []).length !== 1) return false;
+  const domain = val.split('@')[1];
+  const tldPattern = /\.[a-zA-Z]{2,}(\.[a-zA-Z]{2,})+$/;
+  const consecutiveDots = /\.\./;
+  return !tldPattern.test(domain) && !consecutiveDots.test(val);
+}
+
 const FormSchema = z.object({
-  email: z.string().email({ message: "Please enter a valid email address." }),
+  email: z.string()
+    .email({ message: "Invalid email format." })
+    .refine(isCustomEmailValid, { message: "Invalid email format." }),
   mode: z.enum(["forgot", "activate"]),
 });
 
@@ -23,7 +35,7 @@ RegisterForm.Switch = ShadcnSwitch;
 export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; setMode: (m: 'forgot' | 'activate') => void }) {
   const [loading, setLoading] = React.useState(false);
   const [responseMsg, setResponseMsg] = React.useState<string | null>(null);
-
+  const EMAIL_MAX_LENGTH = 100;
   const form = useForm<z.infer<typeof FormSchema>>({
     resolver: zodResolver(FormSchema),
     defaultValues: {
@@ -57,8 +69,18 @@ export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; s
         toast.error("Unknown error. Please try again.");
       }
     } catch (err: any) {
-      setResponseMsg(err?.message || "Unknown error");
-      toast.error(err?.message || "Unknown error");
+      let userMessage = "Unknown error. Please try again.";
+      if (
+        err?.message?.toLowerCase().includes("fetch") ||
+        err?.message?.toLowerCase().includes("network") ||
+        (typeof navigator !== "undefined" && !navigator.onLine)
+      ) {
+        userMessage = "No worries — it’s just a connection issue. Please check your internet and try again.";
+      } else if (err?.message) {
+        userMessage = err.message;
+      }
+      setResponseMsg(userMessage);
+      toast.error(userMessage);
     } finally {
       setLoading(false);
     }
@@ -74,14 +96,41 @@ export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; s
             <FormItem>
               <FormLabel className="text-base">Email Address</FormLabel>
               <FormControl>
-                <Input id="email" type="email" placeholder="you@example.com" autoComplete="email" {...field} className="h-12 text-lg px-4" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  maxLength={EMAIL_MAX_LENGTH + 1}
+                  value={field.value}
+                  onChange={e => {
+                    const value = e.target.value;
+                    if (value.length > EMAIL_MAX_LENGTH) {
+                      toast.error(`Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`);
+                      return;
+                    }
+                    // Only show toast if input contains '@' and is not valid
+                    if (value && value.includes('@') && !isCustomEmailValid(value)) {
+                      field.onChange(value);
+                      toast.error("Invalid email format.");
+                      return;
+                    }
+                    field.onChange(value);
+                  }}
+                  className="h-12 text-lg px-4"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
         <Button className="w-full h-12 text-base font-semibold" type="submit" disabled={loading}>
-          {loading ? "Processing..." : mode === 'forgot' ? "Send Reset Link" : "Send Activation Link"}
+          {loading ? (
+            <span className="flex items-center justify-center h-6 gap-2">
+              <SpinnerCustom className="text-secondary size-5" />
+              Processing...
+            </span>
+          ) : mode === 'forgot' ? "Send Reset Link" : "Send Activation Link"}
         </Button>
       </form>
     </Form>
