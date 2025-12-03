@@ -12,6 +12,7 @@ import { saveAs } from "file-saver";
 import { defaultDashboardServices } from "../services";
 import { authUtils } from "@/lib/auth-utils";
 import { Columns2Icon, DownloadIcon } from "lucide-react";
+import { toastError, toastSuccess } from "@/components/ui/sonner";
 
 const CATEGORY_LABELS = {
     video: "Video",
@@ -217,13 +218,10 @@ export const UtilizationDrawer: React.FC<UtilizationDrawerProps> = ({ open, onCl
 
             if (exported) {
                 const user = authUtils.getUser();
-                toast.success(`All set, ${user?.first_name || "User"}`, {
-                    description: "Your data export is successful! You can now open the downloaded file to explore your insights",
-                    duration: 6000,
-                });
+                toastSuccess(`All set, ${user?.first_name || "User"}`,"Your data export is successful! You can now open the downloaded file to explore your insights",6000);
             }
         } catch (err) {
-            toast.error("Export failed. Please try again.");
+            toastError("Export failed. Please try again.");
         }
     };
 

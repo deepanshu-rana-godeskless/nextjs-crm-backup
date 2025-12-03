@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { EllipsisVertical, CalendarCheck2, Eye, Trash2 } from "lucide-react";
+import { toastError, toastSuccess } from "@/components/ui/sonner";
 
 /* -------------------------------------------------------------------------- */
 /*                            ACTION DISABLE LOGIC                             */
@@ -58,7 +59,7 @@ export function handleViewDetails(ticket: any, meta: any) {
         return;
     }
 
-    toast.error("View Details action not available");
+    toastError("View Details action not available");
 }
 
 export async function handleDeleteTicket(ticket: any, meta: any) {
@@ -70,7 +71,7 @@ export async function handleDeleteTicket(ticket: any, meta: any) {
 
         if (result?.status) {
             const message = result?.data?.[0]?.msg;
-            if (message) toast.success(message);
+            if (message) toastSuccess(message);
 
             if (meta?.getAllTicketsList && meta?.token && meta?.params) {
                 const updated = await meta.getAllTicketsList(
@@ -82,10 +83,10 @@ export async function handleDeleteTicket(ticket: any, meta: any) {
                 meta?.onTicketDeleted?.(updated);
             }
         } else {
-            toast.error("Failed to delete ticket");
+            toastError("Failed to delete ticket");
         }
     } catch {
-        toast.error("Error deleting ticket");
+        toastError("Error deleting ticket");
     }
 }
 
