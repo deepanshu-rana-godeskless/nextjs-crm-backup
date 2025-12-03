@@ -37,8 +37,9 @@ export default function ListView({
   params = {},
   cookies = "",
 }: ListViewProps) {
-
-
+  // Use local state for tickets to enable SPA updates
+  const [localTickets, setLocalTickets] = useState<TicketRow[]>(tickets);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   // Dialog state for Edit Ticket
   const [detailsOpen, setDetailsOpen] = React.useState(false);
   const [selectedTicketId, setSelectedTicketId] = React.useState<string | number | null>(null);
@@ -67,9 +68,9 @@ export default function ListView({
   const trialExpiredMatch = typeof document !== "undefined" ? document.cookie.match(/(?:^|; )trialExpired=([^;]*)/) : null;
   const trialExpired = trialExpiredMatch ? trialExpiredMatch[1] === "true" : false;
 
-  // Use local state for tickets to enable SPA updates
-  const [localTickets, setLocalTickets] = useState<TicketRow[]>(tickets);
-  const [isRefreshing, setIsRefreshing] = useState(false);
+   React.useEffect(() => {
+    setLocalTickets(tickets);
+  }, [tickets]);
 
   // Robust: Show skeleton immediately, fetch fresh data, then update
   const handleTicketDeleted = async () => {
