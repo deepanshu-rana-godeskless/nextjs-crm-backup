@@ -1,6 +1,5 @@
 "use client";
-
-import * as React from "react";
+import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { TicketsDataTable } from "../helpers/tickets-data-table";
 import { deleteTicket, getAllTicketsList } from "../../services";
@@ -38,8 +37,9 @@ export default function ListView({
   params = {},
   cookies = "",
 }: ListViewProps) {
-
-
+  // Use local state for tickets to enable SPA updates
+  const [localTickets, setLocalTickets] = useState<TicketRow[]>(tickets);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   // Dialog state for Edit Ticket
   const [detailsOpen, setDetailsOpen] = React.useState(false);
   const [selectedTicketId, setSelectedTicketId] = React.useState<string | number | null>(null);
@@ -68,11 +68,25 @@ export default function ListView({
   const trialExpiredMatch = typeof document !== "undefined" ? document.cookie.match(/(?:^|; )trialExpired=([^;]*)/) : null;
   const trialExpired = trialExpiredMatch ? trialExpiredMatch[1] === "true" : false;
 
-  // Callback to refresh tickets after delete
-  const handleTicketDeleted = (updatedList: any) => {
-    // If you want to update tickets in parent, call a prop/callback here
-    // For now, just reload the page (or you can set state)
-    window.location.reload();
+   React.useEffect(() => {
+    setLocalTickets(tickets);
+  }, [tickets]);
+
+  // Robust: Show skeleton immediately, fetch fresh data, then update
+  const handleTicketDeleted = async () => {
+    setIsRefreshing(true);
+    setLocalTickets([]); // Show skeleton immediately
+    try {
+      const response = await getAllTicketsList(accessToken, params, currentPage, cookies);
+      // Defensive: check for correct shape
+      const ticketsArray =
+        response?.data?.[0]?.results && Array.isArray(response.data[0].results)
+          ? response.data[0].results
+          : [];
+      setLocalTickets(ticketsArray);
+    } finally {
+      setIsRefreshing(false);
+    }
   };
 
   const goToTicketDetails = useGoToTicketDetails();
@@ -93,11 +107,11 @@ export default function ListView({
       {/* Table */}
       <TicketsDataTable
         columns={columns}
-        data={tickets}
+        data={localTickets}
         currentPage={currentPage}
         totalPages={totalPages}
         totalCount={totalCount}
-        loading={loading}
+        loading={isRefreshing || loading}
         onPageChange={onPageChange}
         onTableInstance={setTable}
         meta={{

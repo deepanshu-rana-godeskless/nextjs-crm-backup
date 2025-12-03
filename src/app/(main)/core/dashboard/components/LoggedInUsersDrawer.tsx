@@ -14,6 +14,7 @@ import { defaultDashboardServices } from "../services";
 import { toast } from "sonner";
 import { Columns2Icon, DownloadIcon } from "lucide-react";
 import { authUtils } from "@/lib/auth-utils";
+import { toastError, toastSuccess } from "@/components/ui/sonner";
 
 interface User {
     id: number;
@@ -139,16 +140,15 @@ export const LoggedInUsersDrawer: React.FC<Props> = ({ open, onClose }) => {
             }
             if (exported) {
                 const user = authUtils.getUser();
-                toast.success(
+                toastSuccess(
                     `All set, ${user?.first_name || "User"} 📂`,
-                    {
-                        description: "Your data export is succesfull! You can now open the downloaded file to explore your insights",
-                        duration: 6000, // toast visible for 6 seconds
-                    }
+                    "Your data export is successful! You can now open the downloaded file to explore your insights",
+                    6000
                 );
+
             }
         } catch (err) {
-            toast.error("Export failed. Please try again.");
+            toastError("Export failed. Please try again.");
         }
     };
 

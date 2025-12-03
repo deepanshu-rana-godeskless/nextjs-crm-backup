@@ -169,18 +169,6 @@ export function TicketsHeader({
                             </section>
                         )}
 
-                        <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                                Filters
-                            </span>
-                            <button
-                                type="button"
-                                className="text-xs text-primary underline hover:text-primary/80"
-                            >
-                                Show applied filters
-                            </button>
-                        </div>
-
                         <form
                             onSubmit={(e) => { e.preventDefault(); setSheetOpen(false); onApplyFilters(); }}
                             className="grid grid-cols-1 gap-5 p-2"
@@ -214,7 +202,18 @@ export function TicketsHeader({
                                 Clear
                             </Button>
 
-                            <Button type="submit" className="w-full">
+                            <Button
+                                type="submit"
+                                className="w-full"
+                                disabled={
+                                    !filterState.search &&
+                                    !filterState.fromDate &&
+                                    !filterState.toDate &&
+                                    !filterState.agent &&
+                                    !filterState.requester &&
+                                    !filterState.status
+                                }
+                            >
                                 Apply Filters
                             </Button>
                         </form>

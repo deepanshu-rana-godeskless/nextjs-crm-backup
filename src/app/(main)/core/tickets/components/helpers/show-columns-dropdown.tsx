@@ -74,7 +74,10 @@ export function ShowColumnsDropdown({ table }: ShowColumnsDropdownProps) {
                                     checked={col.getIsVisible()}
                                     onCheckedChange={(checked) => {
                                         col.toggleVisibility(!!checked);
-                                        forceUpdate();
+                                        setTimeout(() => {
+                                            setOrder(getColumns().map((col: any) => col.id));
+                                            forceUpdate();
+                                        }, 0);
                                     }}
                                     aria-label={`Toggle ${getColumnDisplayName(col)} column`}
                                 />

@@ -24,6 +24,7 @@ import type {
     RequesterType,
     PriorityType
 } from "../../types/ticket";
+import { toastError, toastSuccess } from "@/components/ui/sonner";
 
 interface CreateTicketSheetProps {
     open: boolean;
@@ -80,7 +81,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                 }
             } catch (error) {
                 console.error('Error fetching data:', error);
-                toast.error("Failed to load form data. Please try again.");
+                toastError("Failed to load form data. Please try again.");
             }
         };
 
@@ -115,7 +116,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                 }
             } catch (error) {
                 console.error('Error searching requesters:', error);
-                toast.error("Failed to search requesters. Please try again.");
+                toastError("Failed to search requesters. Please try again.");
             } finally {
                 setLoadingRequester(false);
             }
@@ -132,7 +133,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
 
         const token = authUtils.getToken();
         if (!token) {
-            toast.error("Authentication token not found. Please log in again.");
+            toastError("Authentication token not found. Please log in again.");
             return;
         }
 
@@ -150,12 +151,8 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
             // Enhanced toast notification with ticket id and name
             if (response.status && response.data?.[0]) {
                 const ticket = response.data[0];
-                toast.success(`🎉  Ticket ${ticket.id} : ${ticket.name || subject} has been created successfully !`,
-                    {
-                        duration: 6000, // ⏱ 6 seconds
-                    }
+                toastSuccess(`🎉  Ticket ${ticket.id} : ${ticket.name || subject} has been created successfully !`,6000, // ⏱ 6 seconds 
                 );
-
                 // Reset form and close sheet
                 resetForm();
                 onOpenChange(false);
@@ -164,7 +161,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
             }
         } catch (error) {
             console.error('Error creating ticket:', error);
-            toast.error("Failed to create ticket. Please try again.");
+            toastError("Failed to create ticket. Please try again.");
         } finally {
             setLoadingSubmit(false);
         }
@@ -282,7 +279,8 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             setSubject(value);
                                             return;
                                         }
-                                        toast.error(`Ticket subject cannot exceed ${SUBJECT_MAX_LENGTH} characters.`);
+                                        toastError(`Ticket subject cannot exceed ${SUBJECT_MAX_LENGTH} characters.`);
+
                                     }}
                                     className="w-full"
                                 />
@@ -304,11 +302,11 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                     maxLength={DESCRIPTION_MAX_LENGTH + 1}
                                     onChange={(e) => {
                                         const value = e.target.value;
-                                        if(value.length <= DESCRIPTION_MAX_LENGTH) {
+                                        if (value.length <= DESCRIPTION_MAX_LENGTH) {
                                             setDescription(value);
                                             return;
                                         }
-                                        toast.error(`Ticket description cannot exceed ${DESCRIPTION_MAX_LENGTH} characters.`);
+                                        toastError(`Ticket description cannot exceed ${DESCRIPTION_MAX_LENGTH} characters.`);
                                     }}
 
                                     className="w-full min-h-[100px]"
@@ -335,7 +333,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                         placeholder={
                                             <span className="flex items-center gap-2 text-muted-foreground">
                                                 <Search className="w-4 h-4" aria-hidden="true" />
-                                                Search Priority 
+                                                Search Priority
                                             </span>
                                         }
                                     />
@@ -375,11 +373,11 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                         setSelectedRequester(requester || null);
                                     }}
                                     placeholder={
-                                            <span className="flex items-center gap-2 text-muted-foreground">
-                                                <Search className="w-4 h-4" aria-hidden="true" />
-                                                Start typing requester name…
-                                            </span>
-                                        }
+                                        <span className="flex items-center gap-2 text-muted-foreground">
+                                            <Search className="w-4 h-4" aria-hidden="true" />
+                                            Start typing requester name…
+                                        </span>
+                                    }
                                     search={requesterSearch}
                                     onSearchChange={setRequesterSearch}
                                     error={loadingRequester ? "Searching..." : undefined}
