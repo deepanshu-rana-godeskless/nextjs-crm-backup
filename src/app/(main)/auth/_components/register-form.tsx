@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { SpinnerCustom } from "@/components/ui/spinner";
 import { Switch as ShadcnSwitch } from "@/components/ui/switch";
 import { requestAccountLinkAPI } from "../services";
+import { toastError, toastSuccess } from "@/components/ui/sonner";
 
 function isCustomEmailValid(val: string) {
   // Must contain exactly one '@'
@@ -60,13 +61,13 @@ export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; s
       });
       if (result.status && result.data?.[0]?.msg) {
         setResponseMsg(result.data[0].msg);
-        toast.success(result.data[0].msg);
+        toastSuccess(result.data[0].msg);
       } else if (result.error?.msg) {
         setResponseMsg(result.error.msg);
-        toast.error(result.error.msg);
+        toastError(result.error.msg);
       } else {
         setResponseMsg("Unknown error. Please try again.");
-        toast.error("Unknown error. Please try again.");
+        toastError("Unknown error. Please try again.");
       }
     } catch (err: any) {
       let userMessage = "Unknown error. Please try again.";
@@ -80,7 +81,7 @@ export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; s
         userMessage = err.message;
       }
       setResponseMsg(userMessage);
-      toast.error(userMessage);
+      toastError(userMessage);
     } finally {
       setLoading(false);
     }
@@ -106,13 +107,13 @@ export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; s
                   onChange={e => {
                     const value = e.target.value;
                     if (value.length > EMAIL_MAX_LENGTH) {
-                      toast.error(`Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`);
+                      toastError(`Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`);
                       return;
                     }
                     // Only show toast if input contains '@' and is not valid
                     if (value && value.includes('@') && !isCustomEmailValid(value)) {
                       field.onChange(value);
-                      toast.error("Invalid email format.");
+                      toastError("Invalid email format.");
                       return;
                     }
                     field.onChange(value);

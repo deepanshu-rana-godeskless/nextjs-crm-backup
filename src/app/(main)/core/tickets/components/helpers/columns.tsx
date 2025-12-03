@@ -173,12 +173,19 @@ export const columns: ColumnDef<TicketRow>[] = [
         ),
     },
 
-    // ✅ Assigned Agent
+    // ✅ Assigned Agent (sortable)
     {
         accessorKey: "assigned_agent",
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="Agent" />
         ),
+        accessorFn: row => row.assign_dispatcher?.full_name || "",
+        enableSorting: true,
+        sortingFn: (rowA, rowB) => {
+            const a = rowA.original.assign_dispatcher?.full_name || "";
+            const b = rowB.original.assign_dispatcher?.full_name || "";
+            return a.localeCompare(b, undefined, { sensitivity: "base" });
+        },
         cell: ({ row }) => {
             const agent = row.original?.assign_dispatcher;
             if (agent) {
@@ -206,16 +213,17 @@ export const columns: ColumnDef<TicketRow>[] = [
             );
         },
     },
-
-    // ✅ Requester (modular, uses getRequesterDisplay)
+    // ✅ Requester column
     {
-        id: "requester",
+        accessorKey: "requester_name",
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="Requester" />
         ),
+        sortingFn: "alphanumeric",
+        enableSorting: true,
         cell: ({ row }) => {
-            const userRole = getUserRole();
-            return getRequesterDisplay(row.original, userRole);
+            // If your getRequesterDisplay expects full object, adjust it.
+            return row.original.requester_name || "-";
         },
     },
 

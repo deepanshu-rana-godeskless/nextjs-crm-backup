@@ -8,7 +8,7 @@ import {
   TriangleAlertIcon,
 } from "lucide-react"
 import { useTheme } from "next-themes"
-import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { Toaster as Sonner, type ToasterProps, toast } from "sonner"
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
@@ -37,4 +37,36 @@ const Toaster = ({ ...props }: ToasterProps) => {
   )
 }
 
+export const toastError = (
+  message: string,
+  description?: React.ReactNode
+) => {
+  const id = toast.error(message, {
+    description,
+    action: {
+      label: "Dismiss",
+      onClick: () => toast.dismiss(id),
+    },
+  });
+  return id;
+};
+
+export const toastSuccess = (
+  message: string,
+  description?: React.ReactNode,
+  duration = 4000
+) => {
+  const id = toast.success(message, {
+    description,
+    duration,
+    action: {
+      label: "Dismiss",
+      onClick: () => toast.dismiss(id),
+    },
+  })
+  return id
+}
+
+
 export { Toaster }
+

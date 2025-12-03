@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { loginAPI, fetchWhitelabelConfig, getUserAccessPermissions, getStepsData } from "../services";
 import { defaultDashboardServices } from "../../core/dashboard/services";
+import { toastError, toastSuccess } from "@/components/ui/sonner";
 
 function isCustomEmailValid(val: string) {
   // Must contain exactly one '@'
@@ -301,20 +302,17 @@ export function LoginForm() {
         if (response.data[0]?.payment_on !== undefined) {
           localStorage.setItem("payment_on", response.data[0].payment_on);
         }
-        toast.success(`Welcome, ${response.data[0].personal_info.full_name || data.email}!`, {
-          description:
-            <span className="text-foreground">
+        toastSuccess(`Welcome, ${response.data[0].personal_info.full_name || data.email}!`, <span className="text-foreground">
               You have successfully logged in. Redirecting to your dashboard...
-            </span>,
-        });
+            </span>);
         router.push("/core/dashboard");
       } else {
         let errorMsg = "Invalid credentials or server error.";
         if (result.status === 200 && response.error?.msg) {
           errorMsg = response.error.msg;
         }
-        toast.error(
-          "Login failed", { description: <span className="text-foreground">{errorMsg}</span> });
+        toastError(
+          "Login failed",<span className="text-foreground">{errorMsg}</span> );
       }
     } catch (err: any) {
       let userMessage = "Unknown error. Please try again.";
@@ -332,9 +330,7 @@ export function LoginForm() {
 
       console.error("💥 Login error:", err);
 
-      toast.error("Login failed", {
-        description: <span className="text-foreground">{userMessage}</span>,
-      });
+      toastError("Login failed", <span className="text-foreground">{userMessage}</span>);
     } finally {
       setLoading(false);
     }
@@ -390,13 +386,13 @@ export function LoginForm() {
                     onChange={e => {
                       const value = e.target.value;
                       if (value.length > EMAIL_MAX_LENGTH) {
-                        toast.error(`Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`);
+                        toastError(`Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`);
                         return;
                       }
                       // Only show toast if input contains '@' and is not valid
                       if (value && value.includes('@') && !isCustomEmailValid(value)) {
                         field.onChange(value);
-                        toast.error("Invalid email format.");
+                        toastError("Invalid email format.");
                         return;
                       }
                       field.onChange(value);
@@ -428,7 +424,7 @@ export function LoginForm() {
                           field.onChange(value);
                           return;
                         }
-                        toast.error(`Password cannot exceed ${PASSWORD_MAX_LENGTH} characters.`);
+                        toastError(`Password cannot exceed ${PASSWORD_MAX_LENGTH} characters.`);
                       }}
                       className="pr-10"
                     />

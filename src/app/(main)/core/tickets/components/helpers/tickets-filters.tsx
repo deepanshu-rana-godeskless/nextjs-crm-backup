@@ -95,6 +95,7 @@ function DateFilterPicker({
                         onDateChange(d);
                         setOpen(false);
                     }}
+                    captionLayout="dropdown"
                 />
             </PopoverContent>
         </Popover>
