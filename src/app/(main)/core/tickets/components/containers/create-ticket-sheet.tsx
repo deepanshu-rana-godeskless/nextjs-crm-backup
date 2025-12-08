@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ComboBox, type ComboBoxOption } from "@/components/ui/combobox";
 import { Label } from "@/components/ui/label";
+import {Separator} from "@/components/ui/separator";
 import { toast } from "sonner";
 import { authUtils } from "@/lib/auth-utils";
 import {
@@ -226,18 +227,20 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                     />
 
                     {/* Sheet container */}
-                    <motion.div
-                        initial={{ x: "100%", opacity: 0 }}
-                        animate={{ x: 0, opacity: 1 }}
-                        exit={{ x: "100%", opacity: 0 }}
-                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                        className="
-              fixed top-4 bottom-4 right-4 z-50
-              w-full max-w-[95vw] sm:max-w-md lg:max-w-md
-              bg-background rounded-lg shadow-xl
-              flex flex-col overflow-hidden
-            "
-                    >
+                                        <motion.div
+                                                initial={{ opacity: 0, scale: 0.95 }}
+                                                animate={{ opacity: 1, scale: 1 }}
+                                                exit={{ opacity: 0, scale: 0.95 }}
+                                                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                                                className="
+                            fixed left-1/2 top-1/2 z-50
+                            w-full max-w-[98vw] sm:max-w-3xl lg:max-w-5xl xl:max-w-7xl
+                            min-h-[90vh] max-h-[98vh] sm:min-h-[90vh] sm:max-h-[90vh] md:min-h-[87vh] md:max-h-[90vh]
+                            bg-background rounded-lg shadow-xl
+                            flex flex-col overflow-hidden
+                            transform -translate-x-1/2 -translate-y-1/2
+                        "
+                                        >
                         {/* Header */}
                         <header className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b">
                             <div className="flex items-center gap-3">
@@ -262,86 +265,97 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                             </Button>
                         </header>
 
-                        {/* Main content (form) */}
-                        <section className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 space-y-6">
-                            {/* Subject Field */}
-                            <div className="space-y-2">
-                                <Label htmlFor="subject" className="text-sm font-medium">
-                                    Subject <span className="text-red-500">*</span>
-                                </Label>
-                                <Input
-                                    id="subject"
-                                    placeholder="Enter ticket subject"
-                                    value={subject}
-                                    onChange={(e) => setSubject(e.target.value)}
-                                    className="w-full"
-                                />
-                            </div>
+                        {/* Main content (form) - 2 column grid */}
+                        <section className="flex-1 overflow-y-auto px-4 py-4 sm:px-6">
+                            <div className="grid grid-cols-1 md:grid-cols-[1fr_minmax(0,24px)_1fr] gap-0 md:gap-0 h-full">
+                                {/* Left Column: Form Fields */}
+                                <div className="space-y-6 md:pr-8">
+                                    {/* Subject Field */}
+                                    <div className="space-y-2">
+                                        <Label htmlFor="subject" className="text-sm font-medium">
+                                            Subject <span className="text-red-500">*</span>
+                                        </Label>
+                                        <Input
+                                            id="subject"
+                                            placeholder="Enter ticket subject"
+                                            value={subject}
+                                            onChange={(e) => setSubject(e.target.value)}
+                                            className="w-full"
+                                        />
+                                    </div>
 
-                            {/* Description Field */}
-                            <div className="space-y-2">
-                                <Label htmlFor="description" className="text-sm font-medium">
-                                    Description <span className="text-red-500">*</span>
-                                </Label>
-                                <Textarea
-                                    id="description"
-                                    placeholder="Describe the issue or request"
-                                    value={description}
-                                    onChange={(e) => setDescription(e.target.value)}
-                                    className="w-full min-h-[100px]"
-                                />
-                            </div>
+                                    {/* Description Field */}
+                                    <div className="space-y-2">
+                                        <Label htmlFor="description" className="text-sm font-medium">
+                                            Description <span className="text-red-500">*</span>
+                                        </Label>
+                                        <Textarea
+                                            id="description"
+                                            placeholder="Describe the issue or request"
+                                            value={description}
+                                            onChange={(e) => setDescription(e.target.value)}
+                                            className="w-full min-h-[100px]"
+                                        />
+                                    </div>
 
-                            {/* Requester and Agent Row */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label className="text-sm font-medium">
-                                        Priority <span className="text-red-500">*</span>
-                                    </Label>
-                                    <ComboBox
-                                        options={priorityOptions}
-                                        value={selectedPriority?.name || null}
-                                        onChange={(value) => {
-                                            const priority = priorities.find(p => p.name === value);
-                                            setSelectedPriority(priority || null);
-                                        }}
-                                        placeholder="Select priority level"
-                                    />
+                                    {/* Requester and Agent Row */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium">
+                                                Priority <span className="text-red-500">*</span>
+                                            </Label>
+                                            <ComboBox
+                                                options={priorityOptions}
+                                                value={selectedPriority?.name || null}
+                                                onChange={(value) => {
+                                                    const priority = priorities.find(p => p.name === value);
+                                                    setSelectedPriority(priority || null);
+                                                }}
+                                                placeholder="Select priority level"
+                                            />
+                                        </div>
+                                        {/* Assigned Agent ComboBox */}
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium">
+                                                Assigned Dispatcher <span className="text-red-500">*</span>
+                                            </Label>
+                                            <ComboBox
+                                                options={agentOptions}
+                                                value={selectedAgent?.email || null}
+                                                onChange={(value) => {
+                                                    const agent = agents.find((a) => a.email === value);
+                                                    setSelectedAgent(agent || null);
+                                                }}
+                                                placeholder="Select a dispatcher"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Requester ComboBox */}
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium">
+                                            Requester <span className="text-red-500">*</span>
+                                        </Label>
+                                        <ComboBox
+                                            options={requesterOptionsList}
+                                            value={selectedRequester?.email || null}
+                                            onChange={(value) => {
+                                                const requester = requesterOptions.find((r) => r.email === value);
+                                                setSelectedRequester(requester || null);
+                                            }}
+                                            placeholder="Search requester"
+                                            search={requesterSearch}
+                                            onSearchChange={setRequesterSearch}
+                                            error={loadingRequester ? "Searching..." : undefined}
+                                        />
+                                    </div>
                                 </div>
-                                {/* Assigned Agent ComboBox */}
-                                <div className="space-y-2">
-                                    <Label className="text-sm font-medium">
-                                        Assigned Dispatcher <span className="text-red-500">*</span>
-                                    </Label>
-                                    <ComboBox
-                                        options={agentOptions}
-                                        value={selectedAgent?.email || null}
-                                        onChange={(value) => {
-                                            const agent = agents.find((a) => a.email === value);
-                                            setSelectedAgent(agent || null);
-                                        }}
-                                        placeholder="Select a dispatcher"
-                                    />
+                                {/* Vertical Separator */}
+                                <div className="hidden md:flex items-stretch justify-center">
+                                    <Separator orientation="vertical" className="h-full mx-auto" />
                                 </div>
-                            </div>
-
-                            {/* Requester ComboBox */}
-                            <div className="space-y-2">
-                                <Label className="text-sm font-medium">
-                                    Requester <span className="text-red-500">*</span>
-                                </Label>
-                                <ComboBox
-                                    options={requesterOptionsList}
-                                    value={selectedRequester?.email || null}
-                                    onChange={(value) => {
-                                        const requester = requesterOptions.find((r) => r.email === value);
-                                        setSelectedRequester(requester || null);
-                                    }}
-                                    placeholder="Search requester"
-                                    search={requesterSearch}
-                                    onSearchChange={setRequesterSearch}
-                                    error={loadingRequester ? "Searching..." : undefined}
-                                />
+                                {/* Right Column: Empty for now */}
+                                <div className="md:block"></div>
                             </div>
                         </section>
 
