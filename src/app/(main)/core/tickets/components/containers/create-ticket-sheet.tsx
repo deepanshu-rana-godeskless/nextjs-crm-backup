@@ -15,6 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { authUtils } from "@/lib/auth-utils";
+import { cn } from "@/lib/utils";
 import {
     getTicketPriorities,
     getAgentGroups,
@@ -235,7 +236,9 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                 assign_agent_email: selectedAgent!.email,
                 skill: selectedSkill?.id,
                 ticket_type: selectedTicketType?.id,
-                preferred_time: preferredDateTime ? preferredDateTime.toISOString() : undefined,
+                preferred_time: !isPaymentRequired && preferredDateTime
+                    ? preferredDateTime.toISOString()
+                    : undefined,
                 tags: tagsString,
                 service_catalog_id: selectedServiceCatalog?.id,
             };
@@ -608,15 +611,20 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         {/* Preferred Date & Time Picker */}
-                                        <div className="space-y-2">
-                                            <Label className="text-sm font-medium">
-                                                Preferred Date & Time
-                                            </Label>
-                                            <Calendar24
-                                                value={preferredDateTime ?? undefined}
-                                                onChange={setPreferredDateTime}
-                                            />
+                                        <div className={cn("space-y-2", isPaymentRequired && "opacity-50")}>
+                                            <Label className="text-sm font-medium">Preferred Date & Time</Label>
+
+                                            <div className={cn(isPaymentRequired && "pointer-events-none")}>
+                                                <Calendar24
+                                                    value={preferredDateTime ?? undefined}
+                                                    onChange={date => {
+                                                        if (isPaymentRequired) return; // ⛔ Prevent accidental assignment
+                                                        setPreferredDateTime(date);
+                                                    }}
+                                                />
+                                            </div>
                                         </div>
+
 
                                         <div className="space-y-2">
                                             <Label className="text-sm font-medium">Service Catalog</Label>
@@ -661,9 +669,15 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             [&[data-state=closed]_button]:pointer-events-none
                                             [&[data-state=closed]_input]:opacity-50"
                                             value={isPaymentRequired ? "payment-required" : ""}
-                                            onValueChange={v => {
-                                                setIsPaymentRequired(v === "payment-required");
+                                            onValueChange={(v) => {
+                                                const enabled = v === "payment-required";
+                                                setIsPaymentRequired(enabled);
+                                                if (enabled) {
+                                                    // ⛔ Clear previously selected date/time
+                                                    setPreferredDateTime(null);
+                                                }
                                             }}
+
                                         >
 
 
