@@ -15,6 +15,7 @@ import { authUtils } from "@/lib/auth-utils";
 import {
     getTicketPriorities,
     getAgentGroups,
+    getTicketDropdownV2,
     searchRequestors,
     createTicket
 } from "../../services";
@@ -44,6 +45,9 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     const [priorities, setPriorities] = React.useState<PriorityType[]>([]);
     const [agents, setAgents] = React.useState<AgentType[]>([]);
     const [requesterOptions, setRequesterOptions] = React.useState<RequesterType[]>([]);
+
+    // Ticket creation dropdown data
+    const [ticketDropdownData, setTicketDropdownData] = React.useState<any>(null);
 
     // Loading states
     const [loadingRequester, setLoadingRequester] = React.useState(false);
@@ -77,9 +81,15 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                     const agentList = agentsResponse.data[0] as AgentType[];
                     setAgents(agentList);
                 }
+
+                // Fetch ticket dropdown data
+                const dropdownResponse = await getTicketDropdownV2(token);
+                if (dropdownResponse.status && dropdownResponse.data?.[0]) {
+                    setTicketDropdownData(dropdownResponse.data[0]);
+                }
             } catch (error) {
                 console.error('Error fetching data:', error);
-                toast.error("Failed to load form data. Please try again.");
+                toast.error("Failed to load ticket data. Please try again.");
             }
         };
 
