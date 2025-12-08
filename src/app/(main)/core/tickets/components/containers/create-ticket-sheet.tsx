@@ -41,6 +41,9 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     const [selectedRequester, setSelectedRequester] = React.useState<RequesterType | null>(null);
     const [selectedAgent, setSelectedAgent] = React.useState<AgentType | null>(null);
     const [selectedPriority, setSelectedPriority] = React.useState<PriorityType | null>(null);
+    // Skills and Ticket Type state
+    const [selectedSkill, setSelectedSkill] = React.useState<any>(null);
+    const [selectedTicketType, setSelectedTicketType] = React.useState<any>(null);
 
     // Options for ComboBoxes
     const [priorities, setPriorities] = React.useState<PriorityType[]>([]);
@@ -102,6 +105,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
 
         fetchData();
     }, [open]);  // Handle requester search with debounce
+    
     React.useEffect(() => {
         if (requesterSearch.length < 3) {
             setRequesterOptions([]);
@@ -161,6 +165,8 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                 requester_email: selectedRequester!.email,
                 priority: selectedPriority!.name,
                 assign_agent_email: selectedAgent!.email,
+                skill: selectedSkill?.id,
+                ticket_type: selectedTicketType?.id,
             };
 
             const response = await createTicket(token, payload);
@@ -192,30 +198,37 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         // Find selected group
         const group = groupOptions.find((g) => g.value === value) || null;
         setSelectedGroup(group ? { group_id: group.value, name: group.label } : null);
-
         const token = authUtils.getToken();
         if (!token) return;
-
         // If no group selected → restore default agents
         if (!group) {
             setAgents(defaultAgents);
+            // Check if selectedAgent is in defaultAgents
+            if (!defaultAgents.some(a => a.email === (selectedAgent?.email))) {
+                setSelectedAgent(null);
+            }
             return;
         }
-
         setLoadingAgentsByGroup(true);
-
         try {
             const result = await getAgentsByGroup(token, group.value);
 
             if (result.status && result.data?.[0]) {
-                setAgents(result.data[0]);
+                const newAgents = result.data[0];
+                setAgents(newAgents);
+                // Check if selectedAgent is in newAgents
+                if (!newAgents.some(a => a.email === (selectedAgent?.email))) {
+                    setSelectedAgent(null);
+                }
             } else {
                 setAgents([]);
+                setSelectedAgent(null);
                 toast.error("No agents available for this group.");
             }
         } catch (error) {
             console.error("Failed to fetch agents for group:", error);
             setAgents([]);
+            setSelectedAgent(null);
             toast.error("Failed to fetch agents for this group.");
         } finally {
             setLoadingAgentsByGroup(false);
@@ -230,6 +243,9 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         setSelectedRequester(null);
         setSelectedAgent(null);
         setSelectedPriority(null);
+        setSelectedGroup(null);
+        setSelectedSkill(null);
+        setSelectedTicketType(null);
         setRequesterSearch('');
         setRequesterOptions([]);
     };
@@ -273,6 +289,28 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
             label: r.full_name,
             email: r.email,
         }));
+
+    // Skills dropdown options
+    const skillOptions: ComboBoxOption[] = ticketDropdownData?.skill_data
+        ? ticketDropdownData.skill_data
+            .filter((s: any) => s?.id && s?.name)
+            .map((s: any) => ({
+                value: String(s.id),
+                label: s.name,
+                description: s.description,
+            }))
+        : [];
+
+    // Ticket Type dropdown options
+    const ticketTypeOptions: ComboBoxOption[] = ticketDropdownData?.ticket_type_data
+        ? ticketDropdownData.ticket_type_data
+            .filter((t: any) => t?.id && t?.name)
+            .map((t: any) => ({
+                value: String(t.id),
+                label: t.name,
+                description: t.description,
+            }))
+        : [];
 
     return (
         <AnimatePresence>
@@ -412,6 +450,36 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             error={loadingRequester ? "Searching..." : undefined}
                                         />
                                     </div>
+                                    {/* Skills ComboBox */}
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium">
+                                            Skill <span className="text-red-500">*</span>
+                                        </Label>
+                                        <ComboBox
+                                            options={skillOptions}
+                                            value={selectedSkill?.id ? String(selectedSkill.id) : null}
+                                            onChange={value => {
+                                                const skill = ticketDropdownData?.skill_data?.find((s: any) => String(s.id) === value);
+                                                setSelectedSkill(skill || null);
+                                            }}
+                                            placeholder="Select skill"
+                                        />
+                                    </div>
+                                    {/* Ticket Type ComboBox */}
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium">
+                                            Ticket Type <span className="text-red-500">*</span>
+                                        </Label>
+                                        <ComboBox
+                                            options={ticketTypeOptions}
+                                            value={selectedTicketType?.id ? String(selectedTicketType.id) : null}
+                                            onChange={value => {
+                                                const type = ticketDropdownData?.ticket_type_data?.find((t: any) => String(t.id) === value);
+                                                setSelectedTicketType(type || null);
+                                            }}
+                                            placeholder="Select ticket type"
+                                        />
+                                    </div>
                                     {/* Groups ComboBox */}
                                     <div className="space-y-2">
                                         <Label className="text-sm font-medium">
@@ -424,7 +492,6 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             placeholder="Select group"
                                             error={loadingAgentsByGroup ? "Loading agents..." : undefined}
                                         />
-
                                     </div>
                                 </div>
                                 {/* Vertical Separator */}
