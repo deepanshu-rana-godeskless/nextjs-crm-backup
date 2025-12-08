@@ -19,6 +19,7 @@ import {
     searchRequestors,
     createTicket,
     getAgentsByGroup,
+    getServiceCatalog,
 } from "../../services";
 import type {
     TicketPriority,
@@ -29,6 +30,7 @@ import type {
 import Image from "next/image";
 import { Calendar24 } from "@/components/ui/calendar";
 import { TagInput, Tag } from "@/components/ui/tag-input";
+import { set } from "date-fns";
 
 interface CreateTicketSheetProps {
     open: boolean;
@@ -73,6 +75,10 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     // Tags state
     const [tags, setTags] = React.useState<Tag[]>([]);
 
+    // Service Catalog state
+    const [serviceCatalog, setServiceCatalog] = React.useState<any[]>([]);
+    const [selectedServiceCatalog, setSelectedServiceCatalog] = React.useState<any>(null);
+
     // Debounce timer ref for requester search
     const debounceTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
@@ -105,6 +111,12 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                 if (dropdownResponse.status && dropdownResponse.data?.[0]) {
                     setTicketDropdownData(dropdownResponse.data[0]);
                 }
+
+                // Fetch service catalog
+                const catalogResponse = await getServiceCatalog(token);
+                if (catalogResponse.status && catalogResponse.data?.[0]?.result) {
+                    setServiceCatalog(catalogResponse.data[0].result);
+                }
             } catch (error) {
                 console.error('Error fetching data:', error);
                 toast.error("Failed to load ticket data. Please try again.");
@@ -113,7 +125,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
 
         fetchData();
     }, [open]);  // Handle requester search with debounce
-    
+
     React.useEffect(() => {
         if (requesterSearch.length < 3) {
             setRequesterOptions([]);
@@ -179,6 +191,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                 ticket_type: selectedTicketType?.id,
                 preferred_time: preferredDateTime ? preferredDateTime.toISOString() : undefined,
                 tags: tagsString,
+                service_catalog_id: selectedServiceCatalog?.id,
             };
 
             const response = await createTicket(token, payload);
@@ -262,6 +275,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         setRequesterOptions([]);
         setPreferredDateTime(null);
         setTags([]);
+        setSelectedServiceCatalog(null);
     };
 
     // Reset form when sheet closes
@@ -326,6 +340,14 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
             }))
         : [];
 
+    const serviceCatalogOptions: ComboBoxOption[] = serviceCatalog
+        .filter(item => item?.id && item?.name) // Filter out invalid items
+        .map(item => ({
+            value: String(item.id),
+            label: `${item.name} (₹${item.total_cost})`,
+            id: item.id,
+        }));
+
     return (
         <AnimatePresence>
             {open && (
@@ -381,7 +403,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                         </header>
 
                         {/* Main content (form) - 2 column grid */}
-                        <section className="flex-1 overflow-y-auto px-4 py-4 sm:px-6">
+                        <section className="flex-1 overflow-y-auto px-4 py-2 sm:px-6">
                             <div className="grid grid-cols-1 md:grid-cols-[1fr_minmax(0,24px)_1fr] gap-0 md:gap-0 h-full">
                                 {/* Left Column: Form Fields */}
                                 <div className="space-y-6 md:pr-8">
@@ -413,7 +435,44 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                         />
                                     </div>
 
-                                    {/* Requester and Agent Row */}
+                                    {/* Requester and Dispatcher */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium">
+                                                Requester <span className="text-red-500">*</span>
+                                            </Label>
+                                            <ComboBox
+                                                options={requesterOptionsList}
+                                                value={selectedRequester?.email || null}
+                                                onChange={(value) => {
+                                                    const requester = requesterOptions.find((r) => r.email === value);
+                                                    setSelectedRequester(requester || null);
+                                                }}
+                                                placeholder="Search requester"
+                                                search={requesterSearch}
+                                                onSearchChange={setRequesterSearch}
+                                                error={loadingRequester ? "Searching..." : undefined}
+                                            />
+                                        </div>
+
+                                        {/* Assigned Agent ComboBox */}
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium">
+                                                Dispatcher <span className="text-red-500">*</span>
+                                            </Label>
+                                            <ComboBox
+                                                options={agentOptions}
+                                                value={selectedAgent?.email || null}
+                                                onChange={(value) => {
+                                                    const agent = agents.find((a) => a.email === value);
+                                                    setSelectedAgent(agent || null);
+                                                }}
+                                                placeholder="Select a dispatcher"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Priority and Group Row */}
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div className="space-y-2">
                                             <Label className="text-sm font-medium">
@@ -429,71 +488,69 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                                 placeholder="Select priority level"
                                             />
                                         </div>
-                                        {/* Assigned Agent ComboBox */}
+
+                                        {/* Groups ComboBox */}
                                         <div className="space-y-2">
                                             <Label className="text-sm font-medium">
-                                                Assigned Dispatcher <span className="text-red-500">*</span>
+                                                Group
                                             </Label>
                                             <ComboBox
-                                                options={agentOptions}
-                                                value={selectedAgent?.email || null}
-                                                onChange={(value) => {
-                                                    const agent = agents.find((a) => a.email === value);
-                                                    setSelectedAgent(agent || null);
-                                                }}
-                                                placeholder="Select a dispatcher"
+                                                options={groupOptions}
+                                                value={selectedGroup?.group_id || null}
+                                                onChange={handleGroupChange}
+                                                placeholder="Select group"
+                                                error={loadingAgentsByGroup ? "Loading agents..." : undefined}
                                             />
                                         </div>
                                     </div>
 
-                                    {/* Requester ComboBox */}
-                                    <div className="space-y-2">
-                                        <Label className="text-sm font-medium">
-                                            Requester <span className="text-red-500">*</span>
-                                        </Label>
-                                        <ComboBox
-                                            options={requesterOptionsList}
-                                            value={selectedRequester?.email || null}
-                                            onChange={(value) => {
-                                                const requester = requesterOptions.find((r) => r.email === value);
-                                                setSelectedRequester(requester || null);
-                                            }}
-                                            placeholder="Search requester"
-                                            search={requesterSearch}
-                                            onSearchChange={setRequesterSearch}
-                                            error={loadingRequester ? "Searching..." : undefined}
-                                        />
+                                    {/* Skills and Ticket Type Row */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        {/* Ticket Type ComboBox */}
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium">
+                                                Type
+                                            </Label>
+                                            <ComboBox
+                                                options={ticketTypeOptions}
+                                                value={selectedTicketType?.id ? String(selectedTicketType.id) : null}
+                                                onChange={value => {
+                                                    const type = ticketDropdownData?.ticket_type_data?.find((t: any) => String(t.id) === value);
+                                                    setSelectedTicketType(type || null);
+                                                }}
+                                                placeholder="Select ticket type"
+                                            />
+                                        </div>
+                                        {/* Skills ComboBox */}
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium">
+                                                Skill
+                                            </Label>
+                                            <ComboBox
+                                                options={skillOptions}
+                                                value={selectedSkill?.id ? String(selectedSkill.id) : null}
+                                                onChange={value => {
+                                                    const skill = ticketDropdownData?.skill_data?.find((s: any) => String(s.id) === value);
+                                                    setSelectedSkill(skill || null);
+                                                }}
+                                                placeholder="Select skill"
+                                            />
+                                        </div>
                                     </div>
-                                    {/* Skills ComboBox */}
-                                    <div className="space-y-2">
-                                        <Label className="text-sm font-medium">
-                                            Skill <span className="text-red-500">*</span>
-                                        </Label>
-                                        <ComboBox
-                                            options={skillOptions}
-                                            value={selectedSkill?.id ? String(selectedSkill.id) : null}
-                                            onChange={value => {
-                                                const skill = ticketDropdownData?.skill_data?.find((s: any) => String(s.id) === value);
-                                                setSelectedSkill(skill || null);
-                                            }}
-                                            placeholder="Select skill"
-                                        />
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        {/* Preferred Date & Time Picker */}
+                                        <div className="space-y-2 sm:col-span-2">
+                                            <Label className="text-sm font-medium">
+                                                Preferred Date & Time
+                                            </Label>
+                                            <Calendar24
+                                                value={preferredDateTime ?? undefined}
+                                                onChange={setPreferredDateTime}
+                                            />
+                                        </div>
                                     </div>
-                                    {/* Ticket Type ComboBox */}
-                                    <div className="space-y-2">
-                                        <Label className="text-sm font-medium">
-                                            Ticket Type <span className="text-red-500">*</span>
-                                        </Label>
-                                        <ComboBox
-                                            options={ticketTypeOptions}
-                                            value={selectedTicketType?.id ? String(selectedTicketType.id) : null}
-                                            onChange={value => {
-                                                const type = ticketDropdownData?.ticket_type_data?.find((t: any) => String(t.id) === value);
-                                                setSelectedTicketType(type || null);
-                                            }}
-                                            placeholder="Select ticket type"
-                                        />
-                                    </div>
+
                                     {/* Tags Input */}
                                     <div className="space-y-2">
                                         <Label className="text-sm font-medium">
@@ -505,36 +562,26 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             placeholder="Enter tags"
                                         />
                                     </div>
-                                    {/* Groups ComboBox */}
-                                    <div className="space-y-2">
-                                        <Label className="text-sm font-medium">
-                                            Group
-                                        </Label>
-                                        <ComboBox
-                                            options={groupOptions}
-                                            value={selectedGroup?.group_id || null}
-                                            onChange={handleGroupChange}
-                                            placeholder="Select group"
-                                            error={loadingAgentsByGroup ? "Loading agents..." : undefined}
-                                        />
-                                    </div>
-                                    {/* Preferred Date & Time Picker */}
-                                    <div className="space-y-2">
-                                        <Label className="text-sm font-medium">
-                                            Preferred Date & Time
-                                        </Label>
-                                        <Calendar24
-                                            value={preferredDateTime ?? undefined}
-                                            onChange={setPreferredDateTime}
-                                        />
-                                    </div>
                                 </div>
                                 {/* Vertical Separator */}
                                 <div className="hidden md:flex items-stretch justify-center">
                                     <Separator orientation="vertical" className="h-full mx-auto" />
                                 </div>
-                                {/* Right Column: Empty for now */}
-                                <div className="md:block"></div>
+                                {/* Right Column: Service Catalog ComboBox */}
+                                <div className="space-y-6 md:pl-8">
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium">Service Catalog</Label>
+                                        <ComboBox
+                                            options={serviceCatalogOptions}
+                                            value={selectedServiceCatalog ? String(selectedServiceCatalog.id) : null}
+                                            onChange={value => {
+                                                const catalog = serviceCatalog.find(item => String(item.id) === value);
+                                                setSelectedServiceCatalog(catalog || null);
+                                            }}
+                                            placeholder="Select a service catalog"
+                                        />
+                                    </div>
+                                </div>
                             </div>
                         </section>
 

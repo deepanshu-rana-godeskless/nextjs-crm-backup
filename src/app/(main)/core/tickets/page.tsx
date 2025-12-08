@@ -6,7 +6,6 @@ import {
     getRequestorDropdown,
     getTicketPriorities,
     getAssetTypes,
-    getServiceCatalog,
     getAllTicketsList
 } from "./services";
 import type {
@@ -67,7 +66,6 @@ export default function TicketsPage() {
                     requestorsRes,
                     prioritiesRes,
                     assetTypesRes,
-                    serviceCatalogRes,
                     allTicketsListRes,
                 ] = await Promise.all([
                     validateToken(token),
@@ -75,7 +73,6 @@ export default function TicketsPage() {
                     getRequestorDropdown(token),
                     getTicketPriorities(token),
                     getAssetTypes(token),
-                    getServiceCatalog(token),
                     getAllTicketsList(token, { fr_id: '', search_text: '', status: '' }, 1)
                 ]);
                 setApiData({
@@ -84,7 +81,6 @@ export default function TicketsPage() {
                     requestors: requestorsRes,
                     priorities: prioritiesRes,
                     assetTypes: assetTypesRes,
-                    serviceCatalog: serviceCatalogRes,
                     allTicketsList: allTicketsListRes
                 });
             } catch (err: any) {

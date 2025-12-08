@@ -304,7 +304,9 @@ function Calendar24({
               id="date-picker"
               className="w-32 justify-between font-normal"
             >
-              {date ? date.toLocaleDateString() : "Select date"}
+              {date
+                ? `${String(date.getDate()).padStart(2, "0")} ${date.toLocaleString("default", { month: "short" })}, ${date.getFullYear()}`
+                : "Select date"}
               <ChevronDownIcon />
             </Button>
           </PopoverTrigger>
