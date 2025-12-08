@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ComboBox, type ComboBoxOption } from "@/components/ui/combobox";
 import { Label } from "@/components/ui/label";
-import {Separator} from "@/components/ui/separator";
+import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
 import { authUtils } from "@/lib/auth-utils";
 import {
@@ -17,7 +17,8 @@ import {
     getAgentGroups,
     getTicketDropdownV2,
     searchRequestors,
-    createTicket
+    createTicket,
+    getAgentsByGroup,
 } from "../../services";
 import type {
     TicketPriority,
@@ -43,11 +44,16 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
 
     // Options for ComboBoxes
     const [priorities, setPriorities] = React.useState<PriorityType[]>([]);
-    const [agents, setAgents] = React.useState<AgentType[]>([]);
+    const [agents, setAgents] = React.useState<AgentType[]>([]); // Current agent options
+    const [defaultAgents, setDefaultAgents] = React.useState<AgentType[]>([]); // Default agent options
     const [requesterOptions, setRequesterOptions] = React.useState<RequesterType[]>([]);
 
     // Ticket creation dropdown data
     const [ticketDropdownData, setTicketDropdownData] = React.useState<any>(null);
+
+    // Group selection state
+    const [selectedGroup, setSelectedGroup] = React.useState<{ group_id: string; name: string } | null>(null);
+    const [loadingAgentsByGroup, setLoadingAgentsByGroup] = React.useState(false);
 
     // Loading states
     const [loadingRequester, setLoadingRequester] = React.useState(false);
@@ -75,11 +81,12 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                     setPriorities(prioritiesResponse.data[0].result);
                 }
 
-                // Fetch agents
+                // Fetch agents (default)
                 const agentsResponse = await getAgentGroups(token);
                 if (agentsResponse.status && agentsResponse.data?.[0]) {
                     const agentList = agentsResponse.data[0] as AgentType[];
                     setAgents(agentList);
+                    setDefaultAgents(agentList);
                 }
 
                 // Fetch ticket dropdown data
@@ -136,6 +143,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
             }
         };
     }, [requesterSearch]);  // Handle form submission
+
     const handleSubmit = async () => {
         if (!isFormValid) return;
 
@@ -179,6 +187,42 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         }
     };
 
+    // Handle agent filtering by group
+    const handleGroupChange = async (value: string | null) => {
+        // Find selected group
+        const group = groupOptions.find((g) => g.value === value) || null;
+        setSelectedGroup(group ? { group_id: group.value, name: group.label } : null);
+
+        const token = authUtils.getToken();
+        if (!token) return;
+
+        // If no group selected → restore default agents
+        if (!group) {
+            setAgents(defaultAgents);
+            return;
+        }
+
+        setLoadingAgentsByGroup(true);
+
+        try {
+            const result = await getAgentsByGroup(token, group.value);
+
+            if (result.status && result.data?.[0]) {
+                setAgents(result.data[0]);
+            } else {
+                setAgents([]);
+                toast.error("No agents available for this group.");
+            }
+        } catch (error) {
+            console.error("Failed to fetch agents for group:", error);
+            setAgents([]);
+            toast.error("Failed to fetch agents for this group.");
+        } finally {
+            setLoadingAgentsByGroup(false);
+        }
+    };
+
+
     // Reset form state
     const resetForm = () => {
         setSubject('');
@@ -213,6 +257,15 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
             email: a.email,
         }));
 
+    // Group dropdown options
+    const groupOptions: ComboBoxOption[] = ticketDropdownData?.group_data
+        ? ticketDropdownData.group_data.map((g: any) => ({
+            value: g.group_id,
+            label: g.name,
+            group_id: g.group_id,
+        }))
+        : [];
+
     const requesterOptionsList: ComboBoxOption[] = requesterOptions
         .filter(r => r?.email && r?.full_name) // Filter out items without email or full_name
         .map(r => ({
@@ -237,12 +290,12 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                     />
 
                     {/* Sheet container */}
-                                        <motion.div
-                                                initial={{ opacity: 0, scale: 0.95 }}
-                                                animate={{ opacity: 1, scale: 1 }}
-                                                exit={{ opacity: 0, scale: 0.95 }}
-                                                transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                                                className="
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.95 }}
+                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                        className="
                             fixed left-1/2 top-1/2 z-50
                             w-full max-w-[98vw] sm:max-w-3xl lg:max-w-5xl xl:max-w-7xl
                             min-h-[90vh] max-h-[98vh] sm:min-h-[90vh] sm:max-h-[90vh] md:min-h-[87vh] md:max-h-[90vh]
@@ -250,7 +303,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                             flex flex-col overflow-hidden
                             transform -translate-x-1/2 -translate-y-1/2
                         "
-                                        >
+                    >
                         {/* Header */}
                         <header className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b">
                             <div className="flex items-center gap-3">
@@ -358,6 +411,20 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             onSearchChange={setRequesterSearch}
                                             error={loadingRequester ? "Searching..." : undefined}
                                         />
+                                    </div>
+                                    {/* Groups ComboBox */}
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium">
+                                            Group
+                                        </Label>
+                                        <ComboBox
+                                            options={groupOptions}
+                                            value={selectedGroup?.group_id || null}
+                                            onChange={handleGroupChange}
+                                            placeholder="Select group"
+                                            error={loadingAgentsByGroup ? "Loading agents..." : undefined}
+                                        />
+
                                     </div>
                                 </div>
                                 {/* Vertical Separator */}
