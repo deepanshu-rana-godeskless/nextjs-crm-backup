@@ -27,6 +27,8 @@ import type {
     PriorityType
 } from "../../types/ticket";
 import Image from "next/image";
+import { Calendar24 } from "@/components/ui/calendar";
+import { set } from "date-fns";
 
 interface CreateTicketSheetProps {
     open: boolean;
@@ -57,6 +59,9 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     // Group selection state
     const [selectedGroup, setSelectedGroup] = React.useState<{ group_id: string; name: string } | null>(null);
     const [loadingAgentsByGroup, setLoadingAgentsByGroup] = React.useState(false);
+
+    // Preferred date/time state
+    const [preferredDateTime, setPreferredDateTime] = React.useState<Date | null>(null);
 
     // Loading states
     const [loadingRequester, setLoadingRequester] = React.useState(false);
@@ -167,6 +172,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                 assign_agent_email: selectedAgent!.email,
                 skill: selectedSkill?.id,
                 ticket_type: selectedTicketType?.id,
+                preferred_time: preferredDateTime ? preferredDateTime.toISOString() : undefined,
             };
 
             const response = await createTicket(token, payload);
@@ -248,6 +254,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         setSelectedTicketType(null);
         setRequesterSearch('');
         setRequesterOptions([]);
+        setPreferredDateTime(null);
     };
 
     // Reset form when sheet closes
@@ -491,6 +498,16 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             onChange={handleGroupChange}
                                             placeholder="Select group"
                                             error={loadingAgentsByGroup ? "Loading agents..." : undefined}
+                                        />
+                                    </div>
+                                    {/* Preferred Date & Time Picker */}
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium">
+                                            Preferred Date & Time
+                                        </Label>
+                                        <Calendar24
+                                            value={preferredDateTime ?? undefined}
+                                            onChange={setPreferredDateTime}
                                         />
                                     </div>
                                 </div>

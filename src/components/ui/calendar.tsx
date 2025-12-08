@@ -7,9 +7,11 @@ import {
   ChevronRightIcon,
 } from "lucide-react"
 import { DayButton, DayPicker, getDefaultClassNames } from "react-day-picker"
-
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 function Calendar({
   className,
@@ -210,4 +212,172 @@ function CalendarDayButton({
   )
 }
 
-export { Calendar, CalendarDayButton }
+// Calendar24: Date and time picker with popover, 15-min interval, no seconds
+function Calendar24({
+  value,
+  onChange,
+  className
+}: {
+  value?: Date;
+  onChange?: (date: Date | undefined) => void;
+  className?: string;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const [date, setDate] = React.useState<Date | undefined>(value);
+  // Time state: string "HH:MM"
+  const [time, setTime] = React.useState<string>(value ? `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}` : "");
+
+  // Calculate the minimum allowed date/time (nearest 15-min at least 1 hour from now)
+  const now = new Date();
+  let minDateTime = new Date(now.getTime() + 60 * 60 * 1000);
+  minDateTime.setMinutes(Math.ceil(minDateTime.getMinutes() / 15) * 15, 0, 0);
+  const minDate = new Date(minDateTime.getFullYear(), minDateTime.getMonth(), minDateTime.getDate());
+  const minTimeStr = `${String(minDateTime.getHours()).padStart(2, "0")}:${String(minDateTime.getMinutes()).padStart(2, "0")}`;
+
+  // Set default time to minTime if not set
+  React.useEffect(() => {
+    if (!date) return;
+    if (!time) {
+      setTime(minTimeStr);
+    }
+  }, [date]);
+
+  // When date or time changes, call onChange
+  React.useEffect(() => {
+    if (date && time && onChange) {
+      const [h, m] = time.split(":");
+      const d = new Date(date);
+      d.setHours(Number(h));
+      d.setMinutes(Number(m));
+      d.setSeconds(0, 0);
+      // Only call onChange if selected datetime >= minDateTime
+      if (d >= minDateTime) {
+        onChange(d);
+      } else {
+        onChange(undefined);
+      }
+    }
+  }, [date, time]);
+
+  // Only allow 15-min intervals
+  const step = 900;
+
+  // Disable past dates in calendar
+  const isDateDisabled = (d: Date) => {
+    const dDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    return dDate < minDate;
+  };
+
+  // For today (minDate), restrict time input to minTimeStr and above
+  const isToday = date && minDate && date.getFullYear() === minDate.getFullYear() && date.getMonth() === minDate.getMonth() && date.getDate() === minDate.getDate();
+  const minTime = isToday ? minTimeStr : "00:00";
+  const maxTime = "23:45";
+
+  // Generate allowed time options for the selected date
+  const allowedTimes: string[] = React.useMemo(() => {
+    const times: string[] = [];
+    for (let h = 0; h < 24; h++) {
+      for (let m of [0, 15, 30, 45]) {
+        const t = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+        if (!isToday || t >= minTime) {
+          times.push(t);
+        }
+      }
+    }
+    return times;
+  }, [isToday, minTime]);
+
+  // If time is not allowed, auto-correct to min allowed
+  React.useEffect(() => {
+    if (time && allowedTimes.length > 0 && !allowedTimes.includes(time)) {
+      setTime(allowedTimes[0]);
+    }
+  }, [allowedTimes, time]);
+
+  return (
+    <div className={cn("flex gap-4", className)}>
+      <div className="flex flex-col gap-3">
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              id="date-picker"
+              className="w-32 justify-between font-normal"
+            >
+              {date ? date.toLocaleDateString() : "Select date"}
+              <ChevronDownIcon />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+            <Calendar
+              mode="single"
+              selected={date}
+              captionLayout="dropdown"
+              onSelect={(d) => {
+                setDate(d);
+                setOpen(false);
+              }}
+              disabled={isDateDisabled}
+            />
+          </PopoverContent>
+        </Popover>
+      </div>
+      <div className="flex flex-col gap-3">
+        <TimeDropdown
+          value={time}
+          onChange={(v) => setTime(v)}
+          options={allowedTimes}
+        />
+      </div>
+    </div>
+  );
+}
+
+function TimeDropdown({
+  value,
+  onChange,
+  options
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  options: string[];
+}) {
+  const [open, setOpen] = React.useState(false);
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          className="w-32 justify-between font-normal"
+        >
+          {value || "Select time"}
+          <ChevronDownIcon className="size-4 opacity-60" />
+        </Button>
+      </PopoverTrigger>
+
+      <PopoverContent className="w-32 p-0">
+        <div className="max-h-48 overflow-y-auto">
+          {options.map((t) => (
+            <button
+              key={t}
+              onClick={() => {
+                onChange(t);
+                setOpen(false);
+              }}
+              className={cn(
+                "w-full text-left px-3 py-2 hover:bg-accent cursor-pointer",
+                value === t && "bg-accent text-accent-foreground"
+              )}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+
+export { Calendar, CalendarDayButton, Calendar24 }
