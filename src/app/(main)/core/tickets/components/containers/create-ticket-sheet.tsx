@@ -10,6 +10,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { ComboBox, type ComboBoxOption } from "@/components/ui/combobox";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
+import { Switch } from "@/components/ui/switch";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { authUtils } from "@/lib/auth-utils";
 import {
@@ -78,6 +81,49 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     // Service Catalog state
     const [serviceCatalog, setServiceCatalog] = React.useState<any[]>([]);
     const [selectedServiceCatalog, setSelectedServiceCatalog] = React.useState<any>(null);
+
+    const [isPaymentRequired, setIsPaymentRequired] = React.useState(false);
+    const [paymentType, setPaymentType] = React.useState<'Full' | 'Partial'>('Full');
+    const [advanceAmount, setAdvanceAmount] = React.useState('');
+    const [remainingAmount, setRemainingAmount] = React.useState('');
+    const [postWorkOrderCompletion, setPostWorkOrderCompletion] = React.useState(false);
+    const [paymentAmount, setPaymentAmount] = React.useState('');
+
+    // Calculate payment values based on selection
+    React.useEffect(() => {
+        if (!isPaymentRequired) {
+            setAdvanceAmount('');
+            setRemainingAmount('');
+            setPostWorkOrderCompletion(false);
+            setPaymentAmount('');
+            return;
+        }
+        const totalCost = selectedServiceCatalog?.total_cost ? Number(selectedServiceCatalog.total_cost) : null;
+        if (paymentType === 'Partial') {
+            if (totalCost !== null) {
+                // Service catalog selected: paymentAmount = totalCost, remaining = totalCost - advance
+                const adv = Number(advanceAmount) || 0;
+                const rem = Math.max(totalCost - adv, 0);
+                setPaymentAmount(String(totalCost));
+                setRemainingAmount(String(rem));
+            } else {
+                // No catalog: both fields editable, paymentAmount = adv + rem
+                const adv = Number(advanceAmount) || 0;
+                const rem = Number(remainingAmount) || 0;
+                setPaymentAmount(String(adv + rem));
+            }
+            setPostWorkOrderCompletion(false);
+        } else {
+            // Full payment
+            if (totalCost !== null) {
+                setPaymentAmount(String(totalCost));
+                setRemainingAmount('0');
+            } else {
+                // No catalog: paymentAmount editable, remaining = 0
+                setRemainingAmount('0');
+            }
+        }
+    }, [isPaymentRequired, paymentType, advanceAmount, remainingAmount, selectedServiceCatalog]);
 
     // Debounce timer ref for requester search
     const debounceTimerRef = React.useRef<NodeJS.Timeout | null>(null);
@@ -181,7 +227,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         try {
             // Convert tags array to comma-separated string
             const tagsString = tags.map(tag => tag.text).join(", ");
-            const payload = {
+            const payload: any = {
                 subject: subject.trim(),
                 description: description.trim(),
                 requester_email: selectedRequester!.email,
@@ -193,6 +239,16 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                 tags: tagsString,
                 service_catalog_id: selectedServiceCatalog?.id,
             };
+
+            // Payment payload logic
+            if (isPaymentRequired) {
+                payload.is_payment_required = true;
+                payload.payment_type = paymentType;
+                payload.payment_amount = Number(paymentAmount);
+                payload.remaining_amount = Number(remainingAmount);
+                payload.advanced_amount = paymentType === 'Partial' ? Number(advanceAmount) : 0;
+                payload.post_work_order_completion = paymentType === 'Full' ? postWorkOrderCompletion : false;
+            }
 
             const response = await createTicket(token, payload);
             // Enhanced toast notification with ticket id and name
@@ -276,6 +332,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         setPreferredDateTime(null);
         setTags([]);
         setSelectedServiceCatalog(null);
+        setIsPaymentRequired(false);
     };
 
     // Reset form when sheet closes
@@ -347,6 +404,17 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
             label: `${item.name} (₹${item.total_cost})`,
             id: item.id,
         }));
+
+    // Determine if Payment Accordion should be shown
+    let showPaymentAccordion = false;
+    if (typeof window !== "undefined") {
+        try {
+            const paymentFlowConfig = window.document.cookie.match(/(?:^|; )payment_flow_config=([^;]*)/);
+            const paymentOn = window.document.cookie.match(/(?:^|; )payment_on=([^;]*)/);
+            const paymentOnValue = paymentOn && decodeURIComponent(paymentOn[1]).replace(/^"|"$/g, '');
+            showPaymentAccordion = !!(paymentFlowConfig && paymentFlowConfig[1]) && paymentOnValue === 'Ticket';
+        } catch { }
+    }
 
     return (
         <AnimatePresence>
@@ -540,13 +608,26 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         {/* Preferred Date & Time Picker */}
-                                        <div className="space-y-2 sm:col-span-2">
+                                        <div className="space-y-2">
                                             <Label className="text-sm font-medium">
                                                 Preferred Date & Time
                                             </Label>
                                             <Calendar24
                                                 value={preferredDateTime ?? undefined}
                                                 onChange={setPreferredDateTime}
+                                            />
+                                        </div>
+
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium">Service Catalog</Label>
+                                            <ComboBox
+                                                options={serviceCatalogOptions}
+                                                value={selectedServiceCatalog ? String(selectedServiceCatalog.id) : null}
+                                                onChange={value => {
+                                                    const catalog = serviceCatalog.find(item => String(item.id) === value);
+                                                    setSelectedServiceCatalog(catalog || null);
+                                                }}
+                                                placeholder="Select a service catalog"
                                             />
                                         </div>
                                     </div>
@@ -567,20 +648,130 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                 <div className="hidden md:flex items-stretch justify-center">
                                     <Separator orientation="vertical" className="h-full mx-auto" />
                                 </div>
-                                {/* Right Column: Service Catalog ComboBox */}
-                                <div className="space-y-6 md:pl-8">
-                                    <div className="space-y-2">
-                                        <Label className="text-sm font-medium">Service Catalog</Label>
-                                        <ComboBox
-                                            options={serviceCatalogOptions}
-                                            value={selectedServiceCatalog ? String(selectedServiceCatalog.id) : null}
-                                            onChange={value => {
-                                                const catalog = serviceCatalog.find(item => String(item.id) === value);
-                                                setSelectedServiceCatalog(catalog || null);
+                                {/* Right Column*/}
+                                <div className="space-y-6 md:pl-4">
+                                    {/* Conditionally render Payment Accordion */}
+                                    {typeof window !== "undefined" && showPaymentAccordion && (
+                                        <Accordion
+                                            type="single"
+                                            collapsible
+                                            className="w-full group
+                                            [&[data-state=closed]_input]:pointer-events-none
+                                            [&[data-state=closed]_select]:pointer-events-none
+                                            [&[data-state=closed]_button]:pointer-events-none
+                                            [&[data-state=closed]_input]:opacity-50"
+                                            value={isPaymentRequired ? "payment-required" : ""}
+                                            onValueChange={v => {
+                                                setIsPaymentRequired(v === "payment-required");
                                             }}
-                                            placeholder="Select a service catalog"
-                                        />
-                                    </div>
+                                        >
+
+
+                                            <AccordionItem value="payment-required">
+                                                <AccordionTrigger className="text-base font-semibold">Payment Required?</AccordionTrigger>
+                                                <AccordionContent>
+                                                    {/* Payment-related UI */}
+                                                    <div className="space-y-6">
+                                                        {/* Payment Type Toggle */}
+                                                        <div className="p-3 rounded-md bg-muted/40 border border-muted flex items-center justify-center gap-6">
+                                                            <Label className="text-md font-medium">Full Payment</Label>
+                                                            <Switch
+                                                                checked={paymentType === "Partial"}
+                                                                onCheckedChange={(checked) => setPaymentType(checked ? "Partial" : "Full")}
+                                                                id="payment-type-switch"
+
+                                                            />
+                                                            <Label
+                                                                htmlFor="payment-type-switch"
+                                                                className="text-md font-medium"
+                                                            >
+                                                                Partial Payment
+                                                            </Label>
+                                                        </div>
+                                                        {/* Grand Total */}
+                                                        {selectedServiceCatalog && (
+                                                            <div className="text-sm font-medium text-primary">
+                                                                Grand Total : ₹{selectedServiceCatalog.total_cost}
+                                                            </div>
+                                                        )}
+                                                        {/* PAYMENT INPUT SECTIONS */}
+                                                        {paymentType === "Partial" ? (
+                                                            <>
+                                                                {/* Partial Payment Section */}
+                                                                <div className="space-y-2">
+                                                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                                                        {/* Advance */}
+                                                                        <div className="flex flex-col">
+                                                                            <Label className="text-xs mb-1">Advance Amount</Label>
+                                                                            <Input
+                                                                                type="number"
+                                                                                min={0}
+                                                                                max={selectedServiceCatalog?.total_cost ?? undefined}
+                                                                                value={advanceAmount}
+                                                                                onChange={(e) => setAdvanceAmount(e.target.value)}
+                                                                                placeholder="Enter advance amount"
+
+                                                                            />
+                                                                        </div>
+                                                                        {/* Remaining */}
+                                                                        <div className="flex flex-col">
+                                                                            <Label className="text-xs mb-1">Remaining Amount</Label>
+                                                                            <Input
+                                                                                type="number"
+                                                                                min={0}
+                                                                                value={remainingAmount}
+                                                                                onChange={(e) =>
+                                                                                    !selectedServiceCatalog
+                                                                                        ? setRemainingAmount(e.target.value)
+                                                                                        : undefined
+                                                                                }
+                                                                                placeholder="Enter remaining amount"
+                                                                                disabled={!!selectedServiceCatalog || !isPaymentRequired}
+                                                                                readOnly={!!selectedServiceCatalog}
+                                                                            />
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                {/* Full Payment Section */}
+                                                                <div className="space-y-2">
+                                                                    <div className="flex flex-col gap-3">
+                                                                        <div className="flex flex-col">
+                                                                            <Label className="text-xs mb-1">Payment Amount</Label>
+                                                                            <Input
+                                                                                type="number"
+                                                                                min={0}
+                                                                                value={paymentAmount}
+                                                                                onChange={(e) =>
+                                                                                    !selectedServiceCatalog
+                                                                                        ? setPaymentAmount(e.target.value)
+                                                                                        : undefined
+                                                                                }
+                                                                                placeholder="Enter payment amount"
+
+                                                                                readOnly={!!selectedServiceCatalog}
+                                                                            />
+                                                                        </div>
+                                                                        {/* Move the checkbox BELOW the input */}
+                                                                        <label className="flex items-center gap-2 text-xs">
+                                                                            <Checkbox
+                                                                                checked={postWorkOrderCompletion}
+                                                                                onCheckedChange={(val) => setPostWorkOrderCompletion(!!val)}
+
+                                                                            />
+                                                                            Post work order completion
+                                                                        </label>
+                                                                    </div>
+                                                                </div>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                </AccordionContent>
+                                            </AccordionItem>
+                                        </Accordion>
+                                    )}
                                 </div>
                             </div>
                         </section>
