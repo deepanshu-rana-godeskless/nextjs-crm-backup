@@ -28,7 +28,7 @@ import type {
 } from "../../types/ticket";
 import Image from "next/image";
 import { Calendar24 } from "@/components/ui/calendar";
-import { set } from "date-fns";
+import { TagInput, Tag } from "@/components/ui/tag-input";
 
 interface CreateTicketSheetProps {
     open: boolean;
@@ -60,15 +60,18 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     const [selectedGroup, setSelectedGroup] = React.useState<{ group_id: string; name: string } | null>(null);
     const [loadingAgentsByGroup, setLoadingAgentsByGroup] = React.useState(false);
 
-    // Preferred date/time state
-    const [preferredDateTime, setPreferredDateTime] = React.useState<Date | null>(null);
-
     // Loading states
     const [loadingRequester, setLoadingRequester] = React.useState(false);
     const [loadingSubmit, setLoadingSubmit] = React.useState(false);
 
     // Search state for requester
     const [requesterSearch, setRequesterSearch] = React.useState('');
+
+    // Preferred date/time state
+    const [preferredDateTime, setPreferredDateTime] = React.useState<Date | null>(null);
+
+    // Tags state
+    const [tags, setTags] = React.useState<Tag[]>([]);
 
     // Debounce timer ref for requester search
     const debounceTimerRef = React.useRef<NodeJS.Timeout | null>(null);
@@ -164,6 +167,8 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
 
         setLoadingSubmit(true);
         try {
+            // Convert tags array to comma-separated string
+            const tagsString = tags.map(tag => tag.text).join(", ");
             const payload = {
                 subject: subject.trim(),
                 description: description.trim(),
@@ -173,6 +178,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                 skill: selectedSkill?.id,
                 ticket_type: selectedTicketType?.id,
                 preferred_time: preferredDateTime ? preferredDateTime.toISOString() : undefined,
+                tags: tagsString,
             };
 
             const response = await createTicket(token, payload);
@@ -255,6 +261,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         setRequesterSearch('');
         setRequesterOptions([]);
         setPreferredDateTime(null);
+        setTags([]);
     };
 
     // Reset form when sheet closes
@@ -485,6 +492,17 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                                 setSelectedTicketType(type || null);
                                             }}
                                             placeholder="Select ticket type"
+                                        />
+                                    </div>
+                                    {/* Tags Input */}
+                                    <div className="space-y-2">
+                                        <Label className="text-sm font-medium">
+                                            Tags
+                                        </Label>
+                                        <TagInput
+                                            tags={tags}
+                                            setTags={newTags => setTags(newTags)}
+                                            placeholder="Enter tags"
                                         />
                                     </div>
                                     {/* Groups ComboBox */}

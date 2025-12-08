@@ -3,6 +3,7 @@
 import * as React from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 export interface Tag {
   id: string;
@@ -27,12 +28,14 @@ export function TagInput({
   const addTag = () => {
     const val = inputValue.trim();
     if (!val) return;
-
+    if (tags.length >= 5) {
+      toast.error("You can only add up to 5 tags.");
+      return;
+    }
     const newTag: Tag = {
       id: Math.random().toString(36).slice(2),
       text: val,
     };
-
     setTags([...tags, newTag]);
     setInputValue("");
   };
