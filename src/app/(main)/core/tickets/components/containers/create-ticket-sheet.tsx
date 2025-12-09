@@ -24,6 +24,7 @@ import {
     createTicket,
     getAgentsByGroup,
     getServiceCatalog,
+    uploadFileAttachment
 } from "../../services";
 import type {
     TicketPriority,
@@ -34,6 +35,7 @@ import type {
 import Image from "next/image";
 import { Calendar24 } from "@/components/ui/calendar";
 import { TagInput, Tag } from "@/components/ui/tag-input";
+import FileUpload from '@/components/ui/file-upload';
 import { LocationPicker, LocationValue } from "@/components/ui/location-picker";
 import { geocodeAddress } from "../../lib/geocode-utils";
 import { set } from "date-fns";
@@ -89,6 +91,9 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     // Location Picker state
     const [location, setLocation] = React.useState(null);
     const [structuredLocation, setStructuredLocation] = React.useState<any>(null);
+
+    // File upload state
+    const [files, setFiles] = React.useState<File[]>([]);
 
     // Payment-related state
     const [isPaymentRequired, setIsPaymentRequired] = React.useState(false);
@@ -232,6 +237,20 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
             return;
         }
 
+        let attachments = null;
+        if (files && files.length > 0) {
+            try {
+                const uploadRes = await uploadFileAttachment(token, files[0]);
+                if (uploadRes.status && uploadRes.data && uploadRes.data[0]?.id) {
+                    attachments = uploadRes.data[0].id;
+                }
+            } catch (err) {
+                // Handle upload error (show toast, etc.)
+                console.error('File upload failed', err);
+                // Optionally abort ticket creation or continue without attachment
+            }
+        }
+
         setLoadingSubmit(true);
         try {
             // Convert tags array to comma-separated string
@@ -257,6 +276,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                 tags: tagsString,
                 service_catalog_id: selectedServiceCatalog?.id,
                 location_address,
+                attachments,
             };
 
             // Payment payload logic
@@ -317,7 +337,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                 const newAgents = result.data[0];
                 setAgents(newAgents);
                 // Check if selectedAgent is in newAgents
-                if (!newAgents.some(a => a.email === (selectedAgent?.email))) {
+                if (!newAgents.some((a: { email: string }) => a.email === (selectedAgent?.email))) {
                     setSelectedAgent(null);
                 }
             } else {
@@ -438,7 +458,11 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     }
 
     // --- Location logic helpers ---
-    async function handleRequesterLocation(requester, setLocation, setStructuredLocation) {
+    async function handleRequesterLocation(
+        requester: any,
+        setLocation: (location: any) => void,
+        setStructuredLocation: (location: any) => void
+    ) {
         if (requester && requester.location_name && requester.complete_address) {
             const geo = await geocodeAddress(requester.complete_address);
             if (geo) {
@@ -454,7 +478,11 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         }
     }
 
-    function handleLocationPickerChange(val, setLocation, setStructuredLocation) {
+    function handleLocationPickerChange(
+        val: any,
+        setLocation: (location: any) => void,
+        setStructuredLocation: (location: any) => void
+    ) {
         setLocation(val);
         if (val && val.address) {
             geocodeAddress(val.address).then((geo) => {
@@ -521,7 +549,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                         </header>
 
                         {/* Main content (form) - 2 column grid */}
-                        <section className="flex-1 overflow-y-auto px-4 py-2 sm:px-6">
+                        <section className="flex-1 overflow-y-auto px-4 py-2 sm:px-3">
                             <div className="grid grid-cols-1 md:grid-cols-[1fr_minmax(0,24px)_1fr] gap-0 md:gap-0 h-full">
                                 {/* Left Column: Form Fields */}
                                 <div className="space-y-6 md:pr-8">
@@ -667,7 +695,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                                     value={preferredDateTime ?? undefined}
                                                     onChange={date => {
                                                         if (isPaymentRequired) return; // ⛔ Prevent accidental assignment
-                                                        setPreferredDateTime(date);
+                                                        setPreferredDateTime(date ?? null);
                                                     }}
                                                 />
                                             </div>
@@ -844,6 +872,8 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                         label="Select Location"
                                         required={false}
                                     />
+                                    {/* File Upload */}
+                                    <FileUpload files={files} setFiles={setFiles} />
                                 </div>
                             </div>
                         </section>
