@@ -33,6 +33,7 @@ import {
     TooltipTrigger,
     TooltipContent,
 } from "@/components/ui/tooltip";
+import { toast } from "sonner";
 
 interface TicketsHeaderProps {
     view: string;
@@ -79,6 +80,27 @@ export function TicketsHeader({
 
     // Props for lifted state
     // filterState, setFilterState, onApplyFilters, onClearFilters
+
+    // Handler for ToDate change with validation
+    const handleToDateChange = (d: Date | undefined) => {
+        if (filterState.fromDate && d && d < filterState.fromDate) {
+            toast.error("To Date cannot be before From Date");
+            return;
+        }
+        setFilterState(s => ({ ...s, toDate: d }));
+    };
+
+    // Handler for FromDate change (optional: reset ToDate if now invalid)
+    const handleFromDateChange = (d: Date | undefined) => {
+        setFilterState(s => {
+            let newToDate = s.toDate;
+            if (d && newToDate && newToDate < d) {
+                newToDate = undefined;
+            }
+            return { ...s, fromDate: d, toDate: newToDate };
+        });
+    };
+
 
     return (
         <div className="flex flex-col gap-3 sm:gap-4 mb-4 px-2 sm:px-0">
@@ -180,8 +202,16 @@ export function TicketsHeader({
                             />
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <FromDateFilter date={filterState.fromDate} onDateChange={d => setFilterState(s => ({ ...s, fromDate: d }))} />
-                                <ToDateFilter date={filterState.toDate} onDateChange={d => setFilterState(s => ({ ...s, toDate: d }))} />
+                                <FromDateFilter
+                                    date={filterState.fromDate}
+                                    toDate={filterState.toDate}
+                                    onDateChange={handleFromDateChange}
+                                />
+                                <ToDateFilter
+                                    date={filterState.toDate}
+                                    fromDate={filterState.fromDate}
+                                    onDateChange={handleToDateChange}
+                                />
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
