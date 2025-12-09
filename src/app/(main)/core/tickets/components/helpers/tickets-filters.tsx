@@ -56,10 +56,14 @@ function DateFilterPicker({
     label,
     date,
     onDateChange,
+    minDate,
+    maxDate,
 }: {
     label: string;
     date?: Date;
     onDateChange: (date: Date | undefined) => void;
+    minDate?: Date;
+    maxDate?: Date;
 }) {
     const [open, setOpen] = React.useState(false);
 
@@ -96,6 +100,7 @@ function DateFilterPicker({
                         setOpen(false);
                     }}
                     captionLayout="dropdown"
+                    disabled={d => (!!minDate && d < minDate) || (!!maxDate && d > maxDate)}
                 />
             </PopoverContent>
         </Popover>
@@ -122,20 +127,20 @@ export function SearchFilter({ table, value, onChange }: { table?: Table<any>; v
     );
 }
 
-export function FromDateFilter({ date, onDateChange }: { date?: Date; onDateChange: (date: Date | undefined) => void }) {
+export function FromDateFilter({ date, toDate, onDateChange }: { date?: Date; toDate?: Date; onDateChange: (date: Date | undefined) => void }) {
     return (
         <div className="grid gap-4">
             <Label>From Date</Label>
-            <DateFilterPicker label="From Date" date={date} onDateChange={onDateChange} />
+            <DateFilterPicker label="From Date" date={date} onDateChange={onDateChange} maxDate={toDate} />
         </div>
     );
 }
 
-export function ToDateFilter({ date, onDateChange }: { date?: Date; onDateChange: (date: Date | undefined) => void }) {
+export function ToDateFilter({ date, fromDate, onDateChange }: { date?: Date; fromDate?: Date; onDateChange: (date: Date | undefined) => void }) {
     return (
         <div className="grid gap-4">
             <Label>To Date</Label>
-            <DateFilterPicker label="To Date" date={date} onDateChange={onDateChange} />
+            <DateFilterPicker label="To Date" date={date} onDateChange={onDateChange} minDate={fromDate} />
         </div>
     );
 }
