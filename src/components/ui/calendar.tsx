@@ -302,7 +302,7 @@ function Calendar24({
             <Button
               variant="outline"
               id="date-picker"
-              className="w-32 justify-between font-normal text-muted-foreground"
+              className="w-32 justify-between font-normal text-muted-foreground h-10"
             >
               {date
                 ? `${String(date.getDate()).padStart(2, "0")} ${date.toLocaleString("default", { month: "short" })}, ${date.getFullYear()}`
@@ -351,7 +351,7 @@ function TimeDropdown({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          className="w-32 justify-between font-normal text-muted-foreground"
+          className="w-32 justify-between font-normal text-muted-foreground h-10"
         >
           {value || "Select time"}
           <ChevronDownIcon className="size-4 opacity-60" />

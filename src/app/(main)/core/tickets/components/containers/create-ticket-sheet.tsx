@@ -525,7 +525,10 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                         "
                     >
                         {/* Header */}
-                        <header className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b">
+                        {/* <header className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b"> */}
+                        <header
+                            data-slot="card"
+                            className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b from-primary/5 bg-gradient-to-t">
                             <div className="flex items-center gap-3">
                                 <Avatar className="h-8 w-8 bg-primary/10">
                                     <AvatarFallback className="bg-transparent">
@@ -581,8 +584,26 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                         />
                                     </div>
 
-                                    {/* Requester and Dispatcher */}
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    {/* Requester, Dispatcher, Priority */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+                                        {/* Priority */}
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium">
+                                                Priority <span className="text-red-500">*</span>
+                                            </Label>
+                                            <ComboBox
+                                                options={priorityOptions}
+                                                value={selectedPriority?.name || null}
+                                                onChange={(value) => {
+                                                    const priority = priorities.find(p => p.name === value);
+                                                    setSelectedPriority(priority || null);
+                                                }}
+                                                placeholder="Select priority level"
+                                            />
+                                        </div>
+
+                                        {/* Requester */}
                                         <div className="space-y-2">
                                             <Label className="text-sm font-medium">
                                                 Requester <span className="text-red-500">*</span>
@@ -602,7 +623,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             />
                                         </div>
 
-                                        {/* Assigned Agent ComboBox */}
+                                        {/* Dispatcher */}
                                         <div className="space-y-2">
                                             <Label className="text-sm font-medium">
                                                 Dispatcher <span className="text-red-500">*</span>
@@ -619,28 +640,44 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                         </div>
                                     </div>
 
-                                    {/* Priority and Group Row */}
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    {/* Type, Skill, Group Row */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+
+                                        {/* Ticket Type */}
                                         <div className="space-y-2">
-                                            <Label className="text-sm font-medium">
-                                                Priority <span className="text-red-500">*</span>
-                                            </Label>
+                                            <Label className="text-sm font-medium">Type</Label>
                                             <ComboBox
-                                                options={priorityOptions}
-                                                value={selectedPriority?.name || null}
-                                                onChange={(value) => {
-                                                    const priority = priorities.find(p => p.name === value);
-                                                    setSelectedPriority(priority || null);
+                                                options={ticketTypeOptions}
+                                                value={selectedTicketType?.id ? String(selectedTicketType.id) : null}
+                                                onChange={value => {
+                                                    const type = ticketDropdownData?.ticket_type_data?.find(
+                                                        (t: any) => String(t.id) === value
+                                                    );
+                                                    setSelectedTicketType(type || null);
                                                 }}
-                                                placeholder="Select priority level"
+                                                placeholder="Select ticket type"
                                             />
                                         </div>
 
-                                        {/* Groups ComboBox */}
+                                        {/* Skill */}
                                         <div className="space-y-2">
-                                            <Label className="text-sm font-medium">
-                                                Group
-                                            </Label>
+                                            <Label className="text-sm font-medium">Skill</Label>
+                                            <ComboBox
+                                                options={skillOptions}
+                                                value={selectedSkill?.id ? String(selectedSkill.id) : null}
+                                                onChange={value => {
+                                                    const skill = ticketDropdownData?.skill_data?.find(
+                                                        (s: any) => String(s.id) === value
+                                                    );
+                                                    setSelectedSkill(skill || null);
+                                                }}
+                                                placeholder="Select skill"
+                                            />
+                                        </div>
+
+                                        {/* Group */}
+                                        <div className="space-y-2">
+                                            <Label className="text-sm font-medium">Group</Label>
                                             <ComboBox
                                                 options={groupOptions}
                                                 value={selectedGroup?.group_id || null}
@@ -649,40 +686,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                                 error={loadingAgentsByGroup ? "Loading agents..." : undefined}
                                             />
                                         </div>
-                                    </div>
 
-                                    {/* Skills and Ticket Type Row */}
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        {/* Ticket Type ComboBox */}
-                                        <div className="space-y-2">
-                                            <Label className="text-sm font-medium">
-                                                Type
-                                            </Label>
-                                            <ComboBox
-                                                options={ticketTypeOptions}
-                                                value={selectedTicketType?.id ? String(selectedTicketType.id) : null}
-                                                onChange={value => {
-                                                    const type = ticketDropdownData?.ticket_type_data?.find((t: any) => String(t.id) === value);
-                                                    setSelectedTicketType(type || null);
-                                                }}
-                                                placeholder="Select ticket type"
-                                            />
-                                        </div>
-                                        {/* Skills ComboBox */}
-                                        <div className="space-y-2">
-                                            <Label className="text-sm font-medium">
-                                                Skill
-                                            </Label>
-                                            <ComboBox
-                                                options={skillOptions}
-                                                value={selectedSkill?.id ? String(selectedSkill.id) : null}
-                                                onChange={value => {
-                                                    const skill = ticketDropdownData?.skill_data?.find((s: any) => String(s.id) === value);
-                                                    setSelectedSkill(skill || null);
-                                                }}
-                                                placeholder="Select skill"
-                                            />
-                                        </div>
                                     </div>
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -716,17 +720,37 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                         </div>
                                     </div>
 
-                                    {/* Tags Input */}
-                                    <div className="space-y-2">
-                                        <Label className="text-sm font-medium">
-                                            Tags
-                                        </Label>
-                                        <TagInput
-                                            tags={tags}
-                                            setTags={newTags => setTags(newTags)}
-                                            placeholder="Enter tags"
-                                        />
+                                    {/* Tags Row With Vertical Split (1.5 | 1.5) using 6-column grid */}
+                                    <div className="grid grid-cols-1 sm:grid-cols-6 gap-4 items-start">
+
+                                        {/* LEFT SIDE — Tag Input (span 3 of 6) */}
+                                        <div className="space-y-2 sm:col-span-3">
+                                            <Label className="text-sm font-medium">Tags</Label>
+                                            <TagInput
+                                                tags={tags}
+                                                setTags={(newTags) => setTags(newTags)}
+                                                placeholder="Enter tags"
+                                                className="w-full"
+                                            />
+                                        </div>
+
+                                        {/* RIGHT SIDE — Separator + Placeholder (span 3 of 6) */}
+                                        <div className="sm:col-span-3 flex items-stretch gap-4">
+
+                                            {/* Vertical Separator */}
+                                            <div className="md:flex justify-center">
+                                                <Separator orientation="vertical" className="mx-auto h-32" />
+                                            </div>
+
+                                            {/* Future Right-side UI section */}
+                                            <div className="hidden sm:block flex-1 text-xs text-muted-foreground">
+                                                {/* Reserved space */}
+                                            </div>
+
+                                        </div>
+
                                     </div>
+
                                 </div>
                                 {/* Vertical Separator */}
                                 <div className="hidden md:flex items-stretch justify-center">
@@ -879,7 +903,8 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                         </section>
 
                         {/* Sticky Footer */}
-                        <footer className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 border-t bg-background sticky bottom-0">
+                        {/* <footer className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 border-t bg-background sticky bottom-0"> */}
+                        <footer data-slot="card" className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 border-t bg-background from-primary/5 bg-gradient-to-t sticky bottom-0">
                             <Button
                                 variant="outline"
                                 className="flex-1 sm:flex-initial rounded-lg"

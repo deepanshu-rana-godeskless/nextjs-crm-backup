@@ -57,11 +57,11 @@ export function TagInput({
 
   return (
     <div
-      className={cn(
-        "flex flex-wrap items-center gap-2 border rounded-md px-3 py-2 min-h-11 bg-background",
-        className
-      )}
-    >
+  className={cn(
+    "flex flex-wrap items-start gap-2 border rounded-md px-3 py-1.5 h-25 bg-background overflow-y-auto",
+    className
+  )}
+>
       {tags.map((tag) => (
         <span
           key={tag.id}
