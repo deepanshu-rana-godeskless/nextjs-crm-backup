@@ -35,6 +35,7 @@ import Image from "next/image";
 import { Calendar24 } from "@/components/ui/calendar";
 import { TagInput, Tag } from "@/components/ui/tag-input";
 import { LocationPicker, LocationValue } from "@/components/ui/location-picker";
+import { geocodeAddress } from "@/lib/geocode-utils";
 import { set } from "date-fns";
 
 interface CreateTicketSheetProps {
@@ -87,6 +88,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
 
     // Location Picker state
     const [location, setLocation] = React.useState(null);
+    const [structuredLocation, setStructuredLocation] = React.useState<any>(null);
 
     // Payment-related state
     const [isPaymentRequired, setIsPaymentRequired] = React.useState(false);
@@ -234,6 +236,13 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         try {
             // Convert tags array to comma-separated string
             const tagsString = tags.map(tag => tag.text).join(", ");
+            // Location address logic
+            let location_address = "";
+            if (structuredLocation && structuredLocation.location_name) {
+                location_address = structuredLocation;
+            } else {
+                location_address = "";
+            }
             const payload: any = {
                 subject: subject.trim(),
                 description: description.trim(),
@@ -247,7 +256,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                     : undefined,
                 tags: tagsString,
                 service_catalog_id: selectedServiceCatalog?.id,
-                location: location,
+                location_address,
             };
 
             // Payment payload logic
@@ -522,9 +531,24 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             <ComboBox
                                                 options={requesterOptionsList}
                                                 value={selectedRequester?.email || null}
-                                                onChange={(value) => {
+                                                onChange={async (value) => {
                                                     const requester = requesterOptions.find((r) => r.email === value);
                                                     setSelectedRequester(requester || null);
+                                                    if (requester && requester.location_name && requester.complete_address) {
+                                                        // Geocode the address and set location
+                                                        const geo = await geocodeAddress(requester.complete_address);
+                                                        if (geo) {
+                                                            setLocation({ lat: geo.lat, lng: geo.lng, address: requester.complete_address });
+                                                            setStructuredLocation({ ...geo.structured, location_name: requester.location_name });
+                                                        } else {
+                                                            setLocation(null);
+                                                            setStructuredLocation(null);
+                                                        }
+                                                    } else {
+                                                        // No location info: clear location, show current location
+                                                        setLocation(null);
+                                                        setStructuredLocation(null);
+                                                    }
                                                 }}
                                                 placeholder="Search requester"
                                                 search={requesterSearch}
@@ -799,7 +823,17 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                     {/* Location Picker */}
                                     <LocationPicker
                                         value={location}
-                                        onChange={setLocation}
+                                        onChange={(val) => {
+                                            setLocation(val);
+                                            if (val && val.address) {
+                                                geocodeAddress(val.address).then((geo) => {
+                                                    if (geo) setStructuredLocation(geo.structured);
+                                                    else setStructuredLocation(null);
+                                                });
+                                            } else {
+                                                setStructuredLocation(null);
+                                            }
+                                        }}
                                         label="Select Location"
                                         required={false}
                                     />
