@@ -34,6 +34,7 @@ import type {
 import Image from "next/image";
 import { Calendar24 } from "@/components/ui/calendar";
 import { TagInput, Tag } from "@/components/ui/tag-input";
+import { LocationPicker, LocationValue } from "@/components/ui/location-picker";
 import { set } from "date-fns";
 
 interface CreateTicketSheetProps {
@@ -83,6 +84,11 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     const [serviceCatalog, setServiceCatalog] = React.useState<any[]>([]);
     const [selectedServiceCatalog, setSelectedServiceCatalog] = React.useState<any>(null);
 
+
+    // Location Picker state
+    const [location, setLocation] = React.useState(null);
+
+    // Payment-related state
     const [isPaymentRequired, setIsPaymentRequired] = React.useState(false);
     const [paymentType, setPaymentType] = React.useState<'Full' | 'Partial'>('Full');
     const [advanceAmount, setAdvanceAmount] = React.useState('');
@@ -241,6 +247,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                     : undefined,
                 tags: tagsString,
                 service_catalog_id: selectedServiceCatalog?.id,
+                location: location,
             };
 
             // Payment payload logic
@@ -786,6 +793,16 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             </AccordionItem>
                                         </Accordion>
                                     )}
+                                    {/* Separator + Location Details Label */}
+                                    <Separator className="my-4" />
+                                    <Label className="text-md font-semibold">Location Details</Label>
+                                    {/* Location Picker */}
+                                    <LocationPicker
+                                        value={location}
+                                        onChange={setLocation}
+                                        label="Select Location"
+                                        required={false}
+                                    />
                                 </div>
                             </div>
                         </section>
