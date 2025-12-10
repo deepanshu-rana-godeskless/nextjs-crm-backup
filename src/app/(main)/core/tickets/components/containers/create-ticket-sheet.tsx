@@ -532,7 +532,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                             <div className="flex items-center gap-3">
                                 <Avatar className="h-8 w-8 bg-primary/10">
                                     <AvatarFallback className="bg-transparent">
-                                        <Ticket className="h-5 w-5 text-primary" />
+                                        <Ticket className="h-5 w-5 text-primary rotate-135" />
                                     </AvatarFallback>
                                 </Avatar>
                                 <span className="text-base sm:text-lg font-semibold">
@@ -903,8 +903,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                         </section>
 
                         {/* Sticky Footer */}
-                        {/* <footer className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 border-t bg-background sticky bottom-0"> */}
-                        <footer data-slot="card" className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 border-t bg-background from-primary/5 bg-gradient-to-t sticky bottom-0">
+                        <footer data-slot="card" className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-3 border-t from-primary/5 bg-gradient-to-b sticky bottom-0">
                             <Button
                                 variant="outline"
                                 className="flex-1 sm:flex-initial rounded-lg"

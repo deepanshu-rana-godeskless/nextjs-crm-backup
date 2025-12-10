@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 // Google Maps API integration
 import { GoogleMap, Marker, useJsApiLoader, Autocomplete } from "@react-google-maps/api";
-import { LocateFixed, Loader2 } from "lucide-react";
+import { MousePointer2, Loader2 } from "lucide-react";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 import { darkMapStyle } from "../../app/(main)/core/tickets/[ticket_id]/lib/ticket-details-utils";
 
@@ -280,7 +280,7 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
               {locating ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
-                <LocateFixed className="w-6 h-6" />
+                <MousePointer2 className="w-6 h-6 rotate-90" />
               )}
             </button>
           </div>
