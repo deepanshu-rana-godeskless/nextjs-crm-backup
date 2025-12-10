@@ -24,7 +24,8 @@ import {
     createTicket,
     getAgentsByGroup,
     getServiceCatalog,
-    uploadFileAttachment
+    uploadFileAttachment,
+    getAssetDropdown
 } from "../../services";
 import type {
     TicketPriority,
@@ -36,6 +37,7 @@ import Image from "next/image";
 import { Calendar24 } from "@/components/ui/calendar";
 import { TagInput, Tag } from "@/components/ui/tag-input";
 import FileUpload from '@/components/ui/file-upload';
+import { AssetTable, Asset } from '../helpers/asset-table';
 import { LocationPicker, LocationValue } from "@/components/ui/location-picker";
 import { geocodeAddress } from "../../lib/geocode-utils";
 import { set } from "date-fns";
@@ -53,6 +55,11 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     const [selectedRequester, setSelectedRequester] = React.useState<RequesterType | null>(null);
     const [selectedAgent, setSelectedAgent] = React.useState<AgentType | null>(null);
     const [selectedPriority, setSelectedPriority] = React.useState<PriorityType | null>(null);
+
+    // Asset table state
+    const [assets, setAssets] = React.useState<Asset[]>([]);
+    const [selectedAssetIds, setSelectedAssetIds] = React.useState<number[]>([]);
+    const [loadingAssets, setLoadingAssets] = React.useState(false);
     // Skills and Ticket Type state
     const [selectedSkill, setSelectedSkill] = React.useState<any>(null);
     const [selectedTicketType, setSelectedTicketType] = React.useState<any>(null);
@@ -177,6 +184,16 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                 if (catalogResponse.status && catalogResponse.data?.[0]?.result) {
                     setServiceCatalog(catalogResponse.data[0].result);
                 }
+
+                // Fetch assets for asset accordion
+                setLoadingAssets(true);
+                const assetRes = await getAssetDropdown(token, {});
+                if (assetRes.status && assetRes.data?.[0]?.results) {
+                    setAssets(normalizeAssets(assetRes.data[0].results));
+                } else {
+                    setAssets([]);
+                }
+                setLoadingAssets(false);
             } catch (error) {
                 console.error('Error fetching data:', error);
                 toast.error("Failed to load ticket data. Please try again.");
@@ -374,6 +391,8 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         setIsPaymentRequired(false);
         setLocation(null);
         setStructuredLocation(null);
+        setAssets([]);
+        setSelectedAssetIds([]);
     };
 
     // Reset form when sheet closes
@@ -494,6 +513,17 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         }
     }
 
+    function normalizeAssets(rawAssets: any[]): Asset[] {
+        return rawAssets.map((a: any) => ({
+            id: a.id,
+            asset_code: a.asset_code,
+            name: a.name,
+            asset_status: a.asset_status,
+            serial_no: a.serial_no,
+            asset_location: a.asset_location || "hola",
+        }));
+    }
+
     return (
         <AnimatePresence>
             {open && (
@@ -525,7 +555,6 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                         "
                     >
                         {/* Header */}
-                        {/* <header className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b"> */}
                         <header
                             data-slot="card"
                             className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-4 border-b from-primary/5 bg-gradient-to-t">
@@ -724,7 +753,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                     <div className="grid grid-cols-1 sm:grid-cols-6 gap-4 items-start">
 
                                         {/* LEFT SIDE — Tag Input (span 3 of 6) */}
-                                        <div className="space-y-2 sm:col-span-3">
+                                        <div className="space-y-2 sm:col-span-6">
                                             <Label className="text-sm font-medium">Tags</Label>
                                             <TagInput
                                                 tags={tags}
@@ -733,24 +762,24 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                                 className="w-full"
                                             />
                                         </div>
-
-                                        {/* RIGHT SIDE — Separator + Placeholder (span 3 of 6) */}
-                                        <div className="sm:col-span-3 flex items-stretch gap-4">
-
-                                            {/* Vertical Separator */}
-                                            <div className="md:flex justify-center">
-                                                <Separator orientation="vertical" className="mx-auto h-32" />
-                                            </div>
-
-                                            {/* Future Right-side UI section */}
-                                            <div className="hidden sm:block flex-1 text-xs text-muted-foreground">
-                                                {/* Reserved space */}
-                                            </div>
-
-                                        </div>
-
                                     </div>
-
+                                    {/*Asset Accordion*/}
+                                    <Accordion type="single" collapsible className="w-full" defaultValue="associate-asset">
+                                        <AccordionItem value="associate-asset">
+                                            <AccordionTrigger className="text-base font-semibold">Asset</AccordionTrigger>
+                                            <AccordionContent>
+                                                <div className="mb-4">
+                                                    <Label className="text-sm font-medium">Associate Asset</Label>
+                                                </div>
+                                                <AssetTable
+                                                    data={assets}
+                                                    selectedAssetIds={selectedAssetIds}
+                                                    setSelectedAssetIds={setSelectedAssetIds}
+                                                    loading={loadingAssets}
+                                                />
+                                            </AccordionContent>
+                                        </AccordionItem>
+                                    </Accordion>
                                 </div>
                                 {/* Vertical Separator */}
                                 <div className="hidden md:flex items-stretch justify-center">
@@ -779,8 +808,6 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             }}
 
                                         >
-
-
                                             <AccordionItem value="payment-required">
                                                 <AccordionTrigger className="text-base font-semibold">Payment Required?</AccordionTrigger>
                                                 <AccordionContent>

@@ -56,16 +56,11 @@ export function TagInput({
   };
 
   return (
-    <div
-  className={cn(
-    "flex flex-wrap items-start gap-2 border rounded-md px-3 py-1.5 h-25 bg-background overflow-y-auto",
-    className
-  )}
->
+    <div className={cn("flex w-full items-center min-h-10 rounded-md border px-3 py-2 gap-2", className)}>
       {tags.map((tag) => (
         <span
           key={tag.id}
-          className="flex items-center gap-1 bg-primary/10 text-primary px-2 py-1 rounded-md text-sm"
+          className="flex items-center gap-1 bg-primary/10 text-primary px-4 py-1 rounded-md text-sm max-w-[150px] truncate"
         >
           {tag.text}
           <X
@@ -73,15 +68,20 @@ export function TagInput({
             onClick={() => removeTag(tag.id)}
           />
         </span>
+
       ))}
 
       <input
         value={inputValue}
-        onChange={(e) => setInputValue(e.target.value)}
+        onChange={(e) => {
+          setInputValue(e.target.value);
+          e.target.scrollLeft = e.target.scrollWidth; // auto-scroll to right
+        }}
         onKeyDown={handleKeyDown}
-        placeholder={placeholder}
-        className="flex-1 bg-transparent outline-none text-sm"
+        placeholder={tags.length === 0 ? placeholder : ""}
+        className="flex-1 min-w-[120px] bg-transparent outline-none text-sm overflow-x-auto whitespace-nowrap"
       />
+
     </div>
   );
 }

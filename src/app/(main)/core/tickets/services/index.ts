@@ -131,3 +131,13 @@ export async function deleteTicket(
         cookies,
     });
 }
+
+// ---Assets Dropdown API ---
+export async function getAssetDropdown(token: string, { asset_type = "", search_text = "", page = 1 } = {}) {
+    return fetchApi({
+        endpoint: `/api/assets/dropdown/?page=${page}`,
+        token,
+        method: "POST",
+        body: { asset_type, search_text },
+    });
+}
