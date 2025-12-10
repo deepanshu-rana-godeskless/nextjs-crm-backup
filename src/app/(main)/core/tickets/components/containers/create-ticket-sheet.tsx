@@ -56,10 +56,14 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     const [selectedAgent, setSelectedAgent] = React.useState<AgentType | null>(null);
     const [selectedPriority, setSelectedPriority] = React.useState<PriorityType | null>(null);
 
-    // Asset table state
+    // Asset table state and search/pagination
     const [assets, setAssets] = React.useState<Asset[]>([]);
     const [selectedAssetIds, setSelectedAssetIds] = React.useState<number[]>([]);
     const [loadingAssets, setLoadingAssets] = React.useState(false);
+    const [searchText, setSearchText] = React.useState("");
+    const [page, setPage] = React.useState(1);
+    const [totalPages, setTotalPages] = React.useState(1);
+
     // Skills and Ticket Type state
     const [selectedSkill, setSelectedSkill] = React.useState<any>(null);
     const [selectedTicketType, setSelectedTicketType] = React.useState<any>(null);
@@ -110,6 +114,9 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     const [postWorkOrderCompletion, setPostWorkOrderCompletion] = React.useState(false);
     const [paymentAmount, setPaymentAmount] = React.useState('');
 
+    const token = authUtils.getToken();
+
+
     // Calculate payment values based on selection
     React.useEffect(() => {
         if (!isPaymentRequired) {
@@ -154,7 +161,6 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
 
     // Fetch priorities and agents on mount
     React.useEffect(() => {
-        const token = authUtils.getToken();
         if (!token || !open) return;
 
         const fetchData = async () => {
@@ -216,7 +222,6 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
 
         // Set new timeout
         debounceTimerRef.current = setTimeout(async () => {
-            const token = authUtils.getToken();
             if (!token) return;
 
             setLoadingRequester(true);
@@ -248,7 +253,6 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     const handleSubmit = async () => {
         if (!isFormValid) return;
 
-        const token = authUtils.getToken();
         if (!token) {
             toast.error("Authentication token not found. Please log in again.");
             return;
@@ -295,6 +299,10 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                 location_address,
                 attachments,
             };
+            // Only add part_required if any asset is selected
+            if (selectedAssetIds && selectedAssetIds.length > 0) {
+                payload.part_required = selectedAssetIds;
+            }
 
             // Payment payload logic
             if (isPaymentRequired) {
@@ -335,7 +343,6 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         // Find selected group
         const group = groupOptions.find((g) => g.value === value) || null;
         setSelectedGroup(group ? { group_id: group.value, name: group.label } : null);
-        const token = authUtils.getToken();
         if (!token) return;
         // If no group selected → restore default agents
         if (!group) {
@@ -393,6 +400,9 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         setStructuredLocation(null);
         setAssets([]);
         setSelectedAssetIds([]);
+        setSearchText("");
+        setPage(1);
+        setTotalPages(1);
     };
 
     // Reset form when sheet closes
@@ -523,6 +533,56 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
             asset_location: a.asset_location || "hola",
         }));
     }
+
+    // Asset search handler
+    const handleAssetSearch = async (search = searchText) => {
+        setLoadingAssets(true);
+        try {
+            const assetRes = await getAssetDropdown(token, { search_text: search, page: 1 });
+            if (assetRes.status && assetRes.data?.[0]?.results) {
+                setAssets(normalizeAssets(assetRes.data[0].results));
+                setPage(1);
+                setTotalPages(assetRes.data[0]?.total_pages || 1);
+            } else {
+                setAssets([]);
+                setPage(1);
+                setTotalPages(1);
+            }
+            setSearchText(search);
+        } catch (err) {
+            setAssets([]);
+            setPage(1);
+            setTotalPages(1);
+            toast.error("Failed to search assets.");
+        } finally {
+            setLoadingAssets(false);
+        }
+    };
+
+    // Asset pagination handler
+    const handleAssetPageChange = async (newPage: number) => {
+        if (newPage < 1 || newPage > totalPages) return;
+        setLoadingAssets(true);
+        try {
+            const assetRes = await getAssetDropdown(token, { search_text: searchText, page: newPage });
+            if (assetRes.status && assetRes.data?.[0]?.results) {
+                setAssets(normalizeAssets(assetRes.data[0].results));
+                setPage(newPage);
+                setTotalPages(assetRes.data[0]?.total_pages || 1);
+            } else {
+                setAssets([]);
+                setPage(newPage);
+                setTotalPages(1);
+            }
+        } catch (err) {
+            setAssets([]);
+            setPage(newPage);
+            setTotalPages(1);
+            toast.error("Failed to fetch assets page.");
+        } finally {
+            setLoadingAssets(false);
+        }
+    };
 
     return (
         <AnimatePresence>
@@ -763,23 +823,45 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             />
                                         </div>
                                     </div>
-                                    {/*Asset Accordion*/}
-                                    <Accordion type="single" collapsible className="w-full" defaultValue="associate-asset">
-                                        <AccordionItem value="associate-asset">
-                                            <AccordionTrigger className="text-base font-semibold">Asset</AccordionTrigger>
-                                            <AccordionContent>
-                                                <div className="mb-4">
-                                                    <Label className="text-sm font-medium">Associate Asset</Label>
-                                                </div>
-                                                <AssetTable
-                                                    data={assets}
-                                                    selectedAssetIds={selectedAssetIds}
-                                                    setSelectedAssetIds={setSelectedAssetIds}
-                                                    loading={loadingAssets}
-                                                />
-                                            </AccordionContent>
-                                        </AccordionItem>
-                                    </Accordion>
+                                    {/* Asset Label and Accordion */}
+                                    <div>
+                                        {/* <Label className="text-sm font-medium">Asset</Label> */}
+                                        <Label className="text-sm font-medium mb-1 block">Asset</Label>
+                                        <div className="space-y-1">
+                                        <Accordion type="single" collapsible className="w-full">
+                                            <AccordionItem value="associate-asset">
+                                                <AccordionTrigger className="text-sm font-medium">Associate Asset</AccordionTrigger>
+                                                <AccordionContent>
+                                                    <AssetTable
+                                                        data={assets}
+                                                        selectedAssetIds={selectedAssetIds}
+                                                        setSelectedAssetIds={setSelectedAssetIds}
+                                                        loading={loadingAssets}
+                                                        searchText={searchText}
+                                                        setSearchText={setSearchText}
+                                                        onSearch={handleAssetSearch}
+                                                        page={page}
+                                                        totalPages={totalPages}
+                                                        onPageChange={handleAssetPageChange}
+                                                    />
+                                                </AccordionContent>
+                                            </AccordionItem>
+                                        </Accordion>
+                                        {/* Asset Type Accordion */}
+                                        <Accordion
+                                            type="single"
+                                            collapsible
+                                            className="w-full"
+                                        >
+                                            <AccordionItem value="asset-type">
+                                                <AccordionTrigger className="text-sm font-medium">Asset Type</AccordionTrigger>
+                                                <AccordionContent>
+                                                    {/* TODO: Add Asset Type content here */}
+                                                </AccordionContent>
+                                            </AccordionItem>
+                                        </Accordion>
+                                        </div>
+                                    </div>
                                 </div>
                                 {/* Vertical Separator */}
                                 <div className="hidden md:flex items-stretch justify-center">

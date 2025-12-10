@@ -51,9 +51,15 @@ export interface AssetTableProps {
   selectedAssetIds: number[];
   setSelectedAssetIds: (ids: number[]) => void;
   loading?: boolean;
+  searchText: string;
+  setSearchText: (text: string) => void;
+  onSearch: () => void;
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
 }
 
-export function AssetTable({ data, selectedAssetIds, setSelectedAssetIds, loading }: AssetTableProps) {
+export function AssetTable({ data, selectedAssetIds, setSelectedAssetIds, loading, searchText, setSearchText, onSearch, page, totalPages, onPageChange }: AssetTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
@@ -173,15 +179,25 @@ export function AssetTable({ data, selectedAssetIds, setSelectedAssetIds, loadin
 
   return (
     <div className="w-full">
-      <div className="flex items-center py-4">
+      <div className="flex items-center py-4 gap-2">
         <Input
-          placeholder="Filter by name..."
-          value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
-          onChange={(event) =>
-            table.getColumn("name")?.setFilterValue(event.target.value)
-          }
-          className="max-w-sm"
+          placeholder="Search by Name, Code, Serial No."
+          value={searchText ?? ""}
+          onChange={e => setSearchText(e.target.value)}
+          className="max-w-xs h-8 py-1 text-xs"
         />
+        <Button size="sm" onClick={() => onSearch(searchText)} disabled={loading} variant="default">Search</Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={loading || !searchText}
+          onClick={() => {
+            setSearchText("");
+            onSearch && onSearch("");
+          }}
+        >
+          Reset
+        </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="ml-auto">
@@ -210,7 +226,7 @@ export function AssetTable({ data, selectedAssetIds, setSelectedAssetIds, loadin
         </DropdownMenu>
       </div>
       <div className="overflow-hidden rounded-md border">
-        <Table>
+        <Table className="text-xs">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
@@ -263,23 +279,21 @@ export function AssetTable({ data, selectedAssetIds, setSelectedAssetIds, loadin
         </Table>
       </div>
       <div className="flex items-center justify-end space-x-2 py-4">
-        <div className="text-muted-foreground flex-1 text-sm">
-          {table.getFilteredSelectedRowModel().rows.length} of {table.getFilteredRowModel().rows.length} row(s) selected.
-        </div>
         <div className="space-x-2">
           <Button
             variant="outline"
             size="sm"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
+            onClick={() => onPageChange(page - 1)}
+            disabled={page <= 1 || loading}
           >
             Previous
           </Button>
+          <span className="text-sm px-2">Page {page} of {totalPages}</span>
           <Button
             variant="outline"
             size="sm"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
+            onClick={() => onPageChange(page + 1)}
+            disabled={page >= totalPages || loading}
           >
             Next
           </Button>
