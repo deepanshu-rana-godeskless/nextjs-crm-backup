@@ -71,18 +71,16 @@ export default function FileUpload({ files, setFiles, className }: FileUploadPro
   return (
     <div className={cn("sm:max-w-lg flex justify-center w-full", className)}>
       <div className="w-full max-w-lg">
-        <h3 className="text-sm font-medium text-foreground mb-4">File Upload</h3>
-
         {/* Dropzone */}
         <div
           className={cn(
-            "flex flex-col items-center justify-center rounded-md border border-dashed px-6 py-10 cursor-pointer transition mx-auto max-w-sm w-full",
+            "mx-auto flex w-full max-w-sm flex-col items-center justify-center rounded-md border border-dashed px-2 px-6 py-10 cursor-pointer transition",
             dragActive
-              ? "bg-blue-100/60 border-blue-400"
+              ? "border-blue-400 bg-blue-100/60"
               : "border-input hover:bg-accent/20"
           )}
           onClick={() => inputRef.current?.click()}
-          onDragOver={e => {
+          onDragOver={(e) => {
             e.preventDefault();
             setDragActive(true);
           }}

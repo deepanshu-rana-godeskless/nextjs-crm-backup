@@ -906,135 +906,6 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                         </div>
                                     </div>
                                     <Separator className="my-4" />
-                                    {/* Asset Label and Accordion */}
-                                    <div>
-                                        <Label className="text-sm font-medium mb-1 block">Asset</Label>
-
-                                        {/* DISABLE BOTH ACCORDIONS WHEN PAYMENT REQUIRED */}
-                                        <div
-                                            className={cn(
-                                                "space-y-1",
-                                                isPaymentRequired && "opacity-50 pointer-events-none"
-                                            )}
-                                        >
-                                            {/* Associate Asset Accordion */}
-                                            <Accordion type="single" collapsible className="w-full">
-                                                <AccordionItem value="associate-asset">
-                                                    <AccordionTrigger className="text-sm font-medium">
-                                                        Associate Asset
-                                                    </AccordionTrigger>
-                                                    <AccordionContent>
-                                                        <AssetTable
-                                                            data={assets}
-                                                            selectedAssetIds={selectedAssetIds}
-                                                            setSelectedAssetIds={setSelectedAssetIds}
-                                                            loading={loadingAssets}
-                                                            searchText={searchText}
-                                                            setSearchText={setSearchText}
-                                                            onSearch={handleAssetSearch}
-                                                            page={page}
-                                                            totalPages={totalPages}
-                                                            onPageChange={handleAssetPageChange}
-                                                        />
-                                                    </AccordionContent>
-                                                </AccordionItem>
-                                            </Accordion>
-
-                                            {/* Asset Type Accordion */}
-                                            <Accordion type="single" collapsible className="w-full">
-                                                <AccordionItem value="asset-type">
-                                                    <AccordionTrigger className="text-sm font-medium">
-                                                        Asset Type
-                                                    </AccordionTrigger>
-                                                    <AccordionContent>
-                                                        <div className="space-y-2">
-
-                                                            {/* Asset Type Select */}
-                                                            <Select
-                                                                value={selectedAssetType?.id ? String(selectedAssetType.id) : ""}
-                                                                onValueChange={handleAssetTypeChange}
-                                                                disabled={loadingAssetTypes}
-                                                            >
-                                                                <SelectTrigger className="w-full" aria-label="Select asset type">
-                                                                    <SelectValue placeholder={loadingAssetTypes ? "Loading..." : "Select asset type"} />
-                                                                </SelectTrigger>
-
-                                                                <SelectContent>
-                                                                    {assetTypes.length === 0 && !loadingAssetTypes ? (
-                                                                        <div className="px-3 py-2 text-muted-foreground text-sm">
-                                                                            No asset types found
-                                                                        </div>
-                                                                    ) : (
-                                                                        assetTypes.map((type: any) => (
-                                                                            <SelectItem key={type.id} value={String(type.id)}>
-                                                                                {type.root_asset_type_name}
-                                                                            </SelectItem>
-                                                                        ))
-                                                                    )}
-                                                                </SelectContent>
-                                                            </Select>
-
-                                                            {/* Show Asset List Based on Selected Type */}
-                                                            {selectedAssetType && assetsByType.length > 0 && (
-                                                                <div className="mt-4 space-y-2">
-                                                                    <Label className="text-sm font-medium">Assets under this Type</Label>
-
-                                                                    <Select
-                                                                        value={
-                                                                            selectedAssetByType?.asset_id
-                                                                                ? String(selectedAssetByType.asset_id)
-                                                                                : ""
-                                                                        }
-                                                                        onValueChange={(value) => {
-                                                                            const selected = assetsByType.find(
-                                                                                (a) => String(a.asset_id) === value
-                                                                            );
-                                                                            setSelectedAssetByType(selected || null);
-                                                                        }}
-                                                                        disabled={loadingAssetsByType}
-                                                                    >
-                                                                        <SelectTrigger className="w-full">
-                                                                            <SelectValue
-                                                                                placeholder={
-                                                                                    loadingAssetsByType
-                                                                                        ? "Loading assets..."
-                                                                                        : "Select asset"
-                                                                                }
-                                                                            />
-                                                                        </SelectTrigger>
-
-                                                                        <SelectContent>
-                                                                            {assetsByType.map((asset) => (
-                                                                                <SelectItem
-                                                                                    key={asset.asset_id}
-                                                                                    value={String(asset.asset_id)}
-                                                                                >
-                                                                                    {asset.name} — {asset.asset_code} (#{asset.serial_no})
-                                                                                </SelectItem>
-                                                                            ))}
-                                                                        </SelectContent>
-                                                                    </Select>
-                                                                </div>
-                                                            )}
-
-                                                        </div>
-                                                    </AccordionContent>
-                                                </AccordionItem>
-                                            </Accordion>
-                                        </div>
-                                    </div>
-                                    <Separator className="my-4" />
-                                    <div className="space-y-2">
-                                        {/* File Upload */}
-                                        <FileUpload files={files} setFiles={setFiles} />
-                                    </div>
-                                </div>
-                                {/* Vertical Separator */}
-                                <div className="hidden md:flex items-stretch justify-center">
-                                    <Separator orientation="vertical" className="h-full mx-auto" />
-                                </div>
-                                {/* Right Column*/}
-                                <div className="space-y-6 md:pl-4">
                                     {/* Conditionally render Payment Accordion */}
                                     {typeof window !== "undefined" && showPaymentAccordion && (
                                         <Accordion
@@ -1161,16 +1032,147 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             </AccordionItem>
                                         </Accordion>
                                     )}
-                                    {/* Separator + Location Details Label */}
+                                    {/* Asset Label and Accordion */}
+                                    <div>
+                                        <Label className="text-sm font-medium mb-1 block">Asset</Label>
+
+                                        {/* DISABLE BOTH ACCORDIONS WHEN PAYMENT REQUIRED */}
+                                        <div
+                                            className={cn(
+                                                "space-y-1",
+                                                isPaymentRequired && "opacity-50 pointer-events-none"
+                                            )}
+                                        >
+                                            {/* Associate Asset Accordion */}
+                                            <Accordion type="single" collapsible className="w-full">
+                                                <AccordionItem value="associate-asset">
+                                                    <AccordionTrigger className="text-sm font-medium">
+                                                        Associate Asset
+                                                    </AccordionTrigger>
+                                                    <AccordionContent>
+                                                        <AssetTable
+                                                            data={assets}
+                                                            selectedAssetIds={selectedAssetIds}
+                                                            setSelectedAssetIds={setSelectedAssetIds}
+                                                            loading={loadingAssets}
+                                                            searchText={searchText}
+                                                            setSearchText={setSearchText}
+                                                            onSearch={handleAssetSearch}
+                                                            page={page}
+                                                            totalPages={totalPages}
+                                                            onPageChange={handleAssetPageChange}
+                                                        />
+                                                    </AccordionContent>
+                                                </AccordionItem>
+                                            </Accordion>
+
+                                            {/* Asset Type Accordion */}
+                                            <Accordion type="single" collapsible className="w-full">
+                                                <AccordionItem value="asset-type">
+                                                    <AccordionTrigger className="text-sm font-medium">
+                                                        Asset Type
+                                                    </AccordionTrigger>
+                                                    <AccordionContent>
+                                                        <div className="space-y-2">
+
+                                                            {/* Asset Type Select */}
+                                                            <Select
+                                                                value={selectedAssetType?.id ? String(selectedAssetType.id) : ""}
+                                                                onValueChange={handleAssetTypeChange}
+                                                                disabled={loadingAssetTypes}
+                                                            >
+                                                                <SelectTrigger className="w-full" aria-label="Select asset type">
+                                                                    <SelectValue placeholder={loadingAssetTypes ? "Loading..." : "Select asset type"} />
+                                                                </SelectTrigger>
+
+                                                                <SelectContent>
+                                                                    {assetTypes.length === 0 && !loadingAssetTypes ? (
+                                                                        <div className="px-3 py-2 text-muted-foreground text-sm">
+                                                                            No asset types found
+                                                                        </div>
+                                                                    ) : (
+                                                                        assetTypes.map((type: any) => (
+                                                                            <SelectItem key={type.id} value={String(type.id)}>
+                                                                                {type.root_asset_type_name}
+                                                                            </SelectItem>
+                                                                        ))
+                                                                    )}
+                                                                </SelectContent>
+                                                            </Select>
+
+                                                            {/* Show Asset List Based on Selected Type */}
+                                                            {selectedAssetType && assetsByType.length > 0 && (
+                                                                <div className="mt-4 space-y-2">
+                                                                    <Label className="text-sm font-medium">Assets under this Type</Label>
+
+                                                                    <Select
+                                                                        value={
+                                                                            selectedAssetByType?.asset_id
+                                                                                ? String(selectedAssetByType.asset_id)
+                                                                                : ""
+                                                                        }
+                                                                        onValueChange={(value) => {
+                                                                            const selected = assetsByType.find(
+                                                                                (a) => String(a.asset_id) === value
+                                                                            );
+                                                                            setSelectedAssetByType(selected || null);
+                                                                        }}
+                                                                        disabled={loadingAssetsByType}
+                                                                    >
+                                                                        <SelectTrigger className="w-full">
+                                                                            <SelectValue
+                                                                                placeholder={
+                                                                                    loadingAssetsByType
+                                                                                        ? "Loading assets..."
+                                                                                        : "Select asset"
+                                                                                }
+                                                                            />
+                                                                        </SelectTrigger>
+
+                                                                        <SelectContent>
+                                                                            {assetsByType.map((asset) => (
+                                                                                <SelectItem
+                                                                                    key={asset.asset_id}
+                                                                                    value={String(asset.asset_id)}
+                                                                                >
+                                                                                    {asset.name} — {asset.asset_code} (#{asset.serial_no})
+                                                                                </SelectItem>
+                                                                            ))}
+                                                                        </SelectContent>
+                                                                    </Select>
+                                                                </div>
+                                                            )}
+
+                                                        </div>
+                                                    </AccordionContent>
+                                                </AccordionItem>
+                                            </Accordion>
+                                        </div>
+                                    </div>
                                     <Separator className="my-4" />
-                                    <Label className="text-md font-semibold">Location Details</Label>
-                                    {/* Location Picker */}
-                                    <LocationPicker
-                                        value={location}
-                                        onChange={(val) => handleLocationPickerChange(val, setLocation, setStructuredLocation)}
-                                        label="Select Location"
-                                        required={false}
-                                    />
+                                </div>
+                                {/* Vertical Separator */}
+                                <div className="hidden md:flex items-stretch justify-center">
+                                    <Separator orientation="vertical" className="h-full mx-auto" />
+                                </div>
+                                {/* Right Column*/}
+                                <div className="space-y-6 md:pl-1">
+                                          <div>
+                                        <Label className="text-sm font-medium mb-2 block">Attachment</Label>
+                                        <div className="flex flex-col justify-center items-center space-y-2">
+                                            <FileUpload files={files} setFiles={setFiles} />
+                                        </div>
+                                    </div>
+                                    {/* Location Details */}
+                                    <div className="space-y-0">
+                                        {/* Location Picker */}
+                                        <LocationPicker
+                                            value={location}
+                                            onChange={(val) => handleLocationPickerChange(val, setLocation, setStructuredLocation)}
+                                            label="Select Location"
+                                            required={false}
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         </section>

@@ -26,7 +26,7 @@ interface LocationPickerProps {
 
 const containerStyle = {
   width: "100%",
-  height: "250px",
+  height: "290px",
 };
 
 export const LocationPicker: React.FC<LocationPickerProps> = ({
@@ -227,7 +227,7 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
   }, [onChange]);
 
   return (
-    <div className={cn("space-y-2", className)}>
+    <div className={cn("space-y-1", className)}>
       <Label className="text-sm font-medium">
         {label} {required && <span className="text-red-500">*</span>}
       </Label>
@@ -243,15 +243,23 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
               onChange={e => setInput(e.target.value)}
               onBlur={handleBlur}
               placeholder={placeholder}
-              className={error ? "border-destructive" : ""}
+              className={error ? "border-destructive" : "h-10"}
             />
           </Autocomplete>
 
-          <div className="relative rounded-xl overflow-hidden">
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-0 self-end"
+            onClick={handleClear}
+          >
+            Clear Location
+          </Button>
+          <div className="relative rounded-2xl overflow-hidden">
             <GoogleMap
               mapContainerStyle={containerStyle}
               center={mapCenter}
-              zoom={15}
+              zoom={13}
               options={mapOptions}
               onLoad={map => (mapRef.current = map)}
               onClick={handleMapClick}
@@ -286,15 +294,6 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
           </div>
 
           {error && <div className="text-xs text-destructive mt-1">{error}</div>}
-
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-2 self-end"
-            onClick={handleClear}
-          >
-            Clear Location
-          </Button>
         </div>
       ) : (
         <div className="text-xs text-muted-foreground">Loading map...</div>
