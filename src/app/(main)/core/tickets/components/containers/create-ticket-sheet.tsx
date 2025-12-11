@@ -441,6 +441,10 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         setSearchText("");
         setPage(1);
         setTotalPages(1);
+        setFiles([]);
+        setSelectedAssetType(null);
+        setAssetsByType([]);
+        setSelectedAssetByType(null);
     };
 
     // Convert data to ComboBox options with null checks
@@ -901,6 +905,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             />
                                         </div>
                                     </div>
+                                    <Separator className="my-4" />
                                     {/* Asset Label and Accordion */}
                                     <div>
                                         <Label className="text-sm font-medium mb-1 block">Asset</Label>
@@ -1018,7 +1023,11 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             </Accordion>
                                         </div>
                                     </div>
-
+                                    <Separator className="my-4" />
+                                    <div className="space-y-2">
+                                        {/* File Upload */}
+                                        <FileUpload files={files} setFiles={setFiles} />
+                                    </div>
                                 </div>
                                 {/* Vertical Separator */}
                                 <div className="hidden md:flex items-stretch justify-center">
@@ -1162,8 +1171,6 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                         label="Select Location"
                                         required={false}
                                     />
-                                    {/* File Upload */}
-                                    <FileUpload files={files} setFiles={setFiles} />
                                 </div>
                             </div>
                         </section>

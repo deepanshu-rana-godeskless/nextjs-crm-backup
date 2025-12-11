@@ -69,19 +69,14 @@ export default function FileUpload({ files, setFiles, className }: FileUploadPro
   };
 
   return (
-    <div className={cn("sm:mx-auto sm:max-w-lg flex justify-center w-full p-6", className)}>
+    <div className={cn("sm:max-w-lg flex justify-center w-full", className)}>
       <div className="w-full max-w-lg">
-        <h3 className="text-lg font-semibold text-foreground mb-4">File Upload</h3>
-
-        {/* Small Note */}
-        <p className="text-xs text-muted-foreground mb-3">
-          You can upload <strong>images</strong>, <strong>PDFs</strong>, <strong>text files</strong>, and <strong>videos</strong>.
-        </p>
+        <h3 className="text-sm font-medium text-foreground mb-4">File Upload</h3>
 
         {/* Dropzone */}
         <div
           className={cn(
-            "flex flex-col items-center justify-center rounded-md border border-dashed px-6 py-10 cursor-pointer transition",
+            "flex flex-col items-center justify-center rounded-md border border-dashed px-6 py-10 cursor-pointer transition mx-auto max-w-sm w-full",
             dragActive
               ? "bg-blue-100/60 border-blue-400"
               : "border-input hover:bg-accent/20"
@@ -107,6 +102,10 @@ export default function FileUpload({ files, setFiles, className }: FileUploadPro
               className="hidden"
               onChange={e => handleFiles(e.target.files)}
             />
+            {/* Small Note */}
+            <p className="text-xs text-muted-foreground mb-3">
+              You can upload <strong>images</strong>, <strong>PDFs</strong>, <strong>text files</strong>, and <strong>videos</strong>.
+            </p>
           </div>
         </div>
 
