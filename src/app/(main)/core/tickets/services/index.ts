@@ -141,3 +141,14 @@ export async function getAssetDropdown(token: string, { asset_type = "", search_
         body: { asset_type, search_text },
     });
 }
+
+// Fetch assets by asset type and requester id
+export async function getAssetsByTypeAndRequester(token: string, assetType: string, requesterId: number, cookies?: string): Promise<any> {
+    return fetchApi({
+        endpoint: '/api/inventory/location/asset/',
+        token,
+        method: 'POST',
+        body: {asset_type: assetType,requestor_id: requesterId},
+        cookies,
+    });
+}

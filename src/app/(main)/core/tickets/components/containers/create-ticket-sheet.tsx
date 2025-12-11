@@ -13,6 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { authUtils } from "@/lib/auth-utils";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,9 @@ import {
     getAgentsByGroup,
     getServiceCatalog,
     uploadFileAttachment,
-    getAssetDropdown
+    getAssetDropdown,
+    getAssetTypes,
+    getAssetsByTypeAndRequester
 } from "../../services";
 import type {
     TicketPriority,
@@ -114,8 +117,17 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     const [postWorkOrderCompletion, setPostWorkOrderCompletion] = React.useState(false);
     const [paymentAmount, setPaymentAmount] = React.useState('');
 
-    const token = authUtils.getToken();
+    // Asset Type state
+    const [assetTypes, setAssetTypes] = React.useState<any[]>([]);
+    const [selectedAssetType, setSelectedAssetType] = React.useState<any>(null);
+    const [loadingAssetTypes, setLoadingAssetTypes] = React.useState(false);
 
+    // Asset by type/requester state
+    const [assetsByType, setAssetsByType] = React.useState<any[]>([]);
+    const [loadingAssetsByType, setLoadingAssetsByType] = React.useState(false);
+    const [selectedAssetByType, setSelectedAssetByType] = React.useState<any>(null);
+
+    const token = authUtils.getToken();
 
     // Calculate payment values based on selection
     React.useEffect(() => {
@@ -200,6 +212,16 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                     setAssets([]);
                 }
                 setLoadingAssets(false);
+
+                setLoadingAssetTypes(true);
+                const assetTypeRes = await getAssetTypes(token);
+                if (assetTypeRes.status && assetTypeRes.data?.[0]) {
+                    setAssetTypes(assetTypeRes.data[0]);   // the array inside data[0]
+                } else {
+                    setAssetTypes([]);
+                }
+
+                setLoadingAssetTypes(false);
             } catch (error) {
                 console.error('Error fetching data:', error);
                 toast.error("Failed to load ticket data. Please try again.");
@@ -250,6 +272,21 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         };
     }, [requesterSearch]);  // Handle form submission
 
+    // Reset form when sheet closes
+    React.useEffect(() => {
+        if (!open) {
+            resetForm();
+        }
+    }, [open]);
+
+    // Auto-fetch assets when requester selected AFTER asset type
+    React.useEffect(() => {
+        if (!selectedRequester || !selectedAssetType) return;
+
+        // Fetch only if we previously blocked API due to missing requester
+        fetchAssetsForSelectedType();
+    }, [selectedRequester]);
+
     const handleSubmit = async () => {
         if (!isFormValid) return;
 
@@ -298,6 +335,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                 service_catalog_id: selectedServiceCatalog?.id,
                 location_address,
                 attachments,
+                ...(selectedAssetByType && selectedAssetByType.asset_id ? { inv_asset_id: selectedAssetByType.asset_id } : {}),
             };
             // Only add part_required if any asset is selected
             if (selectedAssetIds && selectedAssetIds.length > 0) {
@@ -405,13 +443,6 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         setTotalPages(1);
     };
 
-    // Reset form when sheet closes
-    React.useEffect(() => {
-        if (!open) {
-            resetForm();
-        }
-    }, [open]);
-
     // Convert data to ComboBox options with null checks
     const priorityOptions: ComboBoxOption[] = priorities
         .filter(p => p?.name) // Filter out items without name
@@ -443,6 +474,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
             value: r.email,
             label: r.full_name,
             email: r.email,
+            id: r.id,
         }));
 
     // Skills dropdown options
@@ -582,6 +614,52 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
         } finally {
             setLoadingAssets(false);
         }
+    };
+
+    const fetchAssetsForSelectedType = async () => {
+        if (!selectedAssetType || !selectedRequester) return;
+
+        setLoadingAssetsByType(true);
+        setAssetsByType([]);
+        setSelectedAssetByType(null);
+
+        try {
+            const res = await getAssetsByTypeAndRequester(
+                token,
+                selectedAssetType.root_asset_type_name,
+                selectedRequester.id
+            );
+
+            if (res.status && Array.isArray(res.data) && res.data.length > 0) {
+                setAssetsByType(res.data);
+            } else {
+                setAssetsByType([]); // ensures select does NOT show
+                if (res.error?.msg) toast.error(res.error.msg);
+            }
+        } catch (err) {
+            toast.error("Failed to fetch assets for this type/requester.");
+            setAssetsByType([]);
+        } finally {
+            setLoadingAssetsByType(false);
+        }
+    };
+
+
+    const handleAssetTypeChange = async (value: string) => {
+        const type = assetTypes.find((t: any) => String(t.id) === value);
+        setSelectedAssetType(type || null);
+
+        setAssetsByType([]);
+        setSelectedAssetByType(null);
+
+        if (!selectedRequester) {
+            toast.warning(
+                `Select a requestor to fetch assets of the Asset Type "${type?.root_asset_type_name || ''}"`
+            );
+            return;
+        }
+
+        fetchAssetsForSelectedType();
     };
 
     return (
@@ -825,43 +903,122 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                     </div>
                                     {/* Asset Label and Accordion */}
                                     <div>
-                                        {/* <Label className="text-sm font-medium">Asset</Label> */}
                                         <Label className="text-sm font-medium mb-1 block">Asset</Label>
-                                        <div className="space-y-1">
-                                        <Accordion type="single" collapsible className="w-full">
-                                            <AccordionItem value="associate-asset">
-                                                <AccordionTrigger className="text-sm font-medium">Associate Asset</AccordionTrigger>
-                                                <AccordionContent>
-                                                    <AssetTable
-                                                        data={assets}
-                                                        selectedAssetIds={selectedAssetIds}
-                                                        setSelectedAssetIds={setSelectedAssetIds}
-                                                        loading={loadingAssets}
-                                                        searchText={searchText}
-                                                        setSearchText={setSearchText}
-                                                        onSearch={handleAssetSearch}
-                                                        page={page}
-                                                        totalPages={totalPages}
-                                                        onPageChange={handleAssetPageChange}
-                                                    />
-                                                </AccordionContent>
-                                            </AccordionItem>
-                                        </Accordion>
-                                        {/* Asset Type Accordion */}
-                                        <Accordion
-                                            type="single"
-                                            collapsible
-                                            className="w-full"
+
+                                        {/* DISABLE BOTH ACCORDIONS WHEN PAYMENT REQUIRED */}
+                                        <div
+                                            className={cn(
+                                                "space-y-1",
+                                                isPaymentRequired && "opacity-50 pointer-events-none"
+                                            )}
                                         >
-                                            <AccordionItem value="asset-type">
-                                                <AccordionTrigger className="text-sm font-medium">Asset Type</AccordionTrigger>
-                                                <AccordionContent>
-                                                    {/* TODO: Add Asset Type content here */}
-                                                </AccordionContent>
-                                            </AccordionItem>
-                                        </Accordion>
+                                            {/* Associate Asset Accordion */}
+                                            <Accordion type="single" collapsible className="w-full">
+                                                <AccordionItem value="associate-asset">
+                                                    <AccordionTrigger className="text-sm font-medium">
+                                                        Associate Asset
+                                                    </AccordionTrigger>
+                                                    <AccordionContent>
+                                                        <AssetTable
+                                                            data={assets}
+                                                            selectedAssetIds={selectedAssetIds}
+                                                            setSelectedAssetIds={setSelectedAssetIds}
+                                                            loading={loadingAssets}
+                                                            searchText={searchText}
+                                                            setSearchText={setSearchText}
+                                                            onSearch={handleAssetSearch}
+                                                            page={page}
+                                                            totalPages={totalPages}
+                                                            onPageChange={handleAssetPageChange}
+                                                        />
+                                                    </AccordionContent>
+                                                </AccordionItem>
+                                            </Accordion>
+
+                                            {/* Asset Type Accordion */}
+                                            <Accordion type="single" collapsible className="w-full">
+                                                <AccordionItem value="asset-type">
+                                                    <AccordionTrigger className="text-sm font-medium">
+                                                        Asset Type
+                                                    </AccordionTrigger>
+                                                    <AccordionContent>
+                                                        <div className="space-y-2">
+
+                                                            {/* Asset Type Select */}
+                                                            <Select
+                                                                value={selectedAssetType?.id ? String(selectedAssetType.id) : ""}
+                                                                onValueChange={handleAssetTypeChange}
+                                                                disabled={loadingAssetTypes}
+                                                            >
+                                                                <SelectTrigger className="w-full" aria-label="Select asset type">
+                                                                    <SelectValue placeholder={loadingAssetTypes ? "Loading..." : "Select asset type"} />
+                                                                </SelectTrigger>
+
+                                                                <SelectContent>
+                                                                    {assetTypes.length === 0 && !loadingAssetTypes ? (
+                                                                        <div className="px-3 py-2 text-muted-foreground text-sm">
+                                                                            No asset types found
+                                                                        </div>
+                                                                    ) : (
+                                                                        assetTypes.map((type: any) => (
+                                                                            <SelectItem key={type.id} value={String(type.id)}>
+                                                                                {type.root_asset_type_name}
+                                                                            </SelectItem>
+                                                                        ))
+                                                                    )}
+                                                                </SelectContent>
+                                                            </Select>
+
+                                                            {/* Show Asset List Based on Selected Type */}
+                                                            {selectedAssetType && assetsByType.length > 0 && (
+                                                                <div className="mt-4 space-y-2">
+                                                                    <Label className="text-sm font-medium">Assets under this Type</Label>
+
+                                                                    <Select
+                                                                        value={
+                                                                            selectedAssetByType?.asset_id
+                                                                                ? String(selectedAssetByType.asset_id)
+                                                                                : ""
+                                                                        }
+                                                                        onValueChange={(value) => {
+                                                                            const selected = assetsByType.find(
+                                                                                (a) => String(a.asset_id) === value
+                                                                            );
+                                                                            setSelectedAssetByType(selected || null);
+                                                                        }}
+                                                                        disabled={loadingAssetsByType}
+                                                                    >
+                                                                        <SelectTrigger className="w-full">
+                                                                            <SelectValue
+                                                                                placeholder={
+                                                                                    loadingAssetsByType
+                                                                                        ? "Loading assets..."
+                                                                                        : "Select asset"
+                                                                                }
+                                                                            />
+                                                                        </SelectTrigger>
+
+                                                                        <SelectContent>
+                                                                            {assetsByType.map((asset) => (
+                                                                                <SelectItem
+                                                                                    key={asset.asset_id}
+                                                                                    value={String(asset.asset_id)}
+                                                                                >
+                                                                                    {asset.name} — {asset.asset_code} (#{asset.serial_no})
+                                                                                </SelectItem>
+                                                                            ))}
+                                                                        </SelectContent>
+                                                                    </Select>
+                                                                </div>
+                                                            )}
+
+                                                        </div>
+                                                    </AccordionContent>
+                                                </AccordionItem>
+                                            </Accordion>
                                         </div>
                                     </div>
+
                                 </div>
                                 {/* Vertical Separator */}
                                 <div className="hidden md:flex items-stretch justify-center">
