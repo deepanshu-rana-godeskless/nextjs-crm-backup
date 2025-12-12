@@ -905,7 +905,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             />
                                         </div>
                                     </div>
-                                    <Separator className="my-4" />
+                                    <Separator className="my-1" />
                                     {/* Conditionally render Payment Accordion */}
                                     {typeof window !== "undefined" && showPaymentAccordion && (
                                         <Accordion
@@ -1161,7 +1161,6 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                         </Accordion>
 
                                     </div>
-                                    <Separator className="my-4" />
                                 </div>
                                 {/* Vertical Separator */}
                                 <div className="hidden md:flex items-stretch justify-center">
