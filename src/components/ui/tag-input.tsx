@@ -18,11 +18,13 @@ interface TagInputProps {
 }
 
 export function TagInput({
-  tags,
+  tags: rawTags,
   setTags,
   placeholder = "Enter a tag",
   className,
 }: TagInputProps) {
+  // Defensive: always use an array
+  const tags = Array.isArray(rawTags) ? rawTags : [];
   const [inputValue, setInputValue] = React.useState("");
 
   const addTag = () => {
@@ -56,7 +58,13 @@ export function TagInput({
   };
 
   return (
-    <div className={cn("flex w-full items-center min-h-10 rounded-md border px-3 py-2 gap-2", className)}>
+    <div
+      className={cn(
+        "flex w-full items-center min-h-10 rounded-md border px-3 py-2 gap-2 overflow-x-auto scrollbar-thin scrollbar-thumb-muted-foreground/30 scrollbar-track-transparent",
+        className
+      )}
+      style={{ WebkitOverflowScrolling: 'touch' }}
+    >
       {tags.map((tag) => (
         <span
           key={tag.id}
