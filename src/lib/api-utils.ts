@@ -15,7 +15,7 @@ export function getApiBaseUrl(): string {
 interface FetchApiOptions {
   endpoint: string;
   token: string;
-  method?: "GET" | "POST" | "PUT" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
   body?: any;
   cookies?: string;
   isFormData?: boolean;
