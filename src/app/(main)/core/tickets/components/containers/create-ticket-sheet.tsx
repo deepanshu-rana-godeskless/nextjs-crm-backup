@@ -360,7 +360,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
             // Enhanced toast notification with ticket id and name
             if (response.status && response.data?.[0]) {
                 const ticket = response.data[0];
-                toastSuccess(`🎉  Ticket ${ticket.id} : ${ticket.name || subject} has been created successfully !`,6000, // ⏱ 6 seconds 
+                toastSuccess(`🎉  Ticket ${ticket.id} : ${ticket.name || subject} has been created successfully !` // ⏱ 6 seconds 
                 );
                 // Reset form and close sheet
                 resetForm();
