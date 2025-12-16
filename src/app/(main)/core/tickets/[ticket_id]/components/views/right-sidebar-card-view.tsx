@@ -138,8 +138,8 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
         localTicket?.tags?.trim() === ""
           ? []
           : localTicket?.tags
-              ?.split(",")
-              .map((t) => ({ id: t.trim(), text: t.trim() })) ?? [];
+            ?.split(",")
+            .map((t) => ({ id: t.trim(), text: t.trim() })) ?? [];
 
       setTagObjects(tags);
       setPreferredChannels(getInitialPreferredChannels());
@@ -228,10 +228,20 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
     }
 
     try {
-      const res = await updateTicketDetails(token, localTicket.id, {
-        id: localTicket.id,
-        ...changedFields,
+      const payload: any = { id: localTicket.id };
+      Object.entries(changedFields).forEach(([key, value]) => {
+        if (key === "ticket_priority") {
+          payload.priority = value;
+        }
+        else if (key === "assign_dispatcher") {
+          payload.assign_agent_email = value.email; // 👈 backend field
+        }
+        else {
+          payload[key] = value;
+        }
       });
+
+      const res = await updateTicketDetails(token, localTicket.id, payload);
 
       if (res?.data?.[0]) {
         setLocalTicket(res.data[0]);
@@ -401,9 +411,14 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
           value={
             isEditing && dropdownData?.ticketListFilter?.data?.[0]?.fr_list ? (
               <ComboBox
-                options={dropdownData.ticketListFilter.data[0].fr_list.map((d: any) => ({ value: d.full_name, label: d.full_name }))}
-                value={editedDetails?.assign_dispatcher?.full_name || ''}
-                onChange={val => handleInputChange('assign_dispatcher', val || '', 'full_name')}
+                options={dropdownData.ticketListFilter.data[0].fr_list.map((d: any) => ({
+                  value: d.email,
+                  label: d.full_name,
+                }))}
+                value={editedDetails?.assign_dispatcher?.email || ''}
+                onChange={(val) =>
+                  handleInputChange("assign_dispatcher", val || "", "email")
+                }
                 placeholder="Select dispatcher"
                 disabled={dropdownLoading}
               />
@@ -475,7 +490,7 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
           value={
             isEditing && dropdownData?.ticketDropdown?.data?.[0]?.skill_data ? (
               <ComboBox
-                options={dropdownData.ticketDropdown.data[0].skill_data.map((s: any) => ({ value: s.name, label: s.name }))}
+                options={dropdownData.ticketDropdown.data[0].skill_data.map((s: any) => ({ value: s.id, label: s.name }))}
                 value={editedDetails?.skill || ''}
                 onChange={val => handleInputChange('skill', val || '')}
                 placeholder="Select skill"
@@ -488,12 +503,9 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
         />
         <DetailRow
           label="Source"
-          isEditing={isEditing}
-          inputValue={details.source || ''}
-          onInputChange={e => handleInputChange('source', e.target.value)}
+          isEditing={false}
           value={details.source || 'N/A'}
         />
-
         {/* Preferred Channel */}
         <DetailRow
           label={
