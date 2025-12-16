@@ -234,7 +234,7 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
           payload.priority = value;
         }
         else if (key === "assign_dispatcher") {
-          payload.assign_agent_email = value.email; // 👈 backend field
+          payload.assign_agent_email = value.email;
         }
         else {
           payload[key] = value;
