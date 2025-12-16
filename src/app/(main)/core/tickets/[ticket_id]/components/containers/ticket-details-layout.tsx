@@ -55,14 +55,14 @@ export default function TicketDetailsLayout() {
 
         {/* Tabs and Content Area */}
         <div className="px-4 pb-4 flex flex-col">
-          <div className="h-[80.5vh] overflow-auto">
+          <div className="h-[83vh] overflow-auto">
             <TabsContainer ticket={ticket} />
           </div>
         </div>
       </div>
 
       {/* Right Sidebar Card (expands to fit content, never scrollable) */}
-      <div className="flex flex-col w-full lg:w-[28vw] min-w-[260px] max-w-[380px] flex-shrink-0 p-2 lg:h-[88vh] lg:overflow-auto">
+      <div className="flex flex-col w-full lg:w-[24vw] min-w-[240px] max-w-[340px] flex-shrink-0 p-2 lg:h-[94vh] lg:overflow-auto">
         <RightSidebarCardContainer ticket={ticket} />
       </div>
     </div>

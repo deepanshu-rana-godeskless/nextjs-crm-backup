@@ -259,7 +259,7 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
 
   const details = isEditing && editedDetails ? editedDetails : localTicket;
   return (
-    <Card className="p-4 rounded-lg shadow-sm bg-muted dark:bg-background border">
+    <Card className="p-4 rounded-lg shadow-sm bg-muted dark:bg-background border p-3">
       <div className="flex flex-col gap-4">
         {/* Section Title with Edit/Save/Cancel buttons */}
         <div className="flex items-center justify-between w-full">
@@ -300,16 +300,6 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
             </div>
           )}
         </div>
-
-        {/* Ticket ID (not editable) */}
-        <DetailRow
-          label="Ticket ID"
-          value={
-            <span className="bg-red-200 text-red-800 font-medium text-xs px-2 py-1 rounded">
-              ID #{details.id}
-            </span>
-          }
-        />
 
         {/* Subject */}
         <DetailRow
@@ -382,26 +372,6 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
         />
 
         <DetailRow label="Reported On" value={formatToIST(details.reported_date)} />
-
-        <Label className="mt-2 text-lg font-semibold text-foreground">Requester Info</Label>
-
-
-        {/* Requester Info: always non-editable */}
-        <DetailRow
-          label="Name"
-          isEditing={false}
-          value={details.requestor_info.full_name || 'N/A'}
-        />
-        <DetailRow
-          label="Email"
-          isEditing={false}
-          value={details.requestor_info.email || 'N/A'}
-        />
-        <DetailRow
-          label="Phone"
-          isEditing={false}
-          value={details.requestor_info.phone_number || 'N/A'}
-        />
 
         <Label className="mt-2 text-lg font-semibold text-foreground">Dispatcher Info</Label>
         {/* Dispatcher Name as ComboBox in edit mode, Email/Phone always disabled */}
