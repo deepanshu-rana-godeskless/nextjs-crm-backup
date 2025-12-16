@@ -7,7 +7,7 @@ import { deleteVisitRequest, deleteVisitResponse, VisitItem } from "../../types/
 import { getAvatarColor } from "../helper/visit-helpers";
 import Link from "next/link";
 import { TicketDetails } from "../../../tickets/[ticket_id]/types/ticket-details";
-import { deleteVisit } from "../../services";
+import { deleteVisit } from "../../services/";
 import { getTicketDetails } from "../../../tickets/[ticket_id]/services/";
 import { toast } from "sonner";
 import { authUtils } from "@/lib/auth-utils";
