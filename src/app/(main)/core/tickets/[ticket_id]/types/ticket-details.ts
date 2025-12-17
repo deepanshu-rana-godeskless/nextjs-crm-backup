@@ -173,3 +173,11 @@ export interface ParentCaseAddress {
   is_primary: boolean;
   location_name: string;
 }
+
+// Additional types for scheduling visits
+export type ScheduleState = {
+  start?: Date
+  end?: Date
+  showOverDurationDialog: boolean
+  pendingEnd?: Date | null // end time user tried to set
+}

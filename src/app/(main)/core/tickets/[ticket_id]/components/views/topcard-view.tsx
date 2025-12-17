@@ -97,7 +97,7 @@ export default function TopCard({ ticket }: TopCardProps) {
                       {/* Date */}
                       <div>
                         <p className="text-xs text-muted-foreground">Reported on</p>
-                        <p className="text-base font-semibold">
+                        <p className="text-md font-semibold mt-2">
                           {formatToIST(ticket.reported_date, {
                             year: "numeric",
                             month: "long",
@@ -111,7 +111,7 @@ export default function TopCard({ ticket }: TopCardProps) {
                       {/* Time */}
                       <div className="text-right">
                         <p className="text-xs text-muted-foreground">Time</p>
-                        <p className="text-base font-semibold">
+                        <p className="text-md font-semibold mt-2">
                           {formatToIST(ticket.reported_date, {
                             year: undefined,
                             month: undefined,

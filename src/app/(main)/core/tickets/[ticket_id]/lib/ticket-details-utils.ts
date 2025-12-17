@@ -89,3 +89,60 @@ export const darkMapStyle = [
     stylers: [{ color: "#4e6d70" }],
   },
 ];
+
+// Utility to convert array of objects to ComboBox options
+export type ComboBoxOption = { value: string; label: string; [key: string]: any };
+export function toComboBoxOptions<T>(
+  arr: T[] | undefined,
+  valueKey: keyof T,
+  labelKey: keyof T,
+  extraKeys: (keyof T)[] = []
+): ComboBoxOption[] {
+  if (!arr) return [];
+  return arr
+    .filter(item => item && item[valueKey] && item[labelKey])
+    .map(item => {
+      const option: ComboBoxOption = {
+        value: String(item[valueKey]),
+        label: String(item[labelKey]),
+      };
+      extraKeys.forEach(k => (option[k as string] = item[k]));
+      return option;
+    });
+}
+
+
+// Location type options and mapping function
+export const LOCATION_TYPE_OPTIONS = [
+  { value: "all", label: "All" },
+  { value: "base", label: "Home Location" },
+  { value: "current", label: "Current Location" },
+  { value: "home_and_current", label: "Home and Current Location" },
+  { value: "dedicated", label: "Assigned Location" },
+];
+
+export function getFrLocationFromSelection(selection: string) {
+  switch (selection) {
+    case "base":
+      return "base";
+    case "current":
+      return "current";
+    case "dedicated":
+      return "dedicated";
+    case "home_and_current":
+      return "dedicated";
+    case "all":
+      return "base";
+    default:
+      return "base";
+  }
+}
+
+// Check if duration between two dates exceeds max allowed hours
+export const MAX_DURATION_HOURS = 8
+export function isDurationExceeded(start?: Date, end?: Date) {
+  if (!start || !end) return false
+  const diffMs = end.getTime() - start.getTime()
+  return diffMs > MAX_DURATION_HOURS * 60 * 60 * 1000
+}
+

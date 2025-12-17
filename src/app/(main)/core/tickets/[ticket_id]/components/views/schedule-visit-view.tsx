@@ -1,4 +1,476 @@
-import React from 'react';
-export default function ScheduleVisitView() {
-  return <div>Schedule Visit Tab View</div>;
+"use client";
+import React, { useEffect, useState } from "react";
+import { Label } from "@/components/ui/label";
+import { Card } from "@/components/ui/card";
+import { ComboBox } from "@/components/ui/combobox";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Wrench, Search } from "lucide-react";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "@/components/ui/accordion";
+import { TicketDetails } from "../../types/ticket-details";
+import { frListLocation, getTicketDropdownV2 } from "../../services";
+import { toComboBoxOptions, ComboBoxOption, LOCATION_TYPE_OPTIONS, getFrLocationFromSelection } from "../../lib/ticket-details-utils";
+import { toast } from "sonner";
+import { Switch } from "@/components/ui/switch";
+import { Slider } from "@/components/ui/slider";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, } from "@/components/ui/dialog";
+import { authUtils } from "@/lib/auth-utils";
+import { Calendar24 } from "@/components/ui/calendar";
+import type { ScheduleState } from "../../types/ticket-details";
+import { MAX_DURATION_HOURS, isDurationExceeded } from "../../lib/ticket-details-utils";
+
+export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails | null; }) {
+  const [frList, setFrList] = useState<any>(null);
+  const [frLoading, setFrLoading] = useState(false);
+  const [frError, setFrError] = useState<string | null>(null);
+  const [dropdownData, setDropdownData] = useState<any>(null);
+  const [dropdownLoading, setDropdownLoading] = useState(false);
+  // ComboBox state
+  const [locationType, setLocationType] = useState<string>("base"); // Home Location default
+  const [group, setGroup] = useState<string>("");
+  const [skill, setSkill] = useState<string>("");
+  const [proficiency, setProficiency] = useState<string>("");
+  // Near ticket location filter
+  const [nearTicket, setNearTicket] = useState(true); // ON by default
+  const [radius, setRadius] = useState(25); // default radius
+  const [manualSearch, setManualSearch] = useState(0); // explicit search trigger
+  const [start, setStart] = React.useState<Date | undefined>();
+  const [end, setEnd] = React.useState<Date | undefined>();
+  // dialog control for more than 8 hours visit scheduling
+  const [showDialog, setShowDialog] = React.useState(false);
+  const [pendingEnd, setPendingEnd] = React.useState<Date | null>(null);
+
+  const token = authUtils.getToken();
+
+  // Get timezone from cookies (default to empty string if not found)
+  const getTimezoneFromCookie = () => {
+    const tzCookie = document.cookie
+      .split("; ")
+      .find(row => row.startsWith("selectedTz="));
+
+    if (!tzCookie) return "";
+
+    try {
+      const decoded = decodeURIComponent(tzCookie.split("=")[1]);
+      const parsed = JSON.parse(decoded);
+      return parsed.code || "";
+    } catch (e) {
+      console.error("Failed to parse timezone cookie", e);
+      return "";
+    }
+  };
+
+  const selectedTz = getTimezoneFromCookie();
+
+  // Format current date as YYYY-MM-DD
+  const now = new Date();
+  const yyyy = now.getFullYear();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  const formattedDate = `${yyyy}-${mm}-${dd}`;
+
+
+  useEffect(() => {
+    if (!ticket) return;
+
+    const fetchData = async () => {
+      setFrLoading(true);
+      setFrError(null);
+      setDropdownLoading(true);
+      toast.loading("Searching for field agents…", { id: "fr-loading" });
+      try {
+        if (!token) throw new Error("Missing auth token");
+        // Build payload dynamically
+        const payload = {
+          fr_location: getFrLocationFromSelection(locationType),
+          gd_schedular: true,
+          group_name: group,
+          latitude: ticket.location_address?.latitude,
+          longitude: ticket.location_address?.longitude,
+          reported_by: ticket.requestor_info?.id,
+          scheduled_date: formattedDate,
+          time_availability: false,
+          timezone: selectedTz,
+          ...(nearTicket ? { radius } : {}),
+
+        };
+        // Only add skill if selected
+        if (skill) {
+          payload.skills = Number(skill);
+        }
+        // Only add proficiency if selected
+        if (proficiency) {
+          payload.proficiency = proficiency;
+        }
+        const [frResponse, dropdownResponse] = await Promise.all([
+          frListLocation(token, payload),
+          getTicketDropdownV2(token),
+        ]);
+        setFrList(frResponse);
+        setDropdownData(dropdownResponse?.data?.[0] || {});
+        // Show success toast if frResponse is valid
+        if (frResponse && frResponse.status && Array.isArray(frResponse.data)) {
+          toast.success(`${frResponse.data.length} field agents found based on your selected criteria`, { id: "fr-loading" });
+        } else {
+          toast.error("No field agents found", { id: "fr-loading" });
+        }
+      } catch (err) {
+        console.error(err);
+        setFrError("Failed to fetch field resources");
+        setDropdownData(null);
+        toast.error("Failed to fetch field agents", { id: "fr-loading" });
+      } finally {
+        setFrLoading(false);
+        setDropdownLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [ticket, locationType, group, skill, proficiency, manualSearch]);
+
+  const handleNearTicketToggle = (checked: boolean) => {
+    setNearTicket(checked);
+
+    // If turning OFF → refetch immediately without radius
+    if (!checked) {
+      setManualSearch(prev => prev + 1);
+    }
+  };
+
+  function handleStartChange(date?: Date) {
+    setStart(date);
+
+    // If end exists and becomes invalid, reset it
+    if (end && date && end <= date) {
+      setEnd(undefined);
+    }
+  }
+
+  function handleEndChange(date?: Date) {
+    if (!start || !date) {
+      setEnd(date);
+      return;
+    }
+
+    if (isDurationExceeded(start, date)) {
+      setPendingEnd(date);
+      setShowDialog(true);
+      return;
+    }
+
+    setEnd(date);
+  }
+
+  function handleConfirmLongDuration() {
+    if (pendingEnd) {
+      setEnd(pendingEnd);
+    }
+    setPendingEnd(null);
+    setShowDialog(false);
+  }
+
+  function handleCancelLongDuration() {
+    setPendingEnd(null);
+    setShowDialog(false);
+  }
+
+  return (
+    <div className="w-full flex flex-col">
+      {/* ================= HEADER ================= */}
+      <Card className="w-full py-3">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between px-4 md:px-6">
+          {/* Left: Ticket / Visit Context */}
+          <div className="flex items-center gap-3 min-w-0">
+            {/* Icon Avatar */}
+            <Avatar className="h-10 w-10 bg-primary/10 shrink-0">
+              <AvatarFallback className="bg-transparent">
+                <Wrench className="h-6 w-6 text-primary" />
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col">
+              <h3 className="text-sm font-semibold text-foreground truncate">
+                Schedule Visit #{ticket?.id || "—"}
+              </h3>
+              <h3 className="text-xs font-semibold text-foreground truncate">
+                <span className="text-muted-foreground">Technician Required at</span> {ticket?.location_address?.location_name || "—"}
+              </h3>
+            </div>
+          </div>
+
+          {/* Right: Primary Actions */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+            <Button variant="outline" size="sm" className="w-full sm:w-auto">
+              Schedule Recurring Visits
+            </Button>
+            <Button variant="outline" size="sm" className="w-full sm:w-auto">
+              AutoSchedule AI
+            </Button>
+            <Button variant="outline" size="sm" className="w-full sm:w-auto">
+              BestMatch AI
+            </Button>
+            <Button size="sm" className="w-full sm:w-auto">
+              Confirm Visit
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+
+      {/* ================= PAGE BODY ================= */}
+      <main className="flex-1 px-4 sm:px-4 md:px-1 py-6">
+        <div className="flex flex-col md:flex-row gap-6 items-stretch">
+          {/* ================= MAIN COLUMN ================= */}
+          <section className="flex-1 flex flex-col gap-4 min-w-0">
+
+            <Card className="w-full py-2">
+              <div className="p-3 flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <div className="text-sm font-bold text-foreground">
+                    Field Agent Eligibility
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-foreground tracking-tight font-semibold">
+                      Near Ticket Location
+                    </span>
+                    <Switch
+                      checked={nearTicket}
+                      onCheckedChange={handleNearTicketToggle}
+                    />
+                  </div>
+                </div>
+
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 min-w- mt-1">
+
+                  <div className="min-w-0 flex flex-col gap-1.5">
+                    <Label className="text-xs font-medium text-foreground">
+                      Location Type
+                    </Label>
+                    <ComboBox
+                      options={LOCATION_TYPE_OPTIONS}
+                      value={locationType}
+                      onChange={setLocationType}
+                      placeholder="Select Location Type"
+                      disabled={dropdownLoading}
+                      className="w-full"
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex flex-col gap-1.5">
+                    <Label className="text-xs font-medium text-foreground">
+                      Group
+                    </Label>
+                    <ComboBox
+                      options={toComboBoxOptions(
+                        dropdownData?.group_data,
+                        "group_id",
+                        "name",
+                        ["group_id"]
+                      )}
+                      value={group}
+                      onChange={setGroup}
+                      placeholder="Select Group"
+                      disabled={dropdownLoading}
+                      className="w-full"
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex flex-col gap-1.5">
+                    <Label className="text-xs font-medium text-foreground">
+                      Skill
+                    </Label>
+                    <ComboBox
+                      options={toComboBoxOptions(
+                        dropdownData?.skill_data,
+                        "id",
+                        "name",
+                        ["description"]
+                      )}
+                      value={skill}
+                      onChange={setSkill}
+                      placeholder="Select Skill"
+                      disabled={dropdownLoading}
+                      className="w-full"
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex flex-col gap-1.5">
+                    <Label className="text-xs font-medium text-foreground">
+                      Proficiency
+                    </Label>
+                    <ComboBox
+                      options={toComboBoxOptions(
+                        dropdownData?.skill_sublevel,
+                        "name",
+                        "name"
+                      )}
+                      value={proficiency}
+                      onChange={setProficiency}
+                      placeholder="Select Proficiency"
+                      disabled={dropdownLoading}
+                      className="w-full"
+                    />
+                  </div>
+
+                </div>
+
+                {nearTicket && (
+                  <div className="rounded-md bg-muted/30 p-1">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
+                      {/* Helper text */}
+                      <span className="text-sm text-muted-foreground">
+                        Search agents within <span className="font-medium text-foreground">{radius} km</span> of the ticket location
+                      </span>
+
+                      {/* Slider + Action */}
+                      <div className="flex items-center gap-3">
+                        <Slider
+                          value={[radius]}
+                          onValueChange={([val]) => setRadius(val)}
+                          min={5}
+                          max={200}
+                          step={5}
+                          className="w-[220px] sm:w-[260px] [&_[data-slot=slider-track]]:h-2 [&_[data-slot=slider-range]]:h-2 [&_[data-slot=slider-thumb]]:h-5 [&_[data-slot=slider-thumb]]:w-5 [&_[data-slot=slider-thumb]]:border-2"
+                        />
+
+                        <Button
+                          size="sm"
+                          disabled={frLoading}
+                          onClick={() => setManualSearch(prev => prev + 1)}
+                        >
+                          <Search className="h-4 w-4" />
+                        </Button>
+                      </div>
+
+                    </div>
+                  </div>
+                )}
+
+
+              </div>
+            </Card>
+
+            <Card className="w-full py-2">
+              <div className="p-3 flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <div className="text-sm font-bold text-foreground">
+                    Schedule & Assignment
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Expected Start */}
+                  <div className="space-y-2">
+                    <Label>Expected Start</Label>
+                    <Calendar24
+                      value={start}
+                      onChange={handleStartChange}
+                    />
+                  </div>
+
+                  {/* Expected End */}
+                  <div className="space-y-2">
+                    <Label>Expected End</Label>
+                    <Calendar24
+                      value={end}
+                      onChange={handleEndChange}
+                    />
+                  </div>
+                </div>
+                {/* -------- Long Duration Warning Dialog -------- */}
+
+                <Dialog open={showDialog} onOpenChange={setShowDialog}>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Long Duration Visit</DialogTitle>
+                      <DialogDescription>
+                        You are scheduling a visit for more than 8 hours.
+                        <br />
+                        Do you want to continue?
+                      </DialogDescription>
+                    </DialogHeader>
+
+                    <DialogFooter>
+                      <Button variant="outline" onClick={handleCancelLongDuration}>
+                        No
+                      </Button>
+                      <Button onClick={handleConfirmLongDuration}>
+                        Yes, Continue
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            </Card>
+
+            <Card className="w-full">
+              {/* Availability Table */}
+              <div className="p-4 text-sm text-muted-foreground">
+                Agent Availability Table
+              </div>
+            </Card>
+          </section>
+
+          {/* ================= SIDEBAR ================= */}
+          <aside className="w-full md:w-[360px] flex-shrink-0">
+            <Card className="h-full md:sticky md:top-24 p-2">
+              <div className="h-full flex flex-col">
+                <Accordion
+                  type="multiple"
+                  defaultValue={["visit-location"]}
+                  className="w-full flex-1"
+                >
+                  <AccordionItem value="visit-location">
+                    <AccordionTrigger>
+                      Visit Location
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <div className="text-sm text-muted-foreground">
+                        Location details, map, address
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="top-rated-agents">
+                    <AccordionTrigger>
+                      Top Rated Agents
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <div className="text-sm text-muted-foreground">
+                        Suggested agents based on rating
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+
+                  <AccordionItem value="actions">
+                    <AccordionTrigger>Actions</AccordionTrigger>
+                    <AccordionContent>
+                      <div className="flex flex-col gap-2">
+                        <Button size="sm" className="w-full">
+                          Auto Assign Best Agent
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="w-full"
+                        >
+                          Clear Assignment
+                        </Button>
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+              </div>
+            </Card>
+          </aside>
+        </div>
+      </main>
+    </div>
+  );
 }
