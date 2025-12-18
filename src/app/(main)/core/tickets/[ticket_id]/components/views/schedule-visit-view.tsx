@@ -246,6 +246,10 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   }
 
   function handleCancelLongDuration() {
+    // clear end date/time
+    setEnd(undefined);
+    // forces Calendar24 (end picker) to reset UI
+    setResetKey(prev => prev + 1);
     setPendingEnd(null);
     setShowDialog(false);
   }
@@ -258,16 +262,16 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
     setProficiency("");
     setNearTicket(true);
     setRadius(25);
-    
+
     // Reset Schedule & Assignment selections
     setStart(undefined);
     setEnd(undefined);
     setAssignedAgent("");
     // Force Calendar24 components to remount by changing key
     setResetKey(prev => prev + 1);
-    
+
     // Show success feedback
-    toast.success("All selections have been cleared", { id: "clear-all" });
+    toast.success("All selections in the Scheduler Window have been cleared", { id: "clear-all" });
   }
 
   return (
@@ -503,26 +507,41 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                 {/* -------- Long Duration Warning Dialog -------- */}
 
                 <Dialog open={showDialog} onOpenChange={setShowDialog}>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Long Duration Visit</DialogTitle>
-                      <DialogDescription>
-                        You are scheduling a visit for more than 8 hours.
+                  <DialogContent className="sm:max-w-[420px]">
+                    <DialogHeader className="gap-2">
+                      {/* Icon + Title */}
+                      <div className="flex items-center gap-2">
+                        <DialogTitle className="text-base font-semibold">
+                          Long Duration Visit
+                        </DialogTitle>
+                      </div>
+
+                      {/* Description */}
+                      <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
+                        You are scheduling a visit that exceeds <span className="font-medium text-foreground">8 hours</span>.
                         <br />
-                        Do you want to continue?
+                        Please confirm if you want to proceed with this schedule.
                       </DialogDescription>
                     </DialogHeader>
 
-                    <DialogFooter>
-                      <Button variant="outline" onClick={handleCancelLongDuration}>
-                        No
+                    <DialogFooter className="mt-4 flex flex-col-reverse sm:flex-row sm:justify-evenly gap-2">
+                      <Button
+                        variant="outline"
+                        onClick={handleCancelLongDuration}
+                      >
+                        Cancel
                       </Button>
-                      <Button onClick={handleConfirmLongDuration}>
+
+                      <Button
+                        variant="default"
+                        onClick={handleConfirmLongDuration}
+                      >
                         Yes, Continue
                       </Button>
                     </DialogFooter>
                   </DialogContent>
                 </Dialog>
+
               </div>
             </Card>
 
