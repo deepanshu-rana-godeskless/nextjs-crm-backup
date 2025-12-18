@@ -6,7 +6,8 @@ import { Card } from "@/components/ui/card";
 import { ComboBox } from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Wrench, Search } from "lucide-react";
+import { Wrench, Search, ChevronDown, Car, PersonStanding, Bike, Bus } from "lucide-react";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, } from "@/components/ui/dropdown-menu";
 import {
   Accordion,
   AccordionItem,
@@ -24,6 +25,7 @@ import { authUtils } from "@/lib/auth-utils";
 import { Calendar24 } from "@/components/ui/calendar";
 import type { ScheduleState } from "../../types/ticket-details";
 import { MAX_DURATION_HOURS, isDurationExceeded } from "../../lib/ticket-details-utils";
+import type { TravelModeType } from "../../lib/ticket-details-utils";
 
 export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails | null; }) {
   const [frList, setFrList] = useState<any>(null);
@@ -47,6 +49,8 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   const [pendingEnd, setPendingEnd] = React.useState<Date | null>(null);
   // Assign Agent state
   const [assignedAgent, setAssignedAgent] = useState<string>("");
+  const [travelMode, setTravelMode] = React.useState<TravelModeType>("DRIVING");
+
   // Memoized agent options for ComboBox
   const agentOptions = useMemo(() => {
     if (!frList?.data || !Array.isArray(frList.data)) return [];
@@ -59,6 +63,34 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
       },
     }));
   }, [frList]);
+
+  const memoizedTicketLocation = React.useMemo(() => {
+    if (!ticket?.location_address) return null;
+
+    return {
+      lat: Number(ticket.location_address.latitude),
+      lng: Number(ticket.location_address.longitude),
+      address: ticket.location_address.location_name || "",
+    };
+  }, [
+    ticket?.location_address?.latitude,
+    ticket?.location_address?.longitude,
+    ticket?.location_address?.location_name,
+  ]);
+
+
+  const [mapAgentInfo, setMapAgentInfo] = useState<{
+    agent: any | null;
+    eta: string | null;
+    loading: boolean;
+    error: string | null;
+  }>({
+    agent: null,
+    eta: null,
+    loading: false,
+    error: null,
+  });
+
 
   // Clear assignedAgent if not in agentOptions
   useEffect(() => {
@@ -479,30 +511,104 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                     <AccordionContent>
                       {/* Map and location details */}
                       <div className="mb-3">
-                        <TicketAgentsMap
-                          ticketLocation={ticket?.location_address && ticket.location_address.latitude && ticket.location_address.longitude ? {
-                            lat: Number(ticket.location_address.latitude),
-                            lng: Number(ticket.location_address.longitude),
-                            address: ticket.location_address.location_name || ""
-                          } : undefined}
-                          agents={Array.isArray(frList?.data) ? frList.data.map((agent: any) => ({
-                            agent_id: agent.agent_id,
-                            lat: agent.current_latitude || agent.base_latitude,
-                            lng: agent.current_longitude || agent.base_longitude,
-                            name: agent.field_rep_name,
-                            status: agent.status
-                          })) : []}
-                        />
+                        {memoizedTicketLocation && (
+                          <TicketAgentsMap
+                            ticketLocation={memoizedTicketLocation}
+                            travelMode={travelMode}
+                            agents={Array.isArray(frList?.data)
+                              ? frList.data.map((agent: any) => ({
+                                agent_id: agent.agent_id,
+                                lat: agent.current_latitude || agent.base_latitude,
+                                lng: agent.current_longitude || agent.base_longitude,
+                                name: agent.field_rep_name,
+                                status: agent.status,
+                              }))
+                              : []
+                            }
+                            onAgentRouteChange={setMapAgentInfo}
+                          />
+                        )}
+
+
                       </div>
-                      <div className="text-xs text-muted-foreground">
-                        {ticket?.location_address?.location_name && (
-                          <>
-                            <span className="font-semibold">{ticket.location_address.location_name}</span>
-                            {ticket.location_address.street1 && `, ${ticket.location_address.street1}`}
-                            {ticket.location_address.city && `, ${ticket.location_address.city}`}
-                            {ticket.location_address.state && `, ${ticket.location_address.state}`}
-                            {ticket.location_address.country && `, ${ticket.location_address.country}`}
-                          </>
+                      <div className="mt-3 rounded-xl border bg-muted/30 p-3">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-xs font-medium text-muted-foreground">
+                            Route Mode
+                          </span>
+
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="outline" size="sm" className="h-7 px-2 gap-1 text-xs">
+                                <ChevronDown className="h-3 w-3" />
+                                {travelMode === "DRIVING" && "Driving"}
+                                {travelMode === "WALKING" && "Walking"}
+                                {travelMode === "BICYCLING" && "Bike"}
+                                {travelMode === "TRANSIT" && "Public"}
+                              </Button>
+                            </DropdownMenuTrigger>
+
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => setTravelMode("DRIVING")}>
+                                <Car className="h-4 w-4 mr-2" /> Driving
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => setTravelMode("WALKING")}>
+                                <PersonStanding className="h-4 w-4 mr-2" /> Walking
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => setTravelMode("BICYCLING")}>
+                                <Bike className="h-4 w-4 mr-2" /> Bike
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => setTravelMode("TRANSIT")}>
+                                <Bus className="h-4 w-4 mr-2" /> Public Transport
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+
+                        {mapAgentInfo.agent ? (
+                          <div className="flex items-start gap-3">
+                            {/* Avatar */}
+                            <Avatar className="h-9 w-9 bg-primary/10">
+                              <AvatarFallback className="bg-transparent text-primary font-semibold">
+                                {mapAgentInfo.agent.name?.[0]}
+                              </AvatarFallback>
+                            </Avatar>
+
+                            {/* Info */}
+                            <div className="flex flex-col gap-0.5">
+                              <div className="text-sm font-semibold text-foreground">
+                                Field Agent: {mapAgentInfo.agent.name}
+                              </div>
+
+                              {mapAgentInfo.agent.status && (
+                                <div className="text-xs text-muted-foreground">
+                                  Status: {mapAgentInfo.agent.status}
+                                </div>
+                              )}
+
+                              {mapAgentInfo.loading && (
+                                <div className="text-xs text-muted-foreground">
+                                  Calculating ETA…
+                                </div>
+                              )}
+
+                              {mapAgentInfo.error && (
+                                <div className="text-xs text-red-500">
+                                  {mapAgentInfo.error}
+                                </div>
+                              )}
+
+                              {mapAgentInfo.eta && !mapAgentInfo.loading && (
+                                <div className="text-xs font-medium text-green-600">
+                                  ETA to {ticket?.location_address.location_name || "site"}: {mapAgentInfo.eta}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="text-xs text-muted-foreground">
+                            Select a field agent on the map to view ETA and assignment details
+                          </div>
                         )}
                       </div>
                     </AccordionContent>
@@ -519,7 +625,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                     </AccordionContent>
                   </AccordionItem>
 
-                  <AccordionItem value="actions">
+                  {/* <AccordionItem value="actions">
                     <AccordionTrigger>Actions</AccordionTrigger>
                     <AccordionContent>
                       <div className="flex flex-col gap-2">
@@ -535,7 +641,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                         </Button>
                       </div>
                     </AccordionContent>
-                  </AccordionItem>
+                  </AccordionItem> */}
                 </Accordion>
               </div>
             </Card>

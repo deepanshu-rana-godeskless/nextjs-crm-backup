@@ -91,7 +91,7 @@ export const darkMapStyle = [
 ];
 
 // Utility to convert array of objects to ComboBox options
-export type ComboBoxOption = { value: string; label: string; [key: string]: any };
+export type ComboBoxOption = { value: string; label: string;[key: string]: any };
 export function toComboBoxOptions<T>(
   arr: T[] | undefined,
   valueKey: keyof T,
@@ -145,4 +145,14 @@ export function isDurationExceeded(start?: Date, end?: Date) {
   const diffMs = end.getTime() - start.getTime()
   return diffMs > MAX_DURATION_HOURS * 60 * 60 * 1000
 }
+
+// Travel modes constants and type for google maps directions
+export const TRAVEL_MODES = {
+  DRIVING: "DRIVING",
+  WALKING: "WALKING",
+  BICYCLING: "BICYCLING",
+  TRANSIT: "TRANSIT",
+} as const;
+
+export type TravelModeType = keyof typeof TRAVEL_MODES;
 
