@@ -546,7 +546,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                       </div>
                       <div className="mt-3 rounded-xl border bg-muted/30 p-3">
                         <div className="flex items-center justify-between mb-2">
-                          <span className="text-xs font-medium text-muted-foreground">
+                          <span className="text-sm font-normal text-muted-foreground">
                             Route Mode
                           </span>
 
@@ -634,8 +634,9 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                               {/* Arrival/Departure */}
                               {(mapAgentInfo.arrivalTime || mapAgentInfo.departureTime) && (
                                 <div className="text-xs text-muted-foreground">
-                                  {mapAgentInfo.departureTime && <span>Departs: {mapAgentInfo.departureTime} </span>}
-                                  {mapAgentInfo.arrivalTime && <span>Arrives: {mapAgentInfo.arrivalTime}</span>}
+                                  {mapAgentInfo.departureTime && <span className="font-semibold">Departs: {mapAgentInfo.departureTime} </span>}
+                                  <span> and </span>
+                                  {mapAgentInfo.arrivalTime && <span className="font-semibold">Arrives: {mapAgentInfo.arrivalTime}</span>}
                                 </div>
                               )}
                             </div>

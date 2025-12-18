@@ -44,8 +44,8 @@ export default function TicketDetailsLayout() {
   }
 
   return (
-    <div className="flex flex-col lg:flex-row bg-background text-foreground w-full min-h-screen">
-      {/* Main Content Area */}
+    <div className="flex flex-col lg:flex-row bg-background text-foreground w-full">  
+    {/* Main Content Area */}
       <div className="flex flex-col flex-1 min-w-0">
         {/* Top Card */}
         <div className="w-full flex-shrink-0">
@@ -53,7 +53,7 @@ export default function TicketDetailsLayout() {
         </div>
 
         {/* Tabs and Content Area */}
-        <div className="flex-1 min-h-0 px-3 sm:px-4 pb-4">
+        <div className="max-h-[calc(100vh-4rem)] overflow-y-auto px-3 sm:px-4 pb-6">
           <TabsContainer ticket={ticket} />
         </div>
       </div>
