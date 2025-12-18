@@ -272,7 +272,6 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
             </GoogleMap>
 
             {/* Floating recenter button (clean icon, no large background) */}
-            {/* Floating recenter button, always visible, theme sensitive, better icon */}
             <button
               type="button"
               className="fixed md:absolute top-16 right-3 z-[9999] p-2 rounded-full shadow-lg focus:outline-none transition-colors duration-200"

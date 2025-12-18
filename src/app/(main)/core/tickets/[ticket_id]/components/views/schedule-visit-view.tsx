@@ -1,5 +1,6 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
+import TicketAgentsMap from "../helpers/ticket-agents-map";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { ComboBox } from "@/components/ui/combobox";
@@ -44,6 +45,30 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   // dialog control for more than 8 hours visit scheduling
   const [showDialog, setShowDialog] = React.useState(false);
   const [pendingEnd, setPendingEnd] = React.useState<Date | null>(null);
+  // Assign Agent state
+  const [assignedAgent, setAssignedAgent] = useState<string>("");
+  // Memoized agent options for ComboBox
+  const agentOptions = useMemo(() => {
+    if (!frList?.data || !Array.isArray(frList.data)) return [];
+    return frList.data.map((agent: any) => ({
+      label: agent.field_rep_name,
+      value: String(agent.agent_id),
+      meta: {
+        visits: agent.visits,
+        status: agent.status,
+      },
+    }));
+  }, [frList]);
+
+  // Clear assignedAgent if not in agentOptions
+  useEffect(() => {
+    if (
+      assignedAgent &&
+      !agentOptions.some((opt) => opt.value === assignedAgent)
+    ) {
+      setAssignedAgent("");
+    }
+  }, [agentOptions]);
 
   const token = authUtils.getToken();
 
@@ -364,10 +389,10 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                     Schedule & Assignment
                   </div>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {/* Expected Start */}
                   <div className="space-y-2">
-                    <Label>Expected Start</Label>
+                    <Label className="text-xs font-medium text-foreground">Expected Start</Label>
                     <Calendar24
                       value={start}
                       constraints={{
@@ -380,7 +405,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
 
                   {/* Expected End */}
                   <div className="space-y-2">
-                    <Label>Expected End</Label>
+                    <Label className="text-xs font-medium text-foreground">Expected End</Label>
                     <Calendar24
                       value={end}
                       constraints={{
@@ -388,6 +413,19 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                         minuteStep: 15,//next nearest 15th minute
                       }}
                       onChange={handleEndChange}
+                    />
+                  </div>
+
+                  {/* Assign Agent ComboBox */}
+                  <div className="space-y-2">
+                    <Label className="text-xs font-medium text-foreground">Assign Agent</Label>
+                    <ComboBox
+                      options={agentOptions}
+                      value={assignedAgent}
+                      onChange={setAssignedAgent}
+                      placeholder={frLoading ? "Loading agents..." : "Select Agent"}
+                      disabled={frLoading || agentOptions.length === 0}
+                      className="w-full"
                     />
                   </div>
                 </div>
@@ -439,8 +477,33 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                       Visit Location
                     </AccordionTrigger>
                     <AccordionContent>
-                      <div className="text-sm text-muted-foreground">
-                        Location details, map, address
+                      {/* Map and location details */}
+                      <div className="mb-3">
+                        <TicketAgentsMap
+                          ticketLocation={ticket?.location_address && ticket.location_address.latitude && ticket.location_address.longitude ? {
+                            lat: Number(ticket.location_address.latitude),
+                            lng: Number(ticket.location_address.longitude),
+                            address: ticket.location_address.location_name || ""
+                          } : undefined}
+                          agents={Array.isArray(frList?.data) ? frList.data.map((agent: any) => ({
+                            agent_id: agent.agent_id,
+                            lat: agent.current_latitude || agent.base_latitude,
+                            lng: agent.current_longitude || agent.base_longitude,
+                            name: agent.field_rep_name,
+                            status: agent.status
+                          })) : []}
+                        />
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {ticket?.location_address?.location_name && (
+                          <>
+                            <span className="font-semibold">{ticket.location_address.location_name}</span>
+                            {ticket.location_address.street1 && `, ${ticket.location_address.street1}`}
+                            {ticket.location_address.city && `, ${ticket.location_address.city}`}
+                            {ticket.location_address.state && `, ${ticket.location_address.state}`}
+                            {ticket.location_address.country && `, ${ticket.location_address.country}`}
+                          </>
+                        )}
                       </div>
                     </AccordionContent>
                   </AccordionItem>
