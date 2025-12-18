@@ -9,7 +9,7 @@ import TicketMarker from "../../assets/ticket.svg";
 import AgentMarker from "../../assets/field-agent.svg";
 
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
-import { darkMapStyle, TravelModeType, } from "../../lib/ticket-details-utils";
+import { darkMapStyle, TravelModeType } from "../../lib/ticket-details-utils";
 
 const containerStyle = {
     width: "100%",
@@ -34,18 +34,30 @@ interface TicketAgentsMapProps {
     ticketLocation: TicketLocation;
     agents: AgentMarker[];
     travelMode: TravelModeType;
+    selectedRouteIndex?: number;
     onAgentRouteChange?: (data: {
         agent: AgentMarker | null;
         eta: string | null;
         loading: boolean;
         error: string | null;
+        summary?: string;
+        arrivalTime?: string;
+        departureTime?: string;
+        allRoutes?: Array<{
+            index: number;
+            summary: string;
+            eta: string;
+            etaValue: number;
+        }>;
     }) => void;
 }
+
 
 const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
     ticketLocation,
     agents,
     travelMode,
+    selectedRouteIndex,
     onAgentRouteChange,
 }) => {
     const { isLoaded } = useJsApiLoader({
@@ -62,7 +74,7 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
             clickableIcons: false,
             gestureHandling: "greedy",
             mapTypeId: "terrain",
-            mapTypeControl: false
+            mapTypeControl: false,
         }),
         [themeMode]
     );
@@ -70,9 +82,18 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
     /* ---------------- State ---------------- */
     const [selectedAgent, setSelectedAgent] =
         React.useState<AgentMarker | null>(null);
+
+    const [routesResult, setRoutesResult] =
+        React.useState<google.maps.DirectionsRoute[]>([]);
+
+    //   const [selectedRouteIndex, setSelectedRouteIndex] = React.useState(0);
     const [eta, setEta] = React.useState<string | null>(null);
+    const [summary, setSummary] = React.useState<string>("");
     const [loading, setLoading] = React.useState(false);
     const [error, setError] = React.useState<string | null>(null);
+
+    const effectiveRouteIndex = selectedRouteIndex ?? 0;
+
 
     /* ---------------- Refs ---------------- */
     const mapRef = React.useRef<google.maps.Map | null>(null);
@@ -93,22 +114,14 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
         return window.google.maps.TravelMode[travelMode];
     }, [travelMode, isLoaded]);
 
-    /* ---------------- Route + ETA ---------------- */
+    /* ---------------- Fetch Routes ---------------- */
     React.useEffect(() => {
-        if (
-            !selectedAgent ||
-            !resolvedTravelMode ||
-            !mapRef.current
-        ) {
+        if (!selectedAgent || !resolvedTravelMode || !mapRef.current) {
             clearPolyline();
+            setRoutesResult([]);
             setEta(null);
+            setSummary("");
             setError(null);
-            onAgentRouteChange?.({
-                agent: selectedAgent,
-                eta: null,
-                loading: false,
-                error: null,
-            });
             return;
         }
 
@@ -121,62 +134,81 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
         directionsService.route(
             {
                 origin: { lat: selectedAgent.lat, lng: selectedAgent.lng },
-                destination: {
-                    lat: ticketLocation.lat,
-                    lng: ticketLocation.lng,
-                },
+                destination: ticketLocation,
                 travelMode: resolvedTravelMode,
+                provideRouteAlternatives: true,
+                drivingOptions:
+                    resolvedTravelMode === window.google.maps.TravelMode.DRIVING
+                        ? {
+                            departureTime: new Date(),
+                            trafficModel:
+                                window.google.maps.TrafficModel.BEST_GUESS,
+                        }
+                        : undefined,
             },
             (result, status) => {
                 if (requestId !== requestIdRef.current) return;
 
                 setLoading(false);
 
-                if (status !== "OK" || !result?.routes?.[0]) {
+                if (status !== "OK" || !result?.routes?.length) {
                     clearPolyline();
-                    setEta(null);
                     setError("Unable to calculate route");
                     return;
                 }
 
-                const leg = result.routes[0].legs[0];
-                setEta(leg.duration?.text || null);
-
-                const path = result.routes[0].overview_path.map((p) => ({
-                    lat: p.lat(),
-                    lng: p.lng(),
-                }));
-
-                clearPolyline();
-
-                const polyline = new window.google.maps.Polyline({
-                    path,
-                    strokeColor: "#2563eb",
-                    strokeOpacity: 0.9,
-                    strokeWeight: 5,
-                });
-
-                polyline.setMap(mapRef.current);
-                polylineRef.current = polyline;
+                setRoutesResult(result.routes);
             }
         );
-    }, [
-        selectedAgent,
-        resolvedTravelMode,
-        ticketLocation,
-        clearPolyline,
-        onAgentRouteChange,
-    ]);
+    }, [selectedAgent, resolvedTravelMode, ticketLocation, clearPolyline]);
 
-    /* ---------------- Emit state to parent ---------------- */
+    /* ---------------- Draw Selected Route ---------------- */
     React.useEffect(() => {
+        // if (!routesResult[selectedRouteIndex] || !mapRef.current) return;
+        if (!routesResult[effectiveRouteIndex] || !mapRef.current) return;
+        const route = routesResult[effectiveRouteIndex];
+        const leg = route.legs[0];
+
+        setEta(leg.duration_in_traffic?.text || leg.duration?.text || null);
+        setSummary(route.summary || "");
+
+        clearPolyline();
+
+        const path = route.overview_path.map((p) => ({
+            lat: p.lat(),
+            lng: p.lng(),
+        }));
+
+        const polyline = new window.google.maps.Polyline({
+            path,
+            strokeColor: "#2563eb",
+            strokeOpacity: 0.9,
+            strokeWeight: 5,
+        });
+
+        polyline.setMap(mapRef.current);
+        polylineRef.current = polyline;
+
         onAgentRouteChange?.({
             agent: selectedAgent,
-            eta,
+            eta: leg.duration_in_traffic?.text || leg.duration?.text || null,
             loading,
             error,
+            summary: route.summary,
+            arrivalTime: leg.arrival_time?.text,
+            departureTime: leg.departure_time?.text,
+            allRoutes: routesResult.map((r, idx) => {
+                const l = r.legs[0];
+                return {
+                    index: idx,
+                    summary: r.summary || "",
+                    eta: l.duration_in_traffic?.text || l.duration?.text || "",
+                    etaValue: l.duration_in_traffic?.value || l.duration?.value || 0,
+                };
+            }),
         });
-    }, [selectedAgent, eta, loading, error, onAgentRouteChange]);
+
+    }, [routesResult, effectiveRouteIndex]);
 
     if (!isLoaded) {
         return <div className="text-xs text-muted-foreground">Loading map…</div>;
@@ -211,9 +243,18 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
                         }}
                         onClick={() => {
                             setSelectedAgent(agent);
-                            setEta(null);
-                            setError(null);
+                            onAgentRouteChange?.({
+                                agent,
+                                eta: null,
+                                loading: true,
+                                error: null,
+                                summary: "",
+                                arrivalTime: undefined,
+                                departureTime: undefined,
+                                allRoutes: [],
+                            });
                         }}
+
                     />
                 ))}
             </GoogleMap>

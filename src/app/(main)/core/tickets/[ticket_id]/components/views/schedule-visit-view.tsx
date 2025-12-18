@@ -84,12 +84,24 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
     eta: string | null;
     loading: boolean;
     error: string | null;
+    summary?: string;
+    arrivalTime?: string;
+    departureTime?: string;
+    allRoutes?: Array<{
+      index: number;
+      summary: string;
+      eta: string;
+      etaValue: number;
+    }>;
+    selectedRouteIndex?: number;
   }>({
     agent: null,
     eta: null,
     loading: false,
     error: null,
+    selectedRouteIndex: 0,
   });
+
 
 
   // Clear assignedAgent if not in agentOptions
@@ -525,6 +537,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                               }))
                               : []
                             }
+                            selectedRouteIndex={mapAgentInfo.selectedRouteIndex}
                             onAgentRouteChange={setMapAgentInfo}
                           />
                         )}
@@ -600,6 +613,29 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                               {mapAgentInfo.eta && !mapAgentInfo.loading && (
                                 <div className="text-xs font-medium text-green-600">
                                   ETA to {ticket?.location_address.location_name || "site"}: {mapAgentInfo.eta}
+                                </div>
+                              )}
+                              {/* Route summary */}
+                              {mapAgentInfo.summary && (
+                                <div className="text-xs text-muted-foreground">
+                                  Route: <span className="font-medium">{mapAgentInfo.summary}</span>
+                                </div>
+                              )}
+
+                              {/* Warnings */}
+                              {/* {mapAgentInfo.warnings && mapAgentInfo.warnings.length > 0 && (
+                                <div className="text-xs text-yellow-700">
+                                  {mapAgentInfo.warnings.map((w, i) => (
+                                    <span key={i} className="mr-2">⚠️ {w}</span>
+                                  ))}
+                                </div>
+                              )} */}
+
+                              {/* Arrival/Departure */}
+                              {(mapAgentInfo.arrivalTime || mapAgentInfo.departureTime) && (
+                                <div className="text-xs text-muted-foreground">
+                                  {mapAgentInfo.departureTime && <span>Departs: {mapAgentInfo.departureTime} </span>}
+                                  {mapAgentInfo.arrivalTime && <span>Arrives: {mapAgentInfo.arrivalTime}</span>}
                                 </div>
                               )}
                             </div>
