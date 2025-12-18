@@ -50,6 +50,8 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   // Assign Agent state
   const [assignedAgent, setAssignedAgent] = useState<string>("");
   const [travelMode, setTravelMode] = React.useState<TravelModeType>("DRIVING");
+  // Reset key for forcing Calendar24 remount
+  const [resetKey, setResetKey] = useState<number>(0);
 
   // Memoized agent options for ComboBox
   const agentOptions = useMemo(() => {
@@ -248,6 +250,26 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
     setShowDialog(false);
   }
 
+  function handleClearAll() {
+    // Reset Field Agent Eligibility selections
+    setLocationType("base");
+    setGroup("");
+    setSkill("");
+    setProficiency("");
+    setNearTicket(true);
+    setRadius(25);
+    
+    // Reset Schedule & Assignment selections
+    setStart(undefined);
+    setEnd(undefined);
+    setAssignedAgent("");
+    // Force Calendar24 components to remount by changing key
+    setResetKey(prev => prev + 1);
+    
+    // Show success feedback
+    toast.success("All selections have been cleared", { id: "clear-all" });
+  }
+
   return (
     <div className="w-full flex flex-col">
       {/* ================= HEADER ================= */}
@@ -281,6 +303,9 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
             </Button>
             <Button variant="outline" size="sm" className="w-full sm:w-auto">
               BestMatch AI
+            </Button>
+            <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={handleClearAll}>
+              Clear All
             </Button>
             <Button size="sm" className="w-full sm:w-auto">
               Confirm Visit
@@ -438,6 +463,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                   <div className="space-y-2">
                     <Label className="text-xs font-medium text-foreground">Expected Start</Label>
                     <Calendar24
+                      key={`start-${resetKey}`}
                       value={start}
                       constraints={{
                         minOffsetMinutes: 0,
@@ -451,6 +477,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                   <div className="space-y-2">
                     <Label className="text-xs font-medium text-foreground">Expected End</Label>
                     <Calendar24
+                      key={`end-${resetKey}`}
                       value={end}
                       constraints={{
                         minOffsetMinutes: 0,
@@ -643,7 +670,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                           </div>
                         ) : (
                           <div className="text-xs text-muted-foreground">
-                            Select a field agent on the map to view ETA and assignment details
+                            Select a field agent on the map to view ETA and Route details
                           </div>
                         )}
                       </div>
