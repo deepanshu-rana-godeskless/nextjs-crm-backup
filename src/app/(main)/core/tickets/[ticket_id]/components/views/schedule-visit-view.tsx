@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { ComboBox } from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Wrench, Search, ChevronDown, Car, PersonStanding, Bike, Bus } from "lucide-react";
+import { Wrench, Search, ChevronDown, Car, Footprints, Bike, Bus } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, } from "@/components/ui/dropdown-menu";
 import {
   Accordion,
@@ -553,7 +553,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                                 <Car className="h-4 w-4 mr-2" /> Driving
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => setTravelMode("WALKING")}>
-                                <PersonStanding className="h-4 w-4 mr-2" /> Walking
+                                <Footprints className="h-4 w-4 mr-2" /> Walking
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => setTravelMode("BICYCLING")}>
                                 <Bike className="h-4 w-4 mr-2" /> Bike
@@ -569,15 +569,14 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                           <div className="flex items-start gap-3">
                             {/* Avatar */}
                             <Avatar className="h-9 w-9 bg-primary/10">
-                              <AvatarFallback className="bg-transparent text-primary font-semibold">
-                                {mapAgentInfo.agent.name?.[0]}
+                              <AvatarFallback className="bg-transparent text-primary font-semibold tracking-wide">
+                                FA
                               </AvatarFallback>
                             </Avatar>
-
                             {/* Info */}
                             <div className="flex flex-col gap-0.5">
                               <div className="text-sm font-semibold text-foreground">
-                                Field Agent: {mapAgentInfo.agent.name}
+                                {mapAgentInfo.agent.name}
                               </div>
 
                               {mapAgentInfo.agent.status && (
