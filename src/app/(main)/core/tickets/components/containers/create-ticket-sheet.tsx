@@ -868,11 +868,16 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             <div className={cn(isPaymentRequired && "pointer-events-none")}>
                                                 <Calendar24
                                                     value={preferredDateTime ?? undefined}
-                                                    onChange={date => {
-                                                        if (isPaymentRequired) return; // ⛔ Prevent accidental assignment
+                                                    constraints={{
+                                                        minOffsetMinutes: 60, //atleast 1hr fromnow
+                                                        minuteStep: 15,       //  nearest 15-min slot
+                                                    }}
+                                                    onChange={(date) => {
+                                                        if (isPaymentRequired) return; //preventing accidental assignment
                                                         setPreferredDateTime(date ?? null);
                                                     }}
                                                 />
+
                                             </div>
                                         </div>
 
@@ -1039,7 +1044,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                                             <AccordionItem value="asset-section">
                                                 {/* Asset Main Label — matching Payment Required label styling */}
                                                 <AccordionTrigger className="text-base font-semibold">
-                                                   Attach Asset?
+                                                    Attach Asset?
                                                 </AccordionTrigger>
 
                                                 <AccordionContent>

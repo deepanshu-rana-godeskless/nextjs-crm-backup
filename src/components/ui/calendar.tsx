@@ -5,6 +5,7 @@ import {
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  Undo2
 } from "lucide-react"
 import { DayButton, DayPicker, getDefaultClassNames } from "react-day-picker"
 import { cn } from "@/lib/utils"
@@ -12,6 +13,7 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { DateTimeConstraint } from "@/types/type";
 
 function Calendar({
   className,
@@ -180,12 +182,12 @@ function CalendarDayButton({
   modifiers,
   ...props
 }: React.ComponentProps<typeof DayButton>) {
-  const defaultClassNames = getDefaultClassNames()
+  const defaultClassNames = getDefaultClassNames();
+  const ref = React.useRef<HTMLButtonElement>(null);
 
-  const ref = React.useRef<HTMLButtonElement>(null)
   React.useEffect(() => {
-    if (modifiers.focused) ref.current?.focus()
-  }, [modifiers.focused])
+    if (modifiers.focused) ref.current?.focus();
+  }, [modifiers.focused]);
 
   return (
     <Button
@@ -203,146 +205,231 @@ function CalendarDayButton({
       data-range-end={modifiers.range_end}
       data-range-middle={modifiers.range_middle}
       className={cn(
-        "data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground data-[range-middle=true]:bg-accent data-[range-middle=true]:text-accent-foreground data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-ring/50 dark:hover:text-accent-foreground flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-[3px] data-[range-end=true]:rounded-md data-[range-end=true]:rounded-r-md data-[range-middle=true]:rounded-none data-[range-start=true]:rounded-md data-[range-start=true]:rounded-l-md [&>span]:text-xs [&>span]:opacity-70",
+        "data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground",
+        "data-[range-middle=true]:bg-accent data-[range-middle=true]:text-accent-foreground",
+        "data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground",
+        "data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground",
+        "group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-ring/50",
+        "flex aspect-square w-full min-w-(--cell-size)",
         defaultClassNames.day,
         className
       )}
       {...props}
     />
-  )
+  );
 }
 
-// Calendar24: Date and time picker with popover, 15-min interval, no seconds
+/* -------------------------------------------------------------------------- */
+/*                                Calendar24                                  */
+/* -------------------------------------------------------------------------- */
+
 function Calendar24({
   value,
   onChange,
-  className
+  constraints = { minOffsetMinutes: 60, minuteStep: 15 },
+  className,
 }: {
   value?: Date;
   onChange?: (date: Date | undefined) => void;
+  constraints?: DateTimeConstraint;
   className?: string;
 }) {
   const [open, setOpen] = React.useState(false);
   const [date, setDate] = React.useState<Date | undefined>(value);
-  // Time state: string "HH:MM"
-  const [time, setTime] = React.useState<string>(value ? `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}` : "");
+  const [time, setTime] = React.useState<string>(
+    value
+      ? `${String(value.getHours()).padStart(2, "0")}:${String(
+        value.getMinutes()
+      ).padStart(2, "0")}`
+      : ""
+  );
 
-  // Calculate the minimum allowed date/time (nearest 15-min at least 1 hour from now)
-  const now = new Date();
-  let minDateTime = new Date(now.getTime() + 60 * 60 * 1000);
-  minDateTime.setMinutes(Math.ceil(minDateTime.getMinutes() / 15) * 15, 0, 0);
-  const minDate = new Date(minDateTime.getFullYear(), minDateTime.getMonth(), minDateTime.getDate());
-  const minTimeStr = `${String(minDateTime.getHours()).padStart(2, "0")}:${String(minDateTime.getMinutes()).padStart(2, "0")}`;
+  const step = constraints.minuteStep ?? 15;
+  const offset = constraints.minOffsetMinutes ?? 0;
 
-  // Set default time to minTime if not set
+  /* --------------------- Freeze minDateTime (CRITICAL FIX) ---------------- */
+
+  const minDateTime = React.useMemo(() => {
+    const now = new Date();
+    const d = new Date(now.getTime() + offset * 60 * 1000);
+    d.setMinutes(Math.ceil(d.getMinutes() / step) * step, 0, 0);
+    return d;
+  }, [offset, step]);
+
+  const minDate = React.useMemo(
+    () =>
+      new Date(
+        minDateTime.getFullYear(),
+        minDateTime.getMonth(),
+        minDateTime.getDate()
+      ),
+    [minDateTime]
+  );
+
+  const minTimeStr = React.useMemo(
+    () =>
+      `${String(minDateTime.getHours()).padStart(2, "0")}:${String(
+        minDateTime.getMinutes()
+      ).padStart(2, "0")}`,
+    [minDateTime]
+  );
+
+  /* ------------------ Default Time When Date Selected --------------------- */
+
   React.useEffect(() => {
-    if (!date) return;
-    if (!time) {
-      setTime(minTimeStr);
-    }
-  }, [date]);
+    if (!date || time) return;
+    setTime(minTimeStr);
+  }, [date, time, minTimeStr]);
 
-  // When date or time changes, call onChange
+  /* ---------------- Prevent Infinite onChange Loop ------------------------ */
+
+  const lastEmittedRef = React.useRef<number | null>(null);
+
   React.useEffect(() => {
-    if (date && time && onChange) {
-      const [h, m] = time.split(":");
-      const d = new Date(date);
-      d.setHours(Number(h));
-      d.setMinutes(Number(m));
-      d.setSeconds(0, 0);
-      // Only call onChange if selected datetime >= minDateTime
-      if (d >= minDateTime) {
-        onChange(d);
-      } else {
-        onChange(undefined);
-      }
-    }
-  }, [date, time]);
+    if (!date || !time || !onChange) return;
 
-  // Only allow 15-min intervals
-  const step = 900;
+    const [h, m] = time.split(":");
+    const d = new Date(date);
+    d.setHours(Number(h), Number(m), 0, 0);
 
-  // Disable past dates in calendar
-  const isDateDisabled = (d: Date) => {
-    const dDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-    return dDate < minDate;
-  };
+    if (d < minDateTime) return;
 
-  // For today (minDate), restrict time input to minTimeStr and above
-  const isToday = date && minDate && date.getFullYear() === minDate.getFullYear() && date.getMonth() === minDate.getMonth() && date.getDate() === minDate.getDate();
-  const minTime = isToday ? minTimeStr : "00:00";
-  const maxTime = "23:45";
+    const ts = d.getTime();
+    if (lastEmittedRef.current === ts) return;
 
-  // Generate allowed time options for the selected date
-  const allowedTimes: string[] = React.useMemo(() => {
+    lastEmittedRef.current = ts;
+    onChange(d);
+  }, [date, time, minDateTime, onChange]);
+
+  /* ----------------------- Disable Past Dates ----------------------------- */
+
+  const isDateDisabled = React.useCallback(
+    (d: Date) =>
+      new Date(d.getFullYear(), d.getMonth(), d.getDate()) < minDate,
+    [minDate]
+  );
+
+  /* ------------------------- Time Restrictions ---------------------------- */
+
+  const isMinDate =
+    date &&
+    date.getFullYear() === minDate.getFullYear() &&
+    date.getMonth() === minDate.getMonth() &&
+    date.getDate() === minDate.getDate();
+
+  const minTime = isMinDate ? minTimeStr : "00:00";
+
+  /* ----------------------- Generate Time Slots ---------------------------- */
+
+  const allowedTimes = React.useMemo(() => {
     const times: string[] = [];
     for (let h = 0; h < 24; h++) {
-      for (let m of [0, 15, 30, 45]) {
+      for (let m = 0; m < 60; m += step) {
         const t = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-        if (!isToday || t >= minTime) {
-          times.push(t);
-        }
+        if (!isMinDate || t >= minTime) times.push(t);
       }
     }
     return times;
-  }, [isToday, minTime]);
+  }, [isMinDate, minTime, step]);
 
-  // If time is not allowed, auto-correct to min allowed
   React.useEffect(() => {
-    if (time && allowedTimes.length > 0 && !allowedTimes.includes(time)) {
+    if (time && !allowedTimes.includes(time)) {
       setTime(allowedTimes[0]);
     }
   }, [allowedTimes, time]);
 
+  //handle reset function
+  const handleReset = React.useCallback(() => {
+    setDate(undefined);
+    setTime("");
+    lastEmittedRef.current = null;
+    onChange?.(undefined);
+  }, [onChange]);
+
+
+  /* ------------------------------- Render -------------------------------- */
+
   return (
     <div className={cn("flex gap-4", className)}>
-      <div className="flex flex-col gap-3">
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <Button
-              variant="outline"
-              id="date-picker"
-              className="w-32 justify-between font-normal text-muted-foreground h-10"
-            >
-              {date
-                ? `${String(date.getDate()).padStart(2, "0")} ${date.toLocaleString("default", { month: "short" })}, ${date.getFullYear()}`
-                : "Select date"}
-              <ChevronDownIcon />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto overflow-hidden p-0" align="start">
-            <Calendar
-              mode="single"
-              selected={date}
-              captionLayout="dropdown"
-              onSelect={(d) => {
-                setDate(d);
+      {/* Date */}
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            variant="outline"
+            className={cn(
+              "w-32 justify-between font-normal h-10",
+              value ? "text-foreground" : "text-muted-foreground"
+            )}
+          >
+            {date
+              ? `${String(date.getDate()).padStart(2, "0")} ${date.toLocaleString(
+                "default",
+                { month: "short" }
+              )}, ${date.getFullYear()}`
+              : "Select date"}
+            <ChevronDownIcon />
+          </Button>
+        </PopoverTrigger>
+
+        <PopoverContent className="p-0 relative" align="start">
+          {/* Reset button */}
+          {(date || time) && (
+            <button
+              type="button"
+              onClick={() => {
+                handleReset();
                 setOpen(false);
               }}
-              disabled={isDateDisabled}
-            />
-          </PopoverContent>
-        </Popover>
-      </div>
-      <div className="flex flex-col gap-3">
-        <TimeDropdown
-          value={time}
-          onChange={(v) => setTime(v)}
-          options={allowedTimes}
-        />
-      </div>
+              className="absolute right-2 top-2 z-10 rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-accent mt-2"
+              aria-label="Reset date and time"
+            >
+              <Undo2 className="h-4 w-4" />
+            </button>
+          )}
+
+          <Calendar
+            mode="single"
+            selected={date}
+            onSelect={(d) => {
+              setDate(d);
+              setOpen(false);
+            }}
+            disabled={isDateDisabled}
+            captionLayout="dropdown"
+          />
+        </PopoverContent>
+
+      </Popover>
+
+      {/* Time */}
+      <TimeDropdown
+        value={time}
+        onChange={setTime}
+        options={allowedTimes}
+        showReset={Boolean(date || time)}
+        onReset={handleReset}
+      />
+
     </div>
   );
 }
 
+/* -------------------------------------------------------------------------- */
+/*                              Time Dropdown                                 */
+/* -------------------------------------------------------------------------- */
+
 function TimeDropdown({
   value,
   onChange,
-  options
+  options,
+  showReset,
+  onReset,
 }: {
   value: string;
   onChange: (v: string) => void;
   options: string[];
+  showReset?: boolean;
+  onReset?: () => void;
 }) {
   const [open, setOpen] = React.useState(false);
 
@@ -351,14 +438,31 @@ function TimeDropdown({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          className="w-32 justify-between font-normal text-muted-foreground h-10"
+          className={cn(
+            "w-32 justify-between font-normal h-10",
+            value ? "text-foreground" : "text-muted-foreground"
+          )}
         >
           {value || "Select time"}
           <ChevronDownIcon className="size-4 opacity-60" />
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent className="w-32 p-0">
+      <PopoverContent className="w-32 p-0 relative">
+        {showReset && onReset && (
+          <button
+            type="button"
+            onClick={() => {
+              onReset();
+              setOpen(false);
+            }}
+            className="absolute right-1 top-1 z-10 rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-accent mt-0"
+            aria-label="Reset time"
+          >
+            <Undo2 className="h-4 w-4" />
+          </button>
+        )}
+
         <div className="max-h-48 overflow-y-auto">
           {options.map((t) => (
             <button
@@ -368,7 +472,7 @@ function TimeDropdown({
                 setOpen(false);
               }}
               className={cn(
-                "w-full text-left px-3 py-2 hover:bg-accent cursor-pointer",
+                "w-full px-3 py-2 text-left hover:bg-accent",
                 value === t && "bg-accent text-accent-foreground"
               )}
             >

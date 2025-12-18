@@ -364,12 +364,16 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                     Schedule & Assignment
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {/* Expected Start */}
                   <div className="space-y-2">
                     <Label>Expected Start</Label>
                     <Calendar24
                       value={start}
+                      constraints={{
+                        minOffsetMinutes: 0,
+                        minuteStep: 15,//next nearest 15th minute
+                      }}
                       onChange={handleStartChange}
                     />
                   </div>
@@ -379,6 +383,10 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                     <Label>Expected End</Label>
                     <Calendar24
                       value={end}
+                      constraints={{
+                        minOffsetMinutes: 0,
+                        minuteStep: 15,//next nearest 15th minute
+                      }}
                       onChange={handleEndChange}
                     />
                   </div>

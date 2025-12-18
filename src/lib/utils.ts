@@ -67,6 +67,18 @@ export function formatToIST(dateString: string, options?: Intl.DateTimeFormatOpt
   }
 }
 
+export function formatToISTDateOnly(dateString: string): string {
+  if (!dateString) return "-";
+
+  return new Date(dateString).toLocaleDateString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+
 /**
  * Retrieves the Bearer token from localStorage, always prefixed with 'Bearer '.
  * @returns Bearer token or empty string
