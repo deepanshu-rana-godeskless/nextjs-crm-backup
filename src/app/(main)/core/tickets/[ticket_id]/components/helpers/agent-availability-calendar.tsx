@@ -5,7 +5,7 @@ import resourceTimelinePlugin from "@fullcalendar/resource-timeline";
 import interactionPlugin from "@fullcalendar/interaction";
 import type { EventInput, EventContentArg, EventDropArg } from "@fullcalendar/core";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, ArrowUpDown, Check, Calendar as CalendarIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Check, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import {
@@ -46,8 +46,7 @@ interface AgentAvailabilityCalendarProps {
 }
 
 type ViewMode = "day" | "3days" | "week" | "month";
-type SortField = "name" | "rating";
-type SortDirection = "asc" | "desc";
+type ActiveSortField = "title" | "rating";
 
 // ============ UTILITY FUNCTIONS ============
 function generateRandomColor(seed: number): string {
@@ -194,10 +193,13 @@ export default function AgentAvailabilityCalendar({
 }: AgentAvailabilityCalendarProps) {
   const calendarRef = useRef<FullCalendar>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("day");
-  const [sortField, setSortField] = useState<SortField>("name");
-  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
   const [isMobile, setIsMobile] = useState(false);
+  
+  // Sorting state - track active field and direction for each field
+  const [activeSortField, setActiveSortField] = useState<ActiveSortField>("title");
+  const [titleAscending, setTitleAscending] = useState(true);
+  const [ratingAscending, setRatingAscending] = useState(false); // Default: high to low is more useful
 
   // Check for mobile viewport
   useEffect(() => {
@@ -207,21 +209,31 @@ export default function AgentAvailabilityCalendar({
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  // Navigate to selected date when it changes
+  // Navigate to selected date when it changes - deferred to avoid flushSync
   useEffect(() => {
     if (selectedStart && calendarRef.current) {
-      const calendarApi = calendarRef.current.getApi();
-      calendarApi.gotoDate(selectedStart);
-      setCurrentDate(selectedStart);
+      const timeoutId = setTimeout(() => {
+        if (calendarRef.current) {
+          const calendarApi = calendarRef.current.getApi();
+          calendarApi.gotoDate(selectedStart);
+          setCurrentDate(selectedStart);
+        }
+      }, 0);
+      return () => clearTimeout(timeoutId);
     }
   }, [selectedStart]);
 
-  // Change calendar view when viewMode changes
+  // Change calendar view when viewMode changes - deferred to avoid flushSync
   useEffect(() => {
     if (calendarRef.current) {
-      const calendarApi = calendarRef.current.getApi();
-      const viewName = getViewConfigName(viewMode);
-      calendarApi.changeView(viewName);
+      const timeoutId = setTimeout(() => {
+        if (calendarRef.current) {
+          const calendarApi = calendarRef.current.getApi();
+          const viewName = getViewConfigName(viewMode);
+          calendarApi.changeView(viewName);
+        }
+      }, 0);
+      return () => clearTimeout(timeoutId);
     }
   }, [viewMode]);
 
@@ -241,43 +253,30 @@ export default function AgentAvailabilityCalendar({
     }
   };
 
+  // Compute the resourceOrder string for FullCalendar
+  const resourceOrder = useMemo(() => {
+    if (activeSortField === "title") {
+      return titleAscending ? "title" : "-title";
+    } else {
+      // Rating with title as secondary sort
+      const ratingPart = ratingAscending ? "rating" : "-rating";
+      const titlePart = titleAscending ? "title" : "-title";
+      return `${ratingPart},${titlePart}`;
+    }
+  }, [activeSortField, titleAscending, ratingAscending]);
+
   // Transform agents to FullCalendar resources
   const resources = useMemo(() => {
     return agents.map((agent) => ({
       id: String(agent.agent_id),
-      title: `${agent.field_rep_name} (${agent.rating}★)`,
+      title: agent.field_rep_name,
       rating: agent.rating,
-      name: agent.field_rep_name,
-      color: agent.group_colour || generateRandomColor(agent.agent_id),
+      extendedProps: {
+        color: agent.group_colour || generateRandomColor(agent.agent_id),
+        displayTitle: `${agent.field_rep_name} (${agent.rating}★)`,
+      },
     }));
   }, [agents]);
-
-  // Sort resources
-  const sortedResources = useMemo(() => {
-    return [...resources].sort((a, b) => {
-      if (sortField === "name") {
-        return sortDirection === "asc"
-          ? a.name.localeCompare(b.name)
-          : b.name.localeCompare(a.name);
-      }
-      return sortDirection === "asc"
-        ? a.rating - b.rating
-        : b.rating - a.rating;
-    });
-  }, [resources, sortField, sortDirection]);
-
-  // Refetch resources when sort changes
-  useEffect(() => {
-    if (calendarRef.current) {
-      const calendarApi = calendarRef.current.getApi();
-      // Remove all resources and re-add in sorted order
-      const allResources = calendarApi.getResources();
-      allResources.forEach((r) => r.remove());
-      sortedResources.forEach((resource) => {
-        calendarApi.addResource(resource);
-      });
-    }
-  }, [sortField, sortDirection, sortedResources]);
 
   // Transform visits to FullCalendar events
   // Note: expected_*_time_converted values from API already represent local timezone
@@ -431,15 +430,31 @@ export default function AgentAvailabilityCalendar({
     }
   };
 
-  // Toggle sort
-  const toggleSort = (field: SortField) => {
-    if (sortField === field) {
-      setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
-    } else {
-      setSortField(field);
-      setSortDirection("asc");
-    }
-  };
+  // Toggle title sort
+  const handleTitleSort = useCallback(() => {
+    setActiveSortField("title");
+    setTitleAscending((prev) => !prev);
+    // Scroll to top after sort - deferred
+    setTimeout(() => {
+      if (calendarRef.current) {
+        const calendarApi = calendarRef.current.getApi();
+        calendarApi.scrollToTime("00:00:00");
+      }
+    }, 50);
+  }, []);
+
+  // Toggle rating sort
+  const handleRatingSort = useCallback(() => {
+    setActiveSortField("rating");
+    setRatingAscending((prev) => !prev);
+    // Scroll to top after sort - deferred
+    setTimeout(() => {
+      if (calendarRef.current) {
+        const calendarApi = calendarRef.current.getApi();
+        calendarApi.scrollToTime("00:00:00");
+      }
+    }, 50);
+  }, []);
 
 
 
@@ -512,43 +527,66 @@ export default function AgentAvailabilityCalendar({
       {/* Sorting Controls */}
       <div className="flex items-center gap-2 text-xs">
         <span className="text-muted-foreground">Sort by:</span>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => toggleSort("name")}
-          className={cn(
-            "h-6 text-xs gap-1",
-            sortField === "name" ? "text-primary" : "text-muted-foreground"
-          )}
-        >
-          Name
-          <ArrowUpDown className="h-3 w-3" />
-          {sortField === "name" && (
-            <span className="text-[10px]">{sortDirection === "asc" ? "↑" : "↓"}</span>
-          )}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => toggleSort("rating")}
-          className={cn(
-            "h-6 text-xs gap-1",
-            sortField === "rating" ? "text-primary" : "text-muted-foreground"
-          )}
-        >
-          Rating
-          <ArrowUpDown className="h-3 w-3" />
-          {sortField === "rating" && (
-            <span className="text-[10px]">{sortDirection === "asc" ? "↑" : "↓"}</span>
-          )}
-        </Button>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleTitleSort}
+                className={cn(
+                  "h-6 text-xs gap-1 px-2",
+                  activeSortField === "title" ? "text-foreground" : "text-muted-foreground"
+                )}
+              >
+                {titleAscending ? (
+                  <ChevronUp className="h-3 w-3" />
+                ) : (
+                  <ChevronDown className="h-3 w-3" />
+                )}
+                <span>{titleAscending ? "Name (A-Z)" : "Name (Z-A)"}</span>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top">
+              <span>{titleAscending ? "Ascending (A-Z)" : "Descending (Z-A)"}</span>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleRatingSort}
+                className={cn(
+                  "h-6 text-xs gap-1 px-2",
+                  activeSortField === "rating" ? "text-foreground" : "text-muted-foreground"
+                )}
+              >
+                {ratingAscending ? (
+                  <ChevronUp className="h-3 w-3" />
+                ) : (
+                  <ChevronDown className="h-3 w-3" />
+                )}
+                <span className={cn(
+                    activeSortField === "rating" ? "text-foreground" : "text-muted-foreground"
+                )}>Rating </span>
+                <Star className="h-3 w-3" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top">
+              <span>{ratingAscending ? "Ascending (Low to High)" : "Descending (High to Low)"}</span>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
       </div>
 
       {/* Calendar Container */}
       <div className="h-[280px] overflow-y-auto border rounded-lg">
         <FullCalendar
           ref={calendarRef}
-          key={`${resetKey}-${sortField}-${sortDirection}`}
+          key={resetKey}
           plugins={[resourceTimelinePlugin, interactionPlugin]}
           initialView="resourceTimelineDay"
           views={{
@@ -559,7 +597,8 @@ export default function AgentAvailabilityCalendar({
             },
           }}
           schedulerLicenseKey="CC-Attribution-NonCommercial-NoDerivatives"
-          resources={sortedResources}
+          resources={resources}
+          resourceOrder={resourceOrder}
           events={allEvents}
           resourceAreaHeaderContent="Field Agents"
           resourceAreaWidth="180px"
@@ -586,7 +625,9 @@ export default function AgentAvailabilityCalendar({
                 className="w-2 h-2 rounded-full flex-shrink-0"
                 style={{ backgroundColor: info.resource.extendedProps?.color }}
               />
-              <span className="text-xs truncate">{info.resource.title}</span>
+              <span className="text-xs truncate">
+                {info.resource.extendedProps?.displayTitle || info.resource.title}
+              </span>
             </div>
           )}
           eventDidMount={(info) => {
