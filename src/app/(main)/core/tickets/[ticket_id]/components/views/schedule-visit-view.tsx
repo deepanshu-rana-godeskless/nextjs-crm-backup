@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState, useMemo } from "react";
 import TicketAgentsMap from "../helpers/ticket-agents-map";
+import AgentAvailabilityCalendar from "../helpers/agent-availability-calendar";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { ComboBox } from "@/components/ui/combobox";
@@ -546,9 +547,24 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
             </Card>
 
             <Card className="w-full">
-              {/* Availability Table */}
-              <div className="p-4 text-sm text-muted-foreground">
-                Agent Availability Table
+              {/* Agent Availability Calendar */}
+              <div className="p-4">
+                <div className="text-sm font-bold text-foreground mb-3">
+                  Agent Availability Calendar
+                </div>
+                <AgentAvailabilityCalendar
+                  agents={frList?.data || []}
+                  selectedAgentId={assignedAgent}
+                  selectedStart={start}
+                  selectedEnd={end}
+                  onAgentSelect={(id) => setAssignedAgent(id)}
+                  onTimeChange={(newStart, newEnd) => {
+                    setStart(newStart);
+                    setEnd(newEnd);
+                  }}
+                  resetKey={resetKey}
+                  timezone={selectedTz}
+                />
               </div>
             </Card>
           </section>
