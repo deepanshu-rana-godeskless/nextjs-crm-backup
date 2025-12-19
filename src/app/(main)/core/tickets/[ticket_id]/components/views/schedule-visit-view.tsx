@@ -278,7 +278,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   return (
     <div className="w-full flex flex-col">
       {/* ================= HEADER ================= */}
-      <Card className="w-full py-3">
+      <Card className="w-full py-3 sticky top-0 z-30 bg-background shadow-md">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between px-4 md:px-6">
           {/* Left: Ticket / Visit Context */}
           <div className="flex items-center gap-3 min-w-0">
