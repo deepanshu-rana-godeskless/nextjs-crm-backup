@@ -4,12 +4,12 @@ import {
     Marker,
     useJsApiLoader,
 } from "@react-google-maps/api";
-
 import TicketMarker from "../../assets/ticket.svg";
 import AgentMarker from "../../assets/field-agent.svg";
-
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 import { darkMapStyle, TravelModeType } from "../../lib/ticket-details-utils";
+import {fetchRoute,parseRouteDuration,decodePolyline} from "../../services";
+import type { Route, RouteTravelMode } from "../../types/ticket-details";
 
 const containerStyle = {
     width: "100%",
@@ -41,17 +41,38 @@ interface TicketAgentsMapProps {
         loading: boolean;
         error: string | null;
         summary?: string;
-        arrivalTime?: string;
-        departureTime?: string;
+        distance?: string;
+        distanceMeters?: number;
+        etaSeconds?: number;
+        estimatedArrivalTime?: string;
+        hasTraffic?: boolean;
+        // Transit-specific fields
+        transitFare?: string;
+        transitCurrency?: string;
         allRoutes?: Array<{
             index: number;
             summary: string;
             eta: string;
             etaValue: number;
+            distance: string;
+            distanceMeters: number;
+            // Transit fare for each route
+            fare?: string;
+            currency?: string;
         }>;
     }) => void;
 }
 
+// Map TravelModeType to Routes API TravelMode
+const mapTravelMode = (mode: TravelModeType): RouteTravelMode => {
+    const modeMap: Record<TravelModeType, RouteTravelMode> = {
+        DRIVING: 'DRIVE',
+        WALKING: 'WALK',
+        TWO_WHEELER: 'TWO_WHEELER',
+        TRANSIT: 'TRANSIT',
+    };
+    return modeMap[mode] || 'DRIVE';
+};
 
 const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
     ticketLocation,
@@ -83,17 +104,13 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
     const [selectedAgent, setSelectedAgent] =
         React.useState<AgentMarker | null>(null);
 
-    const [routesResult, setRoutesResult] =
-        React.useState<google.maps.DirectionsRoute[]>([]);
-
-    //   const [selectedRouteIndex, setSelectedRouteIndex] = React.useState(0);
+    const [routesResult, setRoutesResult] = React.useState<Route[]>([]);
     const [eta, setEta] = React.useState<string | null>(null);
     const [summary, setSummary] = React.useState<string>("");
     const [loading, setLoading] = React.useState(false);
     const [error, setError] = React.useState<string | null>(null);
 
     const effectiveRouteIndex = selectedRouteIndex ?? 0;
-
 
     /* ---------------- Refs ---------------- */
     const mapRef = React.useRef<google.maps.Map | null>(null);
@@ -108,15 +125,9 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
         }
     }, []);
 
-    /* ---------------- Resolve Travel Mode ---------------- */
-    const resolvedTravelMode = React.useMemo(() => {
-        if (!isLoaded || !window.google) return undefined;
-        return window.google.maps.TravelMode[travelMode];
-    }, [travelMode, isLoaded]);
-
-    /* ---------------- Fetch Routes ---------------- */
+    /* ---------------- Fetch Routes using Routes API ---------------- */
     React.useEffect(() => {
-        if (!selectedAgent || !resolvedTravelMode || !mapRef.current) {
+        if (!selectedAgent || !isLoaded || !mapRef.current) {
             clearPolyline();
             setRoutesResult([]);
             setEta(null);
@@ -125,59 +136,78 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
             return;
         }
 
-        setLoading(true);
-        setError(null);
+        const fetchRoutes = async () => {
+            setLoading(true);
+            setError(null);
 
-        const directionsService = new window.google.maps.DirectionsService();
-        const requestId = ++requestIdRef.current;
+            const requestId = ++requestIdRef.current;
 
-        directionsService.route(
-            {
-                origin: { lat: selectedAgent.lat, lng: selectedAgent.lng },
-                destination: ticketLocation,
-                travelMode: resolvedTravelMode,
-                provideRouteAlternatives: true,
-                drivingOptions:
-                    resolvedTravelMode === window.google.maps.TravelMode.DRIVING
-                        ? {
-                            departureTime: new Date(),
-                            trafficModel:
-                                window.google.maps.TrafficModel.BEST_GUESS,
-                        }
-                        : undefined,
-            },
-            (result, status) => {
+            try {
+                const response = await fetchRoute({
+                    origin: { lat: selectedAgent.lat, lng: selectedAgent.lng },
+                    destination: { lat: ticketLocation.lat, lng: ticketLocation.lng },
+                    travelMode: mapTravelMode(travelMode),
+                    routingPreference: travelMode === 'DRIVING' ? 'TRAFFIC_AWARE_OPTIMAL' : 'TRAFFIC_UNAWARE',
+                    computeAlternativeRoutes: true,
+                    departureTime: new Date(),
+                });
+
+                // Check if this request is still current
                 if (requestId !== requestIdRef.current) return;
 
-                setLoading(false);
-
-                if (status !== "OK" || !result?.routes?.length) {
+                if (!response.routes?.length) {
                     clearPolyline();
-                    setError("Unable to calculate route");
+                    // Provide more helpful error message for unsupported travel modes
+                    const modeNames: Record<string, string> = {
+                        DRIVING: 'Driving',
+                        WALKING: 'Walking', 
+                        TWO_WHEELER: 'Two Wheeler',
+                        TRANSIT: 'Transit',
+                    };
+                    const modeName = modeNames[travelMode] || travelMode;
+                    setError(`${modeName} route not available in this region`);
+                    setLoading(false);
+                    
+                    // Notify parent about the error
+                    onAgentRouteChange?.({
+                        agent: selectedAgent,
+                        eta: null,
+                        loading: false,
+                        error: `${modeName} route not available in this region`,
+                        summary: "",
+                        allRoutes: [],
+                    });
                     return;
                 }
 
-                setRoutesResult(result.routes);
+                setRoutesResult(response.routes);
+                setLoading(false);
+            } catch (err) {
+                if (requestId !== requestIdRef.current) return;
+                
+                clearPolyline();
+                setError(err instanceof Error ? err.message : "Unable to calculate route");
+                setLoading(false);
             }
-        );
-    }, [selectedAgent, resolvedTravelMode, ticketLocation, clearPolyline]);
+        };
+
+        fetchRoutes();
+    }, [selectedAgent, travelMode, ticketLocation, clearPolyline, isLoaded]);
 
     /* ---------------- Draw Selected Route ---------------- */
     React.useEffect(() => {
-        // if (!routesResult[selectedRouteIndex] || !mapRef.current) return;
-        if (!routesResult[effectiveRouteIndex] || !mapRef.current) return;
+        if (!routesResult[effectiveRouteIndex] || !mapRef.current || !isLoaded) return;
+        
         const route = routesResult[effectiveRouteIndex];
-        const leg = route.legs[0];
+        const duration = parseRouteDuration(route.duration);
 
-        setEta(leg.duration_in_traffic?.text || leg.duration?.text || null);
-        setSummary(route.summary || "");
+        setEta(duration.text);
+        setSummary(route.description || "");
 
         clearPolyline();
 
-        const path = route.overview_path.map((p) => ({
-            lat: p.lat(),
-            lng: p.lng(),
-        }));
+        // Decode the polyline and draw it
+        const path = decodePolyline(route.polyline.encodedPolyline);
 
         const polyline = new window.google.maps.Polyline({
             path,
@@ -189,26 +219,56 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
         polyline.setMap(mapRef.current);
         polylineRef.current = polyline;
 
+        // Notify parent of route change
+        const distanceKm = (route.distanceMeters / 1000).toFixed(1);
+        const estimatedArrival = new Date(Date.now() + duration.value * 1000);
+        const arrivalTimeStr = estimatedArrival.toLocaleTimeString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+        });
+        
+        // Check if there's traffic (duration differs from staticDuration)
+        const staticDuration = parseRouteDuration(route.staticDuration || route.duration);
+        const hasTraffic = duration.value > staticDuration.value;
+
+        // Extract transit fare if available (for TRANSIT mode)
+        const transitFare = route.travelAdvisory?.transitFare;
+        const fareAmount = transitFare?.units;
+        const fareCurrency = transitFare?.currencyCode;
+
         onAgentRouteChange?.({
             agent: selectedAgent,
-            eta: leg.duration_in_traffic?.text || leg.duration?.text || null,
+            eta: duration.text,
             loading,
             error,
-            summary: route.summary,
-            arrivalTime: leg.arrival_time?.text,
-            departureTime: leg.departure_time?.text,
+            summary: route.description,
+            distance: `${distanceKm} km`,
+            distanceMeters: route.distanceMeters,
+            etaSeconds: duration.value,
+            estimatedArrivalTime: arrivalTimeStr,
+            hasTraffic,
+            transitFare: fareAmount,
+            transitCurrency: fareCurrency,
             allRoutes: routesResult.map((r, idx) => {
-                const l = r.legs[0];
+                const dur = parseRouteDuration(r.duration);
+                const distKm = (r.distanceMeters / 1000).toFixed(1);
+                // Extract fare for each route
+                const routeFare = r.travelAdvisory?.transitFare;
                 return {
                     index: idx,
-                    summary: r.summary || "",
-                    eta: l.duration_in_traffic?.text || l.duration?.text || "",
-                    etaValue: l.duration_in_traffic?.value || l.duration?.value || 0,
+                    summary: r.description || "",
+                    eta: dur.text,
+                    etaValue: dur.value,
+                    distance: `${distKm} km`,
+                    distanceMeters: r.distanceMeters,
+                    fare: routeFare?.units,
+                    currency: routeFare?.currencyCode,
                 };
             }),
         });
 
-    }, [routesResult, effectiveRouteIndex]);
+    }, [routesResult, effectiveRouteIndex, isLoaded, clearPolyline, selectedAgent, loading, error, onAgentRouteChange]);
 
     if (!isLoaded) {
         return <div className="text-xs text-muted-foreground">Loading map…</div>;
@@ -221,7 +281,7 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
                 center={ticketLocation}
                 zoom={13}
                 options={mapOptions}
-                onLoad={(map) => (mapRef.current = map)}
+                onLoad={(map) => { mapRef.current = map; }}
             >
                 {/* Ticket Marker */}
                 <Marker
@@ -249,8 +309,8 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
                                 loading: true,
                                 error: null,
                                 summary: "",
-                                arrivalTime: undefined,
-                                departureTime: undefined,
+                                distance: undefined,
+                                estimatedArrivalTime: undefined,
                                 allRoutes: [],
                             });
                         }}

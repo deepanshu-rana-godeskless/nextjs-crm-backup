@@ -88,13 +88,22 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
     loading: boolean;
     error: string | null;
     summary?: string;
-    arrivalTime?: string;
-    departureTime?: string;
+    distance?: string;
+    distanceMeters?: number;
+    etaSeconds?: number;
+    estimatedArrivalTime?: string;
+    hasTraffic?: boolean;
+    transitFare?: string;
+    transitCurrency?: string;
     allRoutes?: Array<{
       index: number;
       summary: string;
       eta: string;
       etaValue: number;
+      distance: string;
+      distanceMeters: number;
+      fare?: string;
+      currency?: string;
     }>;
     selectedRouteIndex?: number;
   }>({
@@ -618,7 +627,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                                 <ChevronDown className="h-3 w-3" />
                                 {travelMode === "DRIVING" && "Driving"}
                                 {travelMode === "WALKING" && "Walking"}
-                                {travelMode === "BICYCLING" && "Bike"}
+                                {travelMode === "TWO_WHEELER" && "Two Wheeler"}
                                 {travelMode === "TRANSIT" && "Public"}
                               </Button>
                             </DropdownMenuTrigger>
@@ -630,8 +639,8 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                               <DropdownMenuItem onClick={() => setTravelMode("WALKING")}>
                                 <Footprints className="h-4 w-4 mr-2" /> Walking
                               </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => setTravelMode("BICYCLING")}>
-                                <Bike className="h-4 w-4 mr-2" /> Bike
+                              <DropdownMenuItem onClick={() => setTravelMode("TWO_WHEELER")}>
+                                <Bike className="h-4 w-4 mr-2" /> Two Wheeler
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => setTravelMode("TRANSIT")}>
                                 <Bus className="h-4 w-4 mr-2" /> Public Transport
@@ -641,71 +650,194 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                         </div>
 
                         {mapAgentInfo.agent ? (
-                          <div className="flex items-start gap-3">
-                            {/* Avatar */}
-                            <Avatar className="h-9 w-9 bg-primary/10">
-                              <AvatarFallback className="bg-transparent text-primary font-semibold tracking-wide">
-                                FA
-                              </AvatarFallback>
-                            </Avatar>
-                            {/* Info */}
-                            <div className="flex flex-col gap-0.5">
-                              <div className="text-sm font-semibold text-foreground">
-                                {mapAgentInfo.agent.name}
+                          <div className="space-y-3">
+                            {/* Agent Header */}
+                            <div className="flex items-start gap-3">
+                              <Avatar className="h-9 w-9 bg-primary/10">
+                                <AvatarFallback className="bg-transparent text-primary font-semibold tracking-wide">
+                                  FA
+                                </AvatarFallback>
+                              </Avatar>
+                              <div className="flex flex-col gap-0.5">
+                                <div className="text-sm font-semibold text-foreground">
+                                  {mapAgentInfo.agent.name}
+                                </div>
+                                {mapAgentInfo.agent.status && (
+                                  <div className="text-xs text-muted-foreground">
+                                    Status: <span className="capitalize">{mapAgentInfo.agent.status}</span>
+                                  </div>
+                                )}
                               </div>
-
-                              {mapAgentInfo.agent.status && (
-                                <div className="text-xs text-muted-foreground">
-                                  Status: {mapAgentInfo.agent.status}
-                                </div>
-                              )}
-
-                              {mapAgentInfo.loading && (
-                                <div className="text-xs text-muted-foreground">
-                                  Calculating ETA…
-                                </div>
-                              )}
-
-                              {mapAgentInfo.error && (
-                                <div className="text-xs text-red-500">
-                                  {mapAgentInfo.error}
-                                </div>
-                              )}
-
-                              {mapAgentInfo.eta && !mapAgentInfo.loading && (
-                                <div className="text-xs font-medium text-green-600">
-                                  ETA to {ticket?.location_address.location_name || "site"}: {mapAgentInfo.eta}
-                                </div>
-                              )}
-                              {/* Route summary */}
-                              {mapAgentInfo.summary && (
-                                <div className="text-xs text-muted-foreground">
-                                  Route: <span className="font-medium">{mapAgentInfo.summary}</span>
-                                </div>
-                              )}
-
-                              {/* Warnings */}
-                              {/* {mapAgentInfo.warnings && mapAgentInfo.warnings.length > 0 && (
-                                <div className="text-xs text-yellow-700">
-                                  {mapAgentInfo.warnings.map((w, i) => (
-                                    <span key={i} className="mr-2">⚠️ {w}</span>
-                                  ))}
-                                </div>
-                              )} */}
-
-                              {/* Arrival/Departure */}
-                              {(mapAgentInfo.arrivalTime || mapAgentInfo.departureTime) && (
-                                <div className="text-xs text-muted-foreground">
-                                  {mapAgentInfo.departureTime && <span className="font-semibold">Departs: {mapAgentInfo.departureTime} </span>}
-                                  <span> and </span>
-                                  {mapAgentInfo.arrivalTime && <span className="font-semibold">Arrives: {mapAgentInfo.arrivalTime}</span>}
-                                </div>
-                              )}
                             </div>
+
+                            {/* Loading State */}
+                            {mapAgentInfo.loading && (
+                              <div className="text-xs text-muted-foreground animate-pulse">
+                                Calculating route...
+                              </div>
+                            )}
+
+                            {/* Error State */}
+                            {mapAgentInfo.error && (
+                              <div className="text-xs text-red-500 bg-red-50 dark:bg-red-900/20 px-2 py-1 rounded">
+                                {mapAgentInfo.error}
+                              </div>
+                            )}
+
+                            {/* Route Details – Single Row */}
+                            {mapAgentInfo.eta && !mapAgentInfo.loading && (
+                              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+
+                                {/* Travel Time */}
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-muted-foreground">
+                                    Travel Time:
+                                  </span>
+                                  <span className="font-medium text-foreground">
+                                    {mapAgentInfo.eta}
+                                  </span>
+                                </div>
+
+                                {/* Distance */}
+                                {mapAgentInfo.distance && (
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-muted-foreground">
+                                      Distance:
+                                    </span>
+                                    <span className="font-medium text-foreground">
+                                      {mapAgentInfo.distance}
+                                    </span>
+                                  </div>
+                                )}
+
+                                {/* Arrives By + Transit Fare (same row) */}
+                                {mapAgentInfo.estimatedArrivalTime && (
+                                  <div className="flex items-center gap-x-3 text-xs">
+                                    {/* Arrives by */}
+                                    <span className="text-muted-foreground">
+                                      Arrives by:
+                                    </span>
+
+                                    <span className="font-medium text-foreground">
+                                      {mapAgentInfo.estimatedArrivalTime}
+                                    </span>
+
+                                    {/* Transit Fare (only for public transport) */}
+                                    {travelMode === "TRANSIT" && mapAgentInfo.transitFare && (
+                                      <>
+                                        <span className="text-muted-foreground">
+                                          Transit Fare:
+                                        </span>
+
+                                        <span className="font-medium text-foreground">
+                                          {mapAgentInfo.transitCurrency === "INR" ? "₹" : mapAgentInfo.transitCurrency}
+                                          {mapAgentInfo.transitFare}
+                                        </span>
+                                      </>
+                                    )}
+                                  </div>
+                                )}
+
+
+
+                                {/* Route Summary */}
+                                {mapAgentInfo.summary && (
+                                  <div className="flex items-center gap-1.5 min-w-0">
+                                    <span className="text-muted-foreground">
+                                      Via:
+                                    </span>
+                                    <span className="font-medium text-foreground truncate max-w-[180px]">
+                                      {mapAgentInfo.summary}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+
+                            {/* Traffic Warning */}
+                            {mapAgentInfo.hasTraffic && (
+                              <div className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-2 py-1 rounded flex items-center gap-1">
+                                <span>⚠️</span> Traffic detected on route
+                              </div>
+                            )}
+
+                            {/* Alternative Routes */}
+                            {mapAgentInfo.allRoutes && mapAgentInfo.allRoutes.length > 1 && (
+                              <div className="space-y-1">
+                                <span className="text-xs font-medium text-muted-foreground">
+                                  Alternative Routes ({mapAgentInfo.allRoutes.length})
+                                </span>
+
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      className="w-full justify-between text-xs"
+                                    >
+                                      <span className="truncate">
+                                        {mapAgentInfo.allRoutes[mapAgentInfo.selectedRouteIndex ?? 0]
+                                          ?.summary || "Select route"}
+                                      </span>
+                                      <ChevronDown className="h-3 w-3 ml-2 text-muted-foreground" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+
+                                  <DropdownMenuContent className="w-[320px]">
+                                    {mapAgentInfo.allRoutes.map((route, idx) => (
+                                      <DropdownMenuItem
+                                        key={idx}
+                                        onClick={() =>
+                                          setMapAgentInfo(prev => ({
+                                            ...prev,
+                                            selectedRouteIndex: idx,
+                                          }))
+                                        }
+                                        className={`flex flex-col items-start gap-0.5 cursor-pointer ${mapAgentInfo.selectedRouteIndex === idx
+                                          ? "bg-muted"
+                                          : ""
+                                          }`}
+                                      >
+                                        {/* Route Summary */}
+                                        <div className="flex w-full justify-between items-center">
+                                          <span className="text-sm font-medium truncate max-w-[180px]">
+                                            {route.summary || `Route ${idx + 1}`}
+                                          </span>
+
+                                          {mapAgentInfo.selectedRouteIndex === idx && (
+                                            <span className="text-xs text-primary font-medium">
+                                              Selected
+                                            </span>
+                                          )}
+                                        </div>
+
+                                        {/* Meta info */}
+                                        <div className="flex gap-2 text-xs text-muted-foreground">
+                                          <span>{route.eta}</span>
+                                          <span>•</span>
+                                          <span>{route.distance}</span>
+
+                                          {route.fare && (
+                                            <>
+                                              <span>•</span>
+                                              <span className="text-emerald-600 dark:text-emerald-400">
+                                                {route.currency === "INR" ? "₹" : route.currency}
+                                                {route.fare}
+                                              </span>
+                                            </>
+                                          )}
+                                        </div>
+                                      </DropdownMenuItem>
+                                    ))}
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                              </div>
+                            )}
                           </div>
                         ) : (
-                          <div className="text-xs text-muted-foreground">
-                            Select a field agent on the map to view ETA and Route details
+                          <div className="text-xs text-muted-foreground text-center py-4">
+                            Click on a field agent marker on the map to view route details
                           </div>
                         )}
                       </div>

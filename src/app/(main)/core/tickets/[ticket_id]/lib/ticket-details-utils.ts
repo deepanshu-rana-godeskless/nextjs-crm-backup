@@ -150,7 +150,7 @@ export function isDurationExceeded(start?: Date, end?: Date) {
 export const TRAVEL_MODES = {
   DRIVING: "DRIVING",
   WALKING: "WALKING",
-  BICYCLING: "BICYCLING",
+  TWO_WHEELER: "TWO_WHEELER",
   TRANSIT: "TRANSIT",
 } as const;
 

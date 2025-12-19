@@ -181,3 +181,79 @@ export type ScheduleState = {
   showOverDurationDialog: boolean
   pendingEnd?: Date | null // end time user tried to set
 }
+
+
+// Types for routing API integration
+export type RouteTravelMode = 'DRIVE' | 'WALK' | 'BICYCLE' | 'TWO_WHEELER' | 'TRANSIT';
+
+export type RoutingPreference = 
+	| 'TRAFFIC_UNAWARE' 
+	| 'TRAFFIC_AWARE' 
+	| 'TRAFFIC_AWARE_OPTIMAL';
+
+export interface RouteLocation {
+	lat: number;
+	lng: number;
+}
+
+export interface RouteRequest {
+	origin: RouteLocation;
+	destination: RouteLocation;
+	travelMode?: RouteTravelMode;
+	routingPreference?: RoutingPreference;
+	computeAlternativeRoutes?: boolean;
+	departureTime?: Date;
+	languageCode?: string;
+	units?: 'METRIC' | 'IMPERIAL';
+}
+
+export interface RoutePolyline {
+	encodedPolyline: string;
+}
+
+export interface RouteLeg {
+	distanceMeters: number;
+	duration: string; // e.g., "1920s"
+	staticDuration: string; // duration without traffic
+	polyline: RoutePolyline;
+	startLocation: {
+		latLng: { latitude: number; longitude: number };
+	};
+	endLocation: {
+		latLng: { latitude: number; longitude: number };
+	};
+}
+
+export interface Route {
+	distanceMeters: number;
+	duration: string; // e.g., "1920s"
+	staticDuration: string; // duration without traffic
+	polyline: RoutePolyline;
+	description: string; // e.g., "via NH-48"
+	legs: RouteLeg[];
+	travelAdvisory?: {
+		tollInfo?: {
+			estimatedPrice?: Array<{
+				currencyCode: string;
+				units: string;
+				nanos: number;
+			}>;
+		};
+		speedReadingIntervals?: Array<{
+			startPolylinePointIndex: number;
+			endPolylinePointIndex: number;
+			speed: 'NORMAL' | 'SLOW' | 'TRAFFIC_JAM';
+		}>;
+		/** Transit fare information (only for TRANSIT mode) */
+		transitFare?: {
+			currencyCode: string;
+			units: string;
+			nanos?: number;
+		};
+	};
+	routeLabels?: string[];
+}
+
+export interface RoutesApiResponse {
+	routes: Route[];
+}
