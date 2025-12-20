@@ -181,12 +181,16 @@ export async function fetchRoute(request: RouteRequest): Promise<RoutesApiRespon
 		origin,
 		destination,
 		travelMode = 'DRIVE',
-		routingPreference = 'TRAFFIC_AWARE_OPTIMAL',
+		routingPreference,
 		computeAlternativeRoutes = true,
 		departureTime,
 		languageCode = 'en-US',
 		units = 'METRIC',
 	} = request;
+
+	// Determine if routingPreference should be included
+	// Only DRIVE and TWO_WHEELER support routingPreference (traffic-aware routing)
+	const supportsRoutingPreference = travelMode === 'DRIVE' || travelMode === 'TWO_WHEELER';
 
 	// Build request body
 	const requestBody: Record<string, unknown> = {
@@ -207,7 +211,7 @@ export async function fetchRoute(request: RouteRequest): Promise<RoutesApiRespon
 			},
 		},
 		travelMode,
-		routingPreference: travelMode === 'DRIVE' ? routingPreference : undefined,
+		routingPreference: supportsRoutingPreference ? (routingPreference || 'TRAFFIC_AWARE_OPTIMAL') : undefined,
 		computeAlternativeRoutes,
 		languageCode,
 		units,

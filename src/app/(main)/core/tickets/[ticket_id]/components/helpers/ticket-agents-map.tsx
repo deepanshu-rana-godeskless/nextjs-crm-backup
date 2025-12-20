@@ -35,6 +35,8 @@ interface TicketAgentsMapProps {
     agents: AgentMarker[];
     travelMode: TravelModeType;
     selectedRouteIndex?: number;
+    /** Departure time for route calculation (uses current time if not provided) */
+    departureTime?: Date;
     onAgentRouteChange?: (data: {
         agent: AgentMarker | null;
         eta: string | null;
@@ -79,6 +81,7 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
     agents,
     travelMode,
     selectedRouteIndex,
+    departureTime,
     onAgentRouteChange,
 }) => {
     const { isLoaded } = useJsApiLoader({
@@ -142,14 +145,38 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
 
             const requestId = ++requestIdRef.current;
 
+            // Determine routing configuration based on travel mode:
+            // - DRIVING & TWO_WHEELER: Traffic-aware with departure time
+            // - TRANSIT: Uses transit schedules, needs departure time but no routingPreference
+            // - WALKING: Static duration only (walking speed is constant)
+            const supportsTraffic = travelMode === 'DRIVING' || travelMode === 'TWO_WHEELER';
+            const isTransit = travelMode === 'TRANSIT';
+            const isWalking = travelMode === 'WALKING';
+
+            // Determine routingPreference (not applicable for TRANSIT/WALKING)
+            let routingPref: 'TRAFFIC_AWARE_OPTIMAL' | 'TRAFFIC_UNAWARE' | undefined;
+            if (supportsTraffic) {
+                routingPref = 'TRAFFIC_AWARE_OPTIMAL';
+            } else if (isWalking) {
+                routingPref = undefined; // Walking doesn't need routing preference
+            } else {
+                routingPref = undefined; // TRANSIT uses schedules, not traffic
+            }
+
+            // Determine if we should send departure time
+            // - DRIVING/TWO_WHEELER: Yes (for traffic predictions)
+            // - TRANSIT: Yes (for accurate schedule-based routing)
+            // - WALKING: No (walking time is constant)
+            const shouldSendDepartureTime = !isWalking;
+
             try {
                 const response = await fetchRoute({
                     origin: { lat: selectedAgent.lat, lng: selectedAgent.lng },
                     destination: { lat: ticketLocation.lat, lng: ticketLocation.lng },
                     travelMode: mapTravelMode(travelMode),
-                    routingPreference: travelMode === 'DRIVING' ? 'TRAFFIC_AWARE_OPTIMAL' : 'TRAFFIC_UNAWARE',
+                    routingPreference: routingPref,
                     computeAlternativeRoutes: true,
-                    departureTime: new Date(),
+                    departureTime: shouldSendDepartureTime ? (departureTime || new Date()) : undefined,
                 });
 
                 // Check if this request is still current
@@ -192,7 +219,7 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
         };
 
         fetchRoutes();
-    }, [selectedAgent, travelMode, ticketLocation, clearPolyline, isLoaded]);
+    }, [selectedAgent, travelMode, ticketLocation, clearPolyline, isLoaded, departureTime]);
 
     /* ---------------- Draw Selected Route ---------------- */
     React.useEffect(() => {
@@ -221,7 +248,9 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
 
         // Notify parent of route change
         const distanceKm = (route.distanceMeters / 1000).toFixed(1);
-        const estimatedArrival = new Date(Date.now() + duration.value * 1000);
+        // Calculate arrival based on departure time (if provided) or current time
+        const baseTime = departureTime ? departureTime.getTime() : Date.now();
+        const estimatedArrival = new Date(baseTime + duration.value * 1000);
         const arrivalTimeStr = estimatedArrival.toLocaleTimeString('en-US', {
             hour: '2-digit',
             minute: '2-digit',
@@ -268,7 +297,7 @@ const TicketAgentsMap: React.FC<TicketAgentsMapProps> = ({
             }),
         });
 
-    }, [routesResult, effectiveRouteIndex, isLoaded, clearPolyline, selectedAgent, loading, error, onAgentRouteChange]);
+    }, [routesResult, effectiveRouteIndex, isLoaded, clearPolyline, selectedAgent, loading, error, onAgentRouteChange, departureTime]);
 
     if (!isLoaded) {
         return <div className="text-xs text-muted-foreground">Loading map…</div>;

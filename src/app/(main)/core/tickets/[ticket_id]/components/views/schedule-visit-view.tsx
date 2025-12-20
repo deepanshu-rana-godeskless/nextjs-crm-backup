@@ -764,6 +764,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                           <TicketAgentsMap
                             ticketLocation={memoizedTicketLocation}
                             travelMode={travelMode}
+                            departureTime={start}
                             agents={Array.isArray(frList?.data)
                               ? frList.data.map((agent: any) => ({
                                 agent_id: agent.agent_id,
