@@ -501,11 +501,11 @@ export default function AgentAvailabilityCalendar({
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Left: Navigation */}
         <div className="flex items-center gap-1">
-          <Button variant="outline" size="sm" onClick={handleToday} className="h-7 text-xs">
-            Today
-          </Button>
           <Button variant="ghost" size="icon" onClick={handlePrev} className="h-7 w-7">
             <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleToday} className="h-7 text-xs">
+            Today
           </Button>
           <Button variant="ghost" size="icon" onClick={handleNext} className="h-7 w-7">
             <ChevronRight className="h-4 w-4" />
