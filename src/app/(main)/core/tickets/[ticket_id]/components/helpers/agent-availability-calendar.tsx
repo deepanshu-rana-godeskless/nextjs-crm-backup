@@ -43,6 +43,9 @@ interface AgentAvailabilityCalendarProps {
   onTimeChange: (start: Date, end: Date) => void;
   resetKey: number;
   timezone: string;
+  className?: string;
+  /** When true, calendar expands to fill available height */
+  expanded?: boolean;
 }
 
 type ViewMode = "day" | "3days" | "week" | "month";
@@ -190,6 +193,8 @@ export default function AgentAvailabilityCalendar({
   onTimeChange,
   resetKey,
   timezone,
+  className,
+  expanded = false,
 }: AgentAvailabilityCalendarProps) {
   const calendarRef = useRef<FullCalendar>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("day");
@@ -491,7 +496,7 @@ export default function AgentAvailabilityCalendar({
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={cn("flex flex-col gap-3", className)}>
       {/* Calendar Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Left: Navigation */}
@@ -582,8 +587,11 @@ export default function AgentAvailabilityCalendar({
         </TooltipProvider>
       </div>
 
-      {/* Calendar Container */}
-      <div className="h-[280px] overflow-y-auto border rounded-lg">
+      {/* Calendar Container - uses flex-1 when expanded, fixed height otherwise */}
+      <div className={cn(
+        "overflow-y-auto border rounded-lg",
+        expanded ? "flex-1 min-h-[280px]" : "h-[280px]"
+      )}>
         <FullCalendar
           ref={calendarRef}
           key={resetKey}

@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { ComboBox } from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Wrench, Search, ChevronDown, Car, Footprints, Bike, Bus } from "lucide-react";
+import { Wrench, Search, ChevronDown, Car, Footprints, Bike, Bus, Maximize2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, } from "@/components/ui/dropdown-menu";
 import {
   Accordion,
@@ -58,6 +58,8 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   const [checkAvailability, setCheckAvailability] = useState(false);
   // Confirm visit loading state
   const [confirmingVisit, setConfirmingVisit] = useState(false);
+  // Expanded calendar dialog state
+  const [expandedCalendar, setExpandedCalendar] = useState(false);
 
 
   // Memoized agent options for ComboBox
@@ -721,11 +723,22 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
               </div>
             </Card>
 
-            <Card className="w-full">
+            <Card className="w-full py-2">
               {/* Agent Availability Calendar */}
               <div className="p-4">
-                <div className="text-sm font-bold text-foreground mb-3">
-                  Agent Availability Calendar
+                <div className="flex items-center justify-between mb-3">
+                  <div className="text-sm font-bold text-foreground">
+                    Agent Availability Calendar
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6"
+                    onClick={() => setExpandedCalendar(true)}
+                    aria-label="Expand calendar"
+                  >
+                    <Maximize2 className="h-4 w-4" />
+                  </Button>
                 </div>
                 <AgentAvailabilityCalendar
                   agents={frList?.data || []}
@@ -742,6 +755,39 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                 />
               </div>
             </Card>
+
+            {/* Expanded Calendar Dialog */}
+            <Dialog open={expandedCalendar} onOpenChange={setExpandedCalendar}>
+              <DialogContent className="w-full max-w-[95vw] h-[90vh] max-h-[90vh] sm:max-w-8xl p-1 flex flex-col">
+                <DialogHeader className="px-4 py-3 border-b flex-shrink-0">
+                  <div className="flex items-center justify-between">
+                    <DialogTitle className="text-base font-semibold">
+                      Agent Availability Calendar
+                    </DialogTitle>
+                  </div>
+                  <DialogDescription className="text-xs text-muted-foreground">
+                    View and manage field agent schedules. Click on a time slot to select start/end times.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="flex-1 overflow-auto p-4">
+                  <AgentAvailabilityCalendar
+                    agents={frList?.data || []}
+                    selectedAgentId={assignedAgent}
+                    selectedStart={start}
+                    selectedEnd={end}
+                    onAgentSelect={(id) => setAssignedAgent(id)}
+                    onTimeChange={(newStart, newEnd) => {
+                      setStart(newStart);
+                      setEnd(newEnd);
+                    }}
+                    resetKey={resetKey}
+                    timezone={selectedTz}
+                    className="h-full"
+                    expanded
+                  />
+                </div>
+              </DialogContent>
+            </Dialog>
           </section>
 
           {/* ================= SIDEBAR ================= */}
