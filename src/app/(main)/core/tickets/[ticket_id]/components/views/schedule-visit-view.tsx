@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/accordion";
 import { TicketDetails, frListDataApiResponse } from "../../types/ticket-details";
 import { frListLocation, getTicketDropdownV2, scheduleVisit } from "../../services";
-import { toComboBoxOptions, ComboBoxOption, LOCATION_TYPE_OPTIONS, getFrLocationFromSelection } from "../../lib/ticket-details-utils";
+import { toComboBoxOptions, ComboBoxOption, LOCATION_TYPE_OPTIONS, getFrLocationFromSelection, getPlansConfigFromCookie,MIN_VISIT_DURATION_MINUTES } from "../../lib/ticket-details-utils";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
@@ -25,7 +25,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { authUtils } from "@/lib/auth-utils";
 import { Calendar24 } from "@/components/ui/calendar";
 import type { ScheduleState } from "../../types/ticket-details";
-import { MAX_DURATION_HOURS, isDurationExceeded,formatDateWithOffset } from "../../lib/ticket-details-utils";
+import { MAX_DURATION_HOURS, isDurationExceeded, formatDateWithOffset, getInitialStartDate } from "../../lib/ticket-details-utils";
 import type { TravelModeType } from "../../lib/ticket-details-utils";
 import { formatToISTDateOnly, formatToISTTimeOnly } from "@/lib/utils";
 
@@ -44,7 +44,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   const [nearTicket, setNearTicket] = useState(true); // ON by default
   const [radius, setRadius] = useState(25); // default radius
   const [manualSearch, setManualSearch] = useState(0); // explicit search trigger
-  const [start, setStart] = React.useState<Date | undefined>();
+  const [start, setStart] = React.useState<Date | undefined>(() => getInitialStartDate(15));
   const [end, setEnd] = React.useState<Date | undefined>();
   // dialog control for more than 8 hours visit scheduling
   const [showDialog, setShowDialog] = React.useState(false);
@@ -78,6 +78,20 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
     return !!assignedAgent && !!start && !!end;
   }, [assignedAgent, start, end]);
 
+  // Minimum allowed end date (start + 1 hour)
+  const minEndDateTime = useMemo(() => {
+    if (!start) return undefined;
+    return new Date(start.getTime() + MIN_VISIT_DURATION_MINUTES * 60 * 1000);
+  }, [start]);
+
+  // Calculating minOffsetMinutes for End Calendar24 (offset from now to start + 1 hour)
+  const endMinOffsetMinutes = useMemo(() => {
+    if (!start) return 60; // default 1 hour from now if no start
+    const minEndTime = start.getTime() + MIN_VISIT_DURATION_MINUTES * 60 * 1000;
+    const offsetMs = minEndTime - Date.now();
+    return Math.max(0, Math.ceil(offsetMs / (60 * 1000)));
+  }, [start]);
+
   const memoizedTicketLocation = React.useMemo(() => {
     if (!ticket?.location_address) return null;
 
@@ -91,6 +105,24 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
     ticket?.location_address?.longitude,
     ticket?.location_address?.location_name,
   ]);
+
+  const plansConfig = React.useMemo(() => getPlansConfigFromCookie(), []);
+  // Feature flag selectors
+  const showServiceCatalog = useMemo(() => {
+    return !!ticket?.sc_name && plansConfig?.features?.service_catalog?.service_catalog === 1;
+  }, [ticket?.sc_name, plansConfig]);
+
+  const showRecurring = useMemo(() => {
+    return plansConfig?.features?.scheduling?.recurring_visit_enabled === 1;
+  }, [plansConfig]);
+
+  const showAutoSchedule = useMemo(() => {
+    return plansConfig?.features?.scheduling?.is_auto_schedule_visit === 1;
+  }, [plansConfig]);
+
+  const showBestMatch = useMemo(() => {
+    return plansConfig?.features?.scheduling?.is_best_match === 1;
+  }, [plansConfig]);
 
 
   const [mapAgentInfo, setMapAgentInfo] = useState<{
@@ -126,29 +158,29 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   });
 
   // Centralized payload builder for frListLocation
-function buildFrListPayload({locationType, group, ticket, formattedDate, selectedTz,nearTicket, radius, skill, proficiency, from_date, to_date,}: 
-{ locationType: string; group: string; ticket: TicketDetails; formattedDate: string; selectedTz: string; nearTicket: boolean; radius: number; skill?: string; proficiency?: string; from_date?: string; to_date?: string }) {
-  const payload: any = {
-    fr_location: getFrLocationFromSelection(locationType),
-    gd_schedular: true,
-    group_name: group,
-    latitude: ticket.location_address?.latitude,
-    longitude: ticket.location_address?.longitude,
-    reported_by: ticket.requestor_info?.id,
-    scheduled_date: formattedDate,
-    time_availability: false,
-    timezone: selectedTz,
-    ...(nearTicket ? { radius } : {}),
-  };
-  if (skill) payload.skills = Number(skill);
-  if (proficiency) payload.proficiency = proficiency;
-  if (from_date) payload.from_date = from_date;
-  if (to_date) payload.to_date = to_date;
-  return payload;
-}
+  function buildFrListPayload({ locationType, group, ticket, formattedDate, selectedTz, nearTicket, radius, skill, proficiency, from_date, to_date, }:
+    { locationType: string; group: string; ticket: TicketDetails; formattedDate: string; selectedTz: string; nearTicket: boolean; radius: number; skill?: string; proficiency?: string; from_date?: string; to_date?: string }) {
+    const payload: any = {
+      fr_location: getFrLocationFromSelection(locationType),
+      gd_schedular: true,
+      group_name: group,
+      latitude: ticket.location_address?.latitude,
+      longitude: ticket.location_address?.longitude,
+      reported_by: ticket.requestor_info?.id,
+      scheduled_date: formattedDate,
+      time_availability: false,
+      timezone: selectedTz,
+      ...(nearTicket ? { radius } : {}),
+    };
+    if (skill) payload.skills = Number(skill);
+    if (proficiency) payload.proficiency = proficiency;
+    if (from_date) payload.from_date = from_date;
+    if (to_date) payload.to_date = to_date;
+    return payload;
+  }
 
   // Centralized payload builder for scheduleVisit API (extensible for future flows)
-  function buildScheduleVisitPayload({ticketId,assignedAgentId,startDate,endDate,timezone,groupId,}: {ticketId: number;assignedAgentId: number;startDate: Date;endDate: Date;timezone: string;groupId?: string;}) {
+  function buildScheduleVisitPayload({ ticketId, assignedAgentId, startDate, endDate, timezone, groupId, }: { ticketId: number; assignedAgentId: number; startDate: Date; endDate: Date; timezone: string; groupId?: string; }) {
     const payload: Record<string, any> = {
       ticket_id: ticketId,
       status: "Open",
@@ -213,7 +245,7 @@ function buildFrListPayload({locationType, group, ticket, formattedDate, selecte
       toast.loading("Searching for field agents…", { id: "fr-loading" });
       try {
         if (!token) throw new Error("Missing auth token");
-        const payload = buildFrListPayload({locationType,group,ticket,formattedDate,selectedTz,nearTicket,radius,skill,proficiency,});
+        const payload = buildFrListPayload({ locationType, group, ticket, formattedDate, selectedTz, nearTicket, radius, skill, proficiency, });
         const [frResponse, dropdownResponse]: [frListDataApiResponse, any] = await Promise.all([
           frListLocation(token, payload),
           getTicketDropdownV2(token),
@@ -239,7 +271,7 @@ function buildFrListPayload({locationType, group, ticket, formattedDate, selecte
     fetchData();
   }, [ticket, locationType, group, skill, proficiency, manualSearch]);
 
-    // Handler for the toggle switch
+  // Handler for the toggle switch
   const handleCheckAvailabilityToggle = async (checked: boolean) => {
     setCheckAvailability(checked);
     setFrError(null);
@@ -249,19 +281,19 @@ function buildFrListPayload({locationType, group, ticket, formattedDate, selecte
       let payload;
       if (checked) {
         if (!start || !end) return;
-        payload = buildFrListPayload({locationType,group,ticket: ticket!,formattedDate,selectedTz,nearTicket,radius,skill,proficiency,from_date: formatDateWithOffset(start),to_date: formatDateWithOffset(end),});
+        payload = buildFrListPayload({ locationType, group, ticket: ticket!, formattedDate, selectedTz, nearTicket, radius, skill, proficiency, from_date: formatDateWithOffset(start), to_date: formatDateWithOffset(end), });
       } else {
         // toggled off: call without from_date/to_date
-        payload = buildFrListPayload({locationType,group,ticket: ticket!,formattedDate,selectedTz,nearTicket,radius,skill,proficiency,});
+        payload = buildFrListPayload({ locationType, group, ticket: ticket!, formattedDate, selectedTz, nearTicket, radius, skill, proficiency, });
       }
       if (token) {
         const frResponse = await frListLocation(token, payload);
-      setFrList(frResponse);
-      if (frResponse && frResponse.status && Array.isArray(frResponse.data)) {
-        toast.success(`${frResponse.data.length} field agents found based on your selected criteria`, { id: "fr-loading" });
-      } else {
-        toast.error("No field agents found", { id: "fr-loading" });
-      }
+        setFrList(frResponse);
+        if (frResponse && frResponse.status && Array.isArray(frResponse.data)) {
+          toast.success(`${frResponse.data.length} field agents found based on your selected criteria`, { id: "fr-loading" });
+        } else {
+          toast.error("No field agents found", { id: "fr-loading" });
+        }
       } else {
         toast.error("Authentication token missing. Cannot search for field agents.", { id: "fr-loading" });
       }
@@ -285,15 +317,24 @@ function buildFrListPayload({locationType, group, ticket, formattedDate, selecte
   function handleStartChange(date?: Date) {
     setStart(date);
 
-    // If end exists and becomes invalid, reset it
-    if (end && date && end <= date) {
-      setEnd(undefined);
+    // If end exists and becomes invalid (less than 1 hour from new start), reset it
+    if (end && date) {
+      const minEnd = new Date(date.getTime() + MIN_VISIT_DURATION_MINUTES * 60 * 1000);
+      if (end < minEnd) {
+        setEnd(undefined);
+      }
     }
   }
 
   function handleEndChange(date?: Date) {
     if (!start || !date) {
       setEnd(date);
+      return;
+    }
+
+    // Validate minimum 1 hour gap
+    if (minEndDateTime && date < minEndDateTime) {
+      toast.error("Expected End must be at least 1 hour after Expected Start.");
       return;
     }
 
@@ -408,15 +449,26 @@ function buildFrListPayload({locationType, group, ticket, formattedDate, selecte
 
           {/* Right: Primary Actions */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-            <Button variant="outline" size="sm" className="w-full sm:w-auto">
-              Schedule Recurring Visits
-            </Button>
-            <Button variant="outline" size="sm" className="w-full sm:w-auto">
-              AutoSchedule AI
-            </Button>
-            <Button variant="outline" size="sm" className="w-full sm:w-auto">
-              BestMatch AI
-            </Button>
+            {showRecurring && (
+              <Button variant="outline" size="sm" className="w-full sm:w-auto">
+                Schedule Recurring Visits
+              </Button>
+            )}
+            {showAutoSchedule && (
+              <Button variant="outline" size="sm" className="w-full sm:w-auto">
+                AutoSchedule AI
+              </Button>
+            )}
+            {showBestMatch && (
+              <Button variant="outline" size="sm" className="w-full sm:w-auto">
+                BestMatch AI
+              </Button>
+            )}
+            {showServiceCatalog && (
+              <Button variant="outline" size="sm" className="w-full sm:w-auto">
+                Service Catalog
+              </Button>
+            )}
             <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={handleClearAll}>
               Clear All
             </Button>
@@ -605,10 +657,10 @@ function buildFrListPayload({locationType, group, ticket, formattedDate, selecte
                   <div className="space-y-2">
                     <Label className="text-xs font-medium text-foreground">Expected End <span className="text-red-500">*</span></Label>
                     <Calendar24
-                      key={`end-${resetKey}`}
+                      key={`end-${resetKey}-${start?.getTime()}`}
                       value={end}
                       constraints={{
-                        minOffsetMinutes: 0,
+                        minOffsetMinutes: endMinOffsetMinutes,
                         minuteStep: 15,//next nearest 15th minute
                       }}
                       onChange={handleEndChange}

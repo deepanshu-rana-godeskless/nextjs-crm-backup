@@ -175,3 +175,34 @@ export function formatDateWithOffset(date: Date) {
     );
   }
 
+
+  // Parse plansConfig from cookies
+export const getPlansConfigFromCookie = () => {
+    const plansCookie = document.cookie
+      .split('; ')
+      .find(row => row.startsWith('plansConfig='));
+    if (!plansCookie) return null;
+    try {
+      const decoded = decodeURIComponent(plansCookie.split('=')[1]);
+      return JSON.parse(decoded);
+    } catch (e) {
+      console.error('Failed to parse plansConfig cookie', e);
+      return null;
+    }
+  };
+
+
+// Get initial start date (current time rounded to nearest 15 min)
+
+// Minimum visit duration in minutes
+export const MIN_VISIT_DURATION_MINUTES = 60;
+
+  export function getInitialStartDate(minuteStep = 15): Date {
+    const now = new Date();
+    const roundedMinutes = Math.ceil(now.getMinutes() / minuteStep) * minuteStep;
+    now.setMinutes(roundedMinutes, 0, 0);
+    return now;
+  }
+
+
+
