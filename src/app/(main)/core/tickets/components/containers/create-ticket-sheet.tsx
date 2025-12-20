@@ -132,6 +132,12 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     const [selectedAssetByType, setSelectedAssetByType] = React.useState<any>(null);
 
     const token = authUtils.getToken();
+    if (!token) {
+        return null;
+    }
+
+    const safeString = (val?: string | null) => val ?? "";
+
 
     // Calculate payment values based on selection
     React.useEffect(() => {
@@ -377,7 +383,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     };
 
     // Handle agent filtering by group
-    const handleGroupChange = async (value: string | null) => {
+    const handleGroupChange = async (value?: string | null) => {
         // Find selected group
         const group = groupOptions.find((g) => g.value === value) || null;
         setSelectedGroup(group ? { group_id: group.value, name: group.label } : null);
@@ -566,15 +572,18 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
             name: a.name,
             asset_status: a.asset_status,
             serial_no: a.serial_no,
+            root_asset_type_name: a.root_asset_type_name || "",
+            product_name: a.product_name || "",
             asset_location: a.asset_location || "hola",
         }));
     }
 
     // Asset search handler
-    const handleAssetSearch = async (search = searchText) => {
+    const handleAssetSearch = async (search?: string | null) => {
+        const safeSearch = safeString(search ?? searchText);
         setLoadingAssets(true);
         try {
-            const assetRes = await getAssetDropdown(token, { search_text: search, page: 1 });
+            const assetRes = await getAssetDropdown(token, { search_text: safeSearch, page: 1 });
             if (assetRes.status && assetRes.data?.[0]?.results) {
                 setAssets(normalizeAssets(assetRes.data[0].results));
                 setPage(1);
@@ -584,7 +593,7 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
                 setPage(1);
                 setTotalPages(1);
             }
-            setSearchText(search);
+            setSearchText(safeSearch);
         } catch (err) {
             setAssets([]);
             setPage(1);
@@ -598,9 +607,10 @@ export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps
     // Asset pagination handler
     const handleAssetPageChange = async (newPage: number) => {
         if (newPage < 1 || newPage > totalPages) return;
+        const safeSearch = safeString(searchText);
         setLoadingAssets(true);
         try {
-            const assetRes = await getAssetDropdown(token, { search_text: searchText, page: newPage });
+            const assetRes = await getAssetDropdown(token, { search_text: safeSearch, page: newPage });
             if (assetRes.status && assetRes.data?.[0]?.results) {
                 setAssets(normalizeAssets(assetRes.data[0].results));
                 setPage(newPage);

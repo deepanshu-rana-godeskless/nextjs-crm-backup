@@ -261,7 +261,9 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
               center={mapCenter}
               zoom={13}
               options={mapOptions}
-              onLoad={map => (mapRef.current = map)}
+              onLoad={map => {
+                mapRef.current = map;
+              }}
               onClick={handleMapClick}
             >
               <Marker

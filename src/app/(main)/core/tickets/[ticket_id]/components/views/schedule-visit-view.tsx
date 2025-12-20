@@ -15,7 +15,7 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from "@/components/ui/accordion";
-import { TicketDetails } from "../../types/ticket-details";
+import { TicketDetails, frListDataApiResponse } from "../../types/ticket-details";
 import { frListLocation, getTicketDropdownV2 } from "../../services";
 import { toComboBoxOptions, ComboBoxOption, LOCATION_TYPE_OPTIONS, getFrLocationFromSelection } from "../../lib/ticket-details-utils";
 import { toast } from "sonner";
@@ -25,7 +25,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { authUtils } from "@/lib/auth-utils";
 import { Calendar24 } from "@/components/ui/calendar";
 import type { ScheduleState } from "../../types/ticket-details";
-import { MAX_DURATION_HOURS, isDurationExceeded } from "../../lib/ticket-details-utils";
+import { MAX_DURATION_HOURS, isDurationExceeded,formatDateWithOffset } from "../../lib/ticket-details-utils";
 import type { TravelModeType } from "../../lib/ticket-details-utils";
 
 export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails | null; }) {
@@ -53,6 +53,9 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   const [travelMode, setTravelMode] = React.useState<TravelModeType>("DRIVING");
   // Reset key for forcing Calendar24 remount
   const [resetKey, setResetKey] = useState<number>(0);
+  //check field agent availability toggle
+  const [checkAvailability, setCheckAvailability] = useState(false);
+
 
   // Memoized agent options for ComboBox
   const agentOptions = useMemo(() => {
@@ -114,13 +117,34 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
     selectedRouteIndex: 0,
   });
 
+  // Centralized payload builder for frListLocation
+function buildFrListPayload({locationType, group, ticket, formattedDate, selectedTz,nearTicket, radius, skill, proficiency, from_date, to_date,}: 
+{ locationType: string; group: string; ticket: TicketDetails; formattedDate: string; selectedTz: string; nearTicket: boolean; radius: number; skill?: string; proficiency?: string; from_date?: string; to_date?: string }) {
+  const payload: any = {
+    fr_location: getFrLocationFromSelection(locationType),
+    gd_schedular: true,
+    group_name: group,
+    latitude: ticket.location_address?.latitude,
+    longitude: ticket.location_address?.longitude,
+    reported_by: ticket.requestor_info?.id,
+    scheduled_date: formattedDate,
+    time_availability: false,
+    timezone: selectedTz,
+    ...(nearTicket ? { radius } : {}),
+  };
+  if (skill) payload.skills = Number(skill);
+  if (proficiency) payload.proficiency = proficiency;
+  if (from_date) payload.from_date = from_date;
+  if (to_date) payload.to_date = to_date;
+  return payload;
+}
 
 
   // Clear assignedAgent if not in agentOptions
   useEffect(() => {
     if (
       assignedAgent &&
-      !agentOptions.some((opt) => opt.value === assignedAgent)
+      !agentOptions.some((opt: { value: string }) => opt.value === assignedAgent)
     ) {
       setAssignedAgent("");
     }
@@ -166,35 +190,13 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
       toast.loading("Searching for field agents…", { id: "fr-loading" });
       try {
         if (!token) throw new Error("Missing auth token");
-        // Build payload dynamically
-        const payload = {
-          fr_location: getFrLocationFromSelection(locationType),
-          gd_schedular: true,
-          group_name: group,
-          latitude: ticket.location_address?.latitude,
-          longitude: ticket.location_address?.longitude,
-          reported_by: ticket.requestor_info?.id,
-          scheduled_date: formattedDate,
-          time_availability: false,
-          timezone: selectedTz,
-          ...(nearTicket ? { radius } : {}),
-
-        };
-        // Only add skill if selected
-        if (skill) {
-          payload.skills = Number(skill);
-        }
-        // Only add proficiency if selected
-        if (proficiency) {
-          payload.proficiency = proficiency;
-        }
-        const [frResponse, dropdownResponse] = await Promise.all([
+        const payload = buildFrListPayload({locationType,group,ticket,formattedDate,selectedTz,nearTicket,radius,skill,proficiency,});
+        const [frResponse, dropdownResponse]: [frListDataApiResponse, any] = await Promise.all([
           frListLocation(token, payload),
           getTicketDropdownV2(token),
         ]);
         setFrList(frResponse);
         setDropdownData(dropdownResponse?.data?.[0] || {});
-        // Show success toast if frResponse is valid
         if (frResponse && frResponse.status && Array.isArray(frResponse.data)) {
           toast.success(`${frResponse.data.length} field agents found based on your selected criteria`, { id: "fr-loading" });
         } else {
@@ -213,6 +215,40 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
 
     fetchData();
   }, [ticket, locationType, group, skill, proficiency, manualSearch]);
+
+    // Handler for the toggle switch
+  const handleCheckAvailabilityToggle = async (checked: boolean) => {
+    setCheckAvailability(checked);
+    setFrError(null);
+    setFrLoading(true);
+    toast.loading("Searching for field agents…", { id: "fr-loading" });
+    try {
+      let payload;
+      if (checked) {
+        if (!start || !end) return;
+        payload = buildFrListPayload({locationType,group,ticket: ticket!,formattedDate,selectedTz,nearTicket,radius,skill,proficiency,from_date: formatDateWithOffset(start),to_date: formatDateWithOffset(end),});
+      } else {
+        // toggled off: call without from_date/to_date
+        payload = buildFrListPayload({locationType,group,ticket: ticket!,formattedDate,selectedTz,nearTicket,radius,skill,proficiency,});
+      }
+      if (token) {
+        const frResponse = await frListLocation(token, payload);
+      setFrList(frResponse);
+      if (frResponse && frResponse.status && Array.isArray(frResponse.data)) {
+        toast.success(`${frResponse.data.length} field agents found based on your selected criteria`, { id: "fr-loading" });
+      } else {
+        toast.error("No field agents found", { id: "fr-loading" });
+      }
+      } else {
+        toast.error("Authentication token missing. Cannot search for field agents.", { id: "fr-loading" });
+      }
+    } catch (err) {
+      setFrError("Failed to fetch field resources");
+      toast.error("Failed to fetch field agents", { id: "fr-loading" });
+    } finally {
+      setFrLoading(false);
+    }
+  };
 
   const handleNearTicketToggle = (checked: boolean) => {
     setNearTicket(checked);
@@ -363,7 +399,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                     <ComboBox
                       options={LOCATION_TYPE_OPTIONS}
                       value={locationType}
-                      onChange={setLocationType}
+                      onChange={(value: string | null) => setLocationType(value ?? "")}
                       placeholder="Select Location Type"
                       disabled={dropdownLoading}
                       className="w-full"
@@ -382,7 +418,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                         ["group_id"]
                       )}
                       value={group}
-                      onChange={setGroup}
+                      onChange={(value: string | null) => setGroup(value ?? "")}
                       placeholder="Select Group"
                       disabled={dropdownLoading}
                       className="w-full"
@@ -401,7 +437,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                         ["description"]
                       )}
                       value={skill}
-                      onChange={setSkill}
+                      onChange={(value: string | null) => setSkill(value ?? "")}
                       placeholder="Select Skill"
                       disabled={dropdownLoading}
                       className="w-full"
@@ -419,7 +455,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                         "name"
                       )}
                       value={proficiency}
-                      onChange={setProficiency}
+                      onChange={(value: string | null) => setProficiency(value ?? "")}
                       placeholder="Select Proficiency"
                       disabled={dropdownLoading}
                       className="w-full"
@@ -471,6 +507,16 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                   <div className="text-sm font-bold text-foreground">
                     Schedule & Assignment
                   </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-foreground tracking-tight font-semibold">
+                      Check Field Agents Availability
+                    </span>
+                    <Switch
+                      checked={checkAvailability}
+                      onCheckedChange={handleCheckAvailabilityToggle}
+                      disabled={!start || !end}
+                    />
+                  </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {/* Expected Start */}
@@ -501,13 +547,13 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                     />
                   </div>
 
-                  {/* Assign Agent ComboBox */}
+                  {/* Field Agent ComboBox */}
                   <div className="space-y-2">
-                    <Label className="text-xs font-medium text-foreground">Assign Agent</Label>
+                    <Label className="text-xs font-medium text-foreground">Field Agent</Label>
                     <ComboBox
                       options={agentOptions}
                       value={assignedAgent}
-                      onChange={setAssignedAgent}
+                      onChange={(value: string | null) => setAssignedAgent(value ?? "")}
                       placeholder={frLoading ? "Loading agents..." : "Select Agent"}
                       disabled={frLoading || agentOptions.length === 0}
                       className="w-full"

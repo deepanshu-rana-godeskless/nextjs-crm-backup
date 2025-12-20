@@ -156,3 +156,22 @@ export const TRAVEL_MODES = {
 
 export type TravelModeType = keyof typeof TRAVEL_MODES;
 
+// Helper: format date with timezone offset (ISO8601, e.g. 2025-12-20T23:15:32+0530)
+export function formatDateWithOffset(date: Date) {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const tzOffset = -date.getTimezoneOffset();
+    const sign = tzOffset >= 0 ? '+' : '-';
+    const absOffset = Math.abs(tzOffset);
+    const hours = pad(Math.floor(absOffset / 60));
+    const mins = pad(absOffset % 60);
+    return (
+      date.getFullYear() +
+      '-' + pad(date.getMonth() + 1) +
+      '-' + pad(date.getDate()) +
+      'T' + pad(date.getHours()) +
+      ':' + pad(date.getMinutes()) +
+      ':' + pad(date.getSeconds()) +
+      sign + hours + mins
+    );
+  }
+

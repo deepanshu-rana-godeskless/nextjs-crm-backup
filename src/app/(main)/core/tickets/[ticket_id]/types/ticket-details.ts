@@ -78,7 +78,8 @@ export interface frListRequest {
 }
 
 
-export interface frListDataResponse {
+
+export interface frListDataApiResponse {
   status: boolean;
   data: frListDataResponse[];
   error: Record<string, any>;

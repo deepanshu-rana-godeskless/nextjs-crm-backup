@@ -1,7 +1,7 @@
 "use client";
 
 import { Settings } from "lucide-react";
-import { IsraLogo } from "../../isra/components/isra-logo";
+import  IsraLogo  from "../../../../../../public/assets/isra-logo.png";
 import { IsraSheet } from "../../isra/components/views/isra-sheet";
 import { useEffect } from "react";
 import React from "react";

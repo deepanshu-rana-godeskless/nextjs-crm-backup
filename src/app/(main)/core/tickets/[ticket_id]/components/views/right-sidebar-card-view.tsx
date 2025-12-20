@@ -107,6 +107,7 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
   const handleEdit = async () => {
     setDropdownLoading(true);
     try {
+      if (!token) throw new Error("Missing auth token");
       const [
         requestors,
         priorities,
@@ -208,15 +209,19 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
       preferredChannels.some((c) => !initialChannels.includes(c));
 
     if (hasPreferredChanged) {
-      try {
-        await updatePreferredChannel(
-          token,
-          localTicket.id,
-          preferredChannels
-        );
-        toast.success("Preferred channels updated");
-      } catch {
-        toast.error("Failed to update preferred channels");
+      if (token) {
+        try {
+          await updatePreferredChannel(
+            token,
+            localTicket.id,
+            preferredChannels
+          );
+          toast.success("Preferred channels updated");
+        } catch {
+          toast.error("Failed to update preferred channels");
+        }
+      } else {
+        toast.error("Authentication token missing. Cannot update preferred channels.");
       }
     }
 
@@ -234,21 +239,24 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
           payload.priority = value;
         }
         else if (key === "assign_dispatcher") {
-          payload.assign_agent_email = value.email;
+          // value is unknown, cast to expected type
+          payload.assign_agent_email = (value as { email: string }).email;
         }
         else {
           payload[key] = value;
         }
       });
-
-      const res = await updateTicketDetails(token, localTicket.id, payload);
-
-      if (res?.data?.[0]) {
-        setLocalTicket(res.data[0]);
-        toast.success("Ticket Details updated");
-        handleCancel();
+      if (token) {
+        const res = await updateTicketDetails(token, localTicket.id, payload);
+        if (res?.data?.[0]) {
+          setLocalTicket(res.data[0]);
+          toast.success("Ticket Details updated");
+          handleCancel();
+        } else {
+          toast.error("Ticket Details Update failed");
+        }
       } else {
-        toast.error("Ticket Details Update failed");
+        toast.error("Authentication token missing. Cannot update ticket details.");
       }
     } catch {
       toast.error("Error updating ticket");

@@ -1,8 +1,8 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GoogleMap, useLoadScript, Marker, InfoWindow, InfoBox } from "@react-google-maps/api";
-import { frListLocation } from "../../services"; // <- adjust path to your helper
-import type { frListRequest, frListDataResponse, TicketDetails } from '../../types/ticket-details';
+import { GoogleMap, useLoadScript, Marker, InfoWindow, InfoBox, OverlayView } from "@react-google-maps/api";
+import { frListLocation } from "../../services";
+import type { frListRequest, frListDataApiResponse, frListDataResponse, TicketDetails } from '../../types/ticket-details';
 import { authUtils } from "@/lib/auth-utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
@@ -232,134 +232,138 @@ export default function MapView({
           />
           <span className="text-sm font-medium w-12">1000</span>
 
-        <Button
-          size="sm"
-          variant={radius !== appliedRadius ? "default" : "outline"}
-          onClick={() => setAppliedRadius(radius)}
-          disabled={radius === appliedRadius}
-        >
-          Apply {radius !== appliedRadius && `(${radius} km)`}
-        </Button>
+          <Button
+            size="sm"
+            variant={radius !== appliedRadius ? "default" : "outline"}
+            onClick={() => setAppliedRadius(radius)}
+            disabled={radius === appliedRadius}
+          >
+            Apply {radius !== appliedRadius && `(${radius} km)`}
+          </Button>
         </div>
       </div>
       <div className="border rounded-2xl overflow-hidden">
-      <GoogleMap
-        mapContainerStyle={containerStyle}
-        center={center}
-        zoom={13}
-        options={mapOptions}
-      >
-        {/* Home marker */}
+        <GoogleMap
+          mapContainerStyle={containerStyle}
+          center={center}
+          zoom={13}
+          options={mapOptions}
+        >
+          {/* Home marker */}
 
-        <Marker
-          position={{ lat: homeLat, lng: homeLng }}
-          title={ticket?.location_address?.location_name ?? "Home"}
-        />
+          <Marker
+            position={{ lat: homeLat, lng: homeLng }}
+            title={ticket?.location_address?.location_name ?? "Home"}
+          />
 
 
-        {/* Current position marker (if available and mode includes it) */}
-        <Marker
-          position={currentPos}
-          title="Current location"
-          icon={{
-            path: google.maps.SymbolPath.CIRCLE,
-            fillColor: "#22c55e",
-            fillOpacity: 1,
-            strokeColor: "#fff",
-            strokeWeight: 2,
-            scale: 10,
-          }}
-        />
-
-        {/* Agents */}
-        {agents.map((a) => {
-          const lat = a.current_latitude ?? a.base_latitude;
-          const lng = a.current_longitude ?? a.base_longitude;
-          const name = a.field_rep_name ?? a.name ?? "Unknown";
-
-          // generate a dataUrl for the user icon
-          const avatarUrl = generateAvatarDataUrl(name, a.status === "available" ? "#22c55e" : "#FF0000");
-          return (
+          {/* Current position marker (if available and mode includes it) */}
+          {currentPos && (
             <Marker
-              key={a.agent_id}
-              position={{ lat: Number(lat), lng: Number(lng) }}
-              title={name}
+              position={currentPos}
+              title="Current location"
               icon={{
-                url: avatarUrl,
-                scaledSize: new google.maps.Size(40, 40),
+                path: google.maps.SymbolPath.CIRCLE,
+                fillColor: "#22c55e",
+                fillOpacity: 1,
+                strokeColor: "#fff",
+                strokeWeight: 2,
+                scale: 10,
               }}
-              onClick={() => setSelectedAgent(a)}
             />
+          )}
 
-          );
-        })}
-        {selectedAgent && (
-          <InfoBox
-            position={{
-              lat: Number(selectedAgent.current_latitude ?? selectedAgent.base_latitude),
-              lng: Number(selectedAgent.current_longitude ?? selectedAgent.base_longitude),
-            }}
-            options={{
-              closeBoxURL: "",
-              enableEventPropagation: true,
-              boxStyle: {
-                border: "none",
-                background: "transparent",
-              },
-            }}
-          >
-            <div className="rounded-xl shadow-xl bg-white dark:bg-gray-900 p-4 w-64 border border-gray-200 dark:border-gray-700">
+          {/* Agents */}
+          {agents.map((a) => {
+            const lat = a.current_latitude ?? a.base_latitude;
+            const lng = a.current_longitude ?? a.base_longitude;
+            const name = a.field_rep_name ?? a.name ?? "Unknown";
 
-              {/* Header */}
-              <div className="flex items-center gap-3">
-                <img
-                  src={generateAvatarDataUrl(selectedAgent.field_rep_name, selectedAgent.group_colour)}
-                  className="w-12 h-12 rounded-full border border-gray-300"
-                />
-                <div>
-                  <h3 className="font-semibold text-gray-900 dark:text-white">
-                    {selectedAgent.field_rep_name}
-                  </h3>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    ID: {selectedAgent.agent_id}
-                  </p>
-                </div>
-                {/* Status */}
-                <div className="mt-3">
-                  <span
-                    className={`px-2 py-1 text-xs rounded-full ${selectedAgent.status === "available"
-                      ? "bg-green-100 text-green-700"
-                      : "bg-gray-200 text-gray-700"
-                      }`}
-                  >
-                    {selectedAgent.status.toUpperCase()}
-                  </span>
-                </div>
-              </div>
+            // generate a dataUrl for the user icon
+            const avatarUrl = generateAvatarDataUrl(name, a.status === "available" ? "#22c55e" : "#FF0000");
+            return (
+              <Marker
+                key={a.agent_id}
+                position={{ lat: Number(lat), lng: Number(lng) }}
+                title={name}
+                icon={{
+                  url: avatarUrl,
+                  scaledSize: new google.maps.Size(40, 40),
+                }}
+                onClick={() => setSelectedAgent(a)}
+              />
 
+            );
+          })}
+          {selectedAgent && (
+            <OverlayView
+              position={{
+                lat: Number(
+                  selectedAgent.current_latitude ?? selectedAgent.base_latitude
+                ),
+                lng: Number(
+                  selectedAgent.current_longitude ?? selectedAgent.base_longitude
+                ),
+              }}
+              mapPaneName={OverlayView.OVERLAY_MOUSE_TARGET}
+            >
+              <div className="relative w-56 rounded-lg bg-white dark:bg-gray-900 shadow-lg border border-gray-200 dark:border-gray-700 px-3 py-2.5">
 
-
-              {/* Buttons */}
-              <div className="mt-4 flex gap-2 justify-center">
+                {/* Close */}
                 <button
-                  className="px-3 py-1 rounded bg-blue-200 dark:bg-blue-700 text-sm hover:bg-blue-300 dark:hover:bg-blue-600"
-                  onClick={() => alert("Assign clicked")}
+                  onClick={() => setSelectedAgent(null)}
+                  className="absolute top-1.5 right-1.5 text-xs text-muted-foreground hover:text-foreground"
                 >
-                  Assign
+                  ✕
                 </button>
-              </div>
 
-              {/* Close */}
-              <button
-                onClick={() => setSelectedAgent(null)}
-                className="absolute top-2 right-2 text-gray-500 hover:text-gray-800"
-              >
-                ✕
-              </button>
-            </div>
-          </InfoBox>
-        )}
-      </GoogleMap>
+                {/* Header */}
+                {/* Header */}
+                <div className="flex items-center gap-2">
+                  <img
+                    src={generateAvatarDataUrl(
+                      selectedAgent.field_rep_name,
+                      selectedAgent.group_colour
+                    )}
+                    className="w-10 h-10 rounded-full border"
+                  />
+
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold leading-tight truncate">
+                      {selectedAgent.field_rep_name}
+                    </p>
+
+                    {/* ID + Status row */}
+                    <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
+                      <span>ID: {selectedAgent.agent_id}</span>
+
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-1.5 text-xs font-medium ${selectedAgent.status === "available"
+                            ? "bg-green-100 text-green-700"
+                            : "bg-gray-200 text-gray-700"
+                          }`}
+                      >
+                        <span className="h-1 w-1 rounded-full bg-current" />
+                        {selectedAgent.status.toUpperCase()}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action */}
+                <div className="mt-2 flex justify-end">
+                  <button
+                    className="text-xs font-medium px-2.5 py-1 rounded-md bg-blue-600 text-white hover:bg-blue-700"
+                    onClick={() => alert("Assign")}
+                  >
+                    Assign
+                  </button>
+                </div>
+              </div>
+            </OverlayView>
+
+          )}
+        </GoogleMap>
       </div>
     </div>
   );

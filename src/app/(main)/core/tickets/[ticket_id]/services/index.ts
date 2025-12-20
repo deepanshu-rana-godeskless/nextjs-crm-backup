@@ -1,5 +1,5 @@
 import { fetchApi } from '@/lib/api-utils';
-import type { frListDataResponse, frListRequest, TicketDetailsResponse,RouteRequest,RoutesApiResponse } from '../types/ticket-details';
+import type { frListDataApiResponse, frListDataResponse, frListRequest, TicketDetailsResponse,RouteRequest,RoutesApiResponse } from '../types/ticket-details';
 import type {RequestorDropdownResponse,TicketPrioritiesResponse,AssetTypesResponse,ServiceCatalogResponse,TicketDropdownV2Response,TicketListFilterDataResponse} from '../../types/ticket';
 
 /**
@@ -24,7 +24,7 @@ export async function frListLocation(
 	token: string,
 	payload: frListRequest,
 	cookies?: string
-): Promise<frListDataResponse> {
+): Promise<frListDataApiResponse> {
 	return fetchApi({
 		endpoint: `/api/v2/FR/list/`,
 		token,
@@ -143,6 +143,21 @@ export async function updatePreferredChannel(token: string, ticketId: number | s
 		token,
 		method: 'POST',
 		body: { ticket_id: ticketId, preferred_comm_channel: channels },
+		cookies,
+	});
+}
+
+/*** Schedule a visit for a ticket*/
+export async function scheduleVisit(
+	token: string,
+	payload: any,
+	cookies?: string
+): Promise<any> {
+	return fetchApi({
+		endpoint: '/api/admin/schedule_visit/',
+		token,
+		method: 'POST',
+		body: payload,
 		cookies,
 	});
 }
