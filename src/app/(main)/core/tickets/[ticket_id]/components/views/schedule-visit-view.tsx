@@ -16,7 +16,7 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 import { TicketDetails, frListDataApiResponse } from "../../types/ticket-details";
-import { frListLocation, getTicketDropdownV2 } from "../../services";
+import { frListLocation, getTicketDropdownV2, scheduleVisit } from "../../services";
 import { toComboBoxOptions, ComboBoxOption, LOCATION_TYPE_OPTIONS, getFrLocationFromSelection } from "../../lib/ticket-details-utils";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
@@ -27,6 +27,7 @@ import { Calendar24 } from "@/components/ui/calendar";
 import type { ScheduleState } from "../../types/ticket-details";
 import { MAX_DURATION_HOURS, isDurationExceeded,formatDateWithOffset } from "../../lib/ticket-details-utils";
 import type { TravelModeType } from "../../lib/ticket-details-utils";
+import { formatToISTDateOnly, formatToISTTimeOnly } from "@/lib/utils";
 
 export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails | null; }) {
   const [frList, setFrList] = useState<any>(null);
@@ -55,6 +56,8 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   const [resetKey, setResetKey] = useState<number>(0);
   //check field agent availability toggle
   const [checkAvailability, setCheckAvailability] = useState(false);
+  // Confirm visit loading state
+  const [confirmingVisit, setConfirmingVisit] = useState(false);
 
 
   // Memoized agent options for ComboBox
@@ -69,6 +72,11 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
       },
     }));
   }, [frList]);
+
+  // Validation: can confirm visit only if required fields are filled
+  const canConfirmVisit = useMemo(() => {
+    return !!assignedAgent && !!start && !!end;
+  }, [assignedAgent, start, end]);
 
   const memoizedTicketLocation = React.useMemo(() => {
     if (!ticket?.location_address) return null;
@@ -138,6 +146,21 @@ function buildFrListPayload({locationType, group, ticket, formattedDate, selecte
   if (to_date) payload.to_date = to_date;
   return payload;
 }
+
+  // Centralized payload builder for scheduleVisit API (extensible for future flows)
+  function buildScheduleVisitPayload({ticketId,assignedAgentId,startDate,endDate,timezone,groupId,}: {ticketId: number;assignedAgentId: number;startDate: Date;endDate: Date;timezone: string;groupId?: string;}) {
+    const payload: Record<string, any> = {
+      ticket_id: ticketId,
+      status: "Open",
+      assigned_agent_id: assignedAgentId,
+      date: startDate.toISOString().split("T")[0], // YYYY-MM-DD
+      expected_start_time: startDate.toISOString(),
+      expected_end_time: endDate.toISOString(),
+      timezone,
+    };
+    if (groupId) payload.group_id = groupId;
+    return payload;
+  }
 
 
   // Clear assignedAgent if not in agentOptions
@@ -315,9 +338,49 @@ function buildFrListPayload({locationType, group, ticket, formattedDate, selecte
     setAssignedAgent("");
     // Force Calendar24 components to remount by changing key
     setResetKey(prev => prev + 1);
+  }
 
-    // Show success feedback
-    toast.success("All selections in the Scheduler Window have been cleared", { id: "clear-all" });
+  // Handler for Confirm Visit button
+  async function handleConfirmVisit() {
+    if (!canConfirmVisit || !ticket?.id || !token) {
+      toast.error("Please fill all required fields before confirming the visit.");
+      return;
+    }
+
+    setConfirmingVisit(true);
+    toast.loading("Scheduling your visit...", { id: "schedule-visit" });
+
+    try {
+      const payload = buildScheduleVisitPayload({
+        ticketId: ticket.id,
+        assignedAgentId: Number(assignedAgent),
+        startDate: start!,
+        endDate: end!,
+        timezone: selectedTz,
+        groupId: group || undefined,
+      });
+
+      const response = await scheduleVisit(token, payload);
+
+      if (response.status && response.data?.[0]) {
+        const visit = response.data[0];
+        const agentName = visit.assigned_user?.full_name || "Field Agent";
+        const visitDate = formatToISTDateOnly(visit.expected_start_time);
+        const visitTime = formatToISTTimeOnly(visit.expected_start_time);
+        toast.success(
+          `Visit #${visit.id} scheduled successfully! ${agentName} is assigned and will reach ${ticket?.location_address?.location_name || "the location"} on ${visitDate} at ${visitTime}`,
+          { id: "schedule-visit", duration: 8000 }
+        );
+        handleClearAll();
+      } else {
+        toast.error(response.error?.message || "Failed to schedule visit. Please try again.", { id: "schedule-visit" });
+      }
+    } catch (err: any) {
+      console.error("Error scheduling visit:", err);
+      toast.error(err?.message || "Error scheduling visit. Please try again.", { id: "schedule-visit" });
+    } finally {
+      setConfirmingVisit(false);
+    }
   }
 
   return (
@@ -357,8 +420,13 @@ function buildFrListPayload({locationType, group, ticket, formattedDate, selecte
             <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={handleClearAll}>
               Clear All
             </Button>
-            <Button size="sm" className="w-full sm:w-auto">
-              Confirm Visit
+            <Button
+              size="sm"
+              className="w-full sm:w-auto"
+              disabled={!canConfirmVisit || confirmingVisit}
+              onClick={handleConfirmVisit}
+            >
+              {confirmingVisit ? "Scheduling..." : "Confirm Visit"}
             </Button>
           </div>
         </div>
@@ -521,7 +589,7 @@ function buildFrListPayload({locationType, group, ticket, formattedDate, selecte
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {/* Expected Start */}
                   <div className="space-y-2">
-                    <Label className="text-xs font-medium text-foreground">Expected Start</Label>
+                    <Label className="text-xs font-medium text-foreground">Expected Start <span className="text-red-500">*</span></Label>
                     <Calendar24
                       key={`start-${resetKey}`}
                       value={start}
@@ -535,7 +603,7 @@ function buildFrListPayload({locationType, group, ticket, formattedDate, selecte
 
                   {/* Expected End */}
                   <div className="space-y-2">
-                    <Label className="text-xs font-medium text-foreground">Expected End</Label>
+                    <Label className="text-xs font-medium text-foreground">Expected End <span className="text-red-500">*</span></Label>
                     <Calendar24
                       key={`end-${resetKey}`}
                       value={end}
@@ -549,7 +617,7 @@ function buildFrListPayload({locationType, group, ticket, formattedDate, selecte
 
                   {/* Field Agent ComboBox */}
                   <div className="space-y-2">
-                    <Label className="text-xs font-medium text-foreground">Field Agent</Label>
+                    <Label className="text-xs font-medium text-foreground">Field Agent <span className="text-red-500">*</span></Label>
                     <ComboBox
                       options={agentOptions}
                       value={assignedAgent}
