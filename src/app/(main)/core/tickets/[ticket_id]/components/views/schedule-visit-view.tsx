@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/accordion";
 import { TicketDetails, frListDataApiResponse } from "../../types/ticket-details";
 import { frListLocation, getTicketDropdownV2, scheduleVisit } from "../../services";
-import { toComboBoxOptions, ComboBoxOption, LOCATION_TYPE_OPTIONS, getFrLocationFromSelection, getPlansConfigFromCookie,MIN_VISIT_DURATION_MINUTES } from "../../lib/ticket-details-utils";
+import { toComboBoxOptions, ComboBoxOption, LOCATION_TYPE_OPTIONS, getFrLocationFromSelection, getPlansConfigFromCookie, MIN_VISIT_DURATION_MINUTES } from "../../lib/ticket-details-utils";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
@@ -60,6 +60,38 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   const [confirmingVisit, setConfirmingVisit] = useState(false);
   // Expanded calendar dialog state
   const [expandedCalendar, setExpandedCalendar] = useState(false);
+  // Map agent info state
+    const [mapAgentInfo, setMapAgentInfo] = useState<{
+    agent: any | null;
+    eta: string | null;
+    loading: boolean;
+    error: string | null;
+    summary?: string;
+    distance?: string;
+    distanceMeters?: number;
+    etaSeconds?: number;
+    estimatedArrivalTime?: string;
+    hasTraffic?: boolean;
+    transitFare?: string;
+    transitCurrency?: string;
+    allRoutes?: Array<{
+      index: number;
+      summary: string;
+      eta: string;
+      etaValue: number;
+      distance: string;
+      distanceMeters: number;
+      fare?: string;
+      currency?: string;
+    }>;
+    selectedRouteIndex?: number;
+  }>({
+    agent: null,
+    eta: null,
+    loading: false,
+    error: null,
+    selectedRouteIndex: 0,
+  });
 
 
   // Memoized agent options for ComboBox
@@ -126,39 +158,6 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
     return plansConfig?.features?.scheduling?.is_best_match === 1;
   }, [plansConfig]);
 
-
-  const [mapAgentInfo, setMapAgentInfo] = useState<{
-    agent: any | null;
-    eta: string | null;
-    loading: boolean;
-    error: string | null;
-    summary?: string;
-    distance?: string;
-    distanceMeters?: number;
-    etaSeconds?: number;
-    estimatedArrivalTime?: string;
-    hasTraffic?: boolean;
-    transitFare?: string;
-    transitCurrency?: string;
-    allRoutes?: Array<{
-      index: number;
-      summary: string;
-      eta: string;
-      etaValue: number;
-      distance: string;
-      distanceMeters: number;
-      fare?: string;
-      currency?: string;
-    }>;
-    selectedRouteIndex?: number;
-  }>({
-    agent: null,
-    eta: null,
-    loading: false,
-    error: null,
-    selectedRouteIndex: 0,
-  });
-
   // Centralized payload builder for frListLocation
   function buildFrListPayload({ locationType, group, ticket, formattedDate, selectedTz, nearTicket, radius, skill, proficiency, from_date, to_date, }:
     { locationType: string; group: string; ticket: TicketDetails; formattedDate: string; selectedTz: string; nearTicket: boolean; radius: number; skill?: string; proficiency?: string; from_date?: string; to_date?: string }) {
@@ -196,6 +195,10 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
     return payload;
   }
 
+  // When skill is cleared, also clear proficiency
+  useEffect(() => {
+    if (!skill) setProficiency("");
+  }, [skill]);
 
   // Clear assignedAgent if not in agentOptions
   useEffect(() => {
@@ -511,13 +514,16 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                   </div>
                 </div>
 
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 min-w- mt-1">
-
+                {/* Responsive grid: 3 columns if no proficiency, 4 if proficiency shown */}
+                <div
+                  className={
+                    skill
+                      ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 min-w- mt-1"
+                      : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 min-w- mt-1"
+                  }
+                >
                   <div className="min-w-0 flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium text-foreground">
-                      Location Type
-                    </Label>
+                    <Label className="text-xs font-medium text-foreground">Location Type</Label>
                     <ComboBox
                       options={LOCATION_TYPE_OPTIONS}
                       value={locationType}
@@ -527,11 +533,8 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                       className="w-full"
                     />
                   </div>
-
                   <div className="min-w-0 flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium text-foreground">
-                      Group
-                    </Label>
+                    <Label className="text-xs font-medium text-foreground">Group</Label>
                     <ComboBox
                       options={toComboBoxOptions(
                         dropdownData?.group_data,
@@ -546,11 +549,8 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                       className="w-full"
                     />
                   </div>
-
                   <div className="min-w-0 flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium text-foreground">
-                      Skill
-                    </Label>
+                    <Label className="text-xs font-medium text-foreground">Skill</Label>
                     <ComboBox
                       options={toComboBoxOptions(
                         dropdownData?.skill_data,
@@ -565,25 +565,23 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                       className="w-full"
                     />
                   </div>
-
-                  <div className="min-w-0 flex flex-col gap-1.5">
-                    <Label className="text-xs font-medium text-foreground">
-                      Proficiency
-                    </Label>
-                    <ComboBox
-                      options={toComboBoxOptions(
-                        dropdownData?.skill_sublevel,
-                        "name",
-                        "name"
-                      )}
-                      value={proficiency}
-                      onChange={(value: string | null) => setProficiency(value ?? "")}
-                      placeholder="Select Proficiency"
-                      disabled={dropdownLoading}
-                      className="w-full"
-                    />
-                  </div>
-
+                  {skill && (
+                    <div className="min-w-0 flex flex-col gap-1.5">
+                      <Label className="text-xs font-medium text-foreground">Proficiency</Label>
+                      <ComboBox
+                        options={toComboBoxOptions(
+                          dropdownData?.skill_sublevel,
+                          "name",
+                          "name"
+                        )}
+                        value={proficiency}
+                        onChange={(value: string | null) => setProficiency(value ?? "")}
+                        placeholder="Select Proficiency"
+                        disabled={dropdownLoading}
+                        className="w-full"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {nearTicket && (
