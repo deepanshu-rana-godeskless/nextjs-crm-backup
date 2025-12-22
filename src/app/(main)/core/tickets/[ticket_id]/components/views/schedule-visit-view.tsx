@@ -15,8 +15,8 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from "@/components/ui/accordion";
-import { TicketDetails, frListDataApiResponse } from "../../types/ticket-details";
-import { frListLocation, getTicketDropdownV2, scheduleVisit } from "../../services";
+import { TicketDetails, frListDataApiResponse, AssociatedAsset, UserAccessPermissions, UserAccessPermissionsResponse } from "../../types/ticket-details";
+import { frListLocation, getTicketDropdownV2, scheduleVisit, getAssociatedAssets, getUserAccessPermissions } from "../../services";
 import { toComboBoxOptions, ComboBoxOption, LOCATION_TYPE_OPTIONS, getFrLocationFromSelection, getPlansConfigFromCookie, MIN_VISIT_DURATION_MINUTES } from "../../lib/ticket-details-utils";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
@@ -93,6 +93,15 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
     selectedRouteIndex: 0,
   });
 
+  // Associated assets state
+  const [associatedAssets, setAssociatedAssets] = useState<AssociatedAsset[]>([]);
+  const [associatedAssetsLoading, setAssociatedAssetsLoading] = useState(false);
+  const [associatedAssetsError, setAssociatedAssetsError] = useState<string | null>(null);
+
+  // User access permissions state
+  const [userAccessPermissions, setUserAccessPermissions] = useState<UserAccessPermissions | null>(null);
+  const [userAccessPermissionsLoading, setUserAccessPermissionsLoading] = useState(false);
+  const [userAccessPermissionsError, setUserAccessPermissionsError] = useState<string | null>(null);
 
   // Memoized agent options for ComboBox
   const agentOptions = useMemo(() => {
@@ -247,16 +256,24 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
       setFrLoading(true);
       setFrError(null);
       setDropdownLoading(true);
+      setAssociatedAssetsLoading(true);
+      setAssociatedAssetsError(null);
+      setUserAccessPermissionsLoading(true);
+      setUserAccessPermissionsError(null);
       toast.loading("Searching for field agents…", { id: "fr-loading" });
       try {
         if (!token) throw new Error("Missing auth token");
         const payload = buildFrListPayload({ locationType, group, ticket, formattedDate, selectedTz, nearTicket, radius, skill, proficiency, });
-        const [frResponse, dropdownResponse]: [frListDataApiResponse, any] = await Promise.all([
+        const [frResponse, dropdownResponse, assetsResponse, userAccessResponse] = await Promise.all([
           frListLocation(token, payload),
           getTicketDropdownV2(token),
+          getAssociatedAssets(token, ticket.id),
+          getUserAccessPermissions(token),
         ]);
         setFrList(frResponse);
         setDropdownData(dropdownResponse?.data?.[0] || {});
+        setAssociatedAssets(assetsResponse?.data || []);
+        setUserAccessPermissions(userAccessResponse?.data?.[0] || null);
         if (frResponse && frResponse.status && Array.isArray(frResponse.data)) {
           toast.success(`${frResponse.data.length} field agents found based on your selected criteria`, { id: "fr-loading" });
         } else {
@@ -266,10 +283,16 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
         console.error(err);
         setFrError("Failed to fetch field resources");
         setDropdownData(null);
+        setAssociatedAssetsError("Failed to fetch associated assets");
+        setAssociatedAssets([]);
+        setUserAccessPermissionsError("Failed to fetch user access permissions");
+        setUserAccessPermissions(null);
         toast.error("Failed to fetch field agents", { id: "fr-loading" });
       } finally {
         setFrLoading(false);
         setDropdownLoading(false);
+        setAssociatedAssetsLoading(false);
+        setUserAccessPermissionsLoading(false);
       }
     };
 

@@ -258,3 +258,67 @@ export interface Route {
 export interface RoutesApiResponse {
 	routes: Route[];
 }
+
+// Types for associated assets API
+export interface AssociatedAssetsApiResponse {
+  status: boolean;
+  data: AssociatedAsset[];
+  error: Record<string, any>;
+}
+export interface AssociatedAsset {
+  id: number;
+  name: string;
+  visit_created: string | null;
+}
+
+// Types for user access permissions API
+export interface UserAccessPermissions {
+  is_asset_allowed: boolean;
+  is_user_allowed: boolean;
+  is_requestor_allowed: boolean;
+  is_ticket_allowed: boolean;
+  is_roles_allowed: boolean;
+  is_groups_allowed: boolean;
+  is_dispatcher_allowed: boolean;
+  is_skill_show: boolean;
+  is_ticket_type_show: boolean;
+  is_customer_trail_expired: boolean;
+  parts_activity: boolean;
+  preferred_time_limit: number;
+  godeskless_tracking: boolean;
+  godeskless_calendar: boolean;
+  nearassetchecked: boolean;
+  recurringvisitenabled: boolean;
+  recurring_visit_days: number;
+  customer_sms_chat: boolean;
+  customer_whatsapp_chat: boolean;
+  whatsapp_from_number: string;
+  sms_from_number: string;
+  cust_using_snaphelp_app: boolean;
+  is_cutomer_chat_enabled: boolean;
+  show_location_fields: boolean;
+  max_visit_interval_limit: number;
+  show_schedule_visit: boolean;
+  snaphelp_onepage_webapp: boolean;
+  auto_schedule: {
+    include_rating: number;
+    include_all_if_not_found: boolean;
+    schedule_work_order_for_time: number;
+    schedule_work_order_after_time: number;
+    send_work_order_to_how_many_fr: number;
+  };
+  service_catalog_manual_flow: boolean;
+  fr_base_location: boolean;
+  is_dedicated_field_agent: boolean;
+  visit_time_interval: number;
+  inventory_third_party_sync: boolean;
+  rating_limit: number;
+  requesters_sync: boolean;
+}
+
+export interface UserAccessPermissionsResponse {
+  status: boolean;
+  data: UserAccessPermissions[];
+  error: Record<string, any>;
+}
+

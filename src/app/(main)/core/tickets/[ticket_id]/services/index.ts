@@ -1,5 +1,5 @@
 import { fetchApi } from '@/lib/api-utils';
-import type { frListDataApiResponse, frListDataResponse, frListRequest, TicketDetailsResponse,RouteRequest,RoutesApiResponse } from '../types/ticket-details';
+import type { frListDataApiResponse, frListDataResponse, frListRequest, TicketDetailsResponse,RouteRequest,RoutesApiResponse,AssociatedAssetsApiResponse, UserAccessPermissionsResponse } from '../types/ticket-details';
 import type {RequestorDropdownResponse,TicketPrioritiesResponse,AssetTypesResponse,ServiceCatalogResponse,TicketDropdownV2Response,TicketListFilterDataResponse} from '../../types/ticket';
 
 /**
@@ -17,19 +17,6 @@ export async function getTicketDetails(
 		endpoint: `/api/admin/ticket/${ticketId}/`,
 		token,
 		method: 'GET',
-		cookies,
-	});
-}
-export async function frListLocation(
-	token: string,
-	payload: frListRequest,
-	cookies?: string
-): Promise<frListDataApiResponse> {
-	return fetchApi({
-		endpoint: `/api/v2/FR/list/`,
-		token,
-		method: 'POST',
-		body: payload,
 		cookies,
 	});
 }
@@ -146,6 +133,36 @@ export async function updatePreferredChannel(token: string, ticketId: number | s
 		cookies,
 	});
 }
+
+// FR List Location API
+export async function frListLocation(
+	token: string,
+	payload: frListRequest,
+	cookies?: string
+): Promise<frListDataApiResponse> {
+	return fetchApi({
+		endpoint: `/api/v2/FR/list/`,
+		token,
+		method: 'POST',
+		body: payload,
+		cookies,
+	});
+}
+
+export async function getAssociatedAssets(
+	token: string,
+	ticketId: number | string,
+	cookies?: string
+): Promise<AssociatedAssetsApiResponse> {
+	return fetchApi({
+		endpoint: `/api/assets/associated/`,
+		token,
+		method: 'POST',
+		body: { ticket_id: ticketId },
+		cookies,
+	});
+}
+
 
 /*** Schedule a visit for a ticket*/
 export async function scheduleVisit(
@@ -334,4 +351,9 @@ export function decodePolyline(encoded: string): Array<{ lat: number; lng: numbe
 	}
 
 	return points;
+}
+
+// User Access Permissions API
+export async function getUserAccessPermissions(token: string, cookies?: string): Promise<UserAccessPermissionsResponse> {
+    return fetchApi({ endpoint: '/api/admin/user_access_permission/v2/', token, cookies });
 }
