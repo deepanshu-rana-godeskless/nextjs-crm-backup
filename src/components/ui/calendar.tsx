@@ -244,6 +244,14 @@ function Calendar24({
       : ""
   );
 
+  // Reset date and time if value prop is cleared
+  React.useEffect(() => {
+    if (value === undefined) {
+      setDate(undefined);
+      setTime("");
+    }
+  }, [value]);
+
   const step = constraints.minuteStep ?? 15;
   const offset = constraints.minOffsetMinutes ?? 0;
 
