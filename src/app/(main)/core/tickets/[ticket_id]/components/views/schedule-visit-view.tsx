@@ -15,13 +15,16 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from "@/components/ui/accordion";
-import { TicketDetails, frListDataApiResponse, AssociatedAsset, UserAccessPermissions, UserAccessPermissionsResponse } from "../../types/ticket-details";
-import { frListLocation, getTicketDropdownV2, scheduleVisit, getAssociatedAssets, getUserAccessPermissions } from "../../services";
-import { toComboBoxOptions, ComboBoxOption, LOCATION_TYPE_OPTIONS, getFrLocationFromSelection, getPlansConfigFromCookie, MIN_VISIT_DURATION_MINUTES } from "../../lib/ticket-details-utils";
+import { TicketDetails, frListDataApiResponse, AssociatedAsset, UserAccessPermissions, UserAccessPermissionsResponse, BestMatchAgent } from "../../types/ticket-details";
+import { frListLocation, getTicketDropdownV2, scheduleVisit, getAssociatedAssets, getUserAccessPermissions, getBestMatchAgents } from "../../services";
+import { toComboBoxOptions, ComboBoxOption, LOCATION_TYPE_OPTIONS, getFrLocationFromSelection, getPlansConfigFromCookie, MIN_VISIT_DURATION_MINUTES, getMinPreferredTime, formatDateToUTC } from "../../lib/ticket-details-utils";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, } from "@/components/ui/dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { authUtils } from "@/lib/auth-utils";
 import { Calendar24 } from "@/components/ui/calendar";
 import type { ScheduleState } from "../../types/ticket-details";
@@ -103,6 +106,15 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   const [userAccessPermissionsLoading, setUserAccessPermissionsLoading] = useState(false);
   const [userAccessPermissionsError, setUserAccessPermissionsError] = useState<string | null>(null);
 
+  // Best Match AI state
+  const [showBestMatchDialog, setShowBestMatchDialog] = useState(false);
+  const [bestMatchPreferredTime, setBestMatchPreferredTime] = useState<Date | undefined>();
+  const [bestMatchAgents, setBestMatchAgents] = useState<BestMatchAgent[]>([]);
+  const [bestMatchLoading, setBestMatchLoading] = useState(false);
+  const [selectedBestMatchAgent, setSelectedBestMatchAgent] = useState<string>("");
+  const [bestMatchScheduling, setBestMatchScheduling] = useState(false);
+  const [bestMatchScheduled, setBestMatchScheduled] = useState(false);
+
   // Memoized agent options for ComboBox
   const agentOptions = useMemo(() => {
     if (!frList?.data || !Array.isArray(frList.data)) return [];
@@ -166,6 +178,38 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   const showBestMatch = useMemo(() => {
     return plansConfig?.features?.scheduling?.is_best_match === 1;
   }, [plansConfig]);
+
+  // Best Match derived values
+  const preferredTimeLimit = useMemo(() => {
+    return userAccessPermissions?.preferred_time_limit ?? 60;
+  }, [userAccessPermissions?.preferred_time_limit]);
+
+  const visitDuration = useMemo(() => {
+    return userAccessPermissions?.visit_time_interval ?? 120;
+  }, [userAccessPermissions?.visit_time_interval]);
+
+  const minRatingFilter = useMemo(() => {
+    return userAccessPermissions?.auto_schedule?.include_rating ?? 0;
+  }, [userAccessPermissions?.auto_schedule?.include_rating]);
+
+  const includeAllIfNotFound = useMemo(() => {
+    return userAccessPermissions?.auto_schedule?.include_all_if_not_found ?? false;
+  }, [userAccessPermissions?.auto_schedule?.include_all_if_not_found]);
+
+  const filteredBestMatchAgents = useMemo(() => {
+    if (!bestMatchAgents || bestMatchAgents.length === 0) return [];
+    // Filter agents by minimum rating
+    const filtered = bestMatchAgents.filter(agent => (agent.rating ?? 0) >= minRatingFilter);
+    // If no agents pass the filter and includeAllIfNotFound is true, return all
+    if (filtered.length === 0 && includeAllIfNotFound) {
+      return bestMatchAgents;
+    }
+    return filtered;
+  }, [bestMatchAgents, minRatingFilter, includeAllIfNotFound]);
+
+  const showNoAgentsFallback = useMemo(() => {
+    return !bestMatchLoading && bestMatchAgents.length > 0 && filteredBestMatchAgents.length === 0 && !includeAllIfNotFound;
+  }, [bestMatchLoading, bestMatchAgents, filteredBestMatchAgents, includeAllIfNotFound]);
 
   // Centralized payload builder for frListLocation
   function buildFrListPayload({ locationType, group, ticket, formattedDate, selectedTz, nearTicket, radius, skill, proficiency, from_date, to_date, }:
@@ -452,6 +496,125 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
     }
   }
 
+  // Best Match AI handlers
+  function handleOpenBestMatchDialog() {
+    // Initialize preferred time with the minimum allowed time
+    const minTime = getMinPreferredTime(preferredTimeLimit, 15);
+    setBestMatchPreferredTime(minTime);
+    setBestMatchAgents([]);
+    setSelectedBestMatchAgent("");
+    setBestMatchScheduled(false);
+    setShowBestMatchDialog(true);
+  }
+
+  function handleCloseBestMatchDialog() {
+    setShowBestMatchDialog(false);
+    setBestMatchPreferredTime(undefined);
+    setBestMatchAgents([]);
+    setSelectedBestMatchAgent("");
+    setBestMatchLoading(false);
+    setBestMatchScheduling(false);
+    setBestMatchScheduled(false);
+  }
+
+  async function handleBestMatchSearch() {
+    if (!bestMatchPreferredTime || !ticket?.id || !token) {
+      toast.error("Please select a preferred time");
+      return;
+    }
+
+    setBestMatchLoading(true);
+    setBestMatchAgents([]);
+    setSelectedBestMatchAgent("");
+    toast.loading("Finding best match agents...", { id: "best-match" });
+
+    try {
+      const response = await getBestMatchAgents(token, {
+        preferred_time: formatDateToUTC(bestMatchPreferredTime),
+        ticket_id: ticket.id,
+        timezone: selectedTz,
+      });
+
+      if (response.status && response.data && Array.isArray(response.data)) {
+        // Flatten the nested array structure
+        const agents = response.data.flat();
+        setBestMatchAgents(agents);
+        if (agents.length > 0) {
+          toast.success(`Found ${agents.length} matching agents`, { id: "best-match" });
+        } else {
+          toast.info("No matching agents found for the selected time", { id: "best-match" });
+        }
+      } else {
+        toast.error(response.error?.message || "Failed to find matching agents", { id: "best-match" });
+      }
+    } catch (err: any) {
+      console.error("Error finding best match:", err);
+      toast.error(err?.message || "Error finding best match agents", { id: "best-match" });
+    } finally {
+      setBestMatchLoading(false);
+    }
+  }
+
+  async function refreshFrList() {
+    if (!ticket || !token) return;
+    try {
+      const payload = buildFrListPayload({ locationType, group, ticket, formattedDate, selectedTz, nearTicket, radius, skill, proficiency });
+      const frResponse = await frListLocation(token, payload);
+      setFrList(frResponse);
+    } catch (err) {
+      console.error("Error refreshing FR list:", err);
+    }
+  }
+
+  async function handleBestMatchAssign() {
+    if (!selectedBestMatchAgent || !bestMatchPreferredTime || !ticket?.id || !token) {
+      toast.error("Please select an agent to assign");
+      return;
+    }
+
+    setBestMatchScheduling(true);
+    toast.loading("Scheduling visit with selected agent...", { id: "best-match-schedule" });
+
+    try {
+      // Calculate end time based on visit duration
+      const endTime = new Date(bestMatchPreferredTime.getTime() + visitDuration * 60 * 1000);
+
+      const payload = buildScheduleVisitPayload({
+        ticketId: ticket.id,
+        assignedAgentId: Number(selectedBestMatchAgent),
+        startDate: bestMatchPreferredTime,
+        endDate: endTime,
+        timezone: selectedTz,
+        groupId: group || undefined,
+      });
+
+      const response = await scheduleVisit(token, payload);
+
+      if (response.status && response.data?.[0]) {
+        const visit = response.data[0];
+        const agentName = visit.assigned_user?.full_name || "Field Agent";
+        const visitDate = formatToISTDateOnly(visit.expected_start_time);
+        const visitTime = formatToISTTimeOnly(visit.expected_start_time);
+        
+        setBestMatchScheduled(true);
+        toast.success(
+          `Visit #${visit.id} scheduled! ${agentName} assigned for ${visitDate} at ${visitTime}`,
+          { id: "best-match-schedule", duration: 8000 }
+        );
+        
+        // Refresh the FR list to reflect the new visit
+        await refreshFrList();
+      } else {
+        toast.error(response.error?.message || "Failed to schedule visit", { id: "best-match-schedule" });
+      }
+    } catch (err: any) {
+      console.error("Error scheduling visit:", err);
+      toast.error(err?.message || "Error scheduling visit", { id: "best-match-schedule" });
+    } finally {
+      setBestMatchScheduling(false);
+    }
+  }
+
   return (
     <div className="w-full flex flex-col">
       {/* ================= HEADER ================= */}
@@ -488,10 +651,155 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
               </Button>
             )}
             {showBestMatch && (
-              <Button variant="outline" size="sm" className="w-full sm:w-auto">
-                BestMatch AI
+              <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={handleOpenBestMatchDialog}>
+                Best Match AI
               </Button>
             )}
+            {/* Best Match AI Dialog */}
+                <Dialog open={showBestMatchDialog} onOpenChange={setShowBestMatchDialog}>
+                  <DialogContent className="sm:max-w-[600px] max-h-[100vh] overflow-y-auto overflow-x-visible">
+                    <DialogHeader className="gap-2 sticky top-0 bg-background">
+                      <DialogTitle className="text-base font-semibold">
+                        Best Match AI 
+                      </DialogTitle>
+                      <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
+                        AI-powered job assignment that matches the right technician using real-time location, skills, availability, and parts.
+                      </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="py-4 space-y-4 overflow-y-auto">
+                      {/* Preferred Time Picker */}
+                      {!bestMatchScheduled && (
+                        <div className="space-y-2 relative z-50">
+                          <label className="text-sm font-medium">Preferred Time</label>
+                          <div className="relative mt-2">
+                            <Calendar24
+                              key={`best-match-time-${resetKey}`}
+                              value={bestMatchPreferredTime}
+                              onChange={setBestMatchPreferredTime}
+                              constraints={{ minOffsetMinutes: preferredTimeLimit, minuteStep: 15 }}
+                            />
+                            <div className="text-xs text-muted-foreground mt-2">
+                              Note: Preferred time should be {preferredTimeLimit} minutes more than current time.
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+
+                      {/* Search & Clear Buttons */}
+                      {!bestMatchScheduled && (
+                        <div className="flex gap-2">
+                          <Button
+                            variant="outline"
+                            onClick={() => setBestMatchPreferredTime(undefined)}
+                            disabled={bestMatchLoading}
+                            className="flex-1"
+                          >
+                            Clear
+                          </Button>
+                          <Button
+                            onClick={handleBestMatchSearch}
+                            disabled={!bestMatchPreferredTime || bestMatchLoading}
+                            className="flex-1"
+                          >
+                            {bestMatchLoading ? "Finding Best Match..." : "Find Best Match"}
+                          </Button>
+                        </div>
+                      )}
+
+                        {/* Agent Results */}
+                        {!bestMatchScheduled && filteredBestMatchAgents.length > 0 && (
+                          <div className="space-y-2">
+                            <label className="text-sm font-medium">Select Agent</label>
+                            <ScrollArea className="h-[200px] rounded-md border p-2">
+                              <RadioGroup
+                                value={selectedBestMatchAgent}
+                                onValueChange={setSelectedBestMatchAgent}
+                                className="space-y-2"
+                              >
+                              {filteredBestMatchAgents.map((agent) => (
+                                <div
+                                  key={agent.agent_id}
+                                  className="flex items-center space-x-3 p-2 rounded-md hover:bg-muted/50 cursor-pointer"
+                                >
+                                  <RadioGroupItem
+                                    value={String(agent.agent_id)}
+                                    id={`agent-${agent.agent_id}`}
+                                  />
+                                  <label
+                                    htmlFor={`agent-${agent.agent_id}`}
+                                    className="flex-1 cursor-pointer"
+                                  >
+                                    <div className="flex items-center justify-between">
+                                      <span className="text-sm font-medium">
+                                        {agent.field_rep_name}
+                                      </span>
+                                      <Badge variant="secondary" className="text-xs">
+                                        ⭐ {agent.rating?.toFixed(1) ?? "N/A"}
+                                      </Badge>
+                                    </div>
+                                    {agent.skills && agent.skills.length > 0 && (
+                                      <div className="flex flex-wrap gap-1 mt-1">
+                                        {agent.skills.map((skill, idx) => (
+                                          <Badge key={idx} variant="outline" className="text-xs">
+                                            {skill.name} ({skill.proficiency})
+                                          </Badge>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </label>
+                                </div>
+                              ))}
+                            </RadioGroup>
+                          </ScrollArea>
+                        </div>
+                      )}
+
+                      {/* No Agents Fallback */}
+                      {showNoAgentsFallback && (
+                        <div className="text-center py-4 text-sm text-muted-foreground">
+                          <p>No agents meet the minimum rating requirement of {minRatingFilter} stars.</p>
+                          <p className="mt-1">Try a different time or adjust the rating filter in settings.</p>
+                        </div>
+                      )}
+
+                      {/* No Results Message */}
+                      {!bestMatchLoading && bestMatchAgents.length === 0 && !showNoAgentsFallback && selectedBestMatchAgent === "" && bestMatchPreferredTime && (
+                        <div className="text-center py-4 text-sm text-muted-foreground">
+                          Click &quot;Find Best Match&quot; to let AI choose the best available agents.
+                        </div>
+                      )}
+
+                      {/* Success Message */}
+                      {bestMatchScheduled && (
+                        <div className="text-center py-6 space-y-2">
+                          <div className="text-4xl">✅</div>
+                          <p className="text-sm font-medium text-green-600 dark:text-green-400">
+                            Visit scheduled successfully!
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            The agent has been assigned and the visit is now scheduled.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                    <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-between gap-2">
+                      <Button variant="outline" onClick={handleCloseBestMatchDialog}>
+                        {bestMatchScheduled ? "Close" : "Cancel"}
+                      </Button>
+                      {!bestMatchScheduled && (
+                        <Button
+                          onClick={handleBestMatchAssign}
+                          disabled={!selectedBestMatchAgent || bestMatchScheduling}
+                        >
+                          {bestMatchScheduling ? "Scheduling..." : "Assign Agent"}
+                        </Button>
+                      )}
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
             {showServiceCatalog && (
               <Button variant="outline" size="sm" className="w-full sm:w-auto">
                 Service Catalog
@@ -740,7 +1048,6 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                     </DialogFooter>
                   </DialogContent>
                 </Dialog>
-
               </div>
             </Card>
 

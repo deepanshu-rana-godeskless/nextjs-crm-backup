@@ -322,3 +322,47 @@ export interface UserAccessPermissionsResponse {
   error: Record<string, any>;
 }
 
+// Types for Best Match AI API
+export interface BestMatchApiRequest {
+  preferred_time: string;
+  ticket_id: number;
+  timezone: string;
+}
+
+export interface BestMatchApiResponse {
+  status: boolean;
+  data: BestMatchAgent[][];
+  error: Record<string, any>;
+}
+
+// Types for Best Match AI API
+export interface BestMatchAgentSkill {
+  name: string;
+  proficiency: string;
+}
+
+export interface BestMatchAgent {
+  agent_id: number;
+  is_admin: boolean;
+  is_supervisor: boolean;
+  account: string | null;
+  user_id: number;
+  assendents: number | null;
+  is_active: boolean;
+  created_by: number;
+  created_at: string;
+  total_resolved_issues: number;
+  total_open_issue: number;
+  gender: string | null;
+  field_rep_name: string;
+  location_service_active: boolean;
+  base_latitude: number;
+  base_longitude: number;
+  current_latitude: number | null;
+  current_longitude: number | null;
+  status: string;
+  rating: number;
+  skills: BestMatchAgentSkill[];
+  slots: any[];
+}
+

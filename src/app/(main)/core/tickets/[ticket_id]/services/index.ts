@@ -179,6 +179,21 @@ export async function scheduleVisit(
 	});
 }
 
+// Best Match AI - Get best matching field agents
+export async function getBestMatchAgents(
+	token: string,
+	payload: { preferred_time: string; ticket_id: number; timezone: string },
+	cookies?: string
+): Promise<any> {
+	return fetchApi({
+		endpoint: '/api/get/best/match/fr/',
+		token,
+		method: 'POST',
+		body: payload,
+		cookies,
+	});
+}
+
 // ============ Google Maps Routes API ============
 /**
  * Fetch route using Google Maps Routes API (new replacement for Directions API)

@@ -204,5 +204,25 @@ export const MIN_VISIT_DURATION_MINUTES = 60;
     return now;
   }
 
+/**
+ * Calculate the minimum preferred time for Best Match AI
+ * Returns current time + preferredTimeLimitMinutes, rounded up to the next 15th minute
+ */
+export function getMinPreferredTime(preferredTimeLimitMinutes: number, minuteStep = 15): Date {
+  const now = new Date();
+  const futureTime = new Date(now.getTime() + preferredTimeLimitMinutes * 60 * 1000);
+  const minutes = futureTime.getMinutes();
+  const roundedMinutes = Math.ceil(minutes / minuteStep) * minuteStep;
+  futureTime.setMinutes(roundedMinutes, 0, 0);
+  return futureTime;
+}
+
+/**
+ * Format a Date to UTC ISO string format: YYYY-MM-DDTHH:mm:ssZ
+ * Converts local time to UTC equivalent
+ */
+export function formatDateToUTC(date: Date): string {
+  return date.toISOString().split('.')[0] + 'Z';
+}
 
 
