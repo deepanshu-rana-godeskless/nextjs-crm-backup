@@ -242,4 +242,29 @@ export function formatMinutesToHumanReadable(minutes: number): string {
   return `${hours} ${hourLabel} ${remainingMins} mins`;
 }
 
+  // Get timezone from cookies (default to empty string if not found)
+  export const getTimezoneFromCookie = () => {
+    const tzCookie = document.cookie
+      .split("; ")
+      .find(row => row.startsWith("selectedTz="));
+
+    if (!tzCookie) return "";
+
+    try {
+      const decoded = decodeURIComponent(tzCookie.split("=")[1]);
+      const parsed = JSON.parse(decoded);
+      return parsed.code || "";
+    } catch (e) {
+      console.error("Failed to parse timezone cookie", e);
+      return "";
+    }
+  };
+
+  // Format current date as YYYY-MM-DD
+  export const now = new Date();
+  export const yyyy = now.getFullYear();
+  export const mm = String(now.getMonth() + 1).padStart(2, '0');
+  export const dd = String(now.getDate()).padStart(2, '0');
+  export const formattedDate = `${yyyy}-${mm}-${dd}`;
+
 

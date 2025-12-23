@@ -29,7 +29,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { authUtils } from "@/lib/auth-utils";
 import { Calendar24 } from "@/components/ui/calendar";
 import type { ScheduleState } from "../../types/ticket-details";
-import { MAX_DURATION_HOURS, isDurationExceeded, formatDateWithOffset, getInitialStartDate } from "../../lib/ticket-details-utils";
+import { MAX_DURATION_HOURS, isDurationExceeded, formatDateWithOffset, getInitialStartDate,getTimezoneFromCookie,now,yyyy,mm,dd,formattedDate} from "../../lib/ticket-details-utils";
 import type { TravelModeType } from "../../lib/ticket-details-utils";
 import { formatToISTDateOnly, formatToISTTimeOnly } from "@/lib/utils";
 
@@ -236,6 +236,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
     return !bestMatchLoading && bestMatchAgents.length > 0 && filteredBestMatchAgents.length === 0 && !includeAllIfNotFound;
   }, [bestMatchLoading, bestMatchAgents, filteredBestMatchAgents, includeAllIfNotFound]);
 
+
   // Centralized payload builder for frListLocation
   function buildFrListPayload({ locationType, group, ticket, formattedDate, selectedTz, nearTicket, radius, skill, proficiency, from_date, to_date, }:
     { locationType: string; group: string; ticket: TicketDetails; formattedDate: string; selectedTz: string; nearTicket: boolean; radius: number; skill?: string; proficiency?: string; from_date?: string; to_date?: string }) {
@@ -290,32 +291,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
 
   const token = authUtils.getToken();
 
-  // Get timezone from cookies (default to empty string if not found)
-  const getTimezoneFromCookie = () => {
-    const tzCookie = document.cookie
-      .split("; ")
-      .find(row => row.startsWith("selectedTz="));
-
-    if (!tzCookie) return "";
-
-    try {
-      const decoded = decodeURIComponent(tzCookie.split("=")[1]);
-      const parsed = JSON.parse(decoded);
-      return parsed.code || "";
-    } catch (e) {
-      console.error("Failed to parse timezone cookie", e);
-      return "";
-    }
-  };
-
   const selectedTz = getTimezoneFromCookie();
-
-  // Format current date as YYYY-MM-DD
-  const now = new Date();
-  const yyyy = now.getFullYear();
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const dd = String(now.getDate()).padStart(2, '0');
-  const formattedDate = `${yyyy}-${mm}-${dd}`;
 
 
   useEffect(() => {
@@ -1537,24 +1513,6 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                       </div>
                     </AccordionContent>
                   </AccordionItem>
-
-                  {/* <AccordionItem value="actions">
-                    <AccordionTrigger>Actions</AccordionTrigger>
-                    <AccordionContent>
-                      <div className="flex flex-col gap-2">
-                        <Button size="sm" className="w-full">
-                          Auto Assign Best Agent
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="w-full"
-                        >
-                          Clear Assignment
-                        </Button>
-                      </div>
-                    </AccordionContent>
-                  </AccordionItem> */}
                 </Accordion>
               </div>
             </Card>
