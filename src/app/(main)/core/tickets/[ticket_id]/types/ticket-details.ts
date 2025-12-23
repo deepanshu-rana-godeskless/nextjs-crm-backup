@@ -366,3 +366,20 @@ export interface BestMatchAgent {
   slots: any[];
 }
 
+// Types for AutoSchedule AI API
+export interface AutoScheduleVisitRequest {
+  ticket_id: number;
+  timezone: string;
+  is_payment_required: boolean;
+  payment_type: "Full" | "Partial";
+  payment_amount: number;
+  remaining_amount: number;
+  advanced_amount: number;
+}
+
+export interface AutoScheduleVisitResponse {
+  status: boolean;
+  data: { status: string }[];
+  error: Record<string, any>;
+}
+

@@ -225,4 +225,21 @@ export function formatDateToUTC(date: Date): string {
   return date.toISOString().split('.')[0] + 'Z';
 }
 
+/**
+ * Format minutes into human-readable time string
+ * Examples: 30 -> "30 mins", 60 -> "1 hr", 90 -> "1 hr 30 mins", 120 -> "2 hrs"
+ */
+export function formatMinutesToHumanReadable(minutes: number): string {
+  if (minutes < 60) {
+    return `${minutes} mins`;
+  }
+  const hours = Math.floor(minutes / 60);
+  const remainingMins = minutes % 60;
+  const hourLabel = hours === 1 ? "hr" : "hrs";
+  if (remainingMins === 0) {
+    return `${hours} ${hourLabel}`;
+  }
+  return `${hours} ${hourLabel} ${remainingMins} mins`;
+}
+
 

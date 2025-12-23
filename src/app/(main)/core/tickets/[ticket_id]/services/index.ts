@@ -1,5 +1,5 @@
 import { fetchApi } from '@/lib/api-utils';
-import type { frListDataApiResponse, frListDataResponse, frListRequest, TicketDetailsResponse,RouteRequest,RoutesApiResponse,AssociatedAssetsApiResponse, UserAccessPermissionsResponse } from '../types/ticket-details';
+import type { frListDataApiResponse, frListDataResponse, frListRequest, TicketDetailsResponse,RouteRequest,RoutesApiResponse,AssociatedAssetsApiResponse, UserAccessPermissionsResponse, AutoScheduleVisitRequest, AutoScheduleVisitResponse } from '../types/ticket-details';
 import type {RequestorDropdownResponse,TicketPrioritiesResponse,AssetTypesResponse,ServiceCatalogResponse,TicketDropdownV2Response,TicketListFilterDataResponse} from '../../types/ticket';
 
 /**
@@ -187,6 +187,21 @@ export async function getBestMatchAgents(
 ): Promise<any> {
 	return fetchApi({
 		endpoint: '/api/get/best/match/fr/',
+		token,
+		method: 'POST',
+		body: payload,
+		cookies,
+	});
+}
+
+// AutoSchedule AI - Broadcast work order to best available field agents
+export async function autoScheduleVisit(
+	token: string,
+	payload: AutoScheduleVisitRequest,
+	cookies?: string
+): Promise<AutoScheduleVisitResponse> {
+	return fetchApi({
+		endpoint: '/api/auto/schedule/visit/',
 		token,
 		method: 'POST',
 		body: payload,

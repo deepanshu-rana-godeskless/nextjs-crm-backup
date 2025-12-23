@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { ComboBox } from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Wrench, Search, ChevronDown, Car, Footprints, Bike, Bus, Maximize2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, } from "@/components/ui/dropdown-menu";
@@ -15,9 +16,9 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from "@/components/ui/accordion";
-import { TicketDetails, frListDataApiResponse, AssociatedAsset, UserAccessPermissions, UserAccessPermissionsResponse, BestMatchAgent } from "../../types/ticket-details";
-import { frListLocation, getTicketDropdownV2, scheduleVisit, getAssociatedAssets, getUserAccessPermissions, getBestMatchAgents } from "../../services";
-import { toComboBoxOptions, ComboBoxOption, LOCATION_TYPE_OPTIONS, getFrLocationFromSelection, getPlansConfigFromCookie, MIN_VISIT_DURATION_MINUTES, getMinPreferredTime, formatDateToUTC } from "../../lib/ticket-details-utils";
+import { TicketDetails, frListDataApiResponse, AssociatedAsset, UserAccessPermissions, UserAccessPermissionsResponse, BestMatchAgent, AutoScheduleVisitRequest } from "../../types/ticket-details";
+import { frListLocation, getTicketDropdownV2, scheduleVisit, getAssociatedAssets, getUserAccessPermissions, getBestMatchAgents, autoScheduleVisit } from "../../services";
+import { toComboBoxOptions, ComboBoxOption, LOCATION_TYPE_OPTIONS, getFrLocationFromSelection, getPlansConfigFromCookie, MIN_VISIT_DURATION_MINUTES, getMinPreferredTime, formatDateToUTC, formatMinutesToHumanReadable } from "../../lib/ticket-details-utils";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
@@ -115,6 +116,11 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   const [bestMatchScheduling, setBestMatchScheduling] = useState(false);
   const [bestMatchScheduled, setBestMatchScheduled] = useState(false);
 
+  // AutoSchedule AI state
+  const [showAutoScheduleDialog, setShowAutoScheduleDialog] = useState(false);
+  const [autoScheduleLoading, setAutoScheduleLoading] = useState(false);
+  const [autoScheduleScheduled, setAutoScheduleScheduled] = useState(false);
+
   // Memoized agent options for ComboBox
   const agentOptions = useMemo(() => {
     if (!frList?.data || !Array.isArray(frList.data)) return [];
@@ -195,6 +201,25 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   const includeAllIfNotFound = useMemo(() => {
     return userAccessPermissions?.auto_schedule?.include_all_if_not_found ?? false;
   }, [userAccessPermissions?.auto_schedule?.include_all_if_not_found]);
+
+  // AutoSchedule AI derived values
+  const scheduleWorkOrderForTime = useMemo(() => {
+    return userAccessPermissions?.auto_schedule?.schedule_work_order_for_time ?? 30;
+  }, [userAccessPermissions?.auto_schedule?.schedule_work_order_for_time]);
+
+  const scheduleWorkOrderAfterTime = useMemo(() => {
+    return userAccessPermissions?.auto_schedule?.schedule_work_order_after_time ?? 120;
+  }, [userAccessPermissions?.auto_schedule?.schedule_work_order_after_time]);
+
+  // Payment configuration for AutoSchedule AI
+  const autoSchedulePaymentConfig = useMemo(() => ({
+    fullPartial: true, // Full payment by default
+    isPaymentRequired: false,
+    paymentAmount: 0,
+    remainingAmount: 0,
+    advancedAmount: 0,
+    postWorkOrderCompletion: false,
+  }), []);
 
   const filteredBestMatchAgents = useMemo(() => {
     if (!bestMatchAgents || bestMatchAgents.length === 0) return [];
@@ -615,6 +640,55 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
     }
   }
 
+  // AutoSchedule AI handlers
+  function handleOpenAutoScheduleDialog() {
+    setAutoScheduleScheduled(false);
+    setShowAutoScheduleDialog(true);
+  }
+
+  function handleCloseAutoScheduleDialog() {
+    setShowAutoScheduleDialog(false);
+    setAutoScheduleLoading(false);
+    setAutoScheduleScheduled(false);
+  }
+
+  async function handleAutoScheduleSubmit() {
+    if (!ticket?.id || !token) {
+      toast.error("Missing ticket or authentication");
+      return;
+    }
+
+    setAutoScheduleLoading(true);
+    toast.loading("Broadcasting work order...", { id: "auto-schedule" });
+
+    try {
+      const payload: AutoScheduleVisitRequest = {
+        ticket_id: ticket.id,
+        timezone: selectedTz,
+        is_payment_required: autoSchedulePaymentConfig.isPaymentRequired,
+        payment_type: autoSchedulePaymentConfig.fullPartial ? "Full" : "Partial",
+        payment_amount: autoSchedulePaymentConfig.paymentAmount,
+        remaining_amount: autoSchedulePaymentConfig.remainingAmount,
+        advanced_amount: autoSchedulePaymentConfig.advancedAmount,
+      };
+
+      const response = await autoScheduleVisit(token, payload);
+
+      if (response.status && response.data?.[0]?.status === "Success") {
+        setAutoScheduleScheduled(true);
+        toast.success("Work order broadcasted successfully!", { id: "auto-schedule", duration: 8000 });
+        await refreshFrList();
+      } else {
+        toast.error(response.error?.msg || "Failed to broadcast work order", { id: "auto-schedule" });
+      }
+    } catch (err: any) {
+      console.error("Error in auto schedule:", err);
+      toast.error(err?.message || "Error broadcasting work order", { id: "auto-schedule" });
+    } finally {
+      setAutoScheduleLoading(false);
+    }
+  }
+
   return (
     <div className="w-full flex flex-col">
       {/* ================= HEADER ================= */}
@@ -645,11 +719,79 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                 Schedule Recurring Visits
               </Button>
             )}
-            {showAutoSchedule && (
-              <Button variant="outline" size="sm" className="w-full sm:w-auto">
-                AutoSchedule AI
-              </Button>
+
+            {showAutoSchedule && (ticket?.total_visit_count !== ticket?.close_visit_count ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="w-full sm:w-auto">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full sm:w-auto"
+                        disabled
+                        tabIndex={-1}
+                      >
+                        AutoSchedule AI
+                      </Button>
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent sideOffset={6} className="max-w-xs text-center">
+                    AutoSchedule AI works only when there are no open tickets against the parent ticket.
+                  </TooltipContent>
+                </Tooltip>
+              ) : (
+                <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={handleOpenAutoScheduleDialog}>
+                  AutoSchedule AI
+                </Button>
+              )
             )}
+            {/* AutoSchedule AI Dialog */}
+            <Dialog open={showAutoScheduleDialog} onOpenChange={setShowAutoScheduleDialog}>
+              <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader className="gap-2">
+                  <DialogTitle className="text-base font-semibold">
+                    Auto Schedule AI
+                  </DialogTitle>
+                  <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
+                    Automatically broadcast and schedule work orders to the best available field agents.
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="py-4 space-y-4">
+                  {!autoScheduleScheduled ? (
+                    <div className="text-sm text-foreground bg-muted p-4 rounded-md">
+                      This will broadcast the work order to the best available field agents and schedule it for{" "}
+                      <span className="font-semibold">{formatMinutesToHumanReadable(scheduleWorkOrderForTime)}</span>{" "}
+                      after{" "}
+                      <span className="font-semibold">{formatMinutesToHumanReadable(scheduleWorkOrderAfterTime)}</span>{" "}
+                      from now.
+                    </div>
+                  ) : (
+                    <div className="text-center py-6 space-y-2">
+                      <div className="text-4xl">✅</div>
+                      <p className="text-sm font-medium text-green-600 dark:text-green-400">
+                        Work order broadcasted successfully!
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        The work order has been sent to the best available field agents.
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-between gap-2">
+                  <Button variant="outline" onClick={handleCloseAutoScheduleDialog}>
+                    {autoScheduleScheduled ? "Close" : "Cancel"}
+                  </Button>
+                  {!autoScheduleScheduled && (
+                    <Button onClick={handleAutoScheduleSubmit} disabled={autoScheduleLoading}>
+                      {autoScheduleLoading ? "Broadcasting..." : "Broadcast Visit"}
+                    </Button>
+                  )}
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+
             {showBestMatch && (
               <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={handleOpenBestMatchDialog}>
                 Best Match AI
@@ -1005,7 +1147,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                       options={agentOptions}
                       value={assignedAgent}
                       onChange={(value: string | null) => setAssignedAgent(value ?? "")}
-                      placeholder={frLoading ? "Loading agents..." : "Select Agent"}
+                      placeholder={frLoading ? "Loading agents..." : "Select Field Agent"}
                       disabled={frLoading || agentOptions.length === 0}
                       className="w-full"
                     />
