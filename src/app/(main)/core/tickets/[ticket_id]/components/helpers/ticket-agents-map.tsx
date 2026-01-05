@@ -7,8 +7,8 @@ import {
 import TicketMarker from "../../assets/ticket.svg";
 import AgentMarker from "../../assets/field-agent.svg";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
-import { darkMapStyle, TravelModeType } from "../../lib/ticket-details-utils";
-import {fetchRoute,parseRouteDuration,decodePolyline} from "../../services";
+import { darkMapStyle, TravelModeType,parseRouteDuration,decodePolyline } from "../../lib/ticket-details-utils";
+import {fetchRoute} from "../../services";
 import type { Route, RouteTravelMode } from "../../types/ticket-details";
 
 const containerStyle = {
