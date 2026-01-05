@@ -78,7 +78,8 @@ export interface frListRequest {
 }
 
 
-export interface frListDataResponse {
+
+export interface frListDataApiResponse {
   status: boolean;
   data: frListDataResponse[];
   error: Record<string, any>;
@@ -173,3 +174,252 @@ export interface ParentCaseAddress {
   is_primary: boolean;
   location_name: string;
 }
+
+// Additional types for scheduling visits
+export type ScheduleState = {
+  start?: Date
+  end?: Date
+  showOverDurationDialog: boolean
+  pendingEnd?: Date | null // end time user tried to set
+}
+
+
+// Types for routing API integration
+export type RouteTravelMode = 'DRIVE' | 'WALK' | 'BICYCLE' | 'TWO_WHEELER' | 'TRANSIT';
+
+export type RoutingPreference = 
+	| 'TRAFFIC_UNAWARE' 
+	| 'TRAFFIC_AWARE' 
+	| 'TRAFFIC_AWARE_OPTIMAL';
+
+export interface RouteLocation {
+	lat: number;
+	lng: number;
+}
+
+export interface RouteRequest {
+	origin: RouteLocation;
+	destination: RouteLocation;
+	travelMode?: RouteTravelMode;
+	routingPreference?: RoutingPreference;
+	computeAlternativeRoutes?: boolean;
+	departureTime?: Date;
+	languageCode?: string;
+	units?: 'METRIC' | 'IMPERIAL';
+}
+
+export interface RoutePolyline {
+	encodedPolyline: string;
+}
+
+export interface RouteLeg {
+	distanceMeters: number;
+	duration: string; // e.g., "1920s"
+	staticDuration: string; // duration without traffic
+	polyline: RoutePolyline;
+	startLocation: {
+		latLng: { latitude: number; longitude: number };
+	};
+	endLocation: {
+		latLng: { latitude: number; longitude: number };
+	};
+}
+
+export interface Route {
+	distanceMeters: number;
+	duration: string; // e.g., "1920s"
+	staticDuration: string; // duration without traffic
+	polyline: RoutePolyline;
+	description: string; // e.g., "via NH-48"
+	legs: RouteLeg[];
+	travelAdvisory?: {
+		tollInfo?: {
+			estimatedPrice?: Array<{
+				currencyCode: string;
+				units: string;
+				nanos: number;
+			}>;
+		};
+		speedReadingIntervals?: Array<{
+			startPolylinePointIndex: number;
+			endPolylinePointIndex: number;
+			speed: 'NORMAL' | 'SLOW' | 'TRAFFIC_JAM';
+		}>;
+		/** Transit fare information (only for TRANSIT mode) */
+		transitFare?: {
+			currencyCode: string;
+			units: string;
+			nanos?: number;
+		};
+	};
+	routeLabels?: string[];
+}
+
+export interface RoutesApiResponse {
+	routes: Route[];
+}
+
+// Types for associated assets API
+export interface AssociatedAssetsApiResponse {
+  status: boolean;
+  data: AssociatedAsset[];
+  error: Record<string, any>;
+}
+export interface AssociatedAsset {
+  id: number;
+  name: string;
+  visit_created: string | null;
+}
+
+// Types for user access permissions API
+export interface UserAccessPermissions {
+  is_asset_allowed: boolean;
+  is_user_allowed: boolean;
+  is_requestor_allowed: boolean;
+  is_ticket_allowed: boolean;
+  is_roles_allowed: boolean;
+  is_groups_allowed: boolean;
+  is_dispatcher_allowed: boolean;
+  is_skill_show: boolean;
+  is_ticket_type_show: boolean;
+  is_customer_trail_expired: boolean;
+  parts_activity: boolean;
+  preferred_time_limit: number;
+  godeskless_tracking: boolean;
+  godeskless_calendar: boolean;
+  nearassetchecked: boolean;
+  recurringvisitenabled: boolean;
+  recurring_visit_days: number;
+  customer_sms_chat: boolean;
+  customer_whatsapp_chat: boolean;
+  whatsapp_from_number: string;
+  sms_from_number: string;
+  cust_using_snaphelp_app: boolean;
+  is_cutomer_chat_enabled: boolean;
+  show_location_fields: boolean;
+  max_visit_interval_limit: number;
+  show_schedule_visit: boolean;
+  snaphelp_onepage_webapp: boolean;
+  auto_schedule: {
+    include_rating: number;
+    include_all_if_not_found: boolean;
+    schedule_work_order_for_time: number;
+    schedule_work_order_after_time: number;
+    send_work_order_to_how_many_fr: number;
+  };
+  service_catalog_manual_flow: boolean;
+  fr_base_location: boolean;
+  is_dedicated_field_agent: boolean;
+  visit_time_interval: number;
+  inventory_third_party_sync: boolean;
+  rating_limit: number;
+  requesters_sync: boolean;
+}
+
+export interface UserAccessPermissionsResponse {
+  status: boolean;
+  data: UserAccessPermissions[];
+  error: Record<string, any>;
+}
+
+// Types for Best Match AI API
+export interface BestMatchApiRequest {
+  preferred_time: string;
+  ticket_id: number;
+  timezone: string;
+}
+
+export interface BestMatchApiResponse {
+  status: boolean;
+  data: BestMatchAgent[][];
+  error: Record<string, any>;
+}
+
+// Types for Best Match AI API
+export interface BestMatchAgentSkill {
+  name: string;
+  proficiency: string;
+}
+
+export interface BestMatchAgent {
+  agent_id: number;
+  is_admin: boolean;
+  is_supervisor: boolean;
+  account: string | null;
+  user_id: number;
+  assendents: number | null;
+  is_active: boolean;
+  created_by: number;
+  created_at: string;
+  total_resolved_issues: number;
+  total_open_issue: number;
+  gender: string | null;
+  field_rep_name: string;
+  location_service_active: boolean;
+  base_latitude: number;
+  base_longitude: number;
+  current_latitude: number | null;
+  current_longitude: number | null;
+  status: string;
+  rating: number;
+  skills: BestMatchAgentSkill[];
+  slots: any[];
+}
+
+// Types for AutoSchedule AI API
+export interface AutoScheduleVisitRequest {
+  ticket_id: number;
+  timezone: string;
+  is_payment_required: boolean;
+  payment_type: "Full" | "Partial";
+  payment_amount: number;
+  remaining_amount: number;
+  advanced_amount: number;
+}
+
+export interface AutoScheduleVisitResponse {
+  status: boolean;
+  data: { status: string }[];
+  error: Record<string, any>;
+}
+
+// Types for Schedule Recurring Visits
+export type RecurringPatternType = "Daily" | "Weekly" | "Monthly";
+
+export interface RecurringVisitState {
+  startDate: Date | undefined;
+  endDate: Date | undefined;
+  startTime: string; // HH:mm format
+  endTime: string; // HH:mm format
+  patternType: RecurringPatternType;
+  repeatFrequency: number; // 1-99
+  selectedWeekdays: number[]; // 0-6 (Sunday-Saturday)
+  selectedMonthDates: number[]; // 1-31
+  generatedDates: string[]; // YYYY-MM-DD format
+}
+
+export interface RecurringVisitPayload {
+  status: string;
+  ticket_id: number;
+  assigned_agent_id: number;
+  expected_start_time: string; // UTC ISO 8601
+  expected_end_time: string; // UTC ISO 8601
+  date: string; // YYYY-MM-DD (first date)
+  group_id?: string;
+  timezone: string;
+  // Recurring-specific fields
+  recurring_start_time: string; // HH:mm
+  recurring_end_time: string; // HH:mm
+  recurring_start_date: string; // YYYY-MM-DD
+  recurring_end_date: string; // YYYY-MM-DD
+  days_list: string[]; // ["Monday", "Friday"] for weekly
+  recurring_event: RecurringPatternType | "Never";
+  custom_dates: string[]; // All generated dates
+  // Optional payment fields
+  is_payment_required?: boolean;
+  payment_type?: "Full" | "Partial";
+  payment_amount?: number;
+  remaining_amount?: number;
+  advanced_amount?: number;
+}
+

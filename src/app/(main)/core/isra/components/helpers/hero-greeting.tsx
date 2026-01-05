@@ -11,7 +11,7 @@ export function HeroGreeting({ firstName }: { firstName: string }) {
         className="mb-6"
       />
       <h2 className="text-2xl sm:text-3xl font-bold text-center mb-2">
-        {firstName ? `${firstName}` : ""}, How can I help?
+        {firstName ? `${firstName}` : ""}, how can I help?
       </h2>
     </div>
   );

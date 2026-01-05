@@ -67,6 +67,18 @@ export function formatToIST(dateString: string, options?: Intl.DateTimeFormatOpt
   }
 }
 
+export function formatToISTDateOnly(dateString: string): string {
+  if (!dateString) return "-";
+
+  return new Date(dateString).toLocaleDateString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+
 /**
  * Retrieves the Bearer token from localStorage, always prefixed with 'Bearer '.
  * @returns Bearer token or empty string
@@ -79,6 +91,29 @@ export function getBearerToken(): string {
   }
   return token;
 }
+
+/**
+ * Formats an ISO date string to IST time only (e.g., '02:30 PM').
+ * @param dateString ISO date string
+ * @param options Intl.DateTimeFormatOptions (optional)
+ * @returns string formatted time in IST
+ */
+export function formatToISTTimeOnly(dateString: string, options?: Intl.DateTimeFormatOptions): string {
+  if (!dateString) return "-";
+  try {
+    const date = new Date(dateString);
+    return date.toLocaleTimeString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+      ...options,
+    });
+  } catch {
+    return dateString;
+  }
+}
+
 // Formats a date string to relative time (e.g., "5 minutes ago")
 export function formatToRelativeTime(dateString: string): string {
   if (!dateString) return "-";

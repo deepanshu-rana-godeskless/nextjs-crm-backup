@@ -1,5 +1,5 @@
 import { fetchApi } from '@/lib/api-utils';
-import type { frListDataResponse, frListRequest, TicketDetailsResponse } from '../types/ticket-details';
+import type { frListDataApiResponse, frListDataResponse, frListRequest, TicketDetailsResponse,RouteRequest,RoutesApiResponse,AssociatedAssetsApiResponse, UserAccessPermissionsResponse, AutoScheduleVisitRequest, AutoScheduleVisitResponse } from '../types/ticket-details';
 import type {RequestorDropdownResponse,TicketPrioritiesResponse,AssetTypesResponse,ServiceCatalogResponse,TicketDropdownV2Response,TicketListFilterDataResponse} from '../../types/ticket';
 
 /**
@@ -17,19 +17,6 @@ export async function getTicketDetails(
 		endpoint: `/api/admin/ticket/${ticketId}/`,
 		token,
 		method: 'GET',
-		cookies,
-	});
-}
-export async function frListLocation(
-	token: string,
-	payload: frListRequest,
-	cookies?: string
-): Promise<frListDataResponse> {
-	return fetchApi({
-		endpoint: `/api/v2/FR/list/`,
-		token,
-		method: 'POST',
-		body: payload,
 		cookies,
 	});
 }
@@ -145,4 +132,184 @@ export async function updatePreferredChannel(token: string, ticketId: number | s
 		body: { ticket_id: ticketId, preferred_comm_channel: channels },
 		cookies,
 	});
+}
+
+// FR List Location API
+export async function frListLocation(
+	token: string,
+	payload: frListRequest,
+	cookies?: string
+): Promise<frListDataApiResponse> {
+	return fetchApi({
+		endpoint: `/api/v2/FR/list/`,
+		token,
+		method: 'POST',
+		body: payload,
+		cookies,
+	});
+}
+
+export async function getAssociatedAssets(
+	token: string,
+	ticketId: number | string,
+	cookies?: string
+): Promise<AssociatedAssetsApiResponse> {
+	return fetchApi({
+		endpoint: `/api/assets/associated/`,
+		token,
+		method: 'POST',
+		body: { ticket_id: ticketId },
+		cookies,
+	});
+}
+
+
+/*** Schedule a visit for a ticket*/
+export async function scheduleVisit(
+	token: string,
+	payload: any,
+	cookies?: string
+): Promise<any> {
+	return fetchApi({
+		endpoint: '/api/admin/schedule_visit/',
+		token,
+		method: 'POST',
+		body: payload,
+		cookies,
+	});
+}
+
+// Best Match AI - Get best matching field agents
+export async function getBestMatchAgents(
+	token: string,
+	payload: { preferred_time: string; ticket_id: number; timezone: string },
+	cookies?: string
+): Promise<any> {
+	return fetchApi({
+		endpoint: '/api/get/best/match/fr/',
+		token,
+		method: 'POST',
+		body: payload,
+		cookies,
+	});
+}
+
+// AutoSchedule AI - Broadcast work order to best available field agents
+export async function autoScheduleVisit(
+	token: string,
+	payload: AutoScheduleVisitRequest,
+	cookies?: string
+): Promise<AutoScheduleVisitResponse> {
+	return fetchApi({
+		endpoint: '/api/auto/schedule/visit/',
+		token,
+		method: 'POST',
+		body: payload,
+		cookies,
+	});
+}
+
+// ============ Google Maps Routes API ============
+/**
+ * Fetch route using Google Maps Routes API (new replacement for Directions API)
+ * @see https://developers.google.com/maps/documentation/routes/compute_route_directions
+ * 
+ * @param request Route request parameters
+ * @returns Promise with routes data
+ */
+export async function fetchRoute(request: RouteRequest): Promise<RoutesApiResponse> {
+	const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+	
+	if (!apiKey) {
+		throw new Error('Google Maps API key is not configured');
+	}
+
+	const {
+		origin,
+		destination,
+		travelMode = 'DRIVE',
+		routingPreference,
+		computeAlternativeRoutes = true,
+		departureTime,
+		languageCode = 'en-US',
+		units = 'METRIC',
+	} = request;
+
+	// Determine if routingPreference should be included
+	// Only DRIVE and TWO_WHEELER support routingPreference (traffic-aware routing)
+	const supportsRoutingPreference = travelMode === 'DRIVE' || travelMode === 'TWO_WHEELER';
+
+	// Build request body
+	const requestBody: Record<string, unknown> = {
+		origin: {
+			location: {
+				latLng: {
+					latitude: origin.lat,
+					longitude: origin.lng,
+				},
+			},
+		},
+		destination: {
+			location: {
+				latLng: {
+					latitude: destination.lat,
+					longitude: destination.lng,
+				},
+			},
+		},
+		travelMode,
+		routingPreference: supportsRoutingPreference ? (routingPreference || 'TRAFFIC_AWARE_OPTIMAL') : undefined,
+		computeAlternativeRoutes,
+		languageCode,
+		units,
+	};
+
+	// Add departure time only if it's in the future (Routes API requires future time)
+	// If not provided or in the past, the API defaults to "now" which is what we want
+	if (departureTime && departureTime.getTime() > Date.now()) {
+		requestBody.departureTime = departureTime.toISOString();
+	}
+
+	// Field mask - only request the fields we need (cost optimization)
+	const fieldMask = [
+		'routes.duration',
+		'routes.staticDuration',
+		'routes.distanceMeters',
+		'routes.polyline.encodedPolyline',
+		'routes.description',
+		'routes.legs.duration',
+		'routes.legs.staticDuration',
+		'routes.legs.distanceMeters',
+		'routes.legs.startLocation',
+		'routes.legs.endLocation',
+		'routes.travelAdvisory',
+		'routes.routeLabels',
+	].join(',');
+
+	const response = await fetch(
+		'https://routes.googleapis.com/directions/v2:computeRoutes',
+		{
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+				'X-Goog-Api-Key': apiKey,
+				'X-Goog-FieldMask': fieldMask,
+			},
+			body: JSON.stringify(requestBody),
+		}
+	);
+
+	if (!response.ok) {
+		const errorData = await response.json().catch(() => ({}));
+		throw new Error(
+			`Routes API error: ${response.status} - ${errorData?.error?.message || response.statusText}`
+		);
+	}
+
+	return response.json();
+}
+
+// User Access Permissions API
+export async function getUserAccessPermissions(token: string, cookies?: string): Promise<UserAccessPermissionsResponse> {
+    return fetchApi({ endpoint: '/api/admin/user_access_permission/v2/', token, cookies });
 }

@@ -1,4 +1,4 @@
-import { VisitsListPage } from "@/app/(main)/core/visits/page";
+import  VisitsListPage from "@/app/(main)/core/visits/page";
 import { TicketDetails } from "../../types/ticket-details";
 
 export default function ChildTicketView({ ticket }: { ticket: TicketDetails | null }) {

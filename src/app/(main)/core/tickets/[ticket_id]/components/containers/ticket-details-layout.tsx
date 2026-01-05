@@ -26,7 +26,7 @@ export default function TicketDetailsLayout() {
           setTicket(response.data[0]);
         }
       } catch (error) {
-        console.error('Failed to fetch ticket:', error);
+        console.error("Failed to fetch ticket:", error);
       } finally {
         setLoading(false);
       }
@@ -37,32 +37,29 @@ export default function TicketDetailsLayout() {
 
   if (loading) {
     return (
-      <div className='flex items-center justify-center h-64'>
+      <div className="flex items-center justify-center h-64">
         <SpinnerCustom />
       </div>
-
     );
   }
 
   return (
-    <div className="flex bg-background text-foreground w-full">
-      {/* Main Content Area */}
-      <div className="flex flex-col flex-1 min-h-0">
+    <div className="flex flex-col lg:flex-row bg-background text-foreground w-full">  
+    {/* Main Content Area */}
+      <div className="flex flex-col flex-1 min-w-0">
         {/* Top Card */}
-        <div className="w-full p-0 flex-shrink-0">
+        <div className="w-full flex-shrink-0">
           <TopCardContainer ticket={ticket} />
         </div>
 
         {/* Tabs and Content Area */}
-        <div className="px-4 pb-4 flex flex-col">
-          <div className="h-[83vh] overflow-auto">
-            <TabsContainer ticket={ticket} />
-          </div>
+        <div className="max-h-[calc(100vh-4rem)] overflow-y-auto px-3 sm:px-4 pb-6">
+          <TabsContainer ticket={ticket} />
         </div>
       </div>
 
       {/* Right Sidebar Card (expands to fit content, never scrollable) */}
-      <div className="flex flex-col w-full lg:w-[24vw] min-w-[240px] max-w-[340px] flex-shrink-0 p-2 lg:h-[94vh] lg:overflow-auto">
+      <div className="hidden lg:flex flex-col w-[24vw] min-w-[260px] max-w-[340px] p-2 lg:mt-4 lg:h-[calc(100vh-1rem)] overflow-y-auto">
         <RightSidebarCardContainer ticket={ticket} />
       </div>
     </div>

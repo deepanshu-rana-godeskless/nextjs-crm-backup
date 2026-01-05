@@ -1,3 +1,4 @@
+"use client"
 import { useState } from "react";
 import { ChildTicketContainer } from "./components/container/child-ticket-container";
 import VisitStackView from "./components/views/visit-list";
@@ -8,7 +9,7 @@ import { authUtils } from "@/lib/auth-utils";
 import { toast } from "sonner";
 import { deleteVisit } from "./services";
 
-export function VisitsListPage({ visits, ticket }: { visits: VisitItem[], ticket: TicketDetails | null }) {
+function VisitsListPage({ visits, ticket }: { visits: VisitItem[], ticket: TicketDetails | null }) {
     const [selectedVisits, setSelectedVisits] = useState<number[]>([]);
 
     // Called when a row checkbox is clicked
@@ -90,3 +91,4 @@ export function VisitsListPage({ visits, ticket }: { visits: VisitItem[], ticket
         </>
     );
 }
+export default VisitsListPage;
