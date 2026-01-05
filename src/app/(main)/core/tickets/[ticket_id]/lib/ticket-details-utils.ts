@@ -268,3 +268,270 @@ export function formatMinutesToHumanReadable(minutes: number): string {
   export const formattedDate = `${yyyy}-${mm}-${dd}`;
 
 
+// ============ Recurring Visit Utilities ============
+
+// Weekday constants
+export const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+export const WEEKDAY_SHORT = ["S", "M", "T", "W", "T", "F", "S"];
+
+/**
+ * Format a date to YYYY-MM-DD string
+ */
+export function formatDateToYMD(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Format time to HH:mm string
+ */
+export function formatTimeToHHMM(date: Date): string {
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hours}:${minutes}`;
+}
+
+/**
+ * Get default start time (current time + 30 mins, rounded to 15-min)
+ */
+export function getDefaultRecurringStartTime(): string {
+  const now = new Date();
+  const futureTime = new Date(now.getTime() + 30 * 60 * 1000);
+  const minutes = futureTime.getMinutes();
+  const roundedMinutes = Math.ceil(minutes / 15) * 15;
+  futureTime.setMinutes(roundedMinutes, 0, 0);
+  return formatTimeToHHMM(futureTime);
+}
+
+/**
+ * Get default end time (current time + 90 mins, rounded to 15-min)
+ */
+export function getDefaultRecurringEndTime(): string {
+  const now = new Date();
+  const futureTime = new Date(now.getTime() + 90 * 60 * 1000);
+  const minutes = futureTime.getMinutes();
+  const roundedMinutes = Math.ceil(minutes / 15) * 15;
+  futureTime.setMinutes(roundedMinutes, 0, 0);
+  return formatTimeToHHMM(futureTime);
+}
+
+/**
+ * Generate dates for Daily recurring pattern
+ */
+export function generateDailyDates(
+  startDate: Date,
+  endDate: Date,
+  repeatEvery: number,
+  maxVisits: number
+): string[] {
+  const dates: string[] = [];
+  const current = new Date(startDate);
+  current.setHours(0, 0, 0, 0);
+  const end = new Date(endDate);
+  end.setHours(23, 59, 59, 999);
+
+  while (current <= end && dates.length < maxVisits) {
+    dates.push(formatDateToYMD(current));
+    current.setDate(current.getDate() + repeatEvery);
+  }
+
+  return dates;
+}
+
+/**
+ * Generate dates for Weekly recurring pattern
+ */
+export function generateWeeklyDates(
+  startDate: Date,
+  endDate: Date,
+  repeatEvery: number,
+  selectedDays: number[], // 0-6 (Sunday-Saturday)
+  maxVisits: number
+): string[] {
+  const dates: string[] = [];
+  if (selectedDays.length === 0) return dates;
+
+  const sortedDays = [...selectedDays].sort((a, b) => a - b);
+  const start = new Date(startDate);
+  start.setHours(0, 0, 0, 0);
+  const end = new Date(endDate);
+  end.setHours(23, 59, 59, 999);
+
+  // Find the first week's starting point
+  let currentWeekStart = new Date(start);
+  // Move to the beginning of the week (Sunday)
+  currentWeekStart.setDate(currentWeekStart.getDate() - currentWeekStart.getDay());
+
+  while (dates.length < maxVisits) {
+    for (const dayIndex of sortedDays) {
+      if (dates.length >= maxVisits) break;
+
+      const dateToCheck = new Date(currentWeekStart);
+      dateToCheck.setDate(currentWeekStart.getDate() + dayIndex);
+
+      if (dateToCheck >= start && dateToCheck <= end) {
+        dates.push(formatDateToYMD(dateToCheck));
+      }
+    }
+
+    // Move to the next week based on repeat frequency
+    currentWeekStart.setDate(currentWeekStart.getDate() + 7 * repeatEvery);
+
+    // Break if we've gone past the end date
+    if (currentWeekStart > end) break;
+  }
+
+  return dates.sort();
+}
+
+/**
+ * Generate dates for Monthly recurring pattern
+ */
+export function generateMonthlyDates(
+  startDate: Date,
+  endDate: Date,
+  repeatEvery: number,
+  selectedDates: number[], // 1-31
+  maxVisits: number
+): string[] {
+  const dates: string[] = [];
+  if (selectedDates.length === 0) return dates;
+
+  const sortedDates = [...selectedDates].sort((a, b) => a - b);
+  const start = new Date(startDate);
+  start.setHours(0, 0, 0, 0);
+  const end = new Date(endDate);
+  end.setHours(23, 59, 59, 999);
+
+  let currentYear = start.getFullYear();
+  let currentMonth = start.getMonth();
+
+  while (dates.length < maxVisits) {
+    for (const dayOfMonth of sortedDates) {
+      if (dates.length >= maxVisits) break;
+
+      // Check if this date exists in the current month
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      if (dayOfMonth > daysInMonth) continue;
+
+      const dateToCheck = new Date(currentYear, currentMonth, dayOfMonth);
+
+      if (dateToCheck >= start && dateToCheck <= end) {
+        dates.push(formatDateToYMD(dateToCheck));
+      }
+    }
+
+    // Move to the next month based on repeat frequency
+    currentMonth += repeatEvery;
+    if (currentMonth >= 12) {
+      currentYear += Math.floor(currentMonth / 12);
+      currentMonth = currentMonth % 12;
+    }
+
+    // Break if we've gone past the end date
+    const nextMonthStart = new Date(currentYear, currentMonth, 1);
+    if (nextMonthStart > end) break;
+  }
+
+  return dates.sort();
+}
+
+/**
+ * Validate recurring visit configuration
+ */
+export function validateRecurringVisit(
+  startDate: Date | undefined,
+  endDate: Date | undefined,
+  startTime: string,
+  endTime: string,
+  patternType: string,
+  selectedWeekdays: number[],
+  selectedMonthDates: number[],
+  generatedDates: string[]
+): { valid: boolean; error: string | null } {
+  // Check required fields
+  if (!startDate) {
+    return { valid: false, error: "Start date is required" };
+  }
+  if (!endDate) {
+    return { valid: false, error: "End date is required" };
+  }
+  if (!startTime) {
+    return { valid: false, error: "Start time is required" };
+  }
+  if (!endTime) {
+    return { valid: false, error: "End time is required" };
+  }
+
+  // Validate start time is at least 30 mins from now (if today)
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const startDateOnly = new Date(startDate);
+  startDateOnly.setHours(0, 0, 0, 0);
+
+  if (startDateOnly.getTime() === today.getTime()) {
+    const [startHours, startMins] = startTime.split(':').map(Number);
+    const selectedDateTime = new Date();
+    selectedDateTime.setHours(startHours, startMins, 0, 0);
+    const minAllowedTime = new Date(Date.now() + 30 * 60 * 1000);
+
+    if (selectedDateTime < minAllowedTime) {
+      return { valid: false, error: "Start time must be at least 30 minutes from now" };
+    }
+  }
+
+  // Validate end time is at least 60 mins after start time
+  const [startH, startM] = startTime.split(':').map(Number);
+  const [endH, endM] = endTime.split(':').map(Number);
+  const startMinutes = startH * 60 + startM;
+  const endMinutes = endH * 60 + endM;
+
+  if (endMinutes - startMinutes < 60) {
+    return { valid: false, error: "End time must be at least 60 minutes after start time" };
+  }
+
+  // Pattern-specific validation
+  if (patternType === "Weekly" && selectedWeekdays.length === 0) {
+    return { valid: false, error: "Please select at least one weekday" };
+  }
+  if (patternType === "Monthly" && selectedMonthDates.length === 0) {
+    return { valid: false, error: "Please select at least one date" };
+  }
+
+  // Validate generated dates
+  if (generatedDates.length === 0) {
+    return { valid: false, error: "No valid dates could be generated. Please adjust your selection." };
+  }
+
+  return { valid: true, error: null };
+}
+
+/**
+ * Calculate auto end date based on pattern and max visits
+ */
+export function calculateAutoEndDate(
+  startDate: Date,
+  patternType: string,
+  repeatFrequency: number,
+  maxVisits: number
+): Date {
+  const endDate = new Date(startDate);
+
+  switch (patternType) {
+    case "Daily":
+      endDate.setDate(endDate.getDate() + (maxVisits - 1) * repeatFrequency);
+      break;
+    case "Weekly":
+      endDate.setDate(endDate.getDate() + (maxVisits - 1) * 7 * repeatFrequency);
+      break;
+    case "Monthly":
+      endDate.setMonth(endDate.getMonth() + (maxVisits - 1) * repeatFrequency);
+      break;
+  }
+
+  return endDate;
+}
+
+

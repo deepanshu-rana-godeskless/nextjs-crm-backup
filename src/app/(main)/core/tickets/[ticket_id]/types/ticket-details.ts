@@ -383,3 +383,43 @@ export interface AutoScheduleVisitResponse {
   error: Record<string, any>;
 }
 
+// Types for Schedule Recurring Visits
+export type RecurringPatternType = "Daily" | "Weekly" | "Monthly";
+
+export interface RecurringVisitState {
+  startDate: Date | undefined;
+  endDate: Date | undefined;
+  startTime: string; // HH:mm format
+  endTime: string; // HH:mm format
+  patternType: RecurringPatternType;
+  repeatFrequency: number; // 1-99
+  selectedWeekdays: number[]; // 0-6 (Sunday-Saturday)
+  selectedMonthDates: number[]; // 1-31
+  generatedDates: string[]; // YYYY-MM-DD format
+}
+
+export interface RecurringVisitPayload {
+  status: string;
+  ticket_id: number;
+  assigned_agent_id: number;
+  expected_start_time: string; // UTC ISO 8601
+  expected_end_time: string; // UTC ISO 8601
+  date: string; // YYYY-MM-DD (first date)
+  group_id?: string;
+  timezone: string;
+  // Recurring-specific fields
+  recurring_start_time: string; // HH:mm
+  recurring_end_time: string; // HH:mm
+  recurring_start_date: string; // YYYY-MM-DD
+  recurring_end_date: string; // YYYY-MM-DD
+  days_list: string[]; // ["Monday", "Friday"] for weekly
+  recurring_event: RecurringPatternType | "Never";
+  custom_dates: string[]; // All generated dates
+  // Optional payment fields
+  is_payment_required?: boolean;
+  payment_type?: "Full" | "Partial";
+  payment_amount?: number;
+  remaining_amount?: number;
+  advanced_amount?: number;
+}
+

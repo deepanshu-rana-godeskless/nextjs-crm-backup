@@ -2,6 +2,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import TicketAgentsMap from "../helpers/ticket-agents-map";
 import AgentAvailabilityCalendar from "../helpers/agent-availability-calendar";
+import RecurringVisitDialog from "../helpers/recurring-visit-dialog";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { ComboBox } from "@/components/ui/combobox";
@@ -121,6 +122,9 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   const [autoScheduleLoading, setAutoScheduleLoading] = useState(false);
   const [autoScheduleScheduled, setAutoScheduleScheduled] = useState(false);
 
+  // Recurring Visit state
+  const [showRecurringDialog, setShowRecurringDialog] = useState(false);
+
   // Memoized agent options for ComboBox
   const agentOptions = useMemo(() => {
     if (!frList?.data || !Array.isArray(frList.data)) return [];
@@ -210,6 +214,11 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   const scheduleWorkOrderAfterTime = useMemo(() => {
     return userAccessPermissions?.auto_schedule?.schedule_work_order_after_time ?? 120;
   }, [userAccessPermissions?.auto_schedule?.schedule_work_order_after_time]);
+
+  // Recurring Visit derived values
+  const maxRecurringVisits = useMemo(() => {
+    return userAccessPermissions?.recurring_visit_days ?? 30;
+  }, [userAccessPermissions?.recurring_visit_days]);
 
   // Payment configuration for AutoSchedule AI
   const autoSchedulePaymentConfig = useMemo(() => ({
@@ -691,7 +700,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
           {/* Right: Primary Actions */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
             {showRecurring && (
-              <Button variant="outline" size="sm" className="w-full sm:w-auto">
+              <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setShowRecurringDialog(true)}>
                 Schedule Recurring Visits
               </Button>
             )}
@@ -938,6 +947,17 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
         </div>
       </Card>
 
+      {/* Recurring Visit Dialog */}
+      <RecurringVisitDialog
+        open={showRecurringDialog}
+        onOpenChange={setShowRecurringDialog}
+        ticket={ticket}
+        assignedAgent={assignedAgent}
+        group={group}
+        timezone={selectedTz}
+        maxVisits={maxRecurringVisits}
+        onSuccess={refreshFrList}
+      />
 
       {/* ================= PAGE BODY ================= */}
       <main className="flex-1 px-4 sm:px-4 md:px-1 py-6">

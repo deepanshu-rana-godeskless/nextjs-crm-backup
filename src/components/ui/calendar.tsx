@@ -447,7 +447,7 @@ function TimeDropdown({
         <Button
           variant="outline"
           className={cn(
-            "w-32 justify-between font-normal h-10",
+            "w-30 justify-between font-normal h-10",
             value ? "text-foreground" : "text-muted-foreground"
           )}
         >
