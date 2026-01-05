@@ -152,3 +152,28 @@ export async function getAssetsByTypeAndRequester(token: string, assetType: stri
         cookies,
     });
 }
+
+// close video call Session
+export async function sessionDelete(
+    token: string,
+    ticketId: number | string,
+    cookies?: string
+): Promise<any> {
+    return fetchApi({
+        endpoint: `/api/v4/session/detail/${ticketId}/`,
+        token,
+        method: 'DELETE',
+    });
+}
+
+export async function userSessionCheck(
+    token: string,
+    sessionID: number
+): Promise<any> {
+    return fetchApi({
+        endpoint: `/api/check/user_token/`,
+        token,
+        body: { "session_id": sessionID, "device_type": "web", "auth_token": token },
+        method: 'POST',
+    });
+}

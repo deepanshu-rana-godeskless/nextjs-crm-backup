@@ -61,6 +61,7 @@ export interface TicketDetails {
     inv_asset_name?: string;
     disable_schedule?: boolean;
     is_payment_required?: boolean;
+    whatsapp_from_number?: string;
 }
 
 export interface frListRequest {   
