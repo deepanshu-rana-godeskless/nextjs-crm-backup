@@ -24,13 +24,8 @@ export const useNotificationSocket = (
  
     const connectSocket = () => {
         if (!url) return;
-<<<<<<< Updated upstream
- 
-        // ✅ DO NOT create duplicate sockets
-=======
 
         // Does not create duplicate sockets
->>>>>>> Stashed changes
         if (
             socketRef.current &&
             (socketRef.current.readyState === WebSocket.OPEN ||

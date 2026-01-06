@@ -77,19 +77,6 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
  
     window.addEventListener("click", unlockAudio);
   }, []);
-<<<<<<< Updated upstream
- 
- 
- 
- 
- 
- 
- 
- 
-  // const token = localStorage.getItem("token");
-=======
-
->>>>>>> Stashed changes
   useNotificationSocket(token ?? undefined, (data) => {
     console.log("datadatadatadata", data);
     if (!data) return;
@@ -214,12 +201,6 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
             ),
             { duration: 5000, position: "top-center" }
           );
-<<<<<<< Updated upstream
-          // }
- 
-=======
-
->>>>>>> Stashed changes
         }
       }
  
@@ -249,71 +230,6 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
     }
   };
   console.log("Global Ticket Socket", ticketId)
-<<<<<<< Updated upstream
-  // const lastEvent = useTicketSocketStore((s) => s.lastEvent);
- 
-  // useEffect(() => {
-  //   if (!lastEvent) return;
- 
-  //   console.log("GLOBAL TICKET EVENT:", lastEvent);
- 
-  //   if (lastEvent?.type === "C_to_D_video_call") {
-  //     toast.custom(
-  //       (t) => (
-  //         <div className="bg-white shadow-xl rounded-xl p-4 w-72 border flex flex-col gap-3">
-  //           {/* Title */}
-  //           <p className="text-sm font-semibold text-gray-900">
-  //             {lastEvent?.title || lastEvent?.message?.title || "Incoming Call"}
-  //           </p>
- 
-  //           {/* Message */}
-  //           <p className="text-xs text-gray-600 leading-snug">
-  //             Incoming Call from {lastEvent?.message_body ||
-  //               lastEvent?.message?.message_body ||
-  //               lastEvent?.initiator_user?.full_name || "You have a new request."}
-  //           </p>
- 
-  //           {/* Buttons */}
-  //           <div className="flex items-center justify-between mt-2 gap-2">
-  //             <button
-  //               onClick={() => {
-  //                 console.log("Accepted:", lastEvent);
-  //                 setShowVideoModal(true);
-  //                 setShowPip(false);
-  //                 toast.dismiss(t);
-  //                 // TODO: add your accept logic here
-  //               }}
-  //               className="flex-1 py-2 rounded-lg bg-green-600 text-white text-sm font-medium hover:bg-green-700 transition"
-  //             >
-  //               Accept
-  //             </button>
- 
-  //             <button
-  //               onClick={() => {
-  //                 console.log("Rejected:", lastEvent);
-  //                 toast.dismiss(t);
-  //                 // TODO: add your reject logic here
-  //               }}
-  //               className="flex-1 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition"
-  //             >
-  //               Reject
-  //             </button>
-  //           </div>
-  //         </div>
-  //       ),
-  //       { duration: 30000, position: "top-right" }
-  //     );
-  //   }
- 
-  //   if (lastEvent?.source === "whatsApp" || lastEvent?.source === "sms") {
-  //     // global message notification
-  //   }
- 
-  // }, [lastEvent]);
- 
- 
-=======
->>>>>>> Stashed changes
   return (
     <>
  
