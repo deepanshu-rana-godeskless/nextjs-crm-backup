@@ -24,8 +24,13 @@ export const useNotificationSocket = (
  
     const connectSocket = () => {
         if (!url) return;
+<<<<<<< Updated upstream
  
         // ✅ DO NOT create duplicate sockets
+=======
+
+        // Does not create duplicate sockets
+>>>>>>> Stashed changes
         if (
             socketRef.current &&
             (socketRef.current.readyState === WebSocket.OPEN ||
@@ -46,7 +51,6 @@ export const useNotificationSocket = (
             // ✅ Heartbeat to prevent idle disconnect
             heartbeatRef.current = setInterval(() => {
                 if (socket.readyState === WebSocket.OPEN) {
-                    // socket.send(JSON.stringify({ type: "ping" }));
                 }
             }, 25000);
         };

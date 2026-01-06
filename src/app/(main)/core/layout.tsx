@@ -77,6 +77,7 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
  
     window.addEventListener("click", unlockAudio);
   }, []);
+<<<<<<< Updated upstream
  
  
  
@@ -86,6 +87,9 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
  
  
   // const token = localStorage.getItem("token");
+=======
+
+>>>>>>> Stashed changes
   useNotificationSocket(token ?? undefined, (data) => {
     console.log("datadatadatadata", data);
     if (!data) return;
@@ -152,7 +156,6 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
                       id,
                       authToken: token,
                     });
-                    // TODO: add your accept logic here
                   }}
                   className="flex-1 py-2 rounded-lg bg-green-600 text-white text-sm font-medium hover:bg-green-700 transition"
                 >
@@ -170,7 +173,6 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
                     toast.dismiss(t);
                     handleDeleteSession(data?.message?.id, token);
                     endCall();
-                    // TODO: add your reject logic here
                   }}
                   className="flex-1 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition"
                 >
@@ -194,7 +196,6 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
           toast.dismiss(incomingCallToastId.current);
           incomingCallToastId.current = null;
           stopRingtone();
-          // if (data?.message?.message_body) {
           toast.custom(
             (t) => (
               <div className="bg-white shadow-xl rounded-xl p-4 w-72 border flex flex-col gap-3">
@@ -213,10 +214,13 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
             ),
             { duration: 5000, position: "top-center" }
           );
+<<<<<<< Updated upstream
           // }
  
+=======
+
+>>>>>>> Stashed changes
         }
-        // data?.message?.is_active == false && handleDeleteSession(data?.message?.id, token);
       }
  
  
@@ -245,6 +249,7 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
     }
   };
   console.log("Global Ticket Socket", ticketId)
+<<<<<<< Updated upstream
   // const lastEvent = useTicketSocketStore((s) => s.lastEvent);
  
   // useEffect(() => {
@@ -307,6 +312,8 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
   // }, [lastEvent]);
  
  
+=======
+>>>>>>> Stashed changes
   return (
     <>
  
