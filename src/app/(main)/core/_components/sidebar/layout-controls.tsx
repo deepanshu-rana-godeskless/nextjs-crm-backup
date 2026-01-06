@@ -1,6 +1,6 @@
 "use client";
 
-import { Settings } from "lucide-react";
+import { MessagesSquare, Settings } from "lucide-react";
 import  IsraLogo  from "../../../../../../public/assets/isra-logo.png";
 import { IsraSheet } from "../../isra/components/views/isra-sheet";
 import { useEffect } from "react";
@@ -16,6 +16,7 @@ import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 import type { SidebarVariant, SidebarCollapsible, ContentLayout, NavbarStyle } from "@/types/preferences/layout";
 import { THEME_PRESET_OPTIONS, type ThemePreset, type ThemeMode } from "@/types/preferences/theme";
 import Image from "next/image";
+import { BroadcastLayer } from "../../broadcast/BroadcastLayer";
 
 type LayoutControlsProps = {
   readonly variant: SidebarVariant;
@@ -36,6 +37,7 @@ export function LayoutControls(props: LayoutControlsProps) {
   const setVariant = usePreferencesStore((s) => s.setVariant);
   const setCollapsible = usePreferencesStore((s) => s.setCollapsible);
   const setNavbarStyle = usePreferencesStore((s) => s.setNavbarStyle);
+  const [isBroadcastOpen, setBroadcastOpen] = React.useState(false);
 
   const handleValueChange = async (key: string, value: any) => {
     if (key === "theme_mode") {
@@ -117,6 +119,13 @@ export function LayoutControls(props: LayoutControlsProps) {
         />
 
         <span className="font-medium text-sm">Ask ISRA</span>
+      </Button>
+      <Button
+        variant="outline"
+        className="flex items-center gap-2 px-3 py-2"
+        onClick={() => setBroadcastOpen(true)}
+      >
+        <MessagesSquare className="!w-5 !h-5" />
       </Button>
       <Popover>
         <PopoverTrigger asChild>
@@ -255,6 +264,7 @@ export function LayoutControls(props: LayoutControlsProps) {
         </PopoverContent>
       </Popover>
       <IsraSheet open={isIsraSheetOpen} onOpenChange={setIsraSheetOpen} />
+      <BroadcastLayer open={isBroadcastOpen} onOpenChange={setBroadcastOpen} />
     </div>
   );
 }

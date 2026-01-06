@@ -1,6 +1,7 @@
 import { fetchApi } from '@/lib/api-utils';
 import type { frListDataApiResponse, frListDataResponse, frListRequest, TicketDetailsResponse,RouteRequest,RoutesApiResponse,AssociatedAssetsApiResponse, UserAccessPermissionsResponse, AutoScheduleVisitRequest, AutoScheduleVisitResponse } from '../types/ticket-details';
 import type {RequestorDropdownResponse,TicketPrioritiesResponse,AssetTypesResponse,ServiceCatalogResponse,TicketDropdownV2Response,TicketListFilterDataResponse} from '../../types/ticket';
+import { getAssetType } from '../lib/ticket-details-utils';
 
 /**
  * Fetch ticket details by ticketId
@@ -312,4 +313,98 @@ export async function fetchRoute(request: RouteRequest): Promise<RoutesApiRespon
 // User Access Permissions API
 export async function getUserAccessPermissions(token: string, cookies?: string): Promise<UserAccessPermissionsResponse> {
     return fetchApi({ endpoint: '/api/admin/user_access_permission/v2/', token, cookies });
+}
+
+export async function getNotesPagination(token: string, pageNumber: number, ticketId: number | undefined): Promise<any> {
+	console.log("getNotesPagination", ticketId, pageNumber)
+	return fetchApi({
+		endpoint: `/api/comment/?page=${pageNumber}&ticket=${ticketId}`,
+		token,
+		method: 'GET',
+		// cookies,
+	});
+}
+
+export async function getPCCNumbers(token: string, payload: any): Promise<any> {
+	console.log("getPCCNumbers", payload)
+	return fetchApi({
+		endpoint: `/api/get/unified_chat/data/`,
+		token,
+		method: 'POST',
+		// cookies,
+		body: payload
+	});
+}
+
+export async function getWaSmsChatMessages(token: string, pageNumber: number, payload: any): Promise<any> {
+	console.log("getWaSmsChatMessages", payload, pageNumber)
+	return fetchApi({
+		endpoint: `/api/whatsapp_msg_list/?page=${pageNumber}`,
+		token,
+		method: 'POST',
+		// cookies,
+		body: payload
+	});
+}
+
+export async function getChatMessages(token: string, pageNumber: number, ticketId: any, senderId: any): Promise<any> {
+	console.log("getChatMessages", ticketId, pageNumber)
+	return fetchApi({
+		endpoint: `/api/private-message/?page=${pageNumber}&ticket=${ticketId}&user_read=true&opponent=${senderId}`,
+		token,
+		method: 'GET',
+	});
+}
+export async function sendSmsWhatsappMessage(token: string, payload: any): Promise<any> {
+	console.log("sendSmsWhatsappMessage", payload)
+	return fetchApi({
+		endpoint: `/api/send/message/`,
+		token,
+		method: 'POST',
+		// cookies,
+		body: payload,
+	});
+}
+export async function uploadAttachment(token: string, file: any): Promise<any> {
+	console.log("uploadAttachment", file)
+	const formData = new FormData();
+	formData.append("attachment", file);           // (binary)
+	formData.append("name", file.name);             // filename
+	formData.append("asset_type", String(getAssetType(file))); // e.g., 'image', 'document'
+	return fetchApi({
+		endpoint: `/api/v3/assets/multipart/`,
+		token,
+		method: 'POST',
+		body: formData,
+		isFormData: true
+	});
+}
+
+export async function getSuggetion(token: string, pageNumber: number): Promise<any> {
+	console.log("getSuggetion", pageNumber)
+
+	return fetchApi({
+		endpoint: `/api/create/suggestion/msg/?page=${pageNumber}`,
+		token,
+		method: 'GET',
+	});
+}
+export async function sendVideoReqToCust(token: string, payload: any): Promise<any> {
+	console.log("sendVideoReqToCust", payload)
+
+	return fetchApi({
+		endpoint: `/api/v5/session/generate/`,
+		token,
+		method: 'POST',
+		body: payload,
+	});
+}
+
+export async function getFaToDispChatMessages(token: string, pageNumber: number, ticketId: any, visitId: any): Promise<any> {
+	console.log("getFaToDispChatMessages", ticketId, pageNumber)
+	return fetchApi({
+		endpoint: `/api/private-message/?page=${pageNumber}&ticket=${ticketId}&visit=${visitId}`,
+		token,
+		method: 'GET',
+	});
 }

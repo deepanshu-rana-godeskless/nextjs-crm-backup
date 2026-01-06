@@ -608,4 +608,20 @@ export function decodePolyline(encoded: string): Array<{ lat: number; lng: numbe
   return points;
 }
 
+export const getAssetType = (file: File) => {
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+
+  const imageExts = [".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".svg"];
+  if (type.startsWith("image/") || imageExts.some(ext => name.endsWith(ext))) {
+    return 1;
+  }
+
+  const videoExts = [".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v", ".3gp"];
+  if (type.startsWith("video/") || videoExts.some(ext => name.endsWith(ext))) {
+    return 3;
+  }
+
+  return 4; // pdf, doc, etc
+};
 
