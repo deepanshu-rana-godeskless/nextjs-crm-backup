@@ -1,14 +1,15 @@
+ 
 "use client";
 import { ReactNode, useRef, useState } from "react";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 import ClientLayout from "@/app/(main)/core/ClientLayout";
 import VideoCallContainer from "./tickets/[ticket_id]/components/containers/engage/video-call-container";
-import { useVideoCallStore } from "../../../stores/videoCallStore";
+import { useVideoCallStore } from "@/stores/videoCallStore";
 import { useEffect } from "react";
-import { useNotificationSocket } from "../../../hooks/useNotificationSocket";
+import { useNotificationSocket } from "@/app/(main)/core/hooks/useNotificationSocket";
  
 import { toast, Toaster } from "sonner"; // or your toast lib
-import { useTicketSocket } from "../core/tickets/[ticket_id]/hooks/useTicketSocket";
+import { useTicketSocket } from "./tickets/[ticket_id]/hooks/useTicketSocket";
 import { useTicketSocketStore } from "./tickets/stores/ticketSocketStore";
 import { sessionDelete, userSessionCheck } from "./tickets/services";
 import { playRingtone, stopRingtone } from "@/helper/ringtoneHelper";
@@ -51,10 +52,8 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
  
   useEffect(() => {
     const t: string | null = localStorage.getItem("token");
-console.log("token in layout", t);
-    setToken(t ?? "abcdefg");
+    setToken(t ?? "");
   }, []);
-
   useEffect(() => {
     console.log("video call active status check", videoData);
     if (
@@ -87,7 +86,7 @@ console.log("token in layout", t);
  
  
   // const token = localStorage.getItem("token");
-  useNotificationSocket(token ?? "undefined", (data) => {
+  useNotificationSocket(token ?? undefined, (data) => {
     console.log("datadatadatadata", data);
     if (!data) return;
     setVideoData(data);

@@ -1,5 +1,5 @@
-export const INSTANCE_NAME = "circledev";
 // Centralized API base URL resolver for client and server environments
+export const INSTANCE_NAME = "circledev";
 export function getApiBaseUrl(): string {
   // TEMP: Use remote dev API for local development
   if (typeof window !== "undefined" && window.location.hostname === "localhost") {
@@ -12,7 +12,7 @@ export function getApiBaseUrl(): string {
   // Fallback for SSR: use localhost
   return "http://localhost:3000";
 }
-
+ 
 export function getSocketBaseUrl(): string {
   // TEMP: Use remote dev WebSocket for local development
   if (typeof window !== "undefined" && window.location.hostname === "localhost") {
