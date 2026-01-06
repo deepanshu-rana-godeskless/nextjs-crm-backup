@@ -1,4 +1,4 @@
- 
+
 "use client";
 import { ReactNode, useRef, useState } from "react";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
@@ -7,7 +7,7 @@ import VideoCallContainer from "./tickets/[ticket_id]/components/containers/enga
 import { useVideoCallStore } from "@/stores/videoCallStore";
 import { useEffect } from "react";
 import { useNotificationSocket } from "@/app/(main)/core/hooks/useNotificationSocket";
- 
+import { Phone, PhoneOff } from "lucide-react";
 import { toast, Toaster } from "sonner"; // or your toast lib
 import { useTicketSocket } from "./tickets/[ticket_id]/hooks/useTicketSocket";
 import { useTicketSocketStore } from "./tickets/stores/ticketSocketStore";
@@ -23,7 +23,7 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
   const [videoCredentials, setVideoCredentials] = useState<any>(null);
   const [videoData, setVideoData] = useState<any>(null);
   const incomingCallToastId = useRef<string | number | null>(null);
- 
+
   const defaultOpen = false;
   const {
     showVideoModal,
@@ -35,7 +35,7 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
     opponentId,
     startCall, endCall, callActive
   } = useVideoCallStore();
- 
+
   const layoutPreferences = {
     contentLayout,
     variant,
@@ -49,7 +49,7 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
       setShowPip(false);
     };
   }, []);
- 
+
   useEffect(() => {
     const t: string | null = localStorage.getItem("token");
     setToken(t ?? "");
@@ -74,7 +74,7 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
       window.removeEventListener("click", unlockAudio);
       console.log("🔓 Audio unlocked");
     };
- 
+
     window.addEventListener("click", unlockAudio);
   }, []);
   useNotificationSocket(token ?? undefined, (data) => {
@@ -100,84 +100,113 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
         authToken: token,
       });
     }
- 
+
     {
       if (data?.message?.status !== 1 && data?.message?.is_active === true && (data?.message?.type === "C_to_D_video_call" || data?.message?.type === "FA_to_D_video_call")) {
- 
+
         playRingtone(); // 🔔 START
- 
+
         incomingCallToastId.current = toast.custom(
-          (t) => (
-            <div className="bg-white shadow-xl rounded-xl p-4 w-72 border flex flex-col gap-3">
-              {/* Title */}
-              <p className="text-sm font-semibold text-gray-900 text-center">
-                Incoming call from
-              </p>
- 
-              {/* Message */}
-              <p className="text-sm font-semibold text-gray-900 text-center">
-                {data?.message_body ||
-                  data?.message?.full_name}..
-              </p>
- 
-              {/* Buttons */}
-              <div className="flex items-center justify-between mt-2 gap-2">
-                <button
-                  onClick={() => {
-                    // 🔇 stop ringtone
- 
-                    stopRingtone();
-                    handleCallSession(data?.message?.id, token);
-                    console.log("Accepted:", data);
-                    toast.dismiss(t);
-                    setShowVideoModal(true);
-                    startCall({
-                      ticketId: data?.message?.ticket_id,
-                      requesterName: data?.message?.full_name,
-                      opponentId: data?.message?.opponent_id,
-                    });
-                    setVideoCredentials({
-                      apiKey,
-                      sessionId,
-                      token: initiaterTokenz,
-                      id,
-                      authToken: token,
-                    });
-                  }}
-                  className="flex-1 py-2 rounded-lg bg-green-600 text-white text-sm font-medium hover:bg-green-700 transition"
-                >
-                  Accept
-                </button>
- 
-                <button
-                  onClick={() => {
-                    // 🔇 stop ringtone
- 
-                    stopRingtone();
- 
-                    console.log("Rejected:", data);
-                    console.log("sessionID:", data?.message?.id);
-                    toast.dismiss(t);
-                    handleDeleteSession(data?.message?.id, token);
-                    endCall();
-                  }}
-                  className="flex-1 py-2 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition"
-                >
-                  Reject
-                </button>
+          (t) => {
+            const callType = data?.message?.type;
+
+            const callerLabel =
+              callType === "FA_to_D_video_call"
+                ? "Field Agent"
+                : callType === "C_to_D_video_call"
+                  ? "Customer"
+                  : "Caller";
+
+            return (
+              <div className="bg-background border border-border shadow-xl rounded-xl px-4 py-3 w-[440px] flex items-center justify-between gap-4">
+                {/* Left Section */}
+                <div className="flex items-center gap-3 min-w-0">
+                  {/* Avatar */}
+                  <div className="h-11 w-11 rounded-full overflow-hidden bg-muted flex-shrink-0">
+                    {data?.message?.profile_pic ? (
+                      <img
+                        src={data.message.profile_pic}
+                        alt={data.message.full_name}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="h-full w-full flex items-center justify-center text-sm font-medium text-muted-foreground">
+                        {data?.message?.full_name?.[0]}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Text */}
+                  <div className="flex flex-col leading-tight min-w-0 gap-0.5">
+                    <p className="text-sm font-semibold tracking-wide text-muted-foreground">
+                      Incoming Video Call
+                    </p>
+
+                    <p className="text-md font-semibold text-foreground truncate">
+                      {data?.message?.full_name}
+                    </p>
+
+                    <p className="text-sm text-muted-foreground truncate">
+                      {callerLabel}
+                      {data?.message?.ticket_id && (
+                        <> • Ticket #{data.message.ticket_id}</>
+                      )}
+                      {data?.message?.visit_id && (
+                        <> • Visit #{data.message.visit_id}</>
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex items-center gap-3 shrink-0">
+                  <button
+                    onClick={() => {
+                      stopRingtone();
+                      handleCallSession(data?.message?.id, token);
+                      toast.dismiss(t);
+                      setShowVideoModal(true);
+                      startCall({
+                        ticketId: data?.message?.ticket_id,
+                        requesterName: data?.message?.full_name,
+                        opponentId: data?.message?.opponent_id,
+                      });
+                      setVideoCredentials({
+                        apiKey,
+                        sessionId,
+                        token: initiaterTokenz,
+                        id,
+                        authToken: token,
+                      });
+                    }}
+                    className="h-10 w-10 rounded-full bg-green-600 text-white flex items-center justify-center hover:bg-green-700 transition"
+                  >
+                    <Phone className="h-5 w-5" />
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      stopRingtone();
+                      toast.dismiss(t);
+                      handleDeleteSession(data?.message?.id, token);
+                      endCall();
+                    }}
+                    className="h-10 w-10 rounded-full bg-red-600 text-white flex items-center justify-center hover:bg-red-700 transition"
+                  >
+                    <Phone className="h-5 w-5 rotate-225 scale-x-[-1]" />
+                  </button>
+                </div>
               </div>
-            </div>
-          ),
+            );
+          },
           {
             duration: 30000,
             position: "top-center",
- 
-            // 🔥 IMPORTANT: stop ringtone if toast auto-closes
-            onAutoClose: stopRingtone, // 🔕 SAFETY
+            onAutoClose: stopRingtone,
           }
-        )
+        );
       }
- 
+
       if (data?.message?.status === 6 || data?.message?.status === 1 || data?.message?.status === 2) {
         if (incomingCallToastId.current) {
           toast.dismiss(incomingCallToastId.current);
@@ -188,14 +217,14 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
               <div className="bg-white shadow-xl rounded-xl p-4 w-72 border flex flex-col gap-3">
                 <span className="text-sm font-semibold text-gray-900 text-center">
                   <p>
- 
+
                     {data?.message?.status === 6
                       ? "Call disconnected successfully"
                       : data?.message?.status === 1 && (data?.message?.is_reject === false || data?.message?.is_reject === null)
                         ? "User is on another call" : data?.message?.status === 1 && data?.message?.is_reject === true ? "Call is Rejected"
                           : data?.message?.status === 2 ? "Call is Rejected" : ""}
                   </p>
- 
+
                 </span>
               </div>
             ),
@@ -203,22 +232,22 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
           );
         }
       }
- 
- 
+
+
     }
   });
- 
+
   const handleDeleteSession = async (sessionId: number, token: string) => {
     try {
       const resp = await sessionDelete(token, sessionId || 0);
       if (resp.status && resp.data?.[0]) {
- 
+
       }
     } catch (error) {
       console.error("Error fetching PCC Numbers:", error);
     }
   };
- 
+
   const handleCallSession = async (sessionId: number, token: string,) => {
     try {
       const resp = await userSessionCheck(token, sessionId || 0);
@@ -232,9 +261,9 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
   console.log("Global Ticket Socket", ticketId)
   return (
     <>
- 
+
       <ClientLayout defaultOpen={defaultOpen} layoutPreferences={layoutPreferences}>
- 
+
         {children}
         {((callActive && videoData?.message?.is_active == true && (videoData?.message?.type === "C_to_D_video_call" || videoData?.message?.type === "FA_to_D_video_call")) || (videoData?.message?.type === "D_to_FA_video_call" && videoData?.message?.source === "gdcrm")) && (
           <VideoCallContainer
