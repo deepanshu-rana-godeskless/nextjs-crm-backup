@@ -194,8 +194,10 @@ export default function RecurringVisitDialog({
       const [startH, startM] = startTime.split(':').map(Number);
       const [endH, endM] = endTime.split(':').map(Number);
 
-      const expectedStart = new Date(firstDate);
-      expectedStart.setHours(startH, startM, 0, 0);
+      const buildUTCDateTime = (dateStr: string, time: string) => {
+        const local = new Date(`${dateStr}T${time}:00`);
+        return local.toISOString().replace(".000Z", "Z");
+      };
 
       const expectedEnd = new Date(firstDate);
       expectedEnd.setHours(endH, endM, 0, 0);
@@ -209,22 +211,20 @@ export default function RecurringVisitDialog({
         status: "Open",
         ticket_id: ticket.id,
         assigned_agent_id: Number(assignedAgent),
-        expected_start_time: expectedStart.toISOString(),
-        expected_end_time: expectedEnd.toISOString(),
-        date: firstDate,
-        timezone: timezone,
+        expected_start_time: buildUTCDateTime(firstDate, startTime),
+        expected_end_time: buildUTCDateTime(firstDate, endTime),
+        date: formatDateToYMD(new Date(firstDate)),
+        timezone,
         recurring_start_time: startTime,
         recurring_end_time: endTime,
         recurring_start_date: formatDateToYMD(startDate!),
         recurring_end_date: formatDateToYMD(endDate!),
-        days_list: daysList,
         recurring_event: patternType,
+        days_list: patternType === "Weekly"
+          ? selectedWeekdays.map(d => WEEKDAY_NAMES[d])
+          : [],
         custom_dates: generatedDates,
         is_payment_required: false,
-        payment_type: "Full",
-        payment_amount: 0,
-        remaining_amount: 0,
-        advanced_amount: 0,
       };
 
       if (group) {
@@ -485,8 +485,8 @@ export default function RecurringVisitDialog({
                   {patternType === "Weekly" && selectedWeekdays.length === 0
                     ? "Select at least one weekday to see generated dates"
                     : patternType === "Monthly" && selectedMonthDates.length === 0
-                    ? "Select at least one date to see generated dates"
-                    : "No dates generated. Please adjust your selection."}
+                      ? "Select at least one date to see generated dates"
+                      : "No dates generated. Please adjust your selection."}
                 </div>
               )}
             </div>
@@ -523,4 +523,3 @@ export default function RecurringVisitDialog({
     </Dialog>
   );
 }
-
