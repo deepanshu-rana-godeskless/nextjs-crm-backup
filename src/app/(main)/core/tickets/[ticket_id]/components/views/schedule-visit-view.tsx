@@ -174,8 +174,12 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   const plansConfig = React.useMemo(() => getPlansConfigFromCookie(), []);
   // Feature flag selectors
   const showServiceCatalog = useMemo(() => {
-    return !!ticket?.sc_name && plansConfig?.features?.service_catalog?.service_catalog === 1;
-  }, [ticket?.sc_name, plansConfig]);
+    return (
+      !!ticket?.sc_name &&
+      plansConfig?.features?.service_catalog?.service_catalog === 1 &&
+      userAccessPermissions?.service_catalog_manual_flow === true
+    );
+  }, [ticket?.sc_name, plansConfig, userAccessPermissions?.service_catalog_manual_flow]);
 
   const showRecurring = useMemo(() => {
     return plansConfig?.features?.scheduling?.recurring_visit_enabled === 1;
