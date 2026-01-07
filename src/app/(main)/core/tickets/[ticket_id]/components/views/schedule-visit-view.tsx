@@ -2,7 +2,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import TicketAgentsMap from "../helpers/ticket-agents-map";
 import AgentAvailabilityCalendar from "../helpers/agent-availability-calendar";
-import RecurringVisitDialog from "../helpers/recurring-visit-dialog";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { ComboBox } from "@/components/ui/combobox";
@@ -33,6 +32,8 @@ import type { ScheduleState } from "../../types/ticket-details";
 import { MAX_DURATION_HOURS, isDurationExceeded, formatDateWithOffset, getInitialStartDate,getTimezoneFromCookie,now,yyyy,mm,dd,formattedDate} from "../../lib/ticket-details-utils";
 import type { TravelModeType } from "../../lib/ticket-details-utils";
 import { formatToISTDateOnly, formatToISTTimeOnly } from "@/lib/utils";
+import RecurringVisitDialog from "../helpers/recurring-visit-dialog";
+import ServiceCatalogDialog from "../helpers/service-catalog-dialog";
 
 export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails | null; }) {
   const [frList, setFrList] = useState<any>(null);
@@ -125,6 +126,9 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   // Recurring Visit state
   const [showRecurringDialog, setShowRecurringDialog] = useState(false);
 
+  // Service Catalog state
+  const [showServiceCatalogDialog, setShowServiceCatalogDialog] = useState(false);
+
   // Memoized agent options for ComboBox
   const agentOptions = useMemo(() => {
     if (!frList?.data || !Array.isArray(frList.data)) return [];
@@ -174,8 +178,12 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   const plansConfig = React.useMemo(() => getPlansConfigFromCookie(), []);
   // Feature flag selectors
   const showServiceCatalog = useMemo(() => {
-    return !!ticket?.sc_name && plansConfig?.features?.service_catalog?.service_catalog === 1;
-  }, [ticket?.sc_name, plansConfig]);
+    return (
+      !!ticket?.sc_name &&
+      plansConfig?.features?.service_catalog?.service_catalog === 1 &&
+      userAccessPermissions?.service_catalog_manual_flow === true
+    );
+  }, [ticket?.sc_name, plansConfig, userAccessPermissions?.service_catalog_manual_flow]);
 
   const showRecurring = useMemo(() => {
     return plansConfig?.features?.scheduling?.recurring_visit_enabled === 1;
@@ -928,7 +936,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                   </DialogContent>
                 </Dialog>
             {showServiceCatalog && (
-              <Button variant="outline" size="sm" className="w-full sm:w-auto">
+              <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setShowServiceCatalogDialog(true)}>
                 Service Catalog
               </Button>
             )}
@@ -956,6 +964,14 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
         group={group}
         timezone={selectedTz}
         maxVisits={maxRecurringVisits}
+        onSuccess={refreshFrList}
+      />
+
+      {/* Service Catalog Dialog */}
+      <ServiceCatalogDialog
+        open={showServiceCatalogDialog}
+        onOpenChange={setShowServiceCatalogDialog}
+        ticket={ticket}
         onSuccess={refreshFrList}
       />
 

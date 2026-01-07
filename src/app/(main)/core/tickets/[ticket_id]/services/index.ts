@@ -1,5 +1,5 @@
 import { fetchApi } from '@/lib/api-utils';
-import type { frListDataApiResponse, frListDataResponse, frListRequest, TicketDetailsResponse,RouteRequest,RoutesApiResponse,AssociatedAssetsApiResponse, UserAccessPermissionsResponse, AutoScheduleVisitRequest, AutoScheduleVisitResponse } from '../types/ticket-details';
+import type { frListDataApiResponse, frListDataResponse, frListRequest, TicketDetailsResponse,RouteRequest,RoutesApiResponse,AssociatedAssetsApiResponse, UserAccessPermissionsResponse, AutoScheduleVisitRequest, AutoScheduleVisitResponse, ServiceCatalogResponse as ServiceCatalogTasksResponse, ServiceCatalogScheduleRequest, ServiceCatalogScheduleResponse } from '../types/ticket-details';
 import type {RequestorDropdownResponse,TicketPrioritiesResponse,AssetTypesResponse,ServiceCatalogResponse,TicketDropdownV2Response,TicketListFilterDataResponse} from '../../types/ticket';
 import { getAssetType } from '../lib/ticket-details-utils';
 
@@ -406,5 +406,34 @@ export async function getFaToDispChatMessages(token: string, pageNumber: number,
 		endpoint: `/api/private-message/?page=${pageNumber}&ticket=${ticketId}&visit=${visitId}`,
 		token,
 		method: 'GET',
+	});
+}
+
+// Service Catalog API Functions
+export async function getServiceCatalogTasks(
+	token: string,
+	ticketId: number,
+	cookies?: string
+): Promise<ServiceCatalogTasksResponse> {
+	return fetchApi({
+		endpoint: '/api/service_catalog/alloted/tasks/',
+		token,
+		method: 'POST',
+		body: { ticket_id: ticketId },
+		cookies,
+	});
+}
+
+export async function scheduleServiceCatalogVisits(
+	token: string,
+	payload: ServiceCatalogScheduleRequest,
+	cookies?: string
+): Promise<ServiceCatalogScheduleResponse> {
+	return fetchApi({
+		endpoint: '/api/service_catalog/manual/sc_visit/',
+		token,
+		method: 'POST',
+		body: payload,
+		cookies,
 	});
 }

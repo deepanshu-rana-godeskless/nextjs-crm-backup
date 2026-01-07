@@ -625,3 +625,14 @@ export const getAssetType = (file: File) => {
   return 4; // pdf, doc, etc
 };
 
+/**
+ * Retrieves the currency symbol from cookies. Defaults to "Amount" if not set or unavailable.
+ */
+export function getCurrencyFromCookie(defaultCurrency = "Amount"): string {
+  if (typeof document === "undefined") return defaultCurrency;
+  const match = document.cookie.match(/(?:^|; )currency=([^;]*)/);
+  if (!match) return defaultCurrency;
+  // Remove any leading/trailing quotes from the cookie value
+  return decodeURIComponent(match[1]).replace(/^['"]|['"]$/g, "");
+}
+

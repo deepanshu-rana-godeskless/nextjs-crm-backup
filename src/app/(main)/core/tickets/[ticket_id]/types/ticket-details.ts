@@ -424,3 +424,32 @@ export interface RecurringVisitPayload {
   advanced_amount?: number;
 }
 
+// Types for Service Catalog
+export interface ServiceCatalogTask {
+  id: number;
+  name: string;
+  visit_created: boolean;
+  amount: number;
+}
+
+export interface ServiceCatalogResponse {
+  status: boolean;
+  data: [{
+    sc_id: [{ sc_id: number }];
+    tasks: ServiceCatalogTask[];
+  }];
+  error: Record<string, any>;
+}
+
+export interface ServiceCatalogScheduleRequest {
+  ticket_id: number;
+  tasks: [{ id: number }];
+  is_payment_required: boolean;
+}
+
+export interface ServiceCatalogScheduleResponse {
+  status: boolean;
+  data: [{ msg: string; success_code: number }];
+  error: Record<string, any>;
+}
+
