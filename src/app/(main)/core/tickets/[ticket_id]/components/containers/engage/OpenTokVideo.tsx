@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 type OpenTokVideoProps = {
-    creds: any;      // ← we’ll improve this later
+    creds: any;
     small?: boolean;
 };
 export default function OpenTokVideo({ creds, small = false }: OpenTokVideoProps) {
