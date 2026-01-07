@@ -1,10 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+type OpenTokVideoProps = {
+    creds: any;      // ← we’ll improve this later
+    small?: boolean;
+};
+export default function OpenTokVideo({ creds, small = false }: OpenTokVideoProps) {
+    const publisherRef = useRef<HTMLDivElement | null>(null);
+    const subscriberRef = useRef<HTMLDivElement | null>(null);
 
-export default function OpenTokVideo({ creds, small = false }) {
-    const publisherRef = useRef(null);
-    const subscriberRef = useRef(null);
     const [sdkReady, setSdkReady] = useState(false);
 
     useEffect(() => {
@@ -46,7 +50,7 @@ export default function OpenTokVideo({ creds, small = false }) {
             }
         };
 
-        const streamCreatedHandler = (event) => {
+        const streamCreatedHandler = (event: any) => {
             if (window.currentSubscriber) return;
 
             window.currentStream = event.stream;
@@ -66,7 +70,7 @@ export default function OpenTokVideo({ creds, small = false }) {
         session.on("streamCreated", streamCreatedHandler);
 
         if (!session.isConnected()) {
-            session.connect(token, (err) => {
+            session.connect(token, (err: any) => {
                 if (err) {
                     console.error(err);
                     return;

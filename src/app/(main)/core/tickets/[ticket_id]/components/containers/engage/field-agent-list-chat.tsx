@@ -255,9 +255,10 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
                             {<button
                                 onClick={(e) => {
                                     e.stopPropagation(); // 🔥 prevent row click
-                                    if (wo.allType !== "Closed" && wo.allType !== "Resolved" && wo.allType !== "Open") {
+                                    if (wo.allType !== "Closed" && wo.allType !== "Resolved" && wo.allType !== "Open" &&
+                                        wo.agetType) {
                                         console.log("wo.assigned_user?.id", wo);
-                                        videoCallToFA(wo.agetType, Number(wo.id), wo.recieverID);
+                                        videoCallToFA(wo.agetType, Number(wo.id), (wo as any).receiverID);
                                     }
                                 }}
                                 className="p-0 rounded-full hover:bg-muted-foreground/10 transition"
