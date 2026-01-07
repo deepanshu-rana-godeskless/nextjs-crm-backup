@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import type { TicketDetails, ServiceCatalogTask, ServiceCatalogScheduleRequest } from "../../types/ticket-details";
 import { getServiceCatalogTasks, scheduleServiceCatalogVisits } from "../../services";
 import { authUtils } from "@/lib/auth-utils";
+import { getCurrencyFromCookie } from "../../lib/ticket-details-utils";
 
 interface ServiceCatalogDialogProps {
   open: boolean;
@@ -34,6 +35,9 @@ export default function ServiceCatalogDialog({
   const [error, setError] = useState<string | null>(null);
 
   const token = authUtils.getToken();
+
+  // Currency symbol from cookie
+  const currency = useMemo(() => getCurrencyFromCookie(), []);
 
   // Reset state when dialog opens
   useEffect(() => {
@@ -224,8 +228,8 @@ export default function ServiceCatalogDialog({
                 {availableTasks.length > 0 && (
                   <div className="space-y-2">
                     <Label className="text-sm font-medium">Available Tasks</Label>
-                    <ScrollArea className="max-h-[200px] rounded-md border p-2">
-                      <div className="space-y-3">
+                    <ScrollArea className="h-[200px] rounded-md border overflow-hidden">
+                      <div className="space-y-3 p-2">
                         {availableTasks.map((task) => (
                           <div key={task.id} className="flex items-center space-x-3 p-2 rounded-md hover:bg-muted/50">
                             <Checkbox
@@ -234,10 +238,10 @@ export default function ServiceCatalogDialog({
                               onCheckedChange={(checked) => handleTaskToggle(task.id, checked as boolean)}
                             />
                             <div className="flex-1 cursor-pointer" onClick={() => handleTaskToggle(task.id, !selectedTasks.includes(task.id))}>
-                              <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium">{task.name}</span>
-                                <Badge variant="secondary" className="text-xs">
-                                  ${task.amount}
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-sm font-medium truncate flex-1 min-w-0">{task.name}</span>
+                                <Badge variant="secondary" className="text-xs shrink-0">
+                                  {currency} {task.amount}
                                 </Badge>
                               </div>
                             </div>
@@ -255,8 +259,8 @@ export default function ServiceCatalogDialog({
                     <div className="text-xs text-muted-foreground bg-muted p-2 rounded-md mb-2">
                       Service tasks that have scheduled visits are disabled.
                     </div>
-                    <ScrollArea className="max-h-[150px] rounded-md border p-2 bg-muted/20">
-                      <div className="space-y-3">
+                    <ScrollArea className="h-[150px] rounded-md border bg-muted/20 overflow-hidden">
+                      <div className="space-y-3 p-2">
                         {disabledTasks.map((task) => (
                           <div key={task.id} className="flex items-center space-x-3 p-2 rounded-md opacity-50">
                             <Checkbox
@@ -265,10 +269,10 @@ export default function ServiceCatalogDialog({
                               disabled
                             />
                             <div className="flex-1">
-                              <div className="flex items-center justify-between">
-                                <span className="text-sm font-medium text-muted-foreground">{task.name}</span>
-                                <Badge variant="outline" className="text-xs">
-                                  ${task.amount}
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-sm font-medium text-muted-foreground truncate flex-1 min-w-0">{task.name}</span>
+                                <Badge variant="outline" className="text-xs shrink-0">
+                                  {currency} {task.amount}
                                 </Badge>
                               </div>
                             </div>
