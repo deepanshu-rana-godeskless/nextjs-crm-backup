@@ -126,9 +126,8 @@ export function TicketActionsIcons({ ticket, meta }: { ticket: any; meta: any })
             <button
                 aria-label="Delete Ticket"
                 disabled={disabled.delete}
-                className={`p-1 rounded hover:bg-muted text-destructive ${
-                    disabled.delete ? "opacity-50 cursor-not-allowed" : ""
-                }`}
+                className={`p-1 rounded hover:bg-muted text-destructive ${disabled.delete ? "opacity-50 cursor-not-allowed" : ""
+                    }`}
                 onClick={() => handleDeleteTicket(ticket, meta)}
             >
                 <Trash2 className="h-5 w-5" />

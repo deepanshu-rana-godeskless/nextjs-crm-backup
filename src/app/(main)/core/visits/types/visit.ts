@@ -95,11 +95,19 @@ export interface VisitItem {
   selected_assets: any[];
   visit_type: string;
   payment_details: Record<string, unknown>;
-  part_required: number | null;
+  part_required: AssociatedAsset[] | null;
   is_payment_required: boolean;
   service_task_details: Record<string, unknown>;
   disable_update: boolean;
   collect_on: string | null;
+}
+
+export interface AssociatedAsset {
+  id: number;
+  name: string;
+  serial_no: string;
+  inv_type: string;
+  parent_inv_type: string;
 }
 
 // Response type (array)
