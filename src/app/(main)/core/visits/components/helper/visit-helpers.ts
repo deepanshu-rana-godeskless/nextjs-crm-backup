@@ -55,3 +55,22 @@ export const getAvatarColor = (name?: string) => {
     for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
     return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
 };
+
+export enum VisitStatus {
+  OPEN = "Open",
+  INPROGRESS = "Inprogress",
+  CANCELLED = "Cancelled",
+  CLOSURE = "Closure",
+  CLOSED = "Closed",
+  REOPEN = "Reopen",
+  PENDING = "Pending",
+  RESOLVED = "Resolved",
+  CRITICAL = "Critical",
+  WAITING_ON_CUSTOMER = "Waiting on Customer",
+  WAITING_ON_THIRD_PARTY = "Waiting on Third Party",
+  ACCEPTED_BY_TECHNICIAN = "Accepted by Technician",
+  REJECTED_BY_TECHNICIAN = "Rejected by Technician",
+  REASSIGNMENT = "Reassign",
+  RESCHEDULE = "Reschedule",
+}
+
