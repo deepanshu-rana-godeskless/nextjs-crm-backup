@@ -30,12 +30,16 @@ import {
   calculateAutoEndDate,
 } from "../../lib/ticket-details-utils";
 import { authUtils } from "@/lib/auth-utils";
+import { ComboBox } from "@/components/ui/combobox";
+import type { ComboBoxOption } from "@/components/ui/combobox";
 
 interface RecurringVisitDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   ticket: TicketDetails | null;
   assignedAgent: string;
+  setAssignedAgent: (agent: string) => void;
+  agentOptions: ComboBoxOption[];
   group: string;
   timezone: string;
   maxVisits: number;
@@ -47,6 +51,8 @@ export default function RecurringVisitDialog({
   onOpenChange,
   ticket,
   assignedAgent,
+  setAssignedAgent,
+  agentOptions,
   group,
   timezone,
   maxVisits,
@@ -282,43 +288,110 @@ export default function RecurringVisitDialog({
 
         {!scheduled ? (
           <div className="py-4 space-y-5">
-            {/* Start Date */}
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">Start Date</Label>
-              <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full justify-start text-left font-normal",
-                      !startDate && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {formatDisplayDate(startDate)}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={startDate}
-                    onSelect={(date) => {
-                      setStartDate(date);
-                      setEndDate(undefined); // Reset end date when start changes
-                      setStartDateOpen(false);
-                    }}
-                    disabled={(date) => date < today}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
+            {/* Start/End Date Row */}
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 w-full">
+              <div className="flex-1 space-y-2">
+                <Label className="text-sm font-medium">Start Date</Label>
+                <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !startDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {formatDisplayDate(startDate)}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={startDate}
+                      onSelect={(date) => {
+                        setStartDate(date);
+                        setEndDate(undefined); // Reset end date when start changes
+                        setStartDateOpen(false);
+                      }}
+                      disabled={(date) => date < today}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+              <div className="flex-1 space-y-2">
+                <Label className="text-sm font-medium">End Date</Label>
+                <Popover open={endDateOpen} onOpenChange={setEndDateOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !endDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {formatDisplayDate(endDate)}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={endDate}
+                      onSelect={(date) => {
+                        setEndDate(date);
+                        setEndDateOpen(false);
+                      }}
+                      disabled={(date) => date < (startDate || today)}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
             </div>
 
-            {/* Pattern Configuration */}
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">Repeat Pattern</Label>
-              <div className="flex gap-3">
-                <div className="flex-1">
+            {/* Visit Times Row */}
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 w-full">
+              <div className="flex-1 space-y-1.5">
+                <Label className="text-xs text-muted-foreground">Start Time</Label>
+                <Input
+                  type="time"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  className="w-full"
+                />
+              </div>
+              <div className="flex-1 space-y-1.5">
+                <Label className="text-xs text-muted-foreground">End Time</Label>
+                <Input
+                  type="time"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  className="w-full"
+                />
+              </div>
+            </div>
+
+            {/* Repeat Every + Field Agent ComboBox */}
+            <div className="space-y-3">
+              {/* Desktop labels */}
+              <div className="hidden sm:grid sm:grid-cols-[0.5fr_0.3fr_1.2fr] gap-3">
+                <Label className="text-sm font-medium col-span-2">
+                  Repeat Every
+                </Label>
+                <Label className="text-sm font-medium">
+                  Field Agent <span className="text-red-500">*</span>
+                </Label>
+              </div>
+
+              {/* Inputs */}
+              <div className="grid grid-cols-1 sm:grid-cols-[0.5fr_0.7fr_1.8fr] gap-3">
+                {/* Repeat Frequency */}
+                <div className="space-y-1 sm:space-y-0">
+                  <Label className="sm:hidden text-sm font-medium">
+                    Repeat Every
+                  </Label>
                   <Input
                     type="number"
                     min={1}
@@ -328,17 +401,31 @@ export default function RecurringVisitDialog({
                     className="w-full"
                   />
                 </div>
-                <div className="flex-[2]">
-                  <Select value={patternType} onValueChange={(v) => setPatternType(v as RecurringPatternType)}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Daily">Day(s)</SelectItem>
-                      <SelectItem value="Weekly">Week(s)</SelectItem>
-                      <SelectItem value="Monthly">Month(s)</SelectItem>
-                    </SelectContent>
-                  </Select>
+
+                {/* Pattern */}
+                <Select value={patternType} onValueChange={(v) => setPatternType(v as RecurringPatternType)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Daily">Day(s)</SelectItem>
+                    <SelectItem value="Weekly">Week(s)</SelectItem>
+                    <SelectItem value="Monthly">Month(s)</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                {/* Field Agent */}
+                <div className="space-y-1 sm:space-y-0">
+                  <Label className="sm:hidden text-sm font-medium">
+                    Field Agent <span className="text-red-500">*</span>
+                  </Label>
+                  <ComboBox
+                    options={agentOptions}
+                    value={assignedAgent}
+                    onChange={(v) => setAssignedAgent(v ?? "")}
+                    placeholder="Select Field Agent"
+                    className="w-full"
+                  />
                 </div>
               </div>
             </div>
@@ -399,62 +486,6 @@ export default function RecurringVisitDialog({
               </div>
             )}
 
-            {/* End Date */}
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">End Date</Label>
-              <Popover open={endDateOpen} onOpenChange={setEndDateOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full justify-start text-left font-normal",
-                      !endDate && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {formatDisplayDate(endDate)}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={endDate}
-                    onSelect={(date) => {
-                      setEndDate(date);
-                      setEndDateOpen(false);
-                    }}
-                    disabled={(date) => date < (startDate || today)}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-
-            {/* Time Section */}
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">Visit Time</Label>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label className="text-xs text-muted-foreground">Start Time</Label>
-                  <Input
-                    type="time"
-                    value={startTime}
-                    onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs text-muted-foreground">End Time</Label>
-                  <Input
-                    type="time"
-                    value={endTime}
-                    onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full"
-                  />
-                </div>
-              </div>
-            </div>
-
             {/* Error Display */}
             {error && (
               <div className="text-sm text-red-500 bg-red-50 dark:bg-red-900/20 p-3 rounded-md">
@@ -462,10 +493,10 @@ export default function RecurringVisitDialog({
               </div>
             )}
 
-            {/* Generated Dates Preview */}
+            {/* Visits Scheduled For Preview */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label className="text-sm font-medium">Generated Dates</Label>
+                <Label className="text-sm font-medium">Visits Scheduled For</Label>
                 <span className="text-xs text-muted-foreground">
                   {generatedDates.length} visit{generatedDates.length !== 1 ? "s" : ""} (max: {maxVisits})
                 </span>
@@ -483,10 +514,10 @@ export default function RecurringVisitDialog({
               ) : (
                 <div className="text-sm text-muted-foreground text-center py-4 border rounded-md">
                   {patternType === "Weekly" && selectedWeekdays.length === 0
-                    ? "Select at least one weekday to see generated dates"
+                    ? "Select at least one weekday to see scheduled visits"
                     : patternType === "Monthly" && selectedMonthDates.length === 0
-                      ? "Select at least one date to see generated dates"
-                      : "No dates generated. Please adjust your selection."}
+                      ? "Select at least one date to see scheduled visits"
+                      : "No visits scheduled. Please adjust your selection."}
                 </div>
               )}
             </div>

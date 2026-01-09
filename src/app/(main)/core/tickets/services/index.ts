@@ -53,7 +53,8 @@ export async function getTicketListFilterData(token: string, cookies?: string): 
 export async function getAllTicketsList(token: string, params: Omit<AllTicketsListRequest, 'timezone'>, page: number = 1, cookies?: string): Promise<AllTicketsListResponse> {
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     return fetchApi({
-        endpoint: `/api/admin/all_ticket/?page=${page}`,
+        // endpoint: `/api/admin/all_ticket/?page=${page}`, (Old Working API)
+        endpoint: `/api/v2/admin/all_ticket/?page=${page}`, // (New Optimised API )
         token,
         method: 'POST',
         body: { ...params, timezone },

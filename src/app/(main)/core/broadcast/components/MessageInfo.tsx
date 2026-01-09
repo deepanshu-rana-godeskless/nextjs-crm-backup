@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useEffect, useMemo, useState } from "react";
 import { getMessageRead } from "../services/index";
+import {formatToIST} from "@/lib/utils";
 
 export function MessageInfo({
     msg,
@@ -140,7 +141,7 @@ export function MessageInfo({
 
                     {/* TIMESTAMP (OUTSIDE CARD) */}
                     <div className="mt-1 text-xs text-muted-foreground text-right pr-2">
-                        {new Date(msg.created_at).toLocaleString()}
+                        {formatToIST(msg.created_at)}
                     </div>
                 </div>
 
