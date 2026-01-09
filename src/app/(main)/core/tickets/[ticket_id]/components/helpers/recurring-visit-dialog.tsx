@@ -30,12 +30,16 @@ import {
   calculateAutoEndDate,
 } from "../../lib/ticket-details-utils";
 import { authUtils } from "@/lib/auth-utils";
+import { ComboBox } from "@/components/ui/combobox";
+import type { ComboBoxOption } from "@/components/ui/combobox";
 
 interface RecurringVisitDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   ticket: TicketDetails | null;
   assignedAgent: string;
+  setAssignedAgent: (agent: string) => void;
+  agentOptions: ComboBoxOption[];
   group: string;
   timezone: string;
   maxVisits: number;
@@ -47,6 +51,8 @@ export default function RecurringVisitDialog({
   onOpenChange,
   ticket,
   assignedAgent,
+  setAssignedAgent,
+  agentOptions,
   group,
   timezone,
   maxVisits,
@@ -367,11 +373,25 @@ export default function RecurringVisitDialog({
               </div>
             </div>
 
-            {/* Repeat Every Row */}
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">Repeat Every</Label>
-              <div className="flex gap-3">
-                <div className="flex-1">
+            {/* Repeat Every + Field Agent ComboBox */}
+            <div className="space-y-3">
+              {/* Desktop labels */}
+              <div className="hidden sm:grid sm:grid-cols-[0.5fr_0.3fr_1.2fr] gap-3">
+                <Label className="text-sm font-medium col-span-2">
+                  Repeat Every
+                </Label>
+                <Label className="text-sm font-medium">
+                  Field Agent <span className="text-red-500">*</span>
+                </Label>
+              </div>
+
+              {/* Inputs */}
+              <div className="grid grid-cols-1 sm:grid-cols-[0.5fr_0.7fr_1.8fr] gap-3">
+                {/* Repeat Frequency */}
+                <div className="space-y-1 sm:space-y-0">
+                  <Label className="sm:hidden text-sm font-medium">
+                    Repeat Every
+                  </Label>
                   <Input
                     type="number"
                     min={1}
@@ -381,17 +401,31 @@ export default function RecurringVisitDialog({
                     className="w-full"
                   />
                 </div>
-                <div className="flex-[2]">
-                  <Select value={patternType} onValueChange={(v) => setPatternType(v as RecurringPatternType)}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Daily">Day(s)</SelectItem>
-                      <SelectItem value="Weekly">Week(s)</SelectItem>
-                      <SelectItem value="Monthly">Month(s)</SelectItem>
-                    </SelectContent>
-                  </Select>
+
+                {/* Pattern */}
+                <Select value={patternType} onValueChange={(v) => setPatternType(v as RecurringPatternType)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Daily">Day(s)</SelectItem>
+                    <SelectItem value="Weekly">Week(s)</SelectItem>
+                    <SelectItem value="Monthly">Month(s)</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                {/* Field Agent */}
+                <div className="space-y-1 sm:space-y-0">
+                  <Label className="sm:hidden text-sm font-medium">
+                    Field Agent <span className="text-red-500">*</span>
+                  </Label>
+                  <ComboBox
+                    options={agentOptions}
+                    value={assignedAgent}
+                    onChange={(v) => setAssignedAgent(v ?? "")}
+                    placeholder="Select Field Agent"
+                    className="w-full"
+                  />
                 </div>
               </div>
             </div>
