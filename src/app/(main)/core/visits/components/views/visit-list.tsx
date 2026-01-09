@@ -29,7 +29,6 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-// import { Button } from "@/components/ui/button";
 import { getPlansConfigFromCookie } from "../../../tickets/[ticket_id]/lib/ticket-details-utils";
 import Flex from "antd/es/flex";
 import { Timeline, TimelineProps, Typography, } from "antd";
@@ -72,15 +71,6 @@ export default function VisitStackView({
     const [activitiesDialogOpen, setActivitiesDialogOpen] = useState(false);
     const crmType = getCrmType();
 
-    // useEffect(() => {
-    //     if (!openVisitId) return;
-
-    //     if (fetchedVisitIds.current.has(openVisitId)) return;
-
-    //     fetchedVisitIds.current.add(openVisitId);
-    //     getVisitDetails(openVisitId);
-    // }, [openVisitId]);
-
     const PRIORITY_STYLES = {
         low: {
             badge: "bg-green-100 dark:bg-green-800/60 border border-green-200 dark:border-green-700",
@@ -108,46 +98,18 @@ export default function VisitStackView({
             text: "text-red-900 dark:text-red-100 font-semibold",
         },
     };
-    // async function getVisitDetails(visitId: any) {
-    //     try {
-    //         const token = authUtils.getToken();
-
-    //         // assuming res.data contains list
-    //         const response = await fetchVisitDetails(token ?? "", visitId);
-    //         console.log("Preferred Users Response:", response);
-    //         if (response.status && response.data) {
-    //             console.log("visit details response:", response.data[0].assigned_user);
-    //             setVisitUser(response.data[0].assigned_user);
-    //             // setPreferredUsers(response.data || []);
-    //             //    setTasks(response.data[0].tasks);
-    //             // toast.success(`${response.data[0].tasks.length} service catalog tasks found`, { id: "service-catalog-loading" });
-    //         } else {
-    //             //    setTasks([]);
-    //             // toast.info("No service catalog tasks found for this ticket", { id: "service-catalog-loading" });
-    //         }
-
-    //     } catch (error) {
-    //         console.error("Failed to fetch preferred users", error);
-    //     } finally {
-    //         // setLoadingPreferredUsers(false);
-    //     }
-    // }
+ 
     async function handleViewPreferredUsers(visitId: number) {
         try {
             setLoadingPreferredUsers(true);
             setPreferredDialogOpen(true);
             const token = authUtils.getToken();
 
-            // assuming res.data contains list
             const response = await getPreferredUsers(token ?? "", visitId);
             console.log("Preferred Users Response:", response);
             if (response.status && response.data) {
                 setPreferredUsers(response.data || []);
-                //    setTasks(response.data[0].tasks);
-                // toast.success(`${response.data[0].tasks.length} service catalog tasks found`, { id: "service-catalog-loading" });
             } else {
-                //    setTasks([]);
-                // toast.info("No service catalog tasks found for this ticket", { id: "service-catalog-loading" });
             }
 
         } catch (error) {
@@ -164,16 +126,11 @@ export default function VisitStackView({
             const payload = {
                 visit_id: visitId
             };
-            // assuming res.data contains list
             const response = await fetchActivities(token ?? "", payload);
             console.log("Activities Response:", response);
             if (response.status && response.data?.[0]) {
                 setViewActivity(response?.data?.[0]?.visit_note || []);
-                //    setTasks(response.data[0].tasks);
-                // toast.success(`${response.data[0].tasks.length} service catalog tasks found`, { id: "service-catalog-loading" });
             } else {
-                //    setTasks([]);
-                // toast.info("No service catalog tasks found for this ticket", { id: "service-catalog-loading" });
             }
 
         } catch (error) {
@@ -185,28 +142,7 @@ export default function VisitStackView({
     const handleTicketDeleted = (updatedList: any) => {
         window.location.reload();
     };
-    // const getPreferedUserUrl = async (visitId: any) => {
 
-    //     try {
-    //         const token = authUtils.getToken();
-    //         const response = await getPreferredUsers(token ?? "", visitId);
-
-    //         if (response.status && response.data?.[0]?.tasks) {
-    //             //    setTasks(response.data[0].tasks);
-    //             toast.success(`${response.data[0].tasks.length} service catalog tasks found`, { id: "service-catalog-loading" });
-    //         } else {
-    //             //    setTasks([]);
-    //             toast.info("No service catalog tasks found for this ticket", { id: "service-catalog-loading" });
-    //         }
-    //     } catch (err: any) {
-    //         console.error("Error fetching service catalog tasks:", err);
-    //         const errorMsg = err?.message || "Failed to fetch service catalog tasks";
-    //         //  setError(errorMsg);
-    //         toast.error(errorMsg, { id: "service-catalog-loading" });
-    //     } finally {
-    //         //  setLoading(false);
-    //     }
-    // };
     function handleOnVisitDelete(id: number): void {
         const token = authUtils.getToken();
         if (!token) return;
@@ -297,9 +233,6 @@ export default function VisitStackView({
                         console.log("visit.statusvisit.statusvisit.statusvisit.status", visit.status);
                         const statusConfig = getVisitStatusConfig(visit.status);
                         const priorityStyle = PRIORITY_STYLES[(visit.visit_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES] ?? PRIORITY_STYLES.low;
-                        // if (isOpen) {
-                        //     getVisitDetails(visit.id);
-                        // }
 
                         return (
                             <Card key={visit.id} className="flex flex-col rounded-md bg-card shadow-sm hover:shadow-md transition border">
@@ -338,14 +271,12 @@ export default function VisitStackView({
                                     {/* Visit Info */}
                                     <div className="flex flex-col flex-1 gap-1 min-w-[250px]">
                                         <div
-                                            // href={`/core/visits/${visit.id}`}
                                             className="inline-flex items-center gap-1 font-medium "
                                         >
                                             <span>
                                                 #{visit.id} – <b>{visit.name}</b>
                                             </span>
                                             <span className={`inline-flex items-center gap-2 px-2 py-0.5 rounded-sm text-xs ${statusConfig.className}`}>
-                                                {/* <span className={`w-2 h-2 rounded-full ${priorityStyle.dot}`} /> */}
                                                 {visit.status?.charAt(0).toUpperCase() + visit.status?.slice(1)}
                                             </span>
                                         </div>
@@ -386,9 +317,6 @@ export default function VisitStackView({
                                             )}
 
                                             {(viewActivities(visit))}
-                                            {/* : <><div className="text-xs"> */}
-                                            {/* <b>Associated Assets:</b> - */}
-                                            {/* </div></>} */}
 
                                         </div>
                                     </div>
@@ -539,7 +467,6 @@ export default function VisitStackView({
                                                 {/* Name */}
                                                 <td className="p-3 align-top">
                                                     <div className="flex flex-col gap-1">
-                                                        {/* <span className="text-xs text-muted-foreground">Name</span> */}
                                                         <span className="break-words whitespace-normal">
                                                             {asset.name}
                                                         </span>
@@ -549,7 +476,6 @@ export default function VisitStackView({
                                                 {/* Serial No */}
                                                 <td className="p-3 align-top">
                                                     <div className="flex flex-col gap-1">
-                                                        {/* <span className="text-xs text-muted-foreground">Serial No.</span> */}
                                                         <span className="break-words">
                                                             {asset.serial_no}
                                                         </span>
@@ -559,7 +485,6 @@ export default function VisitStackView({
                                                 {/* Asset Type */}
                                                 <td className="p-3 align-top">
                                                     <div className="flex flex-col gap-1">
-                                                        {/* <span className="text-xs text-muted-foreground">Asset Type</span> */}
                                                         <span>{asset.inv_type}</span>
                                                     </div>
                                                 </td>
@@ -567,9 +492,6 @@ export default function VisitStackView({
                                                 {/* Parent Asset Type */}
                                                 <td className="p-3 align-top hidden md:table-cell">
                                                     <div className="flex flex-col gap-1">
-                                                        {/* <span className="text-xs text-muted-foreground">
-                                                                                            Parent Asset Type
-                                                                                        </span> */}
                                                         <span>{asset.parent_inv_type}</span>
                                                     </div>
                                                 </td>
@@ -587,7 +509,6 @@ export default function VisitStackView({
         );
     }
     function viewPreferredUsers(visit: any) {
-        console.log("visit in preferred users:", visit);
         const visitId = visit.id;
         return (
             (
@@ -745,7 +666,6 @@ export default function VisitStackView({
                     )}
                 </div>
             ),
-
         }));
 
         const sharedProps = {
@@ -753,7 +673,7 @@ export default function VisitStackView({
         };
 
         return (
-            <div className="h-auto overflow-auto pr-4  custom-scroll">  {/* 👈 ENABLE SCROLL HERE */}
+            <div className="h-auto overflow-auto pr-4  custom-scroll"> 
                 <Flex vertical gap="middle">
                     <Typography.Title level={5} style={{ margin: 0 }} />
                     <Timeline

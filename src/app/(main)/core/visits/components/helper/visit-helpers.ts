@@ -56,8 +56,6 @@ export const getAvatarColor = (name?: string) => {
     return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
 };
 
-// visit-status.ts
-// visit-status.ts
 export enum VisitStatus {
   OPEN = "Open",
   INPROGRESS = "Inprogress",

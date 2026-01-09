@@ -1,6 +1,4 @@
-// visit-status-config.ts
-import { VisitStatus } from "./visit-helpers";
-// visit-status-config.ts
+import { VisitStatus } from "../components/helper/visit-helpers";
 
 export const VISIT_STATUS_CONFIG: Record<
   VisitStatus,
