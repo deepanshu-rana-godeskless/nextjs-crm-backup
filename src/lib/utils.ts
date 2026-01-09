@@ -1,5 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { VisitStatus } from "../app/(main)/core/visits/components/helper/visit-helpers";
+import { VISIT_STATUS_CONFIG } from "../app/(main)/core/visits/components/helper/visit-status-config";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -145,3 +147,13 @@ export function formatToRelativeTime(dateString: string): string {
   }
 }
 
+export function getVisitStatusConfig(status?: string) {
+  if (!status || !(status in VISIT_STATUS_CONFIG)) {
+    return {
+      label: status ?? "Unknown",
+      className: "bg-gray-400 text-white",
+    };
+  }
+
+  return VISIT_STATUS_CONFIG[status as VisitStatus];
+}

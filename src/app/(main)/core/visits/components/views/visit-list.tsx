@@ -1,20 +1,48 @@
 "use client";
-
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Edit, Trash2 } from "lucide-react";
+import { ChevronDown, Edit, Trash2, ChevronUp } from "lucide-react";
+import { Badge } from "@/components/ui/badge"
 import { deleteVisitRequest, deleteVisitResponse, VisitItem } from "../../types/visit";
 import { getAvatarColor } from "../helper/visit-helpers";
 import Link from "next/link";
-import { TicketDetails } from "../../../tickets/[ticket_id]/types/ticket-details";
+import { TicketDetails, Visit } from "../../../tickets/[ticket_id]/types/ticket-details";
 import { deleteVisit } from "../../services/";
-import { getTicketDetails } from "../../../tickets/[ticket_id]/services/";
+import { fetchActivities, fetchVisitDetails, getPreferredUsers, getTicketDetails } from "../../../tickets/[ticket_id]/services/";
 import { toast } from "sonner";
 import { authUtils } from "@/lib/auth-utils";
 import { Checkbox } from "@/components/ui/checkbox";
 import { formatToIST } from "@/lib/utils";
+import { getVisitStatusConfig } from "../../../../../../lib/utils";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
 
+import { Button } from "@/components/ui/button";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog";
+// import { Button } from "@/components/ui/button";
+import { getPlansConfigFromCookie } from "../../../tickets/[ticket_id]/lib/ticket-details-utils";
+import Flex from "antd/es/flex";
+import { Timeline, TimelineProps, Typography, } from "antd";
+import { getCrmType } from "../../../tickets/lib/ticket-utils";
 
+const styles: TimelineProps['styles'] = {
+    itemIcon: {
+        borderColor: '#A294F9',
+    },
+    itemContent: {
+        marginBottom: "50px",   // spacing
+    },
+};
 interface VisitStackViewProps {
     visits?: VisitItem[];
     ticket?: TicketDetails | null;
@@ -32,9 +60,153 @@ export default function VisitStackView({
     selectedVisits,
     onSelectVisit
 }: VisitStackViewProps) {
+    const plansConfig = React.useMemo(() => getPlansConfigFromCookie(), []);
+    console.log("ticketticketicket:", ticket);
+    const [openVisitId, setOpenVisitId] = useState<number | null>(null);
+    const [preferredUsers, setPreferredUsers] = useState<any[]>([]);
+    const [loadingPreferredUsers, setLoadingPreferredUsers] = useState(false);
+    const [preferredDialogOpen, setPreferredDialogOpen] = useState(false);
+    const fetchedVisitIds = useRef(new Set<number>());
+    const [viewActivity, setViewActivity] = useState<any>([]);
+    const [loadingActivities, setLoadingActivities] = useState(false);
+    const [activitiesDialogOpen, setActivitiesDialogOpen] = useState(false);
+    const crmType = getCrmType();
+
+    // useEffect(() => {
+    //     if (!openVisitId) return;
+
+    //     if (fetchedVisitIds.current.has(openVisitId)) return;
+
+    //     fetchedVisitIds.current.add(openVisitId);
+    //     getVisitDetails(openVisitId);
+    // }, [openVisitId]);
+
+    const PRIORITY_STYLES = {
+        low: {
+            badge: "bg-green-100 dark:bg-green-800/60 border border-green-200 dark:border-green-700",
+            dot: "bg-green-400 dark:bg-green-300",
+            text: "text-green-900 dark:text-green-100 font-semibold",
+        },
+        medium: {
+            badge: "bg-yellow-100 dark:bg-yellow-700/60 border border-yellow-200 dark:border-yellow-600",
+            dot: "bg-yellow-400 dark:bg-yellow-200",
+            text: "text-yellow-900 dark:text-yellow-100 font-semibold",
+        },
+        high: {
+            badge: "bg-red-100 dark:bg-red-800/60 border border-red-200 dark:border-red-700",
+            dot: "bg-red-400 dark:bg-red-300",
+            text: "text-red-900 dark:text-red-100 font-semibold",
+        },
+        urgent: {
+            badge: "bg-pink-200 dark:bg-pink-900/80 border border-pink-300 dark:border-pink-800",
+            dot: "bg-pink-500 dark:bg-pink-300",
+            text: "text-pink-900 dark:text-pink-100 font-semibold",
+        },
+        critical: {
+            badge: "bg-red-200 dark:bg-red-900/80 border border-red-300 dark:border-red-800",
+            dot: "bg-red-600 dark:bg-red-400",
+            text: "text-red-900 dark:text-red-100 font-semibold",
+        },
+    };
+    // async function getVisitDetails(visitId: any) {
+    //     try {
+    //         const token = authUtils.getToken();
+
+    //         // assuming res.data contains list
+    //         const response = await fetchVisitDetails(token ?? "", visitId);
+    //         console.log("Preferred Users Response:", response);
+    //         if (response.status && response.data) {
+    //             console.log("visit details response:", response.data[0].assigned_user);
+    //             setVisitUser(response.data[0].assigned_user);
+    //             // setPreferredUsers(response.data || []);
+    //             //    setTasks(response.data[0].tasks);
+    //             // toast.success(`${response.data[0].tasks.length} service catalog tasks found`, { id: "service-catalog-loading" });
+    //         } else {
+    //             //    setTasks([]);
+    //             // toast.info("No service catalog tasks found for this ticket", { id: "service-catalog-loading" });
+    //         }
+
+    //     } catch (error) {
+    //         console.error("Failed to fetch preferred users", error);
+    //     } finally {
+    //         // setLoadingPreferredUsers(false);
+    //     }
+    // }
+    async function handleViewPreferredUsers(visitId: number) {
+        try {
+            setLoadingPreferredUsers(true);
+            setPreferredDialogOpen(true);
+            const token = authUtils.getToken();
+
+            // assuming res.data contains list
+            const response = await getPreferredUsers(token ?? "", visitId);
+            console.log("Preferred Users Response:", response);
+            if (response.status && response.data) {
+                setPreferredUsers(response.data || []);
+                //    setTasks(response.data[0].tasks);
+                // toast.success(`${response.data[0].tasks.length} service catalog tasks found`, { id: "service-catalog-loading" });
+            } else {
+                //    setTasks([]);
+                // toast.info("No service catalog tasks found for this ticket", { id: "service-catalog-loading" });
+            }
+
+        } catch (error) {
+            console.error("Failed to fetch preferred users", error);
+        } finally {
+            setLoadingPreferredUsers(false);
+        }
+    }
+    async function handleViewActivities(visitId: number) {
+        try {
+            setLoadingActivities(true);
+            setActivitiesDialogOpen(true);
+            const token = authUtils.getToken();
+            const payload = {
+                visit_id: visitId
+            };
+            // assuming res.data contains list
+            const response = await fetchActivities(token ?? "", payload);
+            console.log("Activities Response:", response);
+            if (response.status && response.data?.[0]) {
+                setViewActivity(response?.data?.[0]?.visit_note || []);
+                //    setTasks(response.data[0].tasks);
+                // toast.success(`${response.data[0].tasks.length} service catalog tasks found`, { id: "service-catalog-loading" });
+            } else {
+                //    setTasks([]);
+                // toast.info("No service catalog tasks found for this ticket", { id: "service-catalog-loading" });
+            }
+
+        } catch (error) {
+            console.error("Failed to fetch preferred users", error);
+        } finally {
+            setLoadingActivities(false);
+        }
+    }
     const handleTicketDeleted = (updatedList: any) => {
         window.location.reload();
     };
+    // const getPreferedUserUrl = async (visitId: any) => {
+
+    //     try {
+    //         const token = authUtils.getToken();
+    //         const response = await getPreferredUsers(token ?? "", visitId);
+
+    //         if (response.status && response.data?.[0]?.tasks) {
+    //             //    setTasks(response.data[0].tasks);
+    //             toast.success(`${response.data[0].tasks.length} service catalog tasks found`, { id: "service-catalog-loading" });
+    //         } else {
+    //             //    setTasks([]);
+    //             toast.info("No service catalog tasks found for this ticket", { id: "service-catalog-loading" });
+    //         }
+    //     } catch (err: any) {
+    //         console.error("Error fetching service catalog tasks:", err);
+    //         const errorMsg = err?.message || "Failed to fetch service catalog tasks";
+    //         //  setError(errorMsg);
+    //         toast.error(errorMsg, { id: "service-catalog-loading" });
+    //     } finally {
+    //         //  setLoading(false);
+    //     }
+    // };
     function handleOnVisitDelete(id: number): void {
         const token = authUtils.getToken();
         if (!token) return;
@@ -51,7 +223,7 @@ export default function VisitStackView({
                     }
                     if (getTicketDetails && token && ticket?.id) {
                         const updated = await getTicketDetails(token, ticket?.id);
-                        handleTicketDeleted?.(updated);
+                        handleTicketDeleted(updated);
                     }
                 } else {
                     let errMsg = "Failed to delete visits";
@@ -69,9 +241,20 @@ export default function VisitStackView({
                 toast.error("Error deleting visits");
             }
         })();
-
-
     }
+
+    const toggleVisit = (id: number) => {
+        setOpenVisitId(prev => prev === id ? null : id);
+    };
+
+    function getPlainTextFromHtml(html: string) {
+        if (typeof window === "undefined") return "";
+        const div = document.createElement("div");
+        div.innerHTML = html;
+        return div.textContent || div.innerText || "";
+    }
+    const isPreferredUsers = plansConfig.features.scheduling.is_preferred_users;
+    console.log("plansConfig plansConfig plansConfig:", plansConfig.features.scheduling.is_preferred_users);
     return (
         <>
             {/* ❌ Error */}
@@ -85,9 +268,9 @@ export default function VisitStackView({
                 </Card>
             )}
 
-            {/* LOADING STATE */}
-            {loading
-                ? Array.from({ length: 4 }).map((_, i) => (
+            {/* ⏳ Loading */}
+            {loading ? (
+                Array.from({ length: 4 }).map((_, i) => (
                     <Card key={i} className="h-28 flex flex-col justify-center">
                         <CardContent className="flex items-center gap-4 h-full p-4">
                             <Skeleton className="h-12 w-12 rounded-full" />
@@ -98,33 +281,40 @@ export default function VisitStackView({
                         </CardContent>
                     </Card>
                 ))
-                : visits.length === 0
-                    ? (
-                        <div className="h-32 flex items-center justify-center text-muted-foreground">
-                            No visits found
-                        </div>
-                    )
-                    : (<div className="flex flex-col space-y-4 overflow-y-auto h-full pr-2 pb-20">{visits.map((visit, index: number) => {
+            ) : visits.length === 0 ? (
+                <div className="h-32 flex items-center justify-center text-muted-foreground">
+                    No visits found
+                </div>
+            ) : (
+                <div className="flex flex-col space-y-4 overflow-y-auto h-full pr-2 pb-20">
+                    {visits.map((visit) => {
                         const checked = selectedVisits.includes(visit.id);
                         const agent = visit.assigned_user;
-                        const agentInitial = agent?.full_name?.[0] || agent?.first_name?.[0] || "?";
+                        const agentInitial =
+                            agent?.full_name?.[0] || agent?.first_name?.[0] || "?";
                         const agentColor = getAvatarColor(agent?.full_name);
-                        return (
-                            <Card
-                                key={visit.id}
-                                className="flex flex-row flex-nowrap items-center justify-start gap-4 rounded-md p-4 bg-card shadow-sm hover:shadow-md transition border "
-                            >
+                        const isOpen = openVisitId === visit.id;
+                        console.log("visit.statusvisit.statusvisit.statusvisit.status", visit.status);
+                        const statusConfig = getVisitStatusConfig(visit.status);
+                        const priorityStyle = PRIORITY_STYLES[(visit.visit_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES] ?? PRIORITY_STYLES.low;
+                        // if (isOpen) {
+                        //     getVisitDetails(visit.id);
+                        // }
 
-                                {/* Checkbox */}
-                                <Checkbox
-                                    checked={checked}
-                                    onCheckedChange={(checked) => onSelectVisit(visit.id, checked === true)}
-                                />
-                                {/* 1️⃣ AGENT BLOCK (LEFT SIDE NOW) */}
-                                <div className="flex flex-col items-start min-w-[60px] mr-2">
-                                    <div
-                                        className="h-9 w-9 rounded-full flex items-center justify-center text-xs font-semibold"
-                                    >
+                        return (
+                            <Card key={visit.id} className="flex flex-col rounded-md bg-card shadow-sm hover:shadow-md transition border">
+                                {/* 🔹 Main Row */}
+                                <CardContent className="flex flex-row items-center gap-4 p-4">
+                                    {/* Checkbox */}
+                                    <Checkbox
+                                        checked={checked}
+                                        onCheckedChange={(checked) =>
+                                            onSelectVisit(visit.id, checked === true)
+                                        }
+                                    />
+
+                                    {/* Agent */}
+                                    <div className="flex flex-col items-start min-w-[60px] mr-2">
                                         {agent?.profile_pic ? (
                                             <img
                                                 src={agent.profile_pic}
@@ -138,62 +328,91 @@ export default function VisitStackView({
                                                 {agentInitial}
                                             </div>
                                         )}
+
+                                        <span className="text-xs font-semibold mt-1 truncate max-w-[90px]">
+                                            {agent?.full_name || "Unassigned"}
+                                        </span>
+                                        <span className="text-[10px]">Field Agent</span>
                                     </div>
 
-                                    <span className="text-xs font-semibold text-foreground mt-1 truncate max-w-[90px] text-center">
-                                        {agent?.full_name || "Unassigned"}
-                                    </span>
-
-                                    <span className="text-[10px] text-foreground text-center">
-                                        Field Agent
-                                    </span>
-                                </div>
-
-                                {/* 2️⃣ VISIT DETAILS (NOW PLACED AFTER AGENT BLOCK) */}
-                                <div className="flex flex-col flex-1 min-w-[250px] gap-1">
-                                    <div className="flex items-center gap-2">
-                                        <Link href={`/core/visits/${visit.id}`}>
-                                            <span className="font-medium text-foreground cursor-pointer hover:underline">
+                                    {/* Visit Info */}
+                                    <div className="flex flex-col flex-1 gap-1 min-w-[250px]">
+                                        <div
+                                            // href={`/core/visits/${visit.id}`}
+                                            className="inline-flex items-center gap-1 font-medium "
+                                        >
+                                            <span>
                                                 #{visit.id} – <b>{visit.name}</b>
                                             </span>
-                                        </Link>
+                                            <span className={`inline-flex items-center gap-2 px-2 py-0.5 rounded-sm text-xs ${statusConfig.className}`}>
+                                                {/* <span className={`w-2 h-2 rounded-full ${priorityStyle.dot}`} /> */}
+                                                {visit.status?.charAt(0).toUpperCase() + visit.status?.slice(1)}
+                                            </span>
+                                        </div>
+
+                                        <span className="text-xs">
+                                            <b>Scheduled on:</b>{" "}
+                                            {formatToIST(visit.scheduled_date)}
+                                        </span>
+                                        {visit.description && (
+                                            viewVisitDescription(visit.description)
+                                        )}
+                                        <div className="text-xs">
+                                            <b>Timing:</b>{" "}
+                                            {formatToIST(visit.expected_start_time)} →{" "}
+                                            {formatToIST(visit.expected_end_time)}
+                                        </div>
+                                        <div
+                                            className={`overflow-hidden transition-all duration-100 ease-in-out ${isOpen ? 'max-h-40 opacity-100 flex flex-col flex-1 gap-1' : 'max-h-0 opacity-0'
+                                                }`}
+                                        >
+                                            {visit.longitude ?
+                                                <div className="text-xs">
+                                                    <b>Latitude:</b> {visit.latitude}
+                                                </div> : <></>}
+                                            {visit.longitude ? <div className="text-xs">
+                                                <b>Longitude:</b> {visit.longitude}
+                                            </div> : <></>}
+
+                                            {visit.part_required?.length ? (viewAssociateAssets(visit.part_required)) : <><div className="text-xs">
+                                                <b>Associated Assets:</b> -
+                                            </div></>}
+                                            {visit?.status == "Open" && isPreferredUsers == 1 && (!visit.assigned_user || !visit.accept_reject_flag) ? (
+                                                <div className="text-xs space-y-1">
+                                                    {viewPreferredUsers(visit)}
+                                                </div>
+                                            ) : (
+                                                <></>
+                                            )}
+
+                                            {(viewActivities(visit))}
+                                            {/* : <><div className="text-xs"> */}
+                                            {/* <b>Associated Assets:</b> - */}
+                                            {/* </div></>} */}
+
+                                        </div>
                                     </div>
 
-                                    <span className="text-xs text-foreground font-normal">
-                                        <b>Scheduled on:</b> {formatToIST(visit.scheduled_date)}
-                                    </span>
-
-                                    <span className="text-xs text-foreground font-normal">
-                                        <b>Status:</b> {visit.status}
-                                    </span>
-
-                                    <span className="text-xs text-foreground font-normal">
-                                        <b>Timing:</b> {formatToIST(visit.expected_start_time)} →
-                                        {formatToIST(visit.expected_end_time)}
-                                    </span>
-                                </div>
-
-                                {/* 4️⃣ ACTION BUTTONS (Rightmost) */}
-                                <div className="flex items-center gap-2 ml-4">
-
-                                    <button
-                                        type="button"
-                                        className="
-                                            flex items-center justify-center
-                                            h-8 w-8 rounded-md
-                                            border border-border
-                                            text-foreground
-                                            hover:bg-accent hover:text-accent-foreground
-                                            transition
-                                        "
-                                    >
-                                        <Edit className="h-4 w-4" />
-                                    </button>
-                                    {visit.status == 'Open' && (
-
+                                    {/* Actions */}
+                                    <div className="flex items-center gap-2">
                                         <button
                                             type="button"
                                             className="
+                                                flex items-center justify-center
+                                                h-8 w-8 rounded-md
+                                                border border-border
+                                                text-foreground
+                                                hover:bg-accent hover:text-accent-foreground
+                                                transition
+                                            "
+                                        >
+                                            <Edit className="h-4 w-4" />
+                                        </button>
+
+                                        {visit.status === "Open" && (
+                                            <button
+                                                type="button"
+                                                className="
                                                 flex items-center justify-center
                                                 h-8 w-8 rounded-md
                                                 border border-border
@@ -201,16 +420,350 @@ export default function VisitStackView({
                                                 hover:bg-red-100 dark:hover:bg-red-900
                                                 transition
                                             "
-                                            onClick={() => handleOnVisitDelete(visit.id)}
+                                                onClick={() => handleOnVisitDelete(visit.id)}
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </button>
+                                        )}
+
+                                        {/* Toggle Button */}
+                                        <button
+                                            type="button"
+                                            className="h-8 w-8 border rounded-md flex items-center justify-center hover:bg-accent transition"
+                                            onClick={() => toggleVisit(visit.id)}
                                         >
-                                            <Trash2 className="h-4 w-4" />
-                                        </button>)}
-                                </div>
+                                            {isOpen ? (
+                                                <ChevronUp className="h-4 w-4 transition-transform duration-200" />
+                                            ) : (
+                                                <ChevronDown className="h-4 w-4 transition-transform duration-200" />
+                                            )}
+                                        </button>
+                                    </div>
+                                </CardContent>
+
+                                {/* 🔽 Expanded Content */}
 
                             </Card>
                         );
                     })}
-                    </div>)}
+                </div>
+            )}
         </>
     );
+
+    function viewVisitDescription(description: string) {
+        const plainText = getPlainTextFromHtml(description);
+        const isLong = plainText.length > 60;
+        const previewText = isLong
+            ? plainText.slice(0, 60)
+            : plainText;
+
+        return (
+            <>
+                {description && (
+                    <div className="text-xs flex items-start gap-1">
+                        <b>Description:</b>
+
+                        {/* Preview text ONLY */}
+                        <span className="max-w-[450px] inline-block">
+                            {previewText}
+                        </span>
+
+                        {/* Show more only if >100 chars */}
+                        {isLong && (
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <button className="text-primary underline ml-1">
+                                        show more
+                                    </button>
+                                </PopoverTrigger>
+
+                                <PopoverContent
+                                    className="w-[400px] max-h-[300px] overflow-y-auto text-sm"
+                                    side="bottom"
+                                    align="start"
+                                >
+                                    {/* FULL HTML HERE */}
+                                    <div
+                                        className="prose prose-sm max-w-none"
+                                        dangerouslySetInnerHTML={{
+                                            __html: description,
+                                        }}
+                                    />
+                                </PopoverContent>
+                            </Popover>
+
+                        )}
+                    </div>)}
+            </>
+        );
+    }
+
+
+    function viewAssociateAssets(assets: any[]) {
+        return (
+            (
+                <div className="text-xs">
+                    <b>Associated Assets:</b>
+
+                    <Dialog>
+                        <DialogTrigger asChild>
+                            <button className="ml-1 text-primary underline hover:no-underline">
+                                click here
+                            </button>
+                        </DialogTrigger>
+
+                        <DialogContent className="sm:max-w-3xl w-full max-h-[85vh] overflow-y-auto">
+                            <DialogHeader>
+                                <DialogTitle>Associated Assets</DialogTitle>
+                            </DialogHeader>
+
+                            {/* Table */}
+                            <div className="border rounded-md overflow-x-auto">
+                                <table className="w-full table-fixed text-sm">
+                                    <thead className="bg-muted">
+                                        <tr>
+                                            <th className="p-3 text-left">Name</th>
+                                            <th className="p-3 text-left">Serial No.</th>
+                                            <th className="p-3 w-[20%] text-left">Asset Type</th>
+                                            <th className="p-3 w-[20%] text-left hidden md:table-cell">
+                                                Parent Asset Type
+                                            </th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {assets.map((asset: any) => (
+                                            <tr key={asset.id} className="border-t">
+
+                                                {/* Name */}
+                                                <td className="p-3 align-top">
+                                                    <div className="flex flex-col gap-1">
+                                                        {/* <span className="text-xs text-muted-foreground">Name</span> */}
+                                                        <span className="break-words whitespace-normal">
+                                                            {asset.name}
+                                                        </span>
+                                                    </div>
+                                                </td>
+
+                                                {/* Serial No */}
+                                                <td className="p-3 align-top">
+                                                    <div className="flex flex-col gap-1">
+                                                        {/* <span className="text-xs text-muted-foreground">Serial No.</span> */}
+                                                        <span className="break-words">
+                                                            {asset.serial_no}
+                                                        </span>
+                                                    </div>
+                                                </td>
+
+                                                {/* Asset Type */}
+                                                <td className="p-3 align-top">
+                                                    <div className="flex flex-col gap-1">
+                                                        {/* <span className="text-xs text-muted-foreground">Asset Type</span> */}
+                                                        <span>{asset.inv_type}</span>
+                                                    </div>
+                                                </td>
+
+                                                {/* Parent Asset Type */}
+                                                <td className="p-3 align-top hidden md:table-cell">
+                                                    <div className="flex flex-col gap-1">
+                                                        {/* <span className="text-xs text-muted-foreground">
+                                                                                            Parent Asset Type
+                                                                                        </span> */}
+                                                        <span>{asset.parent_inv_type}</span>
+                                                    </div>
+                                                </td>
+
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        </DialogContent>
+                    </Dialog>
+                </div>
+            )
+        );
+    }
+    function viewPreferredUsers(visit: any) {
+        console.log("visit in preferred users:", visit);
+        const visitId = visit.id;
+        return (
+            (
+                <div className="text-xs">
+                    <b>Preferred User:</b>
+
+                    <Dialog>
+                        <DialogTrigger asChild>
+                            <button className="ml-1 text-primary underline hover:no-underline"
+                                onClick={() => handleViewPreferredUsers(visitId)}>
+                                click here
+                            </button>
+                        </DialogTrigger>
+
+                        <DialogContent className="sm:max-w-3xl w-full max-h-[85vh] overflow-y-auto">
+                            <DialogHeader>
+                                <DialogTitle>Preferred User</DialogTitle>
+                            </DialogHeader>
+
+                            {/* Table */}
+                            <div className="border rounded-md overflow-x-auto">
+                                <table className="w-full table-fixed text-sm">
+                                    <thead className="bg-muted">
+                                        <tr>
+                                            <th className="p-3 w-[20%] text-left">No.</th>
+                                            <th className="p-3 text-left">Name</th>
+                                            <th className="p-3 text-left">Email</th>
+
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        {preferredUsers.length > 0 ? (preferredUsers.map((user: any, index) => (
+                                            <tr key={user.id} className="border-t">
+                                                <td className="p-3 align-top">
+                                                    <div className="flex flex-col gap-1">
+                                                        <span>{index + 1}</span>
+                                                    </div>
+                                                </td>
+                                                <td className="p-3 align-top">
+                                                    <div className="flex flex-col gap-1">
+                                                        <span className="break-words whitespace-normal">
+                                                            {user.user.full_name ?? visit.assigned_user?.full_name}
+                                                        </span>
+                                                    </div>
+                                                </td>
+
+                                                <td className="p-3 align-top">
+                                                    <div className="flex flex-col gap-1">
+                                                        <span className="break-words">
+                                                            {user.user.email ?? visit.assigned_user?.email}
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ))) : visit ? (
+                                            <tr key={visit.id} className="border-t">
+                                                <td className="p-3 align-top">
+                                                    <div className="flex flex-col gap-1">
+                                                        <span>1</span>
+                                                    </div>
+                                                </td>
+                                                <td className="p-3 align-top">
+                                                    <div className="flex flex-col gap-1">
+                                                        <span className="break-words whitespace-normal">
+                                                            {visit.assigned_user?.full_name}
+                                                        </span>
+                                                    </div>
+                                                </td>
+
+                                                <td className="p-3 align-top">
+                                                    <div className="flex flex-col gap-1">
+                                                        <span className="break-words">
+                                                            {visit.assigned_user?.email}
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        ) : null}
+
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        </DialogContent>
+                    </Dialog>
+                </div>
+            )
+        );
+    }
+
+    function viewActivities(visit: VisitItem) {
+        const visitID = visit?.id;
+        return (
+            (
+                <div className="text-xs">
+                    <b> Activities:</b>
+
+                    <Dialog>
+                        <DialogTrigger asChild>
+                            <button className="ml-1 text-primary underline hover:no-underline" onClick={() => handleViewActivities(visitID)}>
+                                click here
+                            </button>
+                        </DialogTrigger>
+
+                        <DialogContent className="sm:max-w-xl w-full max-h-[85vh] overflow-y-auto">
+                            <DialogHeader>
+                                <DialogTitle>Activities</DialogTitle>
+                            </DialogHeader>
+
+                            {viewActivityDetails()}
+                        </DialogContent>
+                    </Dialog>
+                </div>
+            )
+        );
+    }
+    function viewActivityDetails() {
+        const timelineItems = viewActivity.map((c: any) => ({
+            title: <span className="text-foreground">{formatToIST(c.date) || "-"}</span>,
+            content: (
+                <div className="text-md md:text-sm leading-relaxed">
+                    <div
+                        className="text-foreground"
+                        dangerouslySetInnerHTML={{ __html: c.visit_comments }}
+                    />
+                    {c.attachment?.attachment && (
+
+                        (c.attachment?.asset_type && c.attachment?.asset_type == 1) ? (
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button variant="outline" size="sm">
+                                        View Attachment
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent
+                                    side="right"
+                                    align="center"
+                                    className="w-64 p-2"
+                                >
+                                    <img
+                                        src={c.attachment.attachment}
+                                        alt="Attachment preview"
+                                        className="w-full h-auto rounded-md border object-contain"
+                                    />
+                                    {/* </a> */}
+                                </PopoverContent>
+
+                            </Popover>
+                        ) : <Button variant="outline" size="sm" className="mt-2 w-fit">
+                            <a href={c.attachment.attachment} target="_blank" rel="noopener noreferrer">
+                                View Attachment
+                            </a>
+                        </Button>
+                    )}
+                </div>
+            ),
+
+        }));
+
+        const sharedProps = {
+            items: timelineItems,
+        };
+
+        return (
+            <div className="h-auto overflow-auto pr-4  custom-scroll">  {/* 👈 ENABLE SCROLL HERE */}
+                <Flex vertical gap="middle">
+                    <Typography.Title level={5} style={{ margin: 0 }} />
+                    <Timeline
+                        {...sharedProps}
+                        titleSpan={crmType === "GoDeskless" ? "50%" : "25%"}
+                        styles={styles}
+                        variant="filled"
+                    />
+                </Flex>
+            </div>
+        );
+    }
 }

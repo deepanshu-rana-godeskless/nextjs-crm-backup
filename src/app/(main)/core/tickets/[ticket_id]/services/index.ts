@@ -437,3 +437,42 @@ export async function scheduleServiceCatalogVisits(
 		cookies,
 	});
 }
+export async function getPreferredUsers(
+    token: string,
+	visitID: number,
+    cookies?: string
+): Promise<any> {
+    return fetchApi({
+        endpoint: `/api/admin/preferred_user_list/${visitID}`,
+        token,
+        method: 'GET',
+        cookies,
+    });
+}
+
+export async function fetchVisitDetails(
+    token: string,
+	visitID: number,
+    cookies?: string
+): Promise<any> {
+    return fetchApi({
+        endpoint: `/api/admin/schedule_visit/${visitID}`,
+        token,
+        method: 'GET',
+        cookies,
+    });
+}
+
+export async function fetchActivities(
+   	token: string,
+	payload: any,
+	cookies?: string
+): Promise<any> {
+	return fetchApi({
+		endpoint: '/api/visit/comments/list/',
+		token,
+		method: 'POST',
+		body: payload,
+		cookies,
+	});
+}
