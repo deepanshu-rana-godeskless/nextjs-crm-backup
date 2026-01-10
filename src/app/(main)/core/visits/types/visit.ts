@@ -43,15 +43,32 @@ export interface VisitLocation {
 }
 
 export interface deleteVisitResponse {
-    status: boolean;
-    data: deleteVisitInDataResponse[];
-    error: errorResponse | null;
+  status: boolean;
+  data: deleteVisitInDataResponse[];
+  error: errorResponse | null;
+}
+export interface bulkUpdateVisitResponse {
+  status: boolean;
+  data: bulkUpdateVisitInDataResponse[];
+  error: errorResponse | null;
 }
 
+export interface bulkUpdateVisitInDataResponse {
+  assigned_user: number;
+  end_time: string;
+  group_id: number;
+  past_visit_count: number;
+  start_time: string;
+  todays_visit_included: boolean;
+  visit_list_length: number;
+}
 
 export interface errorResponse {
   message?: string;
   success?: boolean;
+  diff_fr_flag?: boolean;
+  diff_time_and_fr?: boolean;
+  diff_time_flag?: boolean;
 }
 
 export interface deleteVisitInDataResponse {
@@ -62,7 +79,11 @@ export interface deleteVisitInDataResponse {
 export interface deleteVisitRequest {
   visit_ids: number[];
   ticket_id: number;
-  }
+}
+
+export interface bulkUpdateVisitRequest {
+  visit_ids: string[];
+}
 // Main Visit Item
 export interface VisitItem {
   id: number;
