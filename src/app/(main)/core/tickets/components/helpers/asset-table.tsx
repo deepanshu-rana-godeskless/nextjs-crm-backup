@@ -53,7 +53,7 @@ export interface AssetTableProps {
   loading?: boolean;
   searchText: string;
   setSearchText: (text: string) => void;
-  onSearch: () => void;
+  onSearch: (search?: string) => void;
   page: number;
   totalPages: number;
   onPageChange: (page: number) => void;
@@ -193,7 +193,7 @@ export function AssetTable({ data, selectedAssetIds, setSelectedAssetIds, loadin
           disabled={loading || !searchText}
           onClick={() => {
             setSearchText("");
-            onSearch && onSearch("");
+            onSearch && onSearch ("");
           }}
         >
           Reset

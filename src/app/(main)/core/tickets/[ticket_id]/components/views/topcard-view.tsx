@@ -3,7 +3,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Ticket, Copy, CopyCheck } from "lucide-react";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import type { TicketDetails } from "../../types/ticket-details";
-import { formatToRelativeTime, formatToIST } from "@/lib/utils";
+import { formatToRelativeTime, formatToIST,formatToISTDateOnly } from "@/lib/utils";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 
@@ -97,21 +97,15 @@ export default function TopCard({ ticket }: TopCardProps) {
                       {/* Date */}
                       <div>
                         <p className="text-xs text-muted-foreground">Reported on</p>
-                        <p className="text-base font-semibold">
-                          {formatToIST(ticket.reported_date, {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                            hour: undefined,
-                            minute: undefined,
-                          })}
+                        <p className="text-md font-semibold mt-2">
+                          {formatToISTDateOnly(ticket.reported_date)}
                         </p>
                       </div>
 
                       {/* Time */}
                       <div className="text-right">
                         <p className="text-xs text-muted-foreground">Time</p>
-                        <p className="text-base font-semibold">
+                        <p className="text-md font-semibold mt-2">
                           {formatToIST(ticket.reported_date, {
                             year: undefined,
                             month: undefined,

@@ -4,13 +4,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TicketFooterPagination } from "../containers/ticket-footer-pagination";
 import type { TicketRow } from "../../types/ticket";
-import { getTicketDisplayId, getRequesterDisplay, getUserRole, TicketActionsIcons } from "../../lib/ticket-utils";
-import { deleteTicket, getAllTicketsList } from "../../services";
-import { Ticket, Eye } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { MapPin } from "lucide-react";
+import { getTicketDisplayId, getRequesterDisplay, getUserRole, TicketActionsIcons, useGoToTicketDetails, useCardClick } from "../../lib/ticket-utils";
 import { formatToIST, getBearerToken } from "@/lib/utils";
-import { useGoToTicketDetails } from '../../lib/ticket-utils';
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Ticket } from "lucide-react";
+import { deleteTicket, getAllTicketsList } from "../../services";
 
 // Priority styles (keep in sync with list/card views)
 const PRIORITY_STYLES = {
@@ -150,12 +148,15 @@ export default function StackView({
                             const page = currentPage;
                             const cookies = "";
                             const goToTicketDetails = useGoToTicketDetails();
+                            const { handleClick, handleKeyDown } = useCardClick(ticket, goToTicketDetails);
                             return (
                                 <Card
                                     key={ticket.id}
                                     className="h-28 flex flex-col justify-center group rounded-md shadow-sm border border-border/60 bg-background/80 cursor-pointer"
                                     tabIndex={0}
                                     aria-label={`View details for ticket ${ticket.id}`}
+                                    onClick={handleClick}
+                                    onKeyDown={handleKeyDown}
                                 >
                                     <CardContent className="flex flex-row items-center gap-4 h-full p-4 sm:p-6">
                                         {/* Left: Ticket icon avatar */}

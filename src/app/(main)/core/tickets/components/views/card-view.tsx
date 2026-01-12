@@ -11,6 +11,7 @@ import {
     getRequesterDisplay,
     getUserRole,
     TicketActionsIcons,
+    useCardClick,
 } from "../../lib/ticket-utils";
 import { deleteTicket, getAllTicketsList } from "../../services";
 import { Separator } from "@/components/ui/separator";
@@ -101,6 +102,7 @@ const TicketCard = React.memo(function TicketCard({
 
     const goToTicketDetails = useGoToTicketDetails();
     const userRole = getUserRole();
+    const { handleClick, handleKeyDown } = useCardClick(ticket, goToTicketDetails);
 
     /* ---------------------------------------------------------------------- */
     /*                            MEMOIZED VALUES                             */
@@ -133,6 +135,8 @@ const TicketCard = React.memo(function TicketCard({
             className="h-72 py-0 flex flex-col justify-between hover:shadow-md transition-shadow group rounded-md cursor-pointer"
             tabIndex={0}
             aria-label={`View details for ticket ${ticket.id}`}
+            onClick={handleClick}
+            onKeyDown={handleKeyDown}
         >
             <CardContent className="flex flex-col h-full p-4">
                 {/* Header */}

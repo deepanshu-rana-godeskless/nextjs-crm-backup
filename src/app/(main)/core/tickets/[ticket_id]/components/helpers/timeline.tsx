@@ -52,11 +52,12 @@ export default function ActivitiesView({ ticket }: { ticket: TicketDetails | nul
             };
 
             const resp = await getTicketComments(token, payload);
-            console.log("Comments response:", resp?.data[0]?.visit_note);
+            const comment = resp.data?.[0] as any;
+            console.log("Comments response:", comment?.visit_note);
 
             if (resp.status && resp.data?.[0]) {
                 // setComments(resp.data[0].visit_note);
-                setComments(resp?.data[0].visit_note || []);
+                setComments((resp?.data?.[0] as any)?.visit_note || []);
                 console.log("Comments responsesdfdsfdsfsdfds:", comments);
                 // Example update — you can uncomment when ready
                 // setTickets(resp.data[0].results);
@@ -74,10 +75,11 @@ export default function ActivitiesView({ ticket }: { ticket: TicketDetails | nul
     };
 
     const timelineItems = comments.map((c) => ({
-        title: formatToIST(c.date) || "-",
+        title: <span className="text-foreground">{formatToIST(c.date) || "-"}</span>,
         content: (
             <div className="text-md md:text-sm leading-relaxed">
                 <div
+                    className="text-foreground"
                     dangerouslySetInnerHTML={{ __html: c.visit_comments }}
                 />
                 {c.attachment?.attachment && (
@@ -86,7 +88,6 @@ export default function ActivitiesView({ ticket }: { ticket: TicketDetails | nul
                             View Attachment
                         </a>
                     </Button>
-
                 )}
             </div>
         ),

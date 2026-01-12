@@ -1,17 +1,31 @@
-
 // Centralized API base URL resolver for client and server environments
+export const INSTANCE_NAME = "circledev";
 export function getApiBaseUrl(): string {
-    // TEMP: Use remote dev API for local development
-    if (typeof window !== "undefined" && window.location.hostname === "localhost") {
-        return "https://circledev.godeskless.com";
-    }
-    // Use window.location.origin on the client
-    if (typeof window !== "undefined") {
-        return window.location.origin;
-    }
-    // Fallback for SSR: use localhost
-    return "http://localhost:3000";
+  // TEMP: Use remote dev API for local development
+  if (typeof window !== "undefined" && window.location.hostname === "localhost") {
+    return `https://${INSTANCE_NAME}.godeskless.com`;
+  }
+  // Use window.location.origin on the client
+  if (typeof window !== "undefined") {
+    return window.location.origin;
+  }
+  // Fallback for SSR: use localhost
+  return "http://localhost:3000";
 }
+ 
+export function getSocketBaseUrl(): string {
+  // TEMP: Use remote dev WebSocket for local development
+  if (typeof window !== "undefined" && window.location.hostname === "localhost") {
+    return `wss://${INSTANCE_NAME}.godeskless.com`;
+  }
+  // Use ws/wss based on current protocol
+  if (typeof window !== "undefined") {
+    return window.location.protocol === "https:" ? "wss://" + window.location.host : "ws://" + window.location.host;
+  }
+  // Fallback for SSR: use localhost
+  return "ws://localhost:3000";
+}
+
 interface FetchApiOptions {
   endpoint: string;
   token: string;
