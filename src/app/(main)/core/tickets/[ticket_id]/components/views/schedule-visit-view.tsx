@@ -967,6 +967,8 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
         timezone={selectedTz}
         maxVisits={maxRecurringVisits}
         onSuccess={refreshFrList}
+        serviceCatalogManualFlow={userAccessPermissions?.service_catalog_manual_flow}
+        scName={ticket?.sc_name}
       />
 
       {/* Service Catalog Dialog */}
