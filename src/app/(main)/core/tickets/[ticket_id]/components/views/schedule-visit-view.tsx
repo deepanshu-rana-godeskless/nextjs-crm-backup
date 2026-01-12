@@ -961,6 +961,8 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
         onOpenChange={setShowRecurringDialog}
         ticket={ticket}
         assignedAgent={assignedAgent}
+        setAssignedAgent={setAssignedAgent}
+        agentOptions={agentOptions}
         group={group}
         timezone={selectedTz}
         maxVisits={maxRecurringVisits}

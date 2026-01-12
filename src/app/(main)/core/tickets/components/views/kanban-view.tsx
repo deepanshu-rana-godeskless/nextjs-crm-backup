@@ -14,6 +14,7 @@ import {
     getUserRole,
     TicketActionsIcons,
     useGoToTicketDetails,
+    useCardClick,
 } from "../../lib/ticket-utils";
 import { cn, formatToIST, getBearerToken } from "@/lib/utils";
 import { deleteTicket, getAllTicketsList } from "../../services";
@@ -100,6 +101,7 @@ function KanbanTicketCard({
     userRole: string | undefined;
 }) {
     const goToTicketDetails = useGoToTicketDetails();
+    const { handleClick, handleKeyDown } = useCardClick(ticket, goToTicketDetails);
 
     /* ----------------------------- MEMO VALUES ------------------------------ */
 
@@ -169,6 +171,8 @@ function KanbanTicketCard({
             className="mb-3 hover:shadow-md rounded-lg transition-shadow py-1 cursor-pointer"
             tabIndex={0}
             aria-label={`View details for ticket ${ticket.id}`}
+            onClick={handleClick}
+            onKeyDown={handleKeyDown}
         >
             <CardContent className="flex flex-col gap-3 p-4">
                 {/* ID */}
