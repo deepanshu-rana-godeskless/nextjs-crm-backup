@@ -490,3 +490,30 @@ export async function rfcApproval(
 		cookies,
 	});
 }
+
+export async function reassignApproval(
+   	token: string,
+	payload: any,
+	cookies?: string
+): Promise<any> {
+	return fetchApi({
+		endpoint: '/api/v3/reassignment/accept_reject/',
+		token,
+		method: 'POST',
+		body: payload,
+		cookies,
+	});
+}
+export async function rescheduleApproval(
+   	token: string,
+	payload: any,
+	cookies?: string
+): Promise<any> {
+	return fetchApi({
+		endpoint: '/api/v3/reschedule/accept_reject/',
+		token,
+		method: 'POST',
+		body: payload,
+		cookies,
+	});
+}

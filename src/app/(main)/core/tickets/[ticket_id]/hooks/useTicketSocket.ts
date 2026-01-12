@@ -98,7 +98,7 @@ export const useTicketSocket = (ticketId: number | undefined, userToken: string 
             console.log("[SOCKET] Received data:", data);
 
             // setLastEvent(data);   // ⬅ GLOBAL UPDATE
-            // onEvent?.(data);
+            onEvent?.(data);
             const isChat =
                 data?.type === "d_to_c_message" ||
                 data?.type === "fr_2_d_message" ||

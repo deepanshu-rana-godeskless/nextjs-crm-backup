@@ -184,5 +184,5 @@ These serve as the fallback; there is no separate default.css file. */
 }
 
 .animate-blink {
-  animation: blink 1.5s linear infinite;
+  animation: blink 1.5s linear infinite !important;
 }

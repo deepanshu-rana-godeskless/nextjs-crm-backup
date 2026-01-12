@@ -9,11 +9,11 @@ import { getAvatarColor } from "../helper/visit-helpers";
 import Link from "next/link";
 import { TicketDetails, Visit } from "../../../tickets/[ticket_id]/types/ticket-details";
 import { deleteVisit } from "../../services/";
-import { fetchActivities, fetchVisitDetails, getPreferredUsers, getTicketDetails, rfcApproval } from "../../../tickets/[ticket_id]/services/";
+import { fetchActivities, fetchVisitDetails, getPreferredUsers, getTicketDetails, reassignApproval, rfcApproval, rescheduleApproval } from "../../../tickets/[ticket_id]/services/";
 import { toast } from "sonner";
 import { authUtils } from "@/lib/auth-utils";
 import { Checkbox } from "@/components/ui/checkbox";
-import { formatToIST } from "@/lib/utils";
+import { formatToIST, getUserTimezone } from "@/lib/utils";
 import { getVisitStatusConfig } from "../../../../../../lib/utils";
 import { CheckCircle, XCircle } from "lucide-react";
 
@@ -37,6 +37,8 @@ import { Timeline, TimelineProps, Typography, } from "antd";
 import { getCrmType } from "../../../tickets/lib/ticket-utils";
 import useNotification from "antd/es/notification/useNotification";
 import { useNotificationSocket } from "../../../hooks/useNotificationSocket";
+import { useTicketSocket } from "../../../tickets/[ticket_id]/hooks/useTicketSocket";
+import { truncate } from "fs";
 
 const styles: TimelineProps['styles'] = {
     itemIcon: {
@@ -74,6 +76,9 @@ export default function VisitStackView({
     const [loadingActivities, setLoadingActivities] = useState(false);
     const [activitiesDialogOpen, setActivitiesDialogOpen] = useState(false);
     const [closureRemarks, setClosureRemarks] = useState<Record<number, string>>({});
+    const [isReassignLoading, setIsReassignLoading] = useState(false);
+    const [isRescheduleLoading, setIsRescheduleLoading] = useState(false);
+    const [isRfcLoading, setIsRfcLoading] = useState(false);
     const token = authUtils.getToken();
     const crmType = getCrmType();
 
@@ -181,13 +186,12 @@ export default function VisitStackView({
             }
         })();
     }
-      useNotificationSocket(token ?? undefined, (data) => {
-        console.log("datadatadatadata in visitList", data);
-      });
+
     function rfcCall(visitId: number, rfc_id: number, status: number, remark: string, isAccept: boolean): void {
         if (!token) return;
         (async () => {
             try {
+                setIsRfcLoading(true)
                 const payload: any = {
                     post_work_order_completion: false,
                     ...(isAccept && { remark: remark }),
@@ -197,14 +201,15 @@ export default function VisitStackView({
                 }
                 const res: any = await rfcApproval(token, payload);
                 if (res?.status) {
+
                     if (res.data?.[0]?.msg) {
                         toast.success(res.data[0].msg);
+                        setIsRfcLoading(false);
                     }
-                    if (getTicketDetails && token && ticket?.id) {
-                        const updated = await getTicketDetails(token, ticket?.id);
-                    }
+
                 } else {
                     let errMsg = "Failed to delete visits";
+                    setIsRfcLoading(false);
                     try {
                         if (res?.error?.message) {
                             const parsed = JSON.parse(res.error.message);
@@ -216,6 +221,80 @@ export default function VisitStackView({
                     toast.error(errMsg);
                 }
             } catch (err) {
+                setIsRfcLoading(false);
+                toast.error("Error deleting visits");
+            }
+        })();
+    }
+    function reassignCall(visitId: number, id: number, status: number, remark: string, isAccept: boolean): void {
+        if (!token) return;
+        (async () => {
+            setIsReassignLoading(true);
+            try {
+                const payload: any = {
+                    id: id,
+                    accept_reject: status,
+                    local_timezone: getUserTimezone(),
+                    visit_id: visitId || 0
+                }
+                const res: any = await reassignApproval(token, payload);
+                if (res?.status) {
+                    if (res.data?.[0]?.msg) {
+                        toast.success(res.data[0].msg);
+                    }
+
+                } else {
+                    let errMsg = "Failed to delete visits";
+                    setIsReassignLoading(false);
+                    try {
+                        if (res?.error?.message) {
+                            const parsed = JSON.parse(res.error.message);
+                            errMsg = parsed?.error?.msg || errMsg;
+                        }
+                    } catch (e) {
+                        console.error("Error parsing message:", e);
+                    }
+                    toast.error(errMsg);
+                }
+            } catch (err) {
+                toast.error("Error deleting visits");
+                setIsReassignLoading(false);
+            }
+        })();
+    }
+    function rescheduleCall(visitId: number, id: number, status: number, remark: string, isAccept: boolean): void {
+        if (!token) return;
+        (async () => {
+            try {
+                setIsRescheduleLoading(true);
+                const payload: any = {
+                    id: id,
+                    accept_reject: status,
+                    local_timezone: getUserTimezone(),
+                    visit_id: visitId || 0
+                }
+                const res: any = await rescheduleApproval(token, payload);
+                if (res?.status) {
+                    if (res.data?.[0]?.msg) {
+                        toast.success(res.data[0].msg);
+                    }
+                    setIsRescheduleLoading(false)
+                } else {
+                    let errMsg = "Failed to delete visits";
+                    setIsRescheduleLoading(false)
+
+                    try {
+                        if (res?.error?.message) {
+                            const parsed = JSON.parse(res.error.message);
+                            errMsg = parsed?.error?.msg || errMsg;
+                        }
+                    } catch (e) {
+                        console.error("Error parsing message:", e);
+                    }
+                    toast.error(errMsg);
+                }
+            } catch (err) {
+                setIsRescheduleLoading(false)
                 toast.error("Error deleting visits");
             }
         })();
@@ -231,6 +310,33 @@ export default function VisitStackView({
         const remark = closureRemarks[visitId] || "";
         console.log("Reject closure:", visitId, remark);
         rfcCall(visitId, rfc_id, 2, remark, false);
+        // call reject API with remark
+    };
+    const handleAcceptReschedule = (visitId: number, id: number) => {
+        const remark = closureRemarks[visitId] || "";
+        console.log("Accept reschedule:", visitId, remark);
+        rescheduleCall(visitId, id, 1, remark, true);
+        // call accept API with remark
+    };
+
+    const handleRejectReschedule = (visitId: number, id: number) => {
+        const remark = closureRemarks[visitId] || "";
+        console.log("Reject reschedule:", visitId, remark);
+        rescheduleCall(visitId, id, 2, remark, false);
+        // call reject API with remark
+    };
+
+    const handleAcceptReassign = (visitId: number, id: number) => {
+        const remark = closureRemarks[visitId] || "";
+        console.log("Accept reassign:", visitId, remark);
+        reassignCall(visitId, id, 1, remark, true);
+        // call accept API with remark
+    };
+
+    const handleRejectReassign = (visitId: number, id: number) => {
+        const remark = closureRemarks[visitId] || "";
+        console.log("Reject reassign:", visitId, remark);
+        reassignCall(visitId, id, 2, remark, false);
         // call reject API with remark
     };
 
@@ -348,28 +454,59 @@ export default function VisitStackView({
                                             {formatToIST(visit.expected_start_time)} →{" "}
                                             {formatToIST(visit.expected_end_time)}
                                         </div>
-                                        {visit.status === "Reschedule" && (<><span className="text-xs animate-blink"><b> {visit.assigned_user?.full_name} has requested to reschedule the visit</b></span></>)}
-                                        {visit.status === "Reassign" && (<><span className="text-xs animate-blink"><b>{visit.assigned_user?.full_name} has requested to reassign the visit</b></span></>)}
+                                        {visit.status === "Reschedule" && (<> <div className="flex items-center gap-2">
+                                            <span className="text-xs animate-blink">
+                                                <b>
+                                                    {visit.assigned_user?.full_name} has requested to reschedule the visit
+                                                </b>
+                                            </span>
+                                            <button onClick={() => handleAcceptReschedule(visit.id, visit?.reshedule_detail?.[0]?.id)} disabled={isRescheduleLoading}>
+                                                <CheckCircle
+                                                    className="h-5 w-5 cursor-pointer text-green-600 hover:text-green-700"
+                                                />
+                                            </button>
+                                            <button onClick={() => handleRejectReschedule(visit.id, visit?.reshedule_detail?.[0]?.id)} disabled={isRescheduleLoading}>
+                                                <XCircle
+                                                    className="h-5 w-5 cursor-pointer text-red-600 hover:text-red-700"
+                                                />
+                                            </button>
+                                        </div></>)}
+                                        {visit.status === "Reassign" && (<> <div className="flex items-center gap-2">
+                                            <span className="text-xs animate-blink">
+                                                <b>
+                                                    {visit.assigned_user?.full_name} has requested to reassign the visit
+                                                </b>
+                                            </span>
+                                            <button onClick={() => handleAcceptReassign(visit.id, visit?.reassign_detail?.[0]?.id)} disabled={isReassignLoading} >
+                                                <CheckCircle
+                                                    className="h-5 w-5 cursor-pointer text-green-600 hover:text-green-700"
+                                                />
+                                            </button>
+                                            <button onClick={() => handleRejectReassign(visit.id, visit?.reassign_detail?.[0]?.id)} disabled={isReassignLoading}>
+
+                                                <XCircle
+                                                    className="h-5 w-5 cursor-pointer text-red-600 hover:text-red-700"
+                                                />
+                                            </button>
+                                        </div></>)}
                                         {visit.status === "Closure" && (<>
                                             <div className="mt-1">
-                                                {/* Top row */}
-                                                <div className="flex items-center gap-2 text-xs animate-blink">
-                                                    <b>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="inline-block text-xs animate-blink pointer-events-none">
                                                         {visit.assigned_user?.full_name} has requested approval for the work closure
-                                                    </b>
-
-                                                    <CheckCircle
-                                                        className="h-5 w-5 cursor-pointer text-green-600 hover:text-green-700"
-                                                        onClick={() => handleAcceptClosure(visit.id, visit?.rfc_id)}
-                                                    />
-
-                                                    <XCircle
-                                                        className="h-5 w-5 cursor-pointer text-red-600 hover:text-red-700"
-                                                        onClick={() => handleRejectClosure(visit.id, visit.rfc_id)}
-                                                    />
+                                                    </span>
+                                                    <button onClick={() => handleAcceptClosure(visit.id, visit?.rfc_id)} disabled={isRfcLoading}>
+                                                        <CheckCircle
+                                                            className="h-5 w-5 cursor-pointer text-green-600 hover:text-green-700"
+                                                        />
+                                                    </button>
+                                                    <button onClick={() => handleRejectClosure(visit.id, visit?.rfc_id)} disabled={isRfcLoading}>
+                                                        <XCircle
+                                                            className="h-5 w-5 cursor-pointer text-red-600 hover:text-red-700"
+                                                        />
+                                                    </button>
                                                 </div>
 
-                                                {/* Textarea below */}
                                                 <textarea
                                                     rows={2}
                                                     placeholder="Add remark (optional)"
@@ -383,6 +520,8 @@ export default function VisitStackView({
                                                     className="mt-1 w-full resize-none rounded-md border border-slate-300 p-2 text-xs focus:border-blue-500 focus:outline-none"
                                                 />
                                             </div>
+
+
                                         </>
                                         )}
 

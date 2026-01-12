@@ -110,8 +110,8 @@ export interface VisitItem {
   note: Record<string, unknown>;
   reassign_request: boolean;
   reshedule_request: boolean;
-  reassign_detail: any[];
-  reshedule_detail: any[];
+  reassign_detail: ReassignDetails[];
+  reshedule_detail: ResheduleDetails[];
   rfc_id: number;
   selected_assets: any[];
   visit_type: string;
@@ -132,4 +132,28 @@ export interface AssociatedAsset {
 }
 
 // Response type (array)
+export interface ReassignDetails {
+  id: number;
+  created_at: string;
+  comments: string;
+  is_completed: boolean;
+  state: number;
+  status: number;
+  updated_at: string;
+  visit_id: number;
+
+}
+export interface ResheduleDetails {
+  id: number;
+  created_at: string;
+  comments: string;
+  is_completed: boolean;
+  state: number;
+  status: number;
+  updated_at: string;
+  visit_id: number;
+  reschedule_start_time: string;
+  reschedule_end_time: string;
+  //make above in type script format
+}
 export type VisitListResponse = VisitItem[];
