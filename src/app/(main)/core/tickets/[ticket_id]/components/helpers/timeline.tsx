@@ -99,16 +99,35 @@ export default function ActivitiesView({ ticket }: { ticket: TicketDetails | nul
     };
 
     return (
-        <div className="h-185 overflow-auto pr-4  custom-scroll">  {/* 👈 ENABLE SCROLL HERE */}
+        <div className="h-185 overflow-auto pr-4 custom-scroll">
             <Flex vertical gap="middle">
                 <Typography.Title level={5} style={{ margin: 0 }} />
-                <Timeline
-                    {...sharedProps}
-                    titleSpan={crmType === "GoDeskless" ? "50%" : "25%"}
-                    styles={styles}
-                    variant="filled"
-                />
+
+                {/* 🔄 Loading */}
+                {loadingComments && (
+                    <div className="py-6 text-center text-sm text-muted-foreground">
+                        Loading activities...
+                    </div>
+                )}
+
+                {/* 🚫 Empty state */}
+                {!loadingComments && comments.length === 0 && (
+                    <div className="py-6 text-center text-sm text-muted-foreground">
+                        No Activities Found
+                    </div>
+                )}
+
+                {/* ✅ Timeline */}
+                {!loadingComments && comments.length > 0 && (
+                    <Timeline
+                        items={timelineItems}
+                        titleSpan={crmType === "GoDeskless" ? "50%" : "25%"}
+                        styles={styles}
+                        variant="filled"
+                    />
+                )}
             </Flex>
         </div>
     );
+
 }

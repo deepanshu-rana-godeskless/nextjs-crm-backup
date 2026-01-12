@@ -43,15 +43,32 @@ export interface VisitLocation {
 }
 
 export interface deleteVisitResponse {
-    status: boolean;
-    data: deleteVisitInDataResponse[];
-    error: errorResponse | null;
+  status: boolean;
+  data: deleteVisitInDataResponse[];
+  error: errorResponse | null;
+}
+export interface bulkUpdateVisitResponse {
+  status: boolean;
+  data: bulkUpdateVisitInDataResponse[];
+  error: errorResponse | null;
 }
 
+export interface bulkUpdateVisitInDataResponse {
+  assigned_user: number;
+  end_time: string;
+  group_id: number;
+  past_visit_count: number;
+  start_time: string;
+  todays_visit_included: boolean;
+  visit_list_length: number;
+}
 
 export interface errorResponse {
   message?: string;
   success?: boolean;
+  diff_fr_flag?: boolean;
+  diff_time_and_fr?: boolean;
+  diff_time_flag?: boolean;
 }
 
 export interface deleteVisitInDataResponse {
@@ -62,7 +79,11 @@ export interface deleteVisitInDataResponse {
 export interface deleteVisitRequest {
   visit_ids: number[];
   ticket_id: number;
-  }
+}
+
+export interface bulkUpdateVisitRequest {
+  visit_ids: string[];
+}
 // Main Visit Item
 export interface VisitItem {
   id: number;
@@ -89,9 +110,9 @@ export interface VisitItem {
   note: Record<string, unknown>;
   reassign_request: boolean;
   reshedule_request: boolean;
-  reassign_detail: any[];
-  reshedule_detail: any[];
-  rfc_id: number | null;
+  reassign_detail: ReassignDetails[];
+  reshedule_detail: ResheduleDetails[];
+  rfc_id: number;
   selected_assets: any[];
   visit_type: string;
   payment_details: Record<string, unknown>;
@@ -111,4 +132,28 @@ export interface AssociatedAsset {
 }
 
 // Response type (array)
+export interface ReassignDetails {
+  id: number;
+  created_at: string;
+  comments: string;
+  is_completed: boolean;
+  state: number;
+  status: number;
+  updated_at: string;
+  visit_id: number;
+
+}
+export interface ResheduleDetails {
+  id: number;
+  created_at: string;
+  comments: string;
+  is_completed: boolean;
+  state: number;
+  status: number;
+  updated_at: string;
+  visit_id: number;
+  reschedule_start_time: string;
+  reschedule_end_time: string;
+  //make above in type script format
+}
 export type VisitListResponse = VisitItem[];

@@ -157,3 +157,15 @@ export function getVisitStatusConfig(status?: string) {
 
   return VISIT_STATUS_CONFIG[status as VisitStatus];
 }
+
+export const getUserTimezone = (): string => {
+  if (typeof Intl === "undefined") {
+    return "UTC";
+  }
+
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  } catch {
+    return "UTC";
+  }
+};
