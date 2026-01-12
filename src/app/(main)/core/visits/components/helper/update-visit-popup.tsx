@@ -110,7 +110,7 @@ export default function UpdateVisitPopUp({
       <DialogContent forceMount className="sm:max-w-xl p-0 [&>button]:hidden">
         <DialogHeader className="flex items justify-between px-4 py-3 sm:px-6 sm:py-4 border-b from-primary/5 bg-gradient-to-t">
           <DialogTitle className="text">
-            <div className="flex items gap-3">
+            <div className="flex items-center gap-3 ">
               <CalendarClock />
               <span className="text-base sm:text-lg font-semibold">
                 Update Visits
