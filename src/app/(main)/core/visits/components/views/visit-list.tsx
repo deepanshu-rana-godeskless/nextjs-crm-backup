@@ -98,7 +98,7 @@ export default function VisitStackView({
             text: "text-red-900 dark:text-red-100 font-semibold",
         },
     };
- 
+
     async function handleViewPreferredUsers(visitId: number) {
         try {
             setLoadingPreferredUsers(true);
@@ -323,35 +323,37 @@ export default function VisitStackView({
 
                                     {/* Actions */}
                                     <div className="flex items-center gap-2">
-                                        <button
-                                            type="button"
-                                            className="
-                                                flex items-center justify-center
-                                                h-8 w-8 rounded-md
-                                                border border-border
-                                                text-foreground
-                                                hover:bg-accent hover:text-accent-foreground
-                                                transition
-                                            "
-                                        >
-                                            <Edit className="h-4 w-4" />
-                                        </button>
+                                        {crmType === "GoDeskless" && (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    className="
+                                        flex items-center justify-center
+                                        h-8 w-8 rounded-md
+                                        border border-border
+                                        text-foreground
+                                        hover:bg-accent hover:text-accent-foreground
+                                        transition"
+                                                >
+                                                    <Edit className="h-4 w-4" />
+                                                </button>
 
-                                        {visit.status === "Open" && (
-                                            <button
-                                                type="button"
-                                                className="
-                                                flex items-center justify-center
-                                                h-8 w-8 rounded-md
-                                                border border-border
-                                                text-red-600 dark:text-red-400
-                                                hover:bg-red-100 dark:hover:bg-red-900
-                                                transition
-                                            "
-                                                onClick={() => handleOnVisitDelete(visit.id)}
-                                            >
-                                                <Trash2 className="h-4 w-4" />
-                                            </button>
+                                                {visit.status === "Open" && (
+                                                    <button
+                                                        type="button"
+                                                        className="
+                                        flex items-center justify-center
+                                        h-8 w-8 rounded-md
+                                        border border-border
+                                        text-red-600 dark:text-red-400
+                                        hover:bg-red-100 dark:hover:bg-red-900
+                                        transition"
+                                                        onClick={() => handleOnVisitDelete(visit.id)}
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </button>
+                                                )}
+                                            </>
                                         )}
 
                                         {/* Toggle Button */}
@@ -673,7 +675,7 @@ export default function VisitStackView({
         };
 
         return (
-            <div className="h-auto overflow-auto pr-4  custom-scroll"> 
+            <div className="h-auto overflow-auto pr-4  custom-scroll">
                 <Flex vertical gap="middle">
                     <Typography.Title level={5} style={{ margin: 0 }} />
                     <Timeline
