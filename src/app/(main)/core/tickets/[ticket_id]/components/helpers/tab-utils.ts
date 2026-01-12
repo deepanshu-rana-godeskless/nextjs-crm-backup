@@ -4,6 +4,7 @@ export const TABS = [
   { key: 'schedule-visit', label: 'Schedule Visit' },
   { key: 'engage', label: 'Engage' },
   { key: 'map', label: 'Map' },
+  { key: 'logs', label: 'Logs' },
   { key: 'activities', label: 'Activities' },
 ];
 
