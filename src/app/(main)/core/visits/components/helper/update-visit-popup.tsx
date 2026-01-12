@@ -18,6 +18,7 @@ import {
 import { useState } from "react";
 import { ComboBox, type ComboBoxOption } from "@/components/ui/combobox";
 import { TimePicker } from "antd";
+import { CalendarCheck, CalendarClock } from "lucide-react";
 
 type Agent = {
   agent_id: number;
@@ -53,7 +54,6 @@ export default function UpdateVisitPopUp({
 
 }) {
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
-  // const [selectedGroupIdz, setSelectedGroupId] = useState<string | null>(null);
   const [groupSearch, setGroupSearch] = useState("");
 
   const [agentSearch, setAgentSearch] = useState("");
@@ -108,8 +108,15 @@ export default function UpdateVisitPopUp({
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent forceMount className="sm:max-w-xl p-0 [&>button]:hidden">
-        <DialogHeader className="relative px-6 py-6 bg-primary text-primary-foreground rounded-t-lg">
-          <DialogTitle className="text-center">Update Visit</DialogTitle>
+        <DialogHeader className="flex items justify-between px-4 py-3 sm:px-6 sm:py-4 border-b from-primary/5 bg-gradient-to-t">
+          <DialogTitle className="text">
+            <div className="flex items gap-3">
+              <CalendarClock />
+              <span className="text-base sm:text-lg font-semibold">
+                Update Visits
+              </span>
+            </div>
+          </DialogTitle>
           <Button
             variant="ghost"
             size="icon"
@@ -127,19 +134,6 @@ export default function UpdateVisitPopUp({
               {/* Start Time */}
               <div className="grid grid-cols-3 items-center gap-2">
                 <span>Start Time :</span>
-                {/* <input
-                  type="time"
-                  className="w-40 border rounded px-2 py-1"
-                  value={expectedStartTime}
-                  step={900} // 15 min
-                  onChange={(e) => onStartTimeChange(e.target.value)}
-                /> */}
-                {/* <TimePicker
-                  value={expectedStartTime}generateTimeOptions
-                  onChange={onStartTimeChange}
-                  minuteStep={15}
-                /> */}
-
                 <ComboBox
                   options={timeOptions}
                   value={expectedStartTime}
@@ -151,12 +145,6 @@ export default function UpdateVisitPopUp({
               {/* End Time */}
               <div className="grid grid-cols-3 items-center gap-4">
                 <span>End Time :</span>
-                {/* <input
-                  type="time"
-                  className="col-span-2 border rounded px-2 py-1"
-                  value={expectedEndTime}
-                  onChange={(e) => onEndTimeChange(e.target.value)}
-                /> */}
                 <ComboBox
                   options={timeOptions}
                   value={expectedEndTime}
@@ -190,12 +178,26 @@ export default function UpdateVisitPopUp({
           </div>
         </div>
 
-        <div className="flex justify-end border-t px-6 py-4">
-          <Button onClick={() => {
-            onConfirm();
-            onClose();
-          }}>Ok</Button>
+        <div className="flex items-center justify-between border-t px-6 py-4">
+          {/* Left side */}
+          <Button
+            variant="outline"
+            onClick={onClose}
+          >
+            Cancel
+          </Button>
+
+          {/* Right side */}
+          <Button
+            onClick={() => {
+              onConfirm();
+              onClose();
+            }}
+          >
+            Update
+          </Button>
         </div>
+
       </DialogContent>
     </Dialog>
   );
