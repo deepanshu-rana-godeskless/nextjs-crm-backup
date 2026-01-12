@@ -476,3 +476,17 @@ export async function fetchActivities(
 		cookies,
 	});
 }
+
+export async function rfcApproval(
+   	token: string,
+	payload: any,
+	cookies?: string
+): Promise<any> {
+	return fetchApi({
+		endpoint: '/api/v3/rfc/approval/',
+		token,
+		method: 'POST',
+		body: payload,
+		cookies,
+	});
+}

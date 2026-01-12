@@ -9,12 +9,14 @@ import { getAvatarColor } from "../helper/visit-helpers";
 import Link from "next/link";
 import { TicketDetails, Visit } from "../../../tickets/[ticket_id]/types/ticket-details";
 import { deleteVisit } from "../../services/";
-import { fetchActivities, fetchVisitDetails, getPreferredUsers, getTicketDetails } from "../../../tickets/[ticket_id]/services/";
+import { fetchActivities, fetchVisitDetails, getPreferredUsers, getTicketDetails, rfcApproval } from "../../../tickets/[ticket_id]/services/";
 import { toast } from "sonner";
 import { authUtils } from "@/lib/auth-utils";
 import { Checkbox } from "@/components/ui/checkbox";
 import { formatToIST } from "@/lib/utils";
 import { getVisitStatusConfig } from "../../../../../../lib/utils";
+import { CheckCircle, XCircle } from "lucide-react";
+
 import {
     Popover,
     PopoverContent,
@@ -33,6 +35,8 @@ import { getPlansConfigFromCookie } from "../../../tickets/[ticket_id]/lib/ticke
 import Flex from "antd/es/flex";
 import { Timeline, TimelineProps, Typography, } from "antd";
 import { getCrmType } from "../../../tickets/lib/ticket-utils";
+import useNotification from "antd/es/notification/useNotification";
+import { useNotificationSocket } from "../../../hooks/useNotificationSocket";
 
 const styles: TimelineProps['styles'] = {
     itemIcon: {
@@ -69,6 +73,8 @@ export default function VisitStackView({
     const [viewActivity, setViewActivity] = useState<any>([]);
     const [loadingActivities, setLoadingActivities] = useState(false);
     const [activitiesDialogOpen, setActivitiesDialogOpen] = useState(false);
+    const [closureRemarks, setClosureRemarks] = useState<Record<number, string>>({});
+    const token = authUtils.getToken();
     const crmType = getCrmType();
 
     const PRIORITY_STYLES = {
@@ -98,12 +104,11 @@ export default function VisitStackView({
             text: "text-red-900 dark:text-red-100 font-semibold",
         },
     };
- 
+
     async function handleViewPreferredUsers(visitId: number) {
         try {
             setLoadingPreferredUsers(true);
             setPreferredDialogOpen(true);
-            const token = authUtils.getToken();
 
             const response = await getPreferredUsers(token ?? "", visitId);
             console.log("Preferred Users Response:", response);
@@ -122,7 +127,6 @@ export default function VisitStackView({
         try {
             setLoadingActivities(true);
             setActivitiesDialogOpen(true);
-            const token = authUtils.getToken();
             const payload = {
                 visit_id: visitId
             };
@@ -144,7 +148,6 @@ export default function VisitStackView({
     };
 
     function handleOnVisitDelete(id: number): void {
-        const token = authUtils.getToken();
         if (!token) return;
         (async () => {
             try {
@@ -178,6 +181,59 @@ export default function VisitStackView({
             }
         })();
     }
+      useNotificationSocket(token ?? undefined, (data) => {
+        console.log("datadatadatadata in visitList", data);
+      });
+    function rfcCall(visitId: number, rfc_id: number, status: number, remark: string, isAccept: boolean): void {
+        if (!token) return;
+        (async () => {
+            try {
+                const payload: any = {
+                    post_work_order_completion: false,
+                    ...(isAccept && { remark: remark }),
+                    rfc_id: rfc_id,
+                    status: status,
+                    visit_id: visitId || 0
+                }
+                const res: any = await rfcApproval(token, payload);
+                if (res?.status) {
+                    if (res.data?.[0]?.msg) {
+                        toast.success(res.data[0].msg);
+                    }
+                    if (getTicketDetails && token && ticket?.id) {
+                        const updated = await getTicketDetails(token, ticket?.id);
+                    }
+                } else {
+                    let errMsg = "Failed to delete visits";
+                    try {
+                        if (res?.error?.message) {
+                            const parsed = JSON.parse(res.error.message);
+                            errMsg = parsed?.error?.msg || errMsg;
+                        }
+                    } catch (e) {
+                        console.error("Error parsing message:", e);
+                    }
+                    toast.error(errMsg);
+                }
+            } catch (err) {
+                toast.error("Error deleting visits");
+            }
+        })();
+    }
+    const handleAcceptClosure = (visitId: number, rfc_id: number) => {
+        const remark = closureRemarks[visitId] || "";
+        console.log("Accept closure:", visitId, remark);
+        rfcCall(visitId, rfc_id, 1, remark, true);
+        // call accept API with remark
+    };
+
+    const handleRejectClosure = (visitId: number, rfc_id: number) => {
+        const remark = closureRemarks[visitId] || "";
+        console.log("Reject closure:", visitId, remark);
+        rfcCall(visitId, rfc_id, 2, remark, false);
+        // call reject API with remark
+    };
+
 
     const toggleVisit = (id: number) => {
         setOpenVisitId(prev => prev === id ? null : id);
@@ -230,7 +286,6 @@ export default function VisitStackView({
                             agent?.full_name?.[0] || agent?.first_name?.[0] || "?";
                         const agentColor = getAvatarColor(agent?.full_name);
                         const isOpen = openVisitId === visit.id;
-                        console.log("visit.statusvisit.statusvisit.statusvisit.status", visit.status);
                         const statusConfig = getVisitStatusConfig(visit.status);
                         const priorityStyle = PRIORITY_STYLES[(visit.visit_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES] ?? PRIORITY_STYLES.low;
 
@@ -293,6 +348,45 @@ export default function VisitStackView({
                                             {formatToIST(visit.expected_start_time)} →{" "}
                                             {formatToIST(visit.expected_end_time)}
                                         </div>
+                                        {visit.status === "Reschedule" && (<><span className="text-xs animate-blink"><b> {visit.assigned_user?.full_name} has requested to reschedule the visit</b></span></>)}
+                                        {visit.status === "Reassign" && (<><span className="text-xs animate-blink"><b>{visit.assigned_user?.full_name} has requested to reassign the visit</b></span></>)}
+                                        {visit.status === "Closure" && (<>
+                                            <div className="mt-1">
+                                                {/* Top row */}
+                                                <div className="flex items-center gap-2 text-xs animate-blink">
+                                                    <b>
+                                                        {visit.assigned_user?.full_name} has requested approval for the work closure
+                                                    </b>
+
+                                                    <CheckCircle
+                                                        className="h-5 w-5 cursor-pointer text-green-600 hover:text-green-700"
+                                                        onClick={() => handleAcceptClosure(visit.id, visit?.rfc_id)}
+                                                    />
+
+                                                    <XCircle
+                                                        className="h-5 w-5 cursor-pointer text-red-600 hover:text-red-700"
+                                                        onClick={() => handleRejectClosure(visit.id, visit.rfc_id)}
+                                                    />
+                                                </div>
+
+                                                {/* Textarea below */}
+                                                <textarea
+                                                    rows={2}
+                                                    placeholder="Add remark (optional)"
+                                                    value={closureRemarks[visit.id] || ""}
+                                                    onChange={(e) =>
+                                                        setClosureRemarks((prev) => ({
+                                                            ...prev,
+                                                            [visit.id]: e.target.value,
+                                                        }))
+                                                    }
+                                                    className="mt-1 w-full resize-none rounded-md border border-slate-300 p-2 text-xs focus:border-blue-500 focus:outline-none"
+                                                />
+                                            </div>
+                                        </>
+                                        )}
+
+
                                         <div
                                             className={`overflow-hidden transition-all duration-100 ease-in-out ${isOpen ? 'max-h-40 opacity-100 flex flex-col flex-1 gap-1' : 'max-h-0 opacity-0'
                                                 }`}
@@ -673,7 +767,7 @@ export default function VisitStackView({
         };
 
         return (
-            <div className="h-auto overflow-auto pr-4  custom-scroll"> 
+            <div className="h-auto overflow-auto pr-4  custom-scroll">
                 <Flex vertical gap="middle">
                     <Typography.Title level={5} style={{ margin: 0 }} />
                     <Timeline

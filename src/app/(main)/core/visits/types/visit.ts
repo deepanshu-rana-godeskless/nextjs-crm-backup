@@ -112,7 +112,7 @@ export interface VisitItem {
   reshedule_request: boolean;
   reassign_detail: any[];
   reshedule_detail: any[];
-  rfc_id: number | null;
+  rfc_id: number;
   selected_assets: any[];
   visit_type: string;
   payment_details: Record<string, unknown>;

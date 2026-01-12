@@ -31,6 +31,7 @@ function VisitsListPage({
     const [diffTimeFlag, setDiffTimeFlag] = useState(false);
     const [allGroups, setAllGroups] = useState<any[]>([]);
     const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
+    const [warningMessage, setWarningMessage] = useState<string | null>(null);
     const [agents, setAgents] = useState<any[]>([]);
     const [expectedStartTime, setExpectedStartTime] = useState<string | null>(null);
     const [expectedEndTime, setExpectedEndTime] = useState<string | null>(null);
@@ -109,7 +110,17 @@ function VisitsListPage({
                 setShowUpdatePopup(true);
             } else {
                 const parsed = JSON.parse(res?.error?.message ?? "{}");
-                setDiffTimeFlag(parsed?.error?.diff_time_flag ?? false);
+                console.log("Parsed Error:", parsed);
+                if (parsed?.error?.diff_time_flag ?? false) {
+                    setDiffTimeFlag(parsed?.error?.diff_time_flag ?? false);
+                    setWarningMessage("For updating, the selected visits should have the same timings.");
+                } else if (parsed?.error?.diff_fr_flag ?? false) {
+                    setDiffTimeFlag(parsed?.error?.diff_fr_flag ?? false);
+                    setWarningMessage("For updating, the selected visits should have the same field agent.");
+                } else if (parsed?.error?.diff_time_and_fr ?? false) {
+                    setDiffTimeFlag(parsed?.error?.diff_time_and_fr ?? false);
+                    setWarningMessage("For updating, the selected visits should have the same field agent or Timing.");
+                }
                 setShowErrorPopup(true);
             }
         } catch {
@@ -166,17 +177,6 @@ function VisitsListPage({
         }
     };
 
-
-
-
-    // function isoToTimeInput(iso: string): string {
-    //     const date = new Date(iso);
-
-    //     const hours = String(date.getHours()).padStart(2, "0");
-    //     const minutes = String(date.getMinutes()).padStart(2, "0");
-
-    //     return `${hours}:${minutes}`;
-    // }
     function isoToTime24(iso: string): string {
         const d = new Date(iso);
         return `${String(d.getHours()).padStart(2, "0")}:${String(
@@ -313,6 +313,7 @@ function VisitsListPage({
                 open={showErrorPopup}
                 onClose={() => setShowErrorPopup(false)}
                 diffTimeFlag={diffTimeFlag}
+                message={warningMessage}
             />
         </>
     );
