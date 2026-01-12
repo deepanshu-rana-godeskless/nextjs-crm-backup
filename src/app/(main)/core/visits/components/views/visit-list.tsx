@@ -851,7 +851,6 @@ export default function VisitStackView({
                             <DialogHeader>
                                 <DialogTitle>Activities</DialogTitle>
                             </DialogHeader>
-
                             {viewActivityDetails()}
                         </DialogContent>
                     </Dialog>
@@ -860,6 +859,22 @@ export default function VisitStackView({
         );
     }
     function viewActivityDetails() {
+        if (loadingActivities) {
+            return (
+                <div className="py-6 text-center text-sm text-muted-foreground">
+                    Loading activities...
+                </div>
+            );
+        }
+
+        // 🚫 Empty state
+        if (!viewActivity || viewActivity.length === 0) {
+            return (
+                <div className="py-6 text-center text-sm text-muted-foreground">
+                    No activities found
+                </div>
+            );
+        }
         const timelineItems = viewActivity.map((c: any) => ({
             title: <span className="text-foreground">{formatToIST(c.date) || "-"}</span>,
             content: (
