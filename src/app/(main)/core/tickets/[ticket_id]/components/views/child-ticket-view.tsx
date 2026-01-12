@@ -12,7 +12,6 @@ export default function ChildTicketView({
 }: {
   ticket: TicketDetails;
 }) {
-  // ✅ 1. Convert prop → state
   const [ticket, setTicket] = useState<TicketDetails>(initialTicket);
 
     const token = authUtils.getToken();
@@ -22,7 +21,6 @@ export default function ChildTicketView({
       if (token && ticket?.id) {
         const updatedTicket = await getTicketDetails(token, ticket.id);
 
-        // 🔥 THIS updates UI everywhere
         setTicket(updatedTicket.data?.[0]);
       }
     }
@@ -30,7 +28,6 @@ export default function ChildTicketView({
 
   const visitDetails = ticket?.visit_details ?? [];
 
-  // ✅ 3. UI stays unchanged
   if (visitDetails.length === 0) {
     return (
       <div className="p-4 text-center">

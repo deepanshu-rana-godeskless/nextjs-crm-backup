@@ -41,7 +41,6 @@ function VisitsListPage({
 
     const token = authUtils.getToken() || "";
 
-    /* ✅ Fetch groups ONCE */
     useEffect(() => {
         if (!token) return;
         getAllGroups(token).then((res) => {

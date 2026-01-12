@@ -6,18 +6,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useState } from "react";
 import { ComboBox, type ComboBoxOption } from "@/components/ui/combobox";
-import { TimePicker } from "antd";
 import { CalendarCheck, CalendarClock } from "lucide-react";
 
 type Agent = {
@@ -92,7 +82,6 @@ export default function UpdateVisitPopUp({
     users_id: a.users_id,
   }));
 
-  /* ✅ Called when agent is selected */
   const handleAgentChange = (agentId: string | null) => {
     setSelectedAgentId(agentId);
 
