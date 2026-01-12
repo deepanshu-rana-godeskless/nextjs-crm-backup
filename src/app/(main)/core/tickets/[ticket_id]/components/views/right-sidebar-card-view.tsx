@@ -401,32 +401,32 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
                 disabled={dropdownLoading}
               />
             ) : (
-              details.assign_dispatcher.full_name || 'N/A'
+              details.assign_dispatcher?.full_name || 'N/A'
             )
           }
         />
         <DetailRow
           label="Email"
           isEditing={false}
-          value={details.assign_dispatcher.email || 'N/A'}
+          value={details.assign_dispatcher?.email || 'N/A'}
         />
         <DetailRow
           label="Phone"
           isEditing={false}
-          value={details.assign_dispatcher.phone_number || 'N/A'}
+          value={details.assign_dispatcher?.phone_number || 'N/A'}
         />
 
         <Label className="mt-2 text-lg font-semibold text-foreground">Location Info</Label>
         <DetailRow
           label="Location"
           isEditing={false}
-          value={details.location_address.location_name || 'N/A'}
+          value={details.location_address?.location_name || 'N/A'}
         />
         <DetailRow
           label="Address"
           isEditing={false}
           value={
-            (details.location_address.street1
+            (details.location_address?.street1
               ? `${details.location_address.street1}${details.location_address.city ? ', ' + details.location_address.city : ''}`
               : 'N/A')
           }
@@ -434,12 +434,12 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
         <DetailRow
           label="State"
           isEditing={false}
-          value={details.location_address.state || 'N/A'}
+          value={details.location_address?.state || 'N/A'}
         />
         <DetailRow
           label="Country"
           isEditing={false}
-          value={details.location_address.country || 'N/A'}
+          value={details.location_address?.country || 'N/A'}
         />
 
         <Label className="mt-2 text-lg font-semibold text-foreground">Additional Properties</Label>
@@ -513,10 +513,12 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
                 ))}
               </div>
             ) : (
-              Object.entries(details.preferred_channel_selected)
-                .filter(([_, v]) => v)
-                .map(([k]) => k.charAt(0).toUpperCase() + k.slice(1))
-                .join(', ') || 'N/A'
+              details.preferred_channel_selected
+                ? Object.entries(details.preferred_channel_selected)
+                    .filter(([_, v]) => v)
+                    .map(([k]) => k.charAt(0).toUpperCase() + k.slice(1))
+                    .join(', ') || 'N/A'
+                : 'N/A'
             )
           }
         />

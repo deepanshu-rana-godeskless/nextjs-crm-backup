@@ -1,6 +1,7 @@
 import React from 'react';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { TABS } from '../helpers/tab-utils';
+import { getVisibleTabs } from '../helpers/tab-utils';
+import { getCrmType } from '../../../lib/ticket-utils';
 import ScheduleVisitView from './schedule-visit-view';
 import ChildTicketView from './child-ticket-view';
 import EngageView from './engage-view';
@@ -14,11 +15,15 @@ export default function TabsView({ activeTab, setActiveTab, ticket }: { activeTa
   console.log('ticket: ', ticket?.location_address?.latitude, ticket?.location_address?.longitude);
   const lat = ticket?.location_address?.latitude ? parseFloat(ticket.location_address.latitude) : 19.0760;
   const lng = ticket?.location_address?.longitude ? parseFloat(ticket.location_address.longitude) : 72.8777;
+  
+  // Get CRM type and filter tabs accordingly
+  const crmType = React.useMemo(() => getCrmType(), []);
+  const visibleTabs = React.useMemo(() => getVisibleTabs(crmType), [crmType]);
 
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full flex flex-col overflow-hidden">
       <TabsList className="flex gap-6 border-b border-border bg-transparent flex-shrink-0 px-2 shadow-none border-none rounded-none overflow-x-auto whitespace-nowrap scrollbar-hide w-full max-w-full">
-        {TABS.map(tab => (
+        {visibleTabs.map(tab => (
           <TabsTrigger
             key={tab.key}
             value={tab.key}
@@ -43,11 +48,21 @@ export default function TabsView({ activeTab, setActiveTab, ticket }: { activeTa
         ))}
       </TabsList>
       <div className="border-dotted border-2 rounded-lg flex-1 p-4 overflow-hidden">
-        <TabsContent value="child-ticket" className="h-full overflow-auto" ><ChildTicketView ticket={ticket} /></TabsContent>
-        <TabsContent value="schedule-visit" className="h-full overflow-auto" ><ScheduleVisitView ticket={ticket} /></TabsContent>
-        <TabsContent value="engage" className="h-full overflow-auto" ><EngageView ticket={ticket}/></TabsContent>
-        <TabsContent value="map" className="h-full overflow-auto" ><MapView homeLocation={{ latitude: lat, longitude: lng }} ticketId={ticket?.id} ticket={ticket} /></TabsContent>
-        <TabsContent value="activities" className="h-full overflow-hidden"><ActivitiesView ticket={ticket}/></TabsContent>
+        {visibleTabs.some(tab => tab.key === 'child-ticket') && (
+          <TabsContent value="child-ticket" className="h-full overflow-auto" ><ChildTicketView ticket={ticket} /></TabsContent>
+        )}
+        {visibleTabs.some(tab => tab.key === 'schedule-visit') && (
+          <TabsContent value="schedule-visit" className="h-full overflow-auto" ><ScheduleVisitView ticket={ticket} /></TabsContent>
+        )}
+        {visibleTabs.some(tab => tab.key === 'engage') && (
+          <TabsContent value="engage" className="h-full overflow-auto" ><EngageView ticket={ticket}/></TabsContent>
+        )}
+        {visibleTabs.some(tab => tab.key === 'map') && (
+          <TabsContent value="map" className="h-full overflow-auto" ><MapView homeLocation={{ latitude: lat, longitude: lng }} ticketId={ticket?.id} ticket={ticket} /></TabsContent>
+        )}
+        {visibleTabs.some(tab => tab.key === 'activities') && (
+          <TabsContent value="activities" className="h-full overflow-hidden"><ActivitiesView ticket={ticket}/></TabsContent>
+        )}
       </div>
     </Tabs>
   );
