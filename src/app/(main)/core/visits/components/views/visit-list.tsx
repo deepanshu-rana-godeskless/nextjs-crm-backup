@@ -33,21 +33,25 @@ import {
 } from "@/components/ui/dialog";
 import { getPlansConfigFromCookie } from "../../../tickets/[ticket_id]/lib/ticket-details-utils";
 import Flex from "antd/es/flex";
-import { Timeline, TimelineProps, Typography, } from "antd";
+import { Timeline, TimelineProps, Typography, Button as TimeLineButton } from "antd";
 import { getCrmType } from "../../../tickets/lib/ticket-utils";
-import useNotification from "antd/es/notification/useNotification";
-import { useNotificationSocket } from "../../../hooks/useNotificationSocket";
-import { useTicketSocket } from "../../../tickets/[ticket_id]/hooks/useTicketSocket";
-import { truncate } from "fs";
 
 const styles: TimelineProps['styles'] = {
     itemIcon: {
         borderColor: '#A294F9',
     },
+
     itemContent: {
-        marginBottom: "50px",   // spacing
+        marginBottom: "0px",
+        paddingBottom: "12px",
+    },
+
+    itemRail: {
+        backgroundColor: '#ffffff',
+        width: "2px",
     },
 };
+
 interface VisitStackViewProps {
     visits?: VisitItem[];
     ticket?: TicketDetails | null;
@@ -66,7 +70,6 @@ export default function VisitStackView({
     onSelectVisit
 }: VisitStackViewProps) {
     const plansConfig = React.useMemo(() => getPlansConfigFromCookie(), []);
-    console.log("ticketticketicket:", ticket);
     const [openVisitId, setOpenVisitId] = useState<number | null>(null);
     const [preferredUsers, setPreferredUsers] = useState<any[]>([]);
     const [loadingPreferredUsers, setLoadingPreferredUsers] = useState(false);
@@ -301,43 +304,31 @@ export default function VisitStackView({
     }
     const handleAcceptClosure = (visitId: number, rfc_id: number) => {
         const remark = closureRemarks[visitId] || "";
-        console.log("Accept closure:", visitId, remark);
         rfcCall(visitId, rfc_id, 1, remark, true);
-        // call accept API with remark
     };
 
     const handleRejectClosure = (visitId: number, rfc_id: number) => {
         const remark = closureRemarks[visitId] || "";
-        console.log("Reject closure:", visitId, remark);
         rfcCall(visitId, rfc_id, 2, remark, false);
-        // call reject API with remark
     };
     const handleAcceptReschedule = (visitId: number, id: number) => {
         const remark = closureRemarks[visitId] || "";
-        console.log("Accept reschedule:", visitId, remark);
         rescheduleCall(visitId, id, 1, remark, true);
-        // call accept API with remark
     };
 
     const handleRejectReschedule = (visitId: number, id: number) => {
         const remark = closureRemarks[visitId] || "";
-        console.log("Reject reschedule:", visitId, remark);
         rescheduleCall(visitId, id, 2, remark, false);
-        // call reject API with remark
     };
 
     const handleAcceptReassign = (visitId: number, id: number) => {
         const remark = closureRemarks[visitId] || "";
-        console.log("Accept reassign:", visitId, remark);
         reassignCall(visitId, id, 1, remark, true);
-        // call accept API with remark
     };
 
     const handleRejectReassign = (visitId: number, id: number) => {
         const remark = closureRemarks[visitId] || "";
-        console.log("Reject reassign:", visitId, remark);
         reassignCall(visitId, id, 2, remark, false);
-        // call reject API with remark
     };
 
 
@@ -352,7 +343,6 @@ export default function VisitStackView({
         return div.textContent || div.innerText || "";
     }
     const isPreferredUsers = plansConfig.features.scheduling.is_preferred_users;
-    console.log("plansConfig plansConfig plansConfig:", plansConfig.features.scheduling.is_preferred_users);
     return (
         <>
             {/* ❌ Error */}
@@ -890,7 +880,8 @@ export default function VisitStackView({
                         (c.attachment?.asset_type && c.attachment?.asset_type == 1) ? (
                             <Popover>
                                 <PopoverTrigger asChild>
-                                    <Button variant="outline" size="sm">
+                                    <Button variant="outline" size="sm" className="mt-2 w-fit dark:bg-white"
+                                    >
                                         View Attachment
                                     </Button>
                                 </PopoverTrigger>
@@ -899,20 +890,33 @@ export default function VisitStackView({
                                     align="center"
                                     className="w-64 p-2"
                                 >
-                                    <img
-                                        src={c.attachment.attachment}
-                                        alt="Attachment preview"
-                                        className="w-full h-auto rounded-md border object-contain"
-                                    />
+                                    <a
+                                        href={c.attachment.attachment}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="no-underline"
+                                    >
+                                        <img
+                                            src={c.attachment.attachment}
+                                            alt="Attachment preview"
+                                            className="w-full h-auto rounded-md border object-contain"
+                                        />
+                                    </a>
                                     {/* </a> */}
                                 </PopoverContent>
 
                             </Popover>
-                        ) : <Button variant="outline" size="sm" className="mt-2 w-fit">
-                            <a href={c.attachment.attachment} target="_blank" rel="noopener noreferrer">
+                        ) : <TimeLineButton variant="outlined" size="middle" className="mt-2 w-fit dark:border-muted dark:text-white">
+                            <a
+                                href={c.attachment.attachment}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="no-underline"
+                            >
                                 View Attachment
                             </a>
-                        </Button>
+                        </TimeLineButton>
+
                     )}
                 </div>
             ),
@@ -931,6 +935,7 @@ export default function VisitStackView({
                         titleSpan={crmType === "GoDeskless" ? "50%" : "25%"}
                         styles={styles}
                         variant="filled"
+                        className="dark:text-white"
                     />
                 </Flex>
             </div>
