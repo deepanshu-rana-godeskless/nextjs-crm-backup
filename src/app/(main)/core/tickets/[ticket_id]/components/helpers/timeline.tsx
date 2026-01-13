@@ -1,29 +1,47 @@
 import { useEffect, useState } from 'react';
-import { Button, Flex, Timeline, TimelineProps, Typography } from 'antd';
+import {  Flex, Timeline, TimelineProps, Typography,Button as TimeLineButton  } from 'antd';
 import { TicketDetails } from '../../types/ticket-details';
 import { getTicketComments } from '../../services';
 import { formatToIST } from '@/lib/utils';
 import { getCrmType } from '../../../lib/ticket-utils';
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
+import { Button } from '@/components/ui/button';
 
 const styles: TimelineProps['styles'] = {
     itemIcon: {
-        borderColor: '#A294F9',
+        borderColor: '#ffffff',   // white dot border in dark
+        backgroundColor: '#000', // black background
     },
     itemContent: {
-        marginBottom: "50px",   // spacing
+        marginBottom: "50px",
     },
+    itemRail: {
+        backgroundColor: '#ffffff'
+    }
 };
+
 
 const stylesFn: TimelineProps['styles'] = (info) => {
     if (info.props.orientation === 'vertical') {
         return {
             root: {
                 padding: '10px 6px',
-                border: '1px solid #A294F9',
+                borderColor: '#ffffff',   // white dot border in dark
             },
             itemIcon: {
-                borderColor: '#A294F9',
+                borderColor: '#ffffff',   // white dot border in dark
+                backgroundColor: '#000', // black background
             },
+            itemContent: {
+                marginBottom: "50px",
+            },
+            itemRail: {
+                backgroundColor: '#ffffff'
+            }
         } satisfies TimelineProps['styles'];
     }
     return {};
@@ -83,11 +101,41 @@ export default function ActivitiesView({ ticket }: { ticket: TicketDetails | nul
                     dangerouslySetInnerHTML={{ __html: c.visit_comments }}
                 />
                 {c.attachment?.attachment && (
-                    <Button variant="outlined" size="middle" className="mt-2 w-fit">
+                    (c.attachment?.asset_type && c.attachment?.asset_type == 1) ? (
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button variant="outline" size="sm" className="mt-2 w-fit dark:bg-white"
+                                    >
+                                        View Attachment
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent
+                                    side="right"
+                                    align="center"
+                                    className="w-64 p-2"
+                                >
+                                    <a
+                                        href={c.attachment.attachment}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="no-underline"
+                                    >
+                                        <img
+                                            src={c.attachment.attachment}
+                                            alt="Attachment preview"
+                                            className="w-full h-auto rounded-md border object-contain"
+                                        />
+                                    </a>
+                                    {/* </a> */}
+                                </PopoverContent>
+
+                            </Popover>
+                        ) :
+                    <TimeLineButton variant="outlined" size="middle" className="mt-2 w-fit dark:border-muted dark:text-white">
                         <a href={c.attachment.attachment} target="_blank" rel="noopener noreferrer">
                             View Attachment
                         </a>
-                    </Button>
+                    </TimeLineButton>
                 )}
             </div>
         ),
@@ -119,12 +167,15 @@ export default function ActivitiesView({ ticket }: { ticket: TicketDetails | nul
 
                 {/* ✅ Timeline */}
                 {!loadingComments && comments.length > 0 && (
-                    <Timeline
-                        items={timelineItems}
-                        titleSpan={crmType === "GoDeskless" ? "50%" : "25%"}
-                        styles={styles}
-                        variant="filled"
-                    />
+                    <div className="dark:border-white 
+                dark:[&_.ant-timeline-item-tail]:border-l-2">
+                        <Timeline
+                            {...sharedProps}
+                            titleSpan={crmType === "GoDeskless" ? "50%" : "25%"}
+                            styles={stylesFn}
+                            variant="filled"
+                        />
+                    </div>
                 )}
             </Flex>
         </div>

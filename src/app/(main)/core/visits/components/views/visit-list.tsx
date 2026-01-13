@@ -33,21 +33,27 @@ import {
 } from "@/components/ui/dialog";
 import { getPlansConfigFromCookie } from "../../../tickets/[ticket_id]/lib/ticket-details-utils";
 import Flex from "antd/es/flex";
-import { Timeline, TimelineProps, Typography, } from "antd";
+import { Timeline, TimelineProps, Typography, Button as TimeLineButton } from "antd";
 import { getCrmType } from "../../../tickets/lib/ticket-utils";
-import useNotification from "antd/es/notification/useNotification";
-import { useNotificationSocket } from "../../../hooks/useNotificationSocket";
-import { useTicketSocket } from "../../../tickets/[ticket_id]/hooks/useTicketSocket";
-import { truncate } from "fs";
 
 const styles: TimelineProps['styles'] = {
     itemIcon: {
         borderColor: '#A294F9',
     },
+
+    // Pull content up so tail visually shortens
     itemContent: {
-        marginBottom: "50px",   // spacing
+        marginBottom: "0px",
+        paddingBottom: "12px",
+    },
+
+    // Reduce rail thickness / visual impact
+    itemRail: {
+        backgroundColor: '#ffffff',
+        width: "2px",
     },
 };
+
 interface VisitStackViewProps {
     visits?: VisitItem[];
     ticket?: TicketDetails | null;
@@ -888,7 +894,8 @@ export default function VisitStackView({
                         (c.attachment?.asset_type && c.attachment?.asset_type == 1) ? (
                             <Popover>
                                 <PopoverTrigger asChild>
-                                    <Button variant="outline" size="sm">
+                                    <Button variant="outline" size="sm" className="mt-2 w-fit dark:bg-white"
+                                    >
                                         View Attachment
                                     </Button>
                                 </PopoverTrigger>
@@ -897,20 +904,33 @@ export default function VisitStackView({
                                     align="center"
                                     className="w-64 p-2"
                                 >
-                                    <img
-                                        src={c.attachment.attachment}
-                                        alt="Attachment preview"
-                                        className="w-full h-auto rounded-md border object-contain"
-                                    />
+                                    <a
+                                        href={c.attachment.attachment}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="no-underline"
+                                    >
+                                        <img
+                                            src={c.attachment.attachment}
+                                            alt="Attachment preview"
+                                            className="w-full h-auto rounded-md border object-contain"
+                                        />
+                                    </a>
                                     {/* </a> */}
                                 </PopoverContent>
 
                             </Popover>
-                        ) : <Button variant="outline" size="sm" className="mt-2 w-fit">
-                            <a href={c.attachment.attachment} target="_blank" rel="noopener noreferrer">
+                        ) : <TimeLineButton variant="outlined" size="middle" className="mt-2 w-fit dark:border-muted dark:text-white">
+                            <a
+                                href={c.attachment.attachment}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="no-underline"
+                            >
                                 View Attachment
                             </a>
-                        </Button>
+                        </TimeLineButton>
+
                     )}
                 </div>
             ),
@@ -929,6 +949,7 @@ export default function VisitStackView({
                         titleSpan={crmType === "GoDeskless" ? "50%" : "25%"}
                         styles={styles}
                         variant="filled"
+                        className="dark:text-white"
                     />
                 </Flex>
             </div>
