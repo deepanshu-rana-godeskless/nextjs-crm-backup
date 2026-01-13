@@ -188,11 +188,8 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
     // Debounce timer ref for requester search
     const debounceTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
-    // Check if form is valid (all required fields filled)
-    const isFormValid = isEditMode 
-        ? subject.trim() && description.trim() && selectedPriority  // In edit mode, only basic fields required
-        : subject.trim() && description.trim() && selectedRequester && selectedAgent && selectedPriority;
-
+    // Check if form is valid (all required fields filled) - same validation for both create and edit modes
+    const isFormValid = subject.trim() && description.trim() && selectedRequester && selectedAgent && selectedPriority;
     // Fetch priorities and agents on mount
     React.useEffect(() => {
         if (!token || !open) return;
