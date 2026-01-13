@@ -422,6 +422,8 @@ export interface RecurringVisitPayload {
   payment_amount?: number;
   remaining_amount?: number;
   advanced_amount?: number;
+  // Service catalog integration
+  task_ids?: number;
 }
 
 // Types for Service Catalog

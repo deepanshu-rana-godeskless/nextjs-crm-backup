@@ -15,8 +15,8 @@ import { CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { toast } from "sonner";
-import type { TicketDetails, RecurringPatternType, RecurringVisitPayload } from "../../types/ticket-details";
-import { scheduleVisit } from "../../services";
+import type { TicketDetails, RecurringPatternType, RecurringVisitPayload, ServiceCatalogTask } from "../../types/ticket-details";
+import { scheduleVisit, getServiceCatalogTasks } from "../../services";
 import {
   WEEKDAY_NAMES,
   WEEKDAY_SHORT,
@@ -44,6 +44,8 @@ interface RecurringVisitDialogProps {
   timezone: string;
   maxVisits: number;
   onSuccess?: () => void;
+  serviceCatalogManualFlow?: boolean;
+  scName?: string;
 }
 
 export default function RecurringVisitDialog({
@@ -57,6 +59,8 @@ export default function RecurringVisitDialog({
   timezone,
   maxVisits,
   onSuccess,
+  serviceCatalogManualFlow,
+  scName,
 }: RecurringVisitDialogProps) {
   // Form state
   const [startDate, setStartDate] = useState<Date | undefined>(undefined);
@@ -77,7 +81,39 @@ export default function RecurringVisitDialog({
   const [startDateOpen, setStartDateOpen] = useState(false);
   const [endDateOpen, setEndDateOpen] = useState(false);
 
+  // Service catalog state
+  const [attachServiceCatalogTasks, setAttachServiceCatalogTasks] = useState(false);
+  const [serviceCatalogTasks, setServiceCatalogTasks] = useState<ServiceCatalogTask[]>([]);
+  const [selectedTaskIds, setSelectedTaskIds] = useState<number[]>([]);
+  const [loadingTasks, setLoadingTasks] = useState(false);
+
   const token = authUtils.getToken();
+
+  // Computed values for service catalog
+  const hasAvailableServiceCatalogTasks = useMemo(() => {
+    return serviceCatalogTasks.length > 0;
+  }, [serviceCatalogTasks]);
+
+  const shouldShowServiceCatalogSection = useMemo(() => {
+    return scName && serviceCatalogManualFlow;
+  }, [scName, serviceCatalogManualFlow]);
+
+  // Handle service catalog checkbox click
+  const handleServiceCatalogCheckboxChange = useCallback((checked: boolean) => {
+    if (!checked) {
+      setAttachServiceCatalogTasks(false);
+      setSelectedTaskIds([]);
+      return;
+    }
+
+    // If no available tasks, show toast and don't enable checkbox
+    if (!hasAvailableServiceCatalogTasks) {
+      toast.warning("There has been a visit scheduled for all the service catalog tasks already");
+      return;
+    }
+
+    setAttachServiceCatalogTasks(true);
+  }, [hasAvailableServiceCatalogTasks]);
 
   // Initialize defaults when dialog opens
   useEffect(() => {
@@ -103,6 +139,33 @@ export default function RecurringVisitDialog({
       setEndDate(autoEnd);
     }
   }, [startDate, patternType, repeatFrequency, maxVisits, endDate]);
+
+  // Fetch service catalog tasks when conditions are met
+  useEffect(() => {
+    const shouldFetchTasks = scName && serviceCatalogManualFlow && attachServiceCatalogTasks;
+    
+    if (shouldFetchTasks && ticket?.id && token && open) {
+      setLoadingTasks(true);
+      
+      getServiceCatalogTasks(token, ticket.id)
+        .then(response => {
+          if (response.status && response.data?.[0]?.tasks) {
+            // Only show tasks where visit_created is false
+            const availableTasks = response.data[0].tasks.filter(task => !task.visit_created);
+            setServiceCatalogTasks(availableTasks);
+          } else {
+            setServiceCatalogTasks([]);
+          }
+        })
+        .catch(err => {
+          console.error("Error fetching service catalog tasks:", err);
+          setServiceCatalogTasks([]);
+        })
+        .finally(() => {
+          setLoadingTasks(false);
+        });
+    }
+  }, [scName, serviceCatalogManualFlow, attachServiceCatalogTasks, ticket?.id, token, open]);
 
   // Generate dates based on current configuration
   const generatedDates = useMemo(() => {
@@ -157,6 +220,10 @@ export default function RecurringVisitDialog({
     setLoading(false);
     setScheduled(false);
     setError(null);
+    setAttachServiceCatalogTasks(false);
+    setServiceCatalogTasks([]);
+    setSelectedTaskIds([]);
+    setLoadingTasks(false);
   }, []);
 
   // Handle dialog close
@@ -183,6 +250,12 @@ export default function RecurringVisitDialog({
 
     if (!validation.valid) {
       setError(validation.error);
+      return;
+    }
+
+    // Validate service catalog tasks if checkbox is checked
+    if (attachServiceCatalogTasks && selectedTaskIds.length === 0) {
+      toast.error("Please select a service catalog task");
       return;
     }
 
@@ -235,6 +308,11 @@ export default function RecurringVisitDialog({
 
       if (group) {
         payload.group_id = group;
+      }
+
+      // Add service catalog task IDs if selected
+      if (attachServiceCatalogTasks && selectedTaskIds.length > 0) {
+        payload.task_ids = selectedTaskIds[0];
       }
 
       const response = await scheduleVisit(token, payload);
@@ -430,6 +508,81 @@ export default function RecurringVisitDialog({
               </div>
             </div>
 
+            {/* Service Catalog Tasks Section */}
+            {shouldShowServiceCatalogSection && (
+              <div className="space-y-3">
+                <div className="space-y-2">
+                  <div className="flex items-center space-x-2">
+                    <Checkbox
+                      id="attach-service-catalog"
+                      checked={attachServiceCatalogTasks}
+                      onCheckedChange={handleServiceCatalogCheckboxChange}
+                      disabled={!hasAvailableServiceCatalogTasks}
+                    />
+                    <Label
+                      htmlFor="attach-service-catalog"
+                      className={cn(
+                        "text-sm font-medium cursor-pointer",
+                        !hasAvailableServiceCatalogTasks && "text-muted-foreground cursor-not-allowed"
+                      )}
+                    >
+                      Attach Service Catalog Tasks
+                    </Label>
+                  </div>
+                  {!hasAvailableServiceCatalogTasks && !loadingTasks && (
+                    <p className="text-xs text-muted-foreground pl-6">
+                      All service catalog tasks already have scheduled visits
+                    </p>
+                  )}
+                </div>
+
+                {attachServiceCatalogTasks && (
+                  <div className="space-y-2 pl-6">
+                    <Label className="text-sm font-medium">Select Tasks</Label>
+                    {loadingTasks ? (
+                      <div className="text-sm text-muted-foreground py-4">Loading tasks...</div>
+                    ) : serviceCatalogTasks.length > 0 ? (
+                      <>
+                        <ScrollArea className="h-[120px] rounded-md border p-2">
+                          <div className="space-y-2">
+                            {serviceCatalogTasks.map(task => (
+                              <div key={task.id} className="flex items-center space-x-3 p-2 rounded-md hover:bg-muted/50">
+                                <Checkbox
+                                  id={`task-${task.id}`}
+                                  checked={selectedTaskIds.includes(task.id)}
+                                  onCheckedChange={(checked) => {
+                                    if (checked) {
+                                      setSelectedTaskIds(prev => [...prev, task.id]);
+                                    } else {
+                                      setSelectedTaskIds(prev => prev.filter(id => id !== task.id));
+                                    }
+                                  }}
+                                />
+                                <Label htmlFor={`task-${task.id}`} className="flex-1 cursor-pointer">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-sm font-medium">{task.name}</span>
+                                  </div>
+                                </Label>
+                              </div>
+                            ))}
+                          </div>
+                        </ScrollArea>
+                        {selectedTaskIds.length > 0 && (
+                          <p className="text-xs text-muted-foreground pl-2">
+                            {selectedTaskIds.length} task{selectedTaskIds.length !== 1 ? 's' : ''} selected
+                          </p>
+                        )}
+                      </>
+                    ) : (
+                      <div className="text-sm text-muted-foreground text-center py-4 border rounded-md">
+                        No available service catalog tasks found
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Weekly Day Selector */}
             {patternType === "Weekly" && (
               <div className="space-y-2">
@@ -544,7 +697,12 @@ export default function RecurringVisitDialog({
           {!scheduled && (
             <Button
               onClick={handleSubmit}
-              disabled={loading || generatedDates.length === 0 || !assignedAgent}
+              disabled={
+                loading || 
+                generatedDates.length === 0 || 
+                !assignedAgent ||
+                (attachServiceCatalogTasks && selectedTaskIds.length === 0)
+              }
             >
               {loading ? "Scheduling..." : `Schedule ${generatedDates.length} Visit${generatedDates.length !== 1 ? "s" : ""}`}
             </Button>
