@@ -113,7 +113,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
 
 
     // Location Picker state
-    const [location, setLocation] = React.useState(null);
+    const [location, setLocation] = React.useState<LocationValue | null>(null);
     const [structuredLocation, setStructuredLocation] = React.useState<any>(null);
 
     // File upload state
