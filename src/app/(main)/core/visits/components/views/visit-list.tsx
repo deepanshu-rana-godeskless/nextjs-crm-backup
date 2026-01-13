@@ -189,8 +189,8 @@ export default function VisitStackView({
         div.innerHTML = html;
         return div.textContent || div.innerText || "";
     }
-    const isPreferredUsers = plansConfig.features.scheduling.is_preferred_users;
-    console.log("plansConfig plansConfig plansConfig:", plansConfig.features.scheduling.is_preferred_users);
+    const isPreferredUsers = plansConfig?.features.scheduling.is_preferred_users;
+    console.log("plansConfig plansConfig plansConfig:", plansConfig?.features.scheduling.is_preferred_users);
     return (
         <>
             {/* ❌ Error */}

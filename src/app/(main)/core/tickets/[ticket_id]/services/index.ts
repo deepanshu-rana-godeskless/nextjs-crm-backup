@@ -37,17 +37,18 @@ export async function getTicketComments(
 }
 
 
-// Update ticket details (PATCH)
+// Update ticket details (configurable method: PATCH or PUT)
 export async function updateTicketDetails(
 	token: string,
 	ticketId: number | string,
 	payload: any,
-	cookies?: string
+	cookies?: string,
+	method: 'PATCH' | 'PUT' = 'PATCH'
 ): Promise<any> {
 	return fetchApi({
 		endpoint: `/api/admin/ticket/${ticketId}/`,
 		token,
-		method: 'PATCH',
+		method,
 		body: payload,
 		cookies,
 	});

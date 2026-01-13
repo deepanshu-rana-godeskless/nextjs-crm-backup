@@ -35,6 +35,11 @@ export default function TicketDetailsLayout() {
     if (ticketId) fetchTicket();
   }, [ticketId]);
 
+  // Handle ticket updates from child components
+  const handleTicketUpdate = (updatedTicket: TicketDetails) => {
+    setTicket(updatedTicket);
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -60,7 +65,7 @@ export default function TicketDetailsLayout() {
 
       {/* Right Sidebar Card (expands to fit content, never scrollable) */}
       <div className="hidden lg:flex flex-col w-[24vw] min-w-[260px] max-w-[340px] p-2 lg:mt-4 lg:h-[calc(100vh-1rem)] overflow-y-auto">
-        <RightSidebarCardContainer ticket={ticket} />
+        <RightSidebarCardContainer ticket={ticket} onTicketUpdate={handleTicketUpdate} />
       </div>
     </div>
   );
