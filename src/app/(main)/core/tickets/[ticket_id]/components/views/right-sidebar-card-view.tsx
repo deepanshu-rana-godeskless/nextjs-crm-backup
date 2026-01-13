@@ -8,8 +8,11 @@ import { cn, formatToIST } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { TagInput } from "@/components/ui/tag-input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { TicketDetails } from "../../types/ticket-details";
 import { authUtils } from "@/lib/auth-utils";
+import { getCrmType } from "../../../lib/ticket-utils";
 import {
   getRequestorDropdown,
   getTicketPriorities,
@@ -60,10 +63,44 @@ const DetailRow = ({
         {...inputProps}
       />
     ) : (
-      <span className="text-sm font-semibold flex-1 truncate">{value}</span>
+      <span className="text-sm font-semibold flex-1 min-w-0 truncate">{value}</span>
     )}
   </div>
 );
+
+/* ---------- Description Display Component ---------- */
+const DescriptionDisplay = ({ description, crmType }: { description: string; crmType: string }) => {
+  if (crmType !== "GoDeskless") {
+    return (
+      <Popover>
+        <PopoverTrigger asChild>
+          <button className="text-primary underline hover:no-underline text-sm font-semibold">
+            View Description
+          </button>
+        </PopoverTrigger>
+        <PopoverContent side="left" align="start" sideOffset={12} className="w-[400px] max-h-[300px] overflow-y-auto text-sm">
+          <div 
+            dangerouslySetInnerHTML={{ __html: description }} 
+            className="prose prose-sm max-w-none"
+          />
+        </PopoverContent>
+      </Popover>
+    );
+  }
+  
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+          <span className="block max-w-[200px] truncate cursor-pointer text-sm font-semibold">
+          {description}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent side="left" className="max-w-xs">
+        <p className="max-w-xs whitespace-normal break-words">{description}</p>
+      </TooltipContent>
+    </Tooltip>
+  );
+};
 
 /* ---------- Props ---------- */
 interface RightSidebarCardProps {
@@ -82,6 +119,9 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
     useState(false);
   const [saving, setSaving] = useState(false);
   const [localTicket, setLocalTicket] = useState<TicketDetails | null>(ticket);
+
+  // Memoized CRM type detection
+  const crmType = React.useMemo(() => getCrmType(), []);
 
   /* Sync ticket */
   useEffect(() => {
@@ -273,16 +313,18 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
         <div className="flex items-center justify-between w-full">
           <Label className="text-lg font-semibold text-foreground">Details</Label>
           {!isEditing ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-label="Edit details"
-              className="p-2"
-              onClick={handleEdit}
-              disabled={dropdownLoading || saving}
-            >
-              <Edit3 className="w-3 h-3" />
-            </Button>
+            crmType === "GoDeskless" && (
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label="Edit details"
+                className="p-2"
+                onClick={handleEdit}
+                disabled={dropdownLoading || saving}
+              >
+                <Edit3 className="w-3 h-3" />
+              </Button>
+            )
           ) : (
             <div className="flex gap-2">
               <Button
@@ -309,14 +351,17 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
           )}
         </div>
 
-        {/* Subject */}
+        {/* Description */}
         <DetailRow
           label="Description"
           isEditing={isEditing}
           inputValue={details.description || ''}
           onInputChange={e => handleInputChange('description', e.target.value)}
           value={
-            <span className="max-w-[240px] truncate text-foreground inline-block">{details.description}</span>
+            <DescriptionDisplay 
+              description={details.description || 'N/A'} 
+              crmType={crmType || 'GoDeskless'}
+            />
           }
         />
 
@@ -401,32 +446,32 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
                 disabled={dropdownLoading}
               />
             ) : (
-              details.assign_dispatcher.full_name || 'N/A'
+              details.assign_dispatcher?.full_name || 'N/A'
             )
           }
         />
         <DetailRow
           label="Email"
           isEditing={false}
-          value={details.assign_dispatcher.email || 'N/A'}
+          value={details.assign_dispatcher?.email || 'N/A'}
         />
         <DetailRow
           label="Phone"
           isEditing={false}
-          value={details.assign_dispatcher.phone_number || 'N/A'}
+          value={details.assign_dispatcher?.phone_number || 'N/A'}
         />
 
         <Label className="mt-2 text-lg font-semibold text-foreground">Location Info</Label>
         <DetailRow
           label="Location"
           isEditing={false}
-          value={details.location_address.location_name || 'N/A'}
+          value={details.location_address?.location_name || 'N/A'}
         />
         <DetailRow
           label="Address"
           isEditing={false}
           value={
-            (details.location_address.street1
+            (details.location_address?.street1
               ? `${details.location_address.street1}${details.location_address.city ? ', ' + details.location_address.city : ''}`
               : 'N/A')
           }
@@ -434,12 +479,12 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
         <DetailRow
           label="State"
           isEditing={false}
-          value={details.location_address.state || 'N/A'}
+          value={details.location_address?.state || 'N/A'}
         />
         <DetailRow
           label="Country"
           isEditing={false}
-          value={details.location_address.country || 'N/A'}
+          value={details.location_address?.country || 'N/A'}
         />
 
         <Label className="mt-2 text-lg font-semibold text-foreground">Additional Properties</Label>
@@ -513,10 +558,12 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
                 ))}
               </div>
             ) : (
-              Object.entries(details.preferred_channel_selected)
-                .filter(([_, v]) => v)
-                .map(([k]) => k.charAt(0).toUpperCase() + k.slice(1))
-                .join(', ') || 'N/A'
+              details.preferred_channel_selected
+                ? Object.entries(details.preferred_channel_selected)
+                    .filter(([_, v]) => v)
+                    .map(([k]) => k.charAt(0).toUpperCase() + k.slice(1))
+                    .join(', ') || 'N/A'
+                : 'N/A'
             )
           }
         />
