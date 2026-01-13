@@ -57,7 +57,7 @@ export default function TabsView({ activeTab, setActiveTab, ticket }: { activeTa
         {visibleTabs.some(tab => tab.key === 'engage') && ticket && (
           <TabsContent value="engage" className="h-full overflow-auto" ><EngageView ticket={ticket}/></TabsContent>
         )}
-        {visibleTabs.some(tab => tab.key === 'map') && (
+        {visibleTabs.some(tab => tab.key === 'map') && ticket && (
           <TabsContent value="map" className="h-full overflow-auto" ><MapView homeLocation={{ latitude: lat, longitude: lng }} ticketId={ticket?.id} ticket={ticket} /></TabsContent>
         )}
         {visibleTabs.some(tab => tab.key === 'activities') && ticket && (
