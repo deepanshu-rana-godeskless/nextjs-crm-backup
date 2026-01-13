@@ -48,19 +48,19 @@ export default function TabsView({ activeTab, setActiveTab, ticket }: { activeTa
         ))}
       </TabsList>
       <div className="border-dotted border-2 rounded-lg flex-1 p-4 overflow-hidden">
-        {visibleTabs.some(tab => tab.key === 'child-ticket') && (
+        {visibleTabs.some(tab => tab.key === 'child-ticket') && ticket && (
           <TabsContent value="child-ticket" className="h-full overflow-auto" ><ChildTicketView ticket={ticket} /></TabsContent>
         )}
-        {visibleTabs.some(tab => tab.key === 'schedule-visit') && (
+        {visibleTabs.some(tab => tab.key === 'schedule-visit') && ticket && (
           <TabsContent value="schedule-visit" className="h-full overflow-auto" ><ScheduleVisitView ticket={ticket} /></TabsContent>
         )}
-        {visibleTabs.some(tab => tab.key === 'engage') && (
+        {visibleTabs.some(tab => tab.key === 'engage') && ticket && (
           <TabsContent value="engage" className="h-full overflow-auto" ><EngageView ticket={ticket}/></TabsContent>
         )}
-        {visibleTabs.some(tab => tab.key === 'map') && (
+        {visibleTabs.some(tab => tab.key === 'map') && ticket && (
           <TabsContent value="map" className="h-full overflow-auto" ><MapView homeLocation={{ latitude: lat, longitude: lng }} ticketId={ticket?.id} ticket={ticket} /></TabsContent>
         )}
-        {visibleTabs.some(tab => tab.key === 'activities') && (
+        {visibleTabs.some(tab => tab.key === 'activities') && ticket && (
           <TabsContent value="activities" className="h-full overflow-hidden"><ActivitiesView ticket={ticket}/></TabsContent>
         )}
       </div>
