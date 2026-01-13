@@ -13,8 +13,8 @@ import { Button } from '@/components/ui/button';
 
 const styles: TimelineProps['styles'] = {
     itemIcon: {
-        borderColor: '#ffffff',   // white dot border in dark
-        backgroundColor: '#000', // black background
+        borderColor: '#ffffff',  
+        backgroundColor: '#000',
     },
     itemContent: {
         marginBottom: "50px",
@@ -30,11 +30,11 @@ const stylesFn: TimelineProps['styles'] = (info) => {
         return {
             root: {
                 padding: '10px 6px',
-                borderColor: '#ffffff',   // white dot border in dark
+                borderColor: '#ffffff', 
             },
             itemIcon: {
-                borderColor: '#ffffff',   // white dot border in dark
-                backgroundColor: '#000', // black background
+                borderColor: '#ffffff',  
+                backgroundColor: '#000', 
             },
             itemContent: {
                 marginBottom: "50px",
@@ -53,7 +53,7 @@ export default function ActivitiesView({ ticket }: { ticket: TicketDetails | nul
     const crmType = getCrmType();
 
     useEffect(() => {
-        if (!ticket?.id) return; // don't call API if ticket is not loaded yet
+        if (!ticket?.id) return; 
         fetchComments();
     }, [ticket?.id]);
 
@@ -74,18 +74,13 @@ export default function ActivitiesView({ ticket }: { ticket: TicketDetails | nul
             console.log("Comments response:", comment?.visit_note);
 
             if (resp.status && resp.data?.[0]) {
-                // setComments(resp.data[0].visit_note);
                 setComments((resp?.data?.[0] as any)?.visit_note || []);
-                console.log("Comments responsesdfdsfdsfsdfds:", comments);
-                // Example update — you can uncomment when ready
-                // setTickets(resp.data[0].results);
-                // setTotalPages(resp.data[0].total_pages || 1);
-                // setTotalCount(resp.data[0].count || 0);
+                console.log("Comments success:", comments);
             } else {
                 setCommentsError("No comments found or API error.");
             }
         } catch (err: any) {
-            if (err.name === "AbortError") return; // ignore cancelled request
+            if (err.name === "AbortError") return; 
             setCommentsError(err.message || "Error loading comments.");
         } finally {
             setLoadingComments(false);
@@ -126,7 +121,7 @@ export default function ActivitiesView({ ticket }: { ticket: TicketDetails | nul
                                             className="w-full h-auto rounded-md border object-contain"
                                         />
                                     </a>
-                                    {/* </a> */}
+                                
                                 </PopoverContent>
 
                             </Popover>
@@ -151,21 +146,21 @@ export default function ActivitiesView({ ticket }: { ticket: TicketDetails | nul
             <Flex vertical gap="middle">
                 <Typography.Title level={5} style={{ margin: 0 }} />
 
-                {/* 🔄 Loading */}
+                
                 {loadingComments && (
                     <div className="py-6 text-center text-sm text-muted-foreground">
                         Loading activities...
                     </div>
                 )}
 
-                {/* 🚫 Empty state */}
+                
                 {!loadingComments && comments.length === 0 && (
                     <div className="py-6 text-center text-sm text-muted-foreground">
                         No Activities Found
                     </div>
                 )}
 
-                {/* ✅ Timeline */}
+               
                 {!loadingComments && comments.length > 0 && (
                     <div className="dark:border-white 
                 dark:[&_.ant-timeline-item-tail]:border-l-2">

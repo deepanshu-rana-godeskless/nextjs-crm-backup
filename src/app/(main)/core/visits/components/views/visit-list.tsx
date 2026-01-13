@@ -41,13 +41,11 @@ const styles: TimelineProps['styles'] = {
         borderColor: '#A294F9',
     },
 
-    // Pull content up so tail visually shortens
     itemContent: {
         marginBottom: "0px",
         paddingBottom: "12px",
     },
 
-    // Reduce rail thickness / visual impact
     itemRail: {
         backgroundColor: '#ffffff',
         width: "2px",
@@ -72,7 +70,6 @@ export default function VisitStackView({
     onSelectVisit
 }: VisitStackViewProps) {
     const plansConfig = React.useMemo(() => getPlansConfigFromCookie(), []);
-    console.log("ticketticketicket:", ticket);
     const [openVisitId, setOpenVisitId] = useState<number | null>(null);
     const [preferredUsers, setPreferredUsers] = useState<any[]>([]);
     const [loadingPreferredUsers, setLoadingPreferredUsers] = useState(false);
@@ -307,43 +304,31 @@ export default function VisitStackView({
     }
     const handleAcceptClosure = (visitId: number, rfc_id: number) => {
         const remark = closureRemarks[visitId] || "";
-        console.log("Accept closure:", visitId, remark);
         rfcCall(visitId, rfc_id, 1, remark, true);
-        // call accept API with remark
     };
 
     const handleRejectClosure = (visitId: number, rfc_id: number) => {
         const remark = closureRemarks[visitId] || "";
-        console.log("Reject closure:", visitId, remark);
         rfcCall(visitId, rfc_id, 2, remark, false);
-        // call reject API with remark
     };
     const handleAcceptReschedule = (visitId: number, id: number) => {
         const remark = closureRemarks[visitId] || "";
-        console.log("Accept reschedule:", visitId, remark);
         rescheduleCall(visitId, id, 1, remark, true);
-        // call accept API with remark
     };
 
     const handleRejectReschedule = (visitId: number, id: number) => {
         const remark = closureRemarks[visitId] || "";
-        console.log("Reject reschedule:", visitId, remark);
         rescheduleCall(visitId, id, 2, remark, false);
-        // call reject API with remark
     };
 
     const handleAcceptReassign = (visitId: number, id: number) => {
         const remark = closureRemarks[visitId] || "";
-        console.log("Accept reassign:", visitId, remark);
         reassignCall(visitId, id, 1, remark, true);
-        // call accept API with remark
     };
 
     const handleRejectReassign = (visitId: number, id: number) => {
         const remark = closureRemarks[visitId] || "";
-        console.log("Reject reassign:", visitId, remark);
         reassignCall(visitId, id, 2, remark, false);
-        // call reject API with remark
     };
 
 
@@ -358,7 +343,6 @@ export default function VisitStackView({
         return div.textContent || div.innerText || "";
     }
     const isPreferredUsers = plansConfig.features.scheduling.is_preferred_users;
-    console.log("plansConfig plansConfig plansConfig:", plansConfig.features.scheduling.is_preferred_users);
     return (
         <>
             {/* ❌ Error */}
