@@ -10,6 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useEffect, useState } from "react";
 import { Link } from "lucide-react";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
 
 type Task = {
     id: number;
@@ -44,6 +49,10 @@ export function LinkServiceTasksModal({
                 : [...prev, id]
         );
     };
+    const NAME_LIMIT = 80;
+
+    const truncateText = (text: string) =>
+        text.length > NAME_LIMIT ? text.slice(0, NAME_LIMIT) + "…" : text;
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
@@ -85,7 +94,39 @@ export function LinkServiceTasksModal({
                                     {tasks.map((task, index) => (
                                         <tr key={task.id} className="border-b">
                                             <td className="p-3">{index + 1}</td>
-                                            <td className="p-3">{task.name}</td>
+                                            <td className="p-3">
+                                                {task.name.length <= NAME_LIMIT ? (
+                                                    <span>{task.name}</span>
+                                                ) : (
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="break-words">
+                                                            {truncateText(task.name)}
+                                                        </span>
+
+                                                        <Popover>
+                                                            <PopoverTrigger>
+                                                                <Button
+                                                                    variant="link"
+                                                                    size="sm"
+                                                                    className="px-0 h-auto text-blue-600"
+                                                                    type="button"
+                                                                >
+                                                                    More
+                                                                </Button>
+                                                            </PopoverTrigger>
+
+                                                            <PopoverContent
+                                                                side="right"
+                                                                align="start"
+                                                                className="max-w-sm break-words"
+                                                            >
+                                                                {task.name}
+                                                            </PopoverContent>
+                                                        </Popover>
+                                                    </div>
+                                                )}
+                                            </td>
+
                                             <td className="p-3 text-center">
                                                 <Checkbox
                                                     checked={selected.includes(task.id)}

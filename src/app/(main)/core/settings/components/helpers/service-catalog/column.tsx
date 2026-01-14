@@ -91,7 +91,7 @@ export const columns = (
         {
             header: "Actions",
             cell: ({ row }) => (
-                <div className="flex gap-2 justify-center">
+                <div className="flex gap-2 justify-start">
                     <button
                         type="button"
                         className="
