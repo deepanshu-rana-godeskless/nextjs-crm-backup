@@ -3,7 +3,7 @@ import type { Tag } from "@/components/ui/tag-input";
 import { ComboBox } from "@/components/ui/combobox";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Edit3, Check, X } from "lucide-react";
+import { Edit3, Check, X, Edit } from "lucide-react";
 import { cn, formatToIST } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { TagInput } from "@/components/ui/tag-input";
@@ -23,6 +23,7 @@ import {
   updatePreferredChannel,
   updateTicketDetails,
 } from "../../services";
+import { CreateTicketSheet } from "../../../components/containers/create-ticket-sheet";
 import { toast } from "sonner";
 import { SpinnerCustom } from "@/components/ui/spinner";
 
@@ -105,10 +106,11 @@ const DescriptionDisplay = ({ description, crmType }: { description: string; crm
 /* ---------- Props ---------- */
 interface RightSidebarCardProps {
   ticket: TicketDetails | null;
+  onTicketUpdate?: (updatedTicket: any) => void; // Callback to update parent ticket state
 }
 
 /* ---------- Component ---------- */
-export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
+export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSidebarCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedDetails, setEditedDetails] = useState<TicketDetails | null>(null);
   const [dropdownData, setDropdownData] = useState<any>(null);
@@ -119,6 +121,7 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
     useState(false);
   const [saving, setSaving] = useState(false);
   const [localTicket, setLocalTicket] = useState<TicketDetails | null>(ticket);
+  const [detailEditSheetOpen, setDetailEditSheetOpen] = useState(false);
 
   // Memoized CRM type detection
   const crmType = React.useMemo(() => getCrmType(), []);
@@ -314,16 +317,28 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
           <Label className="text-lg font-semibold text-foreground">Details</Label>
           {!isEditing ? (
             crmType === "GoDeskless" && (
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label="Edit details"
-                className="p-2"
-                onClick={handleEdit}
-                disabled={dropdownLoading || saving}
-              >
-                <Edit3 className="w-3 h-3" />
-              </Button>
+              <div className="flex gap-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Quick edit"
+                  className="p-2"
+                  onClick={handleEdit}
+                  disabled={dropdownLoading || saving}
+                >
+                  <Edit3 className="w-3 h-3" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Detailed edit"
+                  className="p-2"
+                  onClick={() => setDetailEditSheetOpen(true)}
+                  disabled={dropdownLoading || saving}
+                >
+                  <Edit className="w-3 h-3" />
+                </Button>
+              </div>
             )
           ) : (
             <div className="flex gap-2">
@@ -568,6 +583,20 @@ export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
           }
         />
       </div>
+      
+      {/* Detailed Edit Sheet */}
+      <CreateTicketSheet 
+        open={detailEditSheetOpen}
+        onOpenChange={setDetailEditSheetOpen}
+        mode="edit"
+        ticketData={localTicket}
+        ticketId={localTicket?.id}
+        onUpdateSuccess={(updatedTicket) => {
+          // Update the local ticket data with the updated ticket
+          setLocalTicket(updatedTicket);
+        }}
+        onTicketUpdate={onTicketUpdate}
+      />
     </Card>
   );
 }
