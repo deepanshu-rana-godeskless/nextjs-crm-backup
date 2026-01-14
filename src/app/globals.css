@@ -173,3 +173,16 @@ These serve as the fallback; there is no separate default.css file. */
   color: #3f3f3f !important;
   font-weight: 500;
 }
+
+@keyframes blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.animate-blink {
+  animation: blink 1.5s linear infinite !important;
+}
