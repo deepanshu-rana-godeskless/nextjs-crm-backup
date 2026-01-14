@@ -31,7 +31,6 @@ import {
     getAssetTypes,
     getAssetsByTypeAndRequester
 } from "../../services";
-import { updateTicketDetails } from "../../[ticket_id]/services";
 import type {
     TicketPriority,
     AgentType,
@@ -51,14 +50,9 @@ import { set } from "date-fns";
 interface CreateTicketSheetProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    mode?: 'create' | 'edit';
-    ticketData?: any;
-    ticketId?: string | number;
-    onUpdateSuccess?: (updatedTicket: any) => void; // Callback for successful updates
-    onTicketUpdate?: (updatedTicket: any) => void; // Callback to update parent ticket state
 }
 
-export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketData, ticketId, onUpdateSuccess, onTicketUpdate }: CreateTicketSheetProps) {
+export function CreateTicketSheet({ open, onOpenChange }: CreateTicketSheetProps) {
 
     // Form state
     const [subject, setSubject] = React.useState('');
@@ -113,7 +107,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
 
 
     // Location Picker state
-    const [location, setLocation] = React.useState<LocationValue | null>(null);
+    const [location, setLocation] = React.useState(null);
     const [structuredLocation, setStructuredLocation] = React.useState<any>(null);
 
     // File upload state
@@ -136,8 +130,6 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
     const [assetsByType, setAssetsByType] = React.useState<any[]>([]);
     const [loadingAssetsByType, setLoadingAssetsByType] = React.useState(false);
     const [selectedAssetByType, setSelectedAssetByType] = React.useState<any>(null);
-    // Asset accordion state for edit mode
-    const [assetAccordionOpen, setAssetAccordionOpen] = React.useState(false);
 
     const token = authUtils.getToken();
     if (!token) {
@@ -145,8 +137,6 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
     }
 
     const safeString = (val?: string | null) => val ?? "";
-    const isEditMode = mode === 'edit';
-    const isCreateMode = mode === 'create' || !mode;
 
 
     // Calculate payment values based on selection
@@ -188,8 +178,9 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
     // Debounce timer ref for requester search
     const debounceTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
-    // Check if form is valid (all required fields filled) - same validation for both create and edit modes
+    // Check if form is valid (all required fields filled)
     const isFormValid = subject.trim() && description.trim() && selectedRequester && selectedAgent && selectedPriority;
+
     // Fetch priorities and agents on mount
     React.useEffect(() => {
         if (!token || !open) return;
@@ -248,122 +239,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
         };
 
         fetchData();
-    }, [open]);
-
-    // Prefill form data when in edit mode
-    React.useEffect(() => {
-        if (isEditMode && ticketData && open) {
-            // Prefill basic fields
-            setSubject(ticketData.name || '');
-            setDescription(ticketData.description || '');
-            
-            // Parse and set tags
-            if (ticketData.tags) {
-                const tagsArray = ticketData.tags.split(',').map((tag: string) => ({
-                    id: tag.trim(),
-                    text: tag.trim()
-                })).filter((tag: any) => tag.text);
-                setTags(tagsArray);
-            }
-            
-            // Set location if available - format as: location_name, street1, city, pincode, state, country
-            if (ticketData.location_address) {
-                const addr = ticketData.location_address;
-                const addressParts = [
-                    addr.location_name,
-                    addr.street1,
-                    addr.city,
-                    addr.pincode,
-                    addr.state,
-                    addr.country
-                ].filter(part => part && part.trim()); // Filter out empty parts
-                
-                const formattedAddress = addressParts.join(', ');
-                setStructuredLocation({
-                    ...addr,
-                    formatted_address: formattedAddress
-                });
-                // Set location value for LocationPicker display
-                setLocation({
-                    lat: parseFloat(addr.latitude || '0'),
-                    lng: parseFloat(addr.longitude || '0'),
-                    address: formattedAddress
-                } as LocationValue);
-            }
-            
-            // Handle associated assets - expand accordion and select assets
-            if (ticketData.associated_assets && Array.isArray(ticketData.associated_assets) && ticketData.associated_assets.length > 0) {
-                setAssetAccordionOpen(true); // Expand accordion
-                const assetIds = ticketData.associated_assets.map((asset: any) => asset.id);
-                setSelectedAssetIds(assetIds);
-            }
-        } else if (!open) {
-            resetForm();
-        }
-    }, [isEditMode, ticketData, open]);
-    
-    // Additional effect to set dropdown selections after data is loaded
-    React.useEffect(() => {
-        if (isEditMode && ticketData && open && priorities.length > 0 && agents.length > 0) {
-            // Set priority
-            const priority = priorities.find((p: any) => p.name === ticketData.ticket_priority);
-            if (priority) setSelectedPriority(priority);
-            
-            // Set agent/dispatcher
-            const agent = agents.find((a: any) => a.email === ticketData.assign_dispatcher?.email);
-            if (agent) setSelectedAgent(agent);
-            
-            // Set requester
-            if (ticketData.requestor_info) {
-                setSelectedRequester({
-                    id: ticketData.requestor_info.id,
-                    email: ticketData.requestor_info.email,
-                    full_name: ticketData.requestor_info.full_name
-                } as any);
-            }
-            
-            // Set ticket type from dropdown data
-            if (ticketDropdownData?.ticket_type_data) {
-                const ticketType = ticketDropdownData.ticket_type_data.find(
-                    (t: any) => t.name === ticketData.ticket_type
-                );
-                if (ticketType) setSelectedTicketType(ticketType);
-            }
-            
-            // Set skill from dropdown data  
-            if (ticketDropdownData?.skill_data) {
-                const skill = ticketDropdownData.skill_data.find(
-                    (s: any) => s.name === ticketData.skill
-                );
-                if (skill) setSelectedSkill(skill);
-            }
-        }
-    }, [isEditMode, ticketData, open, priorities, agents, ticketDropdownData]);
-    
-    // Effect to handle asset accordion expansion and selection when assets are loaded
-    const hasInitializedAssets = React.useRef(false);
-    React.useEffect(() => {
-        if (isEditMode && ticketData?.associated_assets && assets.length > 0 && !hasInitializedAssets.current) {
-            // Find matching assets in the assets list and select them
-            const matchingAssetIds: number[] = [];
-            ticketData.associated_assets.forEach((associatedAsset: any) => {
-                const foundAsset = assets.find((asset: Asset) => asset.id === associatedAsset.id);
-                if (foundAsset) {
-                    matchingAssetIds.push(foundAsset.id);
-                }
-            });
-            
-            if (matchingAssetIds.length > 0) {
-                setSelectedAssetIds(matchingAssetIds);
-                setAssetAccordionOpen(true);
-            }
-            hasInitializedAssets.current = true;
-        }
-        // Reset the flag when not in edit mode
-        if (!isEditMode || !open) {
-            hasInitializedAssets.current = false;
-        }
-    }, [isEditMode, ticketData, assets, open]);  // Handle requester search with debounce
+    }, [open]);  // Handle requester search with debounce
 
     React.useEffect(() => {
         if (requesterSearch.length < 3) {
@@ -454,105 +330,53 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
             } else {
                 location_address = "";
             }
-            
-            if (isEditMode && ticketId) {
-                // Edit mode - update existing ticket
-                const payload: any = {
-                    subject: subject.trim(),
-                    description: description.trim(),
-                    priority: selectedPriority!.name,
-                    tags: tagsString,
-                };
-                
-                // Add optional fields if they exist
-                if (selectedRequester) payload.requester_email = selectedRequester.email;
-                if (selectedAgent) payload.assign_agent_email = selectedAgent.email;
-                if (selectedTicketType) payload.ticket_type = selectedTicketType.id;
-                if (selectedSkill) payload.skill = selectedSkill.id;
-                if (location_address) payload.location_address = location_address;
-                if (attachments) payload.attachments = attachments;
-                if (selectedAssetIds && selectedAssetIds.length > 0) payload.part_required = selectedAssetIds;
-                if (selectedAssetByType && selectedAssetByType.asset_id) payload.inv_asset_id = selectedAssetByType.asset_id;
-                if (!isPaymentRequired && preferredDateTime) payload.preferred_time = preferredDateTime.toISOString();
-                if (selectedServiceCatalog) payload.service_catalog_id = selectedServiceCatalog.id;
-                
-                // Payment payload logic
-                if (isPaymentRequired) {
-                    payload.is_payment_required = true;
-                    payload.payment_type = paymentType;
-                    payload.payment_amount = Number(paymentAmount);
-                    payload.remaining_amount = Number(remainingAmount);
-                    payload.advanced_amount = paymentType === 'Partial' ? Number(advanceAmount) : 0;
-                    payload.post_work_order_completion = paymentType === 'Full' ? postWorkOrderCompletion : false;
-                }
-                
-                const response = await updateTicketDetails(token, ticketId, payload, undefined, 'PUT');
-                if (response.status && response.data?.[0]) {
-                    const ticket = response.data[0];
-                    toastSuccess(`🎉 Ticket ${ticket.id} : ${ticket.name || subject} has been updated successfully!`);
-                    // Call the callback to update parent data
-                    if (onUpdateSuccess) {
-                        onUpdateSuccess(ticket);
-                    }
-                    // Call the callback to update parent ticket state (for top card, etc.)
-                    if (onTicketUpdate) {
-                        onTicketUpdate(ticket);
-                    }
-                    resetForm();
-                    onOpenChange(false);
-                } else {
-                    throw new Error('Failed to update ticket');
-                }
+            const payload: any = {
+                subject: subject.trim(),
+                description: description.trim(),
+                requester_email: selectedRequester!.email,
+                priority: selectedPriority!.name,
+                assign_agent_email: selectedAgent!.email,
+                skill: selectedSkill?.id,
+                ticket_type: selectedTicketType?.id,
+                preferred_time: !isPaymentRequired && preferredDateTime
+                    ? preferredDateTime.toISOString()
+                    : undefined,
+                tags: tagsString,
+                service_catalog_id: selectedServiceCatalog?.id,
+                location_address,
+                attachments,
+                ...(selectedAssetByType && selectedAssetByType.asset_id ? { inv_asset_id: selectedAssetByType.asset_id } : {}),
+            };
+            // Only add part_required if any asset is selected
+            if (selectedAssetIds && selectedAssetIds.length > 0) {
+                payload.part_required = selectedAssetIds;
+            }
+
+            // Payment payload logic
+            if (isPaymentRequired) {
+                payload.is_payment_required = true;
+                payload.payment_type = paymentType;
+                payload.payment_amount = Number(paymentAmount);
+                payload.remaining_amount = Number(remainingAmount);
+                payload.advanced_amount = paymentType === 'Partial' ? Number(advanceAmount) : 0;
+                payload.post_work_order_completion = paymentType === 'Full' ? postWorkOrderCompletion : false;
+            }
+
+            const response = await createTicket(token, payload);
+            // Enhanced toast notification with ticket id and name
+            if (response.status && response.data?.[0]) {
+                const ticket = response.data[0];
+                toastSuccess(`🎉  Ticket ${ticket.id} : ${ticket.name || subject} has been created successfully !` // ⏱ 6 seconds 
+                );
+                // Reset form and close sheet
+                resetForm();
+                onOpenChange(false);
             } else {
-                // Create mode - existing logic
-                const payload: any = {
-                    subject: subject.trim(),
-                    description: description.trim(),
-                    requester_email: selectedRequester!.email,
-                    priority: selectedPriority!.name,
-                    assign_agent_email: selectedAgent!.email,
-                    skill: selectedSkill?.id,
-                    ticket_type: selectedTicketType?.id,
-                    preferred_time: !isPaymentRequired && preferredDateTime
-                        ? preferredDateTime.toISOString()
-                        : undefined,
-                    tags: tagsString,
-                    service_catalog_id: selectedServiceCatalog?.id,
-                    location_address,
-                    attachments,
-                    ...(selectedAssetByType && selectedAssetByType.asset_id ? { inv_asset_id: selectedAssetByType.asset_id } : {}),
-                };
-                // Only add part_required if any asset is selected
-                if (selectedAssetIds && selectedAssetIds.length > 0) {
-                    payload.part_required = selectedAssetIds;
-                }
-    
-                // Payment payload logic
-                if (isPaymentRequired) {
-                    payload.is_payment_required = true;
-                    payload.payment_type = paymentType;
-                    payload.payment_amount = Number(paymentAmount);
-                    payload.remaining_amount = Number(remainingAmount);
-                    payload.advanced_amount = paymentType === 'Partial' ? Number(advanceAmount) : 0;
-                    payload.post_work_order_completion = paymentType === 'Full' ? postWorkOrderCompletion : false;
-                }
-    
-                const response = await createTicket(token, payload);
-                // Enhanced toast notification with ticket id and name
-                if (response.status && response.data?.[0]) {
-                    const ticket = response.data[0];
-                    toastSuccess(`🎉  Ticket ${ticket.id} : ${ticket.name || subject} has been created successfully !` // ⏱ 6 seconds 
-                    );
-                    // Reset form and close sheet
-                    resetForm();
-                    onOpenChange(false);
-                } else {
-                    throw new Error('Failed to create ticket');
-                }
+                throw new Error('Failed to create ticket');
             }
         } catch (error) {
-            console.error('Error submitting ticket:', error);
-            toastError(isEditMode ? "Failed to update ticket. Please try again." : "Failed to create ticket. Please try again.");
+            console.error('Error creating ticket:', error);
+            toastError("Failed to create ticket. Please try again.");
         } finally {
             setLoadingSubmit(false);
         }
@@ -627,8 +451,6 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
         setSelectedAssetType(null);
         setAssetsByType([]);
         setSelectedAssetByType(null);
-        setAssetAccordionOpen(false);
-        hasInitializedAssets.current = false;
     };
 
     // Convert data to ComboBox options with null checks
@@ -707,19 +529,6 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
     }
 
     // --- Location logic helpers ---
-    function formatLocationAddress(locationData: any): string {
-        if (!locationData) return '';
-        const parts = [
-            locationData.location_name,
-            locationData.street1,
-            locationData.city,
-            locationData.pincode,
-            locationData.state,
-            locationData.country
-        ].filter(part => part && part.trim());
-        return parts.join(', ');
-    }
-    
     async function handleRequesterLocation(
         requester: any,
         setLocation: (location: any) => void,
@@ -908,7 +717,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                     </AvatarFallback>
                                 </Avatar>
                                 <span className="text-base sm:text-lg font-semibold">
-                                    {isEditMode ? 'Edit Ticket' : 'Create New Ticket'}
+                                    Create New Ticket
                                 </span>
                             </div>
 
@@ -984,19 +793,14 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                                 options={requesterOptionsList}
                                                 value={selectedRequester?.email || null}
                                                 onChange={async (value) => {
-                                                    if (isEditMode) return; // Disable in edit mode
                                                     const requester = requesterOptions.find((r) => r.email === value);
                                                     setSelectedRequester(requester || null);
                                                     await handleRequesterLocation(requester, setLocation, setStructuredLocation);
                                                 }}
                                                 placeholder="Search requester"
                                                 search={requesterSearch}
-                                                onSearchChange={(value) => {
-                                                    if (isEditMode) return; // Disable in edit mode
-                                                    setRequesterSearch(value);
-                                                }}
+                                                onSearchChange={setRequesterSearch}
                                                 error={loadingRequester ? "Searching..." : undefined}
-                                                disabled={isEditMode} // Disable in edit mode
                                             />
                                         </div>
 
@@ -1262,13 +1066,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                                         )}
                                                     >
                                                         {/* ASSOCIATE ASSET ACCORDION */}
-                                                        <Accordion 
-                                                            type="single" 
-                                                            collapsible 
-                                                            className="w-full"
-                                                            value={assetAccordionOpen ? "associate-asset" : ""}
-                                                            onValueChange={(value) => setAssetAccordionOpen(value === "associate-asset")}
-                                                        >
+                                                        <Accordion type="single" collapsible className="w-full">
                                                             <AccordionItem value="associate-asset">
                                                                 <AccordionTrigger className="text-sm font-medium">
                                                                     Associate Asset
@@ -1396,13 +1194,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                         {/* Location Picker */}
                                         <LocationPicker
                                             value={location}
-                                            onChange={(val) => {
-                                                handleLocationPickerChange(val, setLocation, setStructuredLocation);
-                                                // Reset asset accordion state when location changes (unless in edit mode with existing assets)
-                                                if (!isEditMode || !ticketData?.associated_assets?.length) {
-                                                    setAssetAccordionOpen(false);
-                                                }
-                                            }}
+                                            onChange={(val) => handleLocationPickerChange(val, setLocation, setStructuredLocation)}
                                             label="Select Location"
                                             required={false}
                                         />
@@ -1431,10 +1223,10 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                 {loadingSubmit ? (
                                     <span className="flex items-center justify-center h-6 gap-2">
                                         <SpinnerCustom className="text-secondary size-5" />
-                                        {isEditMode ? 'Updating...' : 'Creating...'}
+                                        Creating...
                                     </span>
                                 ) : (
-                                    isEditMode ? "Update Ticket" : "Create Ticket"
+                                    "Create Ticket"
                                 )}
                             </Button>
                         </footer>
