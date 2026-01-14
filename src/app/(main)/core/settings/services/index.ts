@@ -105,3 +105,114 @@ export async function createServiceCatalog(
         cookies,
     });
 }
+export async function getAllServiceTask(token: string, pageNo: number, cookies?: string): Promise<AllServiceCatalogResponse> {
+    return fetchApi({ endpoint: `/api/service_catalog/get/service_tasks/?page=${pageNo}`, token, cookies });
+}
+
+
+// api/service_catalog/get/associated_checklist/35/
+
+export async function getAssociatedChecklists(
+    token: string,
+    taskid: number,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/service_catalog/get/associated_checklist/${taskid}/`,
+        token,
+        cookies,
+    });
+}
+
+export async function detachChecklist(
+    token: string,
+    payload: {
+        st_id: number;
+        checklist_id: number[];
+    },
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/service_catalog/get/deassociated/checklist/`,
+        method: "POST",
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+
+export async function deleteServiceTask(
+    token: string,
+    taskId: number,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/service_catalog/service_tasks/update_delete/${taskId}/`,
+        method: "DELETE",
+        token,
+        cookies,
+    });
+}
+
+
+
+export async function updateServiceTask(
+    token: string,
+    taskId: number,
+    payload: {
+        id: number;
+        name: string;
+        description: string | null;
+        discount: number | null;
+        time: number;
+        cost: number | null;
+        created_by: number;
+        last_updated_by: number;
+    },
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/service_catalog/service_tasks/update_delete/${taskId}/`,
+        method: "PUT",
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+
+export async function associateChecklist(
+    token: string,
+    payload: {
+        st_id: number;
+        checklist_id: number[];
+    },
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/service_catalog/associate/checklist/`,
+        method: "POST",
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+export async function createServiceTask(
+    token: string,
+    payload: {
+        name: string;
+        description: string | null;
+        cost: number | null;
+    },
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/service_catalog/add/tasks/`,
+        method: "POST",
+        body: payload,
+        token,
+        cookies,
+    });
+}
