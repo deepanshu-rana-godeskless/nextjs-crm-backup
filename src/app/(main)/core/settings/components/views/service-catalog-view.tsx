@@ -215,7 +215,7 @@ export default function ServiceCatalogPage() {
       await getLinkedServiceTasks(token, catalogId);
 
       toast.success("Service tasks linked successfully");
-      // setLinkOpen(false);
+      setLinkOpen(false);
     } catch (err) {
       toast.error("Failed to link service tasks");
     } finally {
