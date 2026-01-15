@@ -1,5 +1,3 @@
-// /api/service_catalog/get/service_catalog/?page=1
-
 import { fetchApi } from "@/lib/api-utils";
 import { AllServiceCatalogResponse } from "../types/service-catalog";
 
@@ -109,8 +107,6 @@ export async function getAllServiceTask(token: string, pageNo: number, cookies?:
     return fetchApi({ endpoint: `/api/service_catalog/get/service_tasks/?page=${pageNo}`, token, cookies });
 }
 
-
-// api/service_catalog/get/associated_checklist/35/
 
 export async function getAssociatedChecklists(
     token: string,
