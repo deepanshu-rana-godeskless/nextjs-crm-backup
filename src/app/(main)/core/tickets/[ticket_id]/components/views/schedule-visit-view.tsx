@@ -821,7 +821,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
 
       {/* ================= PAGE BODY ================= */}
       <main className="flex-1 px-2 sm:px-4 md:px-1 py-6 overflow-x-hidden">
-        <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-stretch">
+        <div className="flex flex-col lg:flex-row gap-2 lg:gap-4 items-stretch">
           {/* ================= MAIN COLUMN ================= */}
           <section className="flex-1 flex flex-col gap-4 min-w-0 overflow-hidden">
 
