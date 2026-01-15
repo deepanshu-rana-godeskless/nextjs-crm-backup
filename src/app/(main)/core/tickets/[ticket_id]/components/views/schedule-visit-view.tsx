@@ -26,15 +26,20 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { authUtils } from "@/lib/auth-utils";
 import { Calendar24 } from "@/components/ui/calendar";
 import type { ScheduleState } from "../../types/ticket-details";
-import { MAX_DURATION_HOURS, isDurationExceeded, formatDateWithOffset, getInitialStartDate,getTimezoneFromCookie,now,yyyy,mm,dd,formattedDate} from "../../lib/ticket-details-utils";
+import { MAX_DURATION_HOURS, isDurationExceeded, formatDateWithOffset, getInitialStartDate, getTimezoneFromCookie, now, yyyy, mm, dd, formattedDate } from "../../lib/ticket-details-utils";
 import type { TravelModeType } from "../../lib/ticket-details-utils";
-import { formatToISTDateOnly, formatToISTTimeOnly } from "@/lib/utils";
+import { formatToISTDateOnly, formatToISTTimeOnly, cn } from "@/lib/utils";
 import RecurringVisitDialog from "../helpers/recurring-visit-dialog";
 import ServiceCatalogDialog from "../helpers/service-catalog-dialog";
 import BestMatchAiDialog from "../helpers/best-match-ai-dialog";
 import AutoScheduleAiDialog from "../helpers/auto-schedule-ai-dialog";
 
-export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails | null; }) {
+interface ScheduleVisitViewProps {
+  ticket: TicketDetails | null;
+  onVisitCreated?: () => void;
+}
+
+export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVisitViewProps) {
   const [frList, setFrList] = useState<any>(null);
   const [frLoading, setFrLoading] = useState(false);
   const [frError, setFrError] = useState<string | null>(null);
@@ -66,7 +71,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   // Expanded calendar dialog state
   const [expandedCalendar, setExpandedCalendar] = useState(false);
   // Map agent info state
-    const [mapAgentInfo, setMapAgentInfo] = useState<{
+  const [mapAgentInfo, setMapAgentInfo] = useState<{
     agent: any | null;
     eta: string | null;
     loading: boolean;
@@ -502,6 +507,8 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
           { id: "schedule-visit", duration: 8000 }
         );
         handleClearAll();
+        // Notify parent to refresh ticket data
+        onVisitCreated?.();
       } else {
         toast.error(response.error?.message || "Failed to schedule visit. Please try again.", { id: "schedule-visit" });
       }
@@ -612,15 +619,17 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
         const agentName = visit.assigned_user?.full_name || "Field Agent";
         const visitDate = formatToISTDateOnly(visit.expected_start_time);
         const visitTime = formatToISTTimeOnly(visit.expected_start_time);
-        
+
         setBestMatchScheduled(true);
         toast.success(
           `Visit #${visit.id} scheduled! ${agentName} assigned for ${visitDate} at ${visitTime}`,
           { id: "best-match-schedule", duration: 8000 }
         );
-        
+
         // Refresh the FR list to reflect the new visit
         await refreshFrList();
+        // Notify parent to refresh ticket data
+        onVisitCreated?.();
       } else {
         toast.error(response.error?.message || "Failed to schedule visit", { id: "best-match-schedule" });
       }
@@ -670,6 +679,8 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
         setAutoScheduleScheduled(true);
         toast.success("Work order broadcasted successfully!", { id: "auto-schedule", duration: 8000 });
         await refreshFrList();
+        // Notify parent to refresh ticket data
+        onVisitCreated?.();
       } else {
         toast.error(response.error?.msg || "Failed to broadcast work order", { id: "auto-schedule" });
       }
@@ -682,60 +693,79 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   }
 
   return (
-    <div className="w-full flex flex-col">
+    <div className="w-full flex flex-col overflow-hidden">
       {/* ================= HEADER ================= */}
-      <Card className="w-full py-3 sticky top-0 z-30 bg-background shadow-md">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between px-4 md:px-6">
+      <Card className="w-full py-3 sticky top-0 z-30 bg-background shadow-md overflow-hidden">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between px-4 md:px-6">
           {/* Left: Ticket / Visit Context */}
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-3 min-w-0 shrink-0">
             {/* Icon Avatar */}
             <Avatar className="h-10 w-10 bg-primary/10 shrink-0">
               <AvatarFallback className="bg-transparent">
                 <Wrench className="h-6 w-6 text-primary" />
               </AvatarFallback>
             </Avatar>
-            <div className="flex flex-col">
+            <div className="flex flex-col min-w-0">
               <h3 className="text-sm font-semibold text-foreground truncate">
-                Schedule Visit #{ticket?.id || "—"}
+                Schedule Visit • Ticket #{ticket?.id || "—"}
               </h3>
-              <h3 className="text-xs font-semibold text-foreground truncate">
+              <h3 className="text-xs font-semibold text-foreground truncate max-w-[200px] sm:max-w-[300px]">
                 <span className="text-muted-foreground">Technician Required at</span> {ticket?.location_address?.location_name || "—"}
               </h3>
             </div>
           </div>
 
           {/* Right: Primary Actions */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2 justify-start lg:justify-end">
             {showRecurring && (
-              <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setShowRecurringDialog(true)}>
-                Schedule Recurring Visits
+              <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={() => setShowRecurringDialog(true)}>
+                Recurring Visits
               </Button>
             )}
 
+            {/* Recurring Visit Dialog */}
+            <RecurringVisitDialog
+              open={showRecurringDialog}
+              onOpenChange={setShowRecurringDialog}
+              ticket={ticket}
+              assignedAgent={assignedAgent}
+              setAssignedAgent={setAssignedAgent}
+              agentOptions={agentOptions}
+              group={group}
+              timezone={selectedTz}
+              maxVisits={maxRecurringVisits}
+              onSuccess={() => {
+                refreshFrList();
+                onVisitCreated?.();
+              }}
+              serviceCatalogManualFlow={userAccessPermissions?.service_catalog_manual_flow}
+              scName={ticket?.sc_name}
+            />
+
             {showAutoSchedule && (ticket?.total_visit_count !== ticket?.close_visit_count ? (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="w-full sm:w-auto">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full sm:w-auto"
-                        disabled
-                        tabIndex={-1}
-                      >
-                        AutoSchedule AI
-                      </Button>
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent sideOffset={6} className="max-w-xs text-center">
-                    AutoSchedule AI works only when there are no open tickets against the parent ticket.
-                  </TooltipContent>
-                </Tooltip>
-              ) : (
-                <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={handleOpenAutoScheduleDialog}>
-                  AutoSchedule AI
-                </Button>
-              )
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="whitespace-nowrap"
+                      disabled
+                      tabIndex={-1}
+                    >
+                      AutoSchedule AI
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent sideOffset={6} className="max-w-xs text-center">
+                  AutoSchedule AI works only when there are no open tickets against the parent ticket.
+                </TooltipContent>
+              </Tooltip>
+            ) : (
+              <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={handleOpenAutoScheduleDialog}>
+                AutoSchedule AI
+              </Button>
+            )
             )}
             {/* AutoSchedule AI Dialog */}
             <AutoScheduleAiDialog
@@ -751,7 +781,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
             />
 
             {showBestMatch && (
-              <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={handleOpenBestMatchDialog}>
+              <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={handleOpenBestMatchDialog}>
                 Best Match AI
               </Button>
             )}
@@ -776,16 +806,27 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
               onClose={handleCloseBestMatchDialog}
             />
             {showServiceCatalog && (
-              <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setShowServiceCatalogDialog(true)}>
+              <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={() => setShowServiceCatalogDialog(true)}>
                 Service Catalog
               </Button>
             )}
-            <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={handleClearAll}>
+            {/* Service Catalog Dialog */}
+            <ServiceCatalogDialog
+              open={showServiceCatalogDialog}
+              onOpenChange={setShowServiceCatalogDialog}
+              ticket={ticket}
+              onSuccess={() => {
+                refreshFrList();
+                onVisitCreated?.();
+              }}
+            />
+            
+            <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={handleClearAll}>
               Clear All
             </Button>
             <Button
               size="sm"
-              className="w-full sm:w-auto"
+              className="whitespace-nowrap"
               disabled={!canConfirmVisit || confirmingVisit}
               onClick={handleConfirmVisit}
             >
@@ -795,35 +836,12 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
         </div>
       </Card>
 
-      {/* Recurring Visit Dialog */}
-      <RecurringVisitDialog
-        open={showRecurringDialog}
-        onOpenChange={setShowRecurringDialog}
-        ticket={ticket}
-        assignedAgent={assignedAgent}
-        setAssignedAgent={setAssignedAgent}
-        agentOptions={agentOptions}
-        group={group}
-        timezone={selectedTz}
-        maxVisits={maxRecurringVisits}
-        onSuccess={refreshFrList}
-        serviceCatalogManualFlow={userAccessPermissions?.service_catalog_manual_flow}
-        scName={ticket?.sc_name}
-      />
-
-      {/* Service Catalog Dialog */}
-      <ServiceCatalogDialog
-        open={showServiceCatalogDialog}
-        onOpenChange={setShowServiceCatalogDialog}
-        ticket={ticket}
-        onSuccess={refreshFrList}
-      />
 
       {/* ================= PAGE BODY ================= */}
-      <main className="flex-1 px-4 sm:px-4 md:px-1 py-6">
-        <div className="flex flex-col md:flex-row gap-6 items-stretch">
+      <main className="flex-1 px-2 sm:px-4 md:px-1 py-6 overflow-x-hidden">
+        <div className="flex flex-col lg:flex-row gap-2 lg:gap-4 items-stretch">
           {/* ================= MAIN COLUMN ================= */}
-          <section className="flex-1 flex flex-col gap-4 min-w-0">
+          <section className="flex-1 flex flex-col gap-4 min-w-0 overflow-hidden">
 
             <Card className="w-full py-2">
               <div className="p-3 flex flex-col gap-4">
@@ -845,11 +863,10 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
 
                 {/* Responsive grid: 3 columns if no proficiency, 4 if proficiency shown */}
                 <div
-                  className={
-                    skill
-                      ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 min-w- mt-1"
-                      : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 min-w- mt-1"
-                  }
+                  className={cn(
+                    "grid grid-cols-1 sm:grid-cols-2 gap-4 mt-1",
+                    skill ? "xl:grid-cols-4" : "xl:grid-cols-3"
+                  )}
                 >
                   <div className="min-w-0 flex flex-col gap-1.5">
                     <Label className="text-xs font-medium text-foreground">Location Type</Label>
@@ -914,8 +931,8 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                 </div>
 
                 {nearTicket && (
-                  <div className="rounded-md bg-muted/30 p-1">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="rounded-md bg-muted/30 p-2">
+                    <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 
                       {/* Helper text */}
                       <span className="text-sm text-muted-foreground">
@@ -923,20 +940,21 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                       </span>
 
                       {/* Slider + Action */}
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2 shrink-0">
                         <Slider
                           value={[radius]}
                           onValueChange={([val]) => setRadius(val)}
                           min={5}
                           max={200}
                           step={5}
-                          className="w-[220px] sm:w-[260px] [&_[data-slot=slider-track]]:h-2 [&_[data-slot=slider-range]]:h-2 [&_[data-slot=slider-thumb]]:h-5 [&_[data-slot=slider-thumb]]:w-5 [&_[data-slot=slider-thumb]]:border-2"
+                          className="w-[160px] sm:w-[200px] [&_[data-slot=slider-track]]:h-2 [&_[data-slot=slider-range]]:h-2 [&_[data-slot=slider-thumb]]:h-5 [&_[data-slot=slider-thumb]]:w-5 [&_[data-slot=slider-thumb]]:border-2"
                         />
 
                         <Button
                           size="sm"
                           disabled={frLoading}
                           onClick={() => setManualSearch(prev => prev + 1)}
+                          className="shrink-0"
                         >
                           <Search className="h-4 w-4" />
                         </Button>
@@ -967,9 +985,9 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                     />
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                   {/* Expected Start */}
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-w-0">
                     <Label className="text-xs font-medium text-foreground">Expected Start <span className="text-red-500">*</span></Label>
                     <Calendar24
                       key={`start-${resetKey}`}
@@ -983,7 +1001,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                   </div>
 
                   {/* Expected End */}
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-w-0">
                     <Label className="text-xs font-medium text-foreground">Expected End <span className="text-red-500">*</span></Label>
                     <Calendar24
                       key={`end-${resetKey}-${start?.getTime()}`}
@@ -997,7 +1015,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                   </div>
 
                   {/* Field Agent ComboBox */}
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-w-0">
                     <Label className="text-xs font-medium text-foreground">Field Agent <span className="text-red-500">*</span></Label>
                     <ComboBox
                       options={agentOptions}
@@ -1117,8 +1135,8 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
           </section>
 
           {/* ================= SIDEBAR ================= */}
-          <aside className="w-full md:w-[360px] flex-shrink-0">
-            <Card className="h-full md:sticky md:top-24 p-2">
+          <aside className="w-full lg:w-[300px] xl:w-[320px] lg:min-w-[260px] flex-shrink">
+            <Card className="h-full lg:sticky lg:top-24 p-2 overflow-hidden">
               <div className="h-full flex flex-col">
                 <Accordion
                   type="multiple"
@@ -1383,7 +1401,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                     </AccordionContent>
                   </AccordionItem>
 
-                  <AccordionItem value="top-rated-agents">
+                  {/* <AccordionItem value="top-rated-agents">
                     <AccordionTrigger>
                       Top Rated Agents
                     </AccordionTrigger>
@@ -1392,7 +1410,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                         Suggested agents based on rating
                       </div>
                     </AccordionContent>
-                  </AccordionItem>
+                  </AccordionItem> */}
                 </Accordion>
               </div>
             </Card>

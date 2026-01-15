@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card } from "@/components/ui/card";
 import { SpinnerCustom } from '@/components/ui/spinner';
 import { useParams } from "next/navigation";
@@ -15,25 +15,34 @@ export default function TicketDetailsLayout() {
   const [ticket, setTicket] = useState<TicketDetails | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    async function fetchTicket() {
-      try {
-        const token = authUtils.getToken();
-        if (!token) return;
+  // Fetch ticket details
+  const fetchTicket = useCallback(async () => {
+    try {
+      const token = authUtils.getToken();
+      if (!token) return;
 
-        const response = await getTicketDetails(token, ticketId);
-        if (response.status && response.data?.[0]) {
-          setTicket(response.data[0]);
-        }
-      } catch (error) {
-        console.error("Failed to fetch ticket:", error);
-      } finally {
-        setLoading(false);
+      const response = await getTicketDetails(token, ticketId);
+      if (response.status && response.data?.[0]) {
+        setTicket(response.data[0]);
       }
+    } catch (error) {
+      console.error("Failed to fetch ticket:", error);
+    }
+  }, [ticketId]);
+
+  useEffect(() => {
+    async function initialFetch() {
+      await fetchTicket();
+      setLoading(false);
     }
 
-    if (ticketId) fetchTicket();
-  }, [ticketId]);
+    if (ticketId) initialFetch();
+  }, [ticketId, fetchTicket]);
+
+  // Callback for when a visit is created - refresh ticket data
+  const handleVisitCreated = useCallback(async () => {
+    await fetchTicket();
+  }, [fetchTicket]);
 
   // Handle ticket updates from child components
   const handleTicketUpdate = (updatedTicket: TicketDetails) => {
@@ -59,7 +68,7 @@ export default function TicketDetailsLayout() {
 
         {/* Tabs and Content Area */}
         <div className="max-h-[calc(100vh-4rem)] overflow-y-auto px-3 sm:px-4 pb-6">
-          <TabsContainer ticket={ticket} />
+          <TabsContainer ticket={ticket} onVisitCreated={handleVisitCreated} />
         </div>
       </div>
 
