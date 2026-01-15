@@ -28,7 +28,7 @@ import { Calendar24 } from "@/components/ui/calendar";
 import type { ScheduleState } from "../../types/ticket-details";
 import { MAX_DURATION_HOURS, isDurationExceeded, formatDateWithOffset, getInitialStartDate,getTimezoneFromCookie,now,yyyy,mm,dd,formattedDate} from "../../lib/ticket-details-utils";
 import type { TravelModeType } from "../../lib/ticket-details-utils";
-import { formatToISTDateOnly, formatToISTTimeOnly } from "@/lib/utils";
+import { formatToISTDateOnly, formatToISTTimeOnly, cn } from "@/lib/utils";
 import RecurringVisitDialog from "../helpers/recurring-visit-dialog";
 import ServiceCatalogDialog from "../helpers/service-catalog-dialog";
 import BestMatchAiDialog from "../helpers/best-match-ai-dialog";
@@ -708,7 +708,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
           <div className="flex flex-wrap items-center gap-2 justify-start lg:justify-end">
             {showRecurring && (
               <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={() => setShowRecurringDialog(true)}>
-                Schedule Recurring Visits
+                Recurring Visits
               </Button>
             )}
 
@@ -845,11 +845,10 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
 
                 {/* Responsive grid: 3 columns if no proficiency, 4 if proficiency shown */}
                 <div
-                  className={
-                    skill
-                      ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 min-w- mt-1"
-                      : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 min-w- mt-1"
-                  }
+                  className={cn(
+                    "grid grid-cols-1 sm:grid-cols-2 gap-4 mt-1",
+                    skill ? "xl:grid-cols-4" : "xl:grid-cols-3"
+                  )}
                 >
                   <div className="min-w-0 flex flex-col gap-1.5">
                     <Label className="text-xs font-medium text-foreground">Location Type</Label>
@@ -968,9 +967,9 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                     />
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                   {/* Expected Start */}
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-w-0">
                     <Label className="text-xs font-medium text-foreground">Expected Start <span className="text-red-500">*</span></Label>
                     <Calendar24
                       key={`start-${resetKey}`}
@@ -984,7 +983,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                   </div>
 
                   {/* Expected End */}
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-w-0">
                     <Label className="text-xs font-medium text-foreground">Expected End <span className="text-red-500">*</span></Label>
                     <Calendar24
                       key={`end-${resetKey}-${start?.getTime()}`}
@@ -998,7 +997,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                   </div>
 
                   {/* Field Agent ComboBox */}
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-w-0">
                     <Label className="text-xs font-medium text-foreground">Field Agent <span className="text-red-500">*</span></Label>
                     <ComboBox
                       options={agentOptions}
@@ -1384,7 +1383,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                     </AccordionContent>
                   </AccordionItem>
 
-                  <AccordionItem value="top-rated-agents">
+                  {/* <AccordionItem value="top-rated-agents">
                     <AccordionTrigger>
                       Top Rated Agents
                     </AccordionTrigger>
@@ -1393,7 +1392,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                         Suggested agents based on rating
                       </div>
                     </AccordionContent>
-                  </AccordionItem>
+                  </AccordionItem> */}
                 </Accordion>
               </div>
             </Card>

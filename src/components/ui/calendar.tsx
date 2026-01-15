@@ -358,14 +358,14 @@ function Calendar24({
   /* ------------------------------- Render -------------------------------- */
 
   return (
-    <div className={cn("flex gap-4", className)}>
+    <div className={cn("flex flex-wrap gap-2", className)}>
       {/* Date */}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
             variant="outline"
             className={cn(
-              "w-32 justify-between font-normal h-10",
+              "min-w-[120px] flex-1 justify-between font-normal h-10",
               value ? "text-foreground" : "text-muted-foreground"
             )}
           >
@@ -447,7 +447,7 @@ function TimeDropdown({
         <Button
           variant="outline"
           className={cn(
-            "w-30 justify-between font-normal h-10",
+            "min-w-[90px] flex-1 justify-between font-normal h-10",
             value ? "text-foreground" : "text-muted-foreground"
           )}
         >
