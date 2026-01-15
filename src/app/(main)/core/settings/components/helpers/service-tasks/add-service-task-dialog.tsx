@@ -100,9 +100,10 @@ export function AddServiceTaskDialog({
                         <Input
                             value={cost}
                             required
-                            onChange={(e) => handleCostChange(e.target.value)}
+                            min={MIN_COST}
+                            max={MAX_COST}
                             type="number"
-                            // onChange={(e) => setCost(e.target.value)}
+                            onChange={(e) => setCost(e.target.value)}
                             placeholder="Enter cost"
                         />
                     </div>

@@ -216,3 +216,19 @@ export async function createServiceTask(
         cookies,
     });
 }
+export async function getAllChecklist(token: string, pageNo: number, cookies?: string): Promise<any> {
+    return fetchApi({ endpoint: `/api/form/checklist/view/?page=${pageNo}`, token, cookies });
+}
+
+export async function deleteChecklist(
+    token: string,
+    checklistId: number,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/form/checklist/${checklistId}/`,
+        method: "DELETE",
+        token,
+        cookies,
+    });
+}
