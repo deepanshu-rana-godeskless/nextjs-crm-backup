@@ -337,8 +337,16 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                 );
                 if (skill) setSelectedSkill(skill);
             }
+            
+            // Set service catalog from dropdown data
+            if (serviceCatalog.length > 0 && ticketData.sc_name) {
+                const catalog = serviceCatalog.find(
+                    (c: any) => c.name === ticketData.sc_name
+                );
+                if (catalog) setSelectedServiceCatalog(catalog);
+            }
         }
-    }, [isEditMode, ticketData, open, priorities, agents, ticketDropdownData]);
+    }, [isEditMode, ticketData, open, priorities, agents, ticketDropdownData, serviceCatalog]);
     
     // Effect to handle asset accordion expansion and selection when assets are loaded
     const hasInitializedAssets = React.useRef(false);

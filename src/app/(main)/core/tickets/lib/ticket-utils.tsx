@@ -212,15 +212,16 @@ export function getTicketActions(ticket: any, meta?: Record<string, any>) {
             <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
-                <DropdownMenuItem
-                    onClick={() =>
-                        navigator.clipboard.writeText(
-                            String(ticket.fw_ticket_id ?? ticket.id)
-                        )
-                    }
-                >
-                    Copy Ticket ID
-                </DropdownMenuItem>
+                    <DropdownMenuItem
+                        onClick={() => {
+                            navigator.clipboard.writeText(
+                                String(ticket.fw_ticket_id ?? ticket.id)
+                            );
+                            toast.success("Ticket ID copied to clipboard");
+                        }}
+                    >
+                        Copy Ticket ID
+                    </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                     disabled={disabled.schedule}
