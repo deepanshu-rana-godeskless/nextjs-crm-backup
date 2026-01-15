@@ -8,10 +8,13 @@ import EngageView from './engage-view';
 import MapView from './map-view';
 import ActivitiesView from './activities-view';
 import { TicketDetails } from '../../types/ticket-details';
-interface TabsCardProps {
+interface TabsViewProps {
+  activeTab: string;
+  setActiveTab: (tab: string) => void;
   ticket: TicketDetails | null;
+  onVisitCreated?: () => void;
 }
-export default function TabsView({ activeTab, setActiveTab, ticket }: { activeTab: string, setActiveTab: (tab: string) => void, ticket: TicketDetails | null }) {
+export default function TabsView({ activeTab, setActiveTab, ticket, onVisitCreated }: TabsViewProps) {
   console.log('ticket: ', ticket?.location_address?.latitude, ticket?.location_address?.longitude);
   const lat = ticket?.location_address?.latitude ? parseFloat(ticket.location_address.latitude) : 19.0760;
   const lng = ticket?.location_address?.longitude ? parseFloat(ticket.location_address.longitude) : 72.8777;
@@ -52,7 +55,7 @@ export default function TabsView({ activeTab, setActiveTab, ticket }: { activeTa
           <TabsContent value="child-ticket" className="h-full overflow-auto" ><ChildTicketView ticket={ticket} /></TabsContent>
         )}
         {visibleTabs.some(tab => tab.key === 'schedule-visit') && ticket && (
-          <TabsContent value="schedule-visit" className="h-full overflow-auto" ><ScheduleVisitView ticket={ticket} /></TabsContent>
+          <TabsContent value="schedule-visit" className="h-full overflow-auto" ><ScheduleVisitView ticket={ticket} onVisitCreated={onVisitCreated} /></TabsContent>
         )}
         {visibleTabs.some(tab => tab.key === 'engage') && ticket && (
           <TabsContent value="engage" className="h-full overflow-auto" ><EngageView ticket={ticket}/></TabsContent>

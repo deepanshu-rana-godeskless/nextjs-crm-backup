@@ -26,7 +26,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { authUtils } from "@/lib/auth-utils";
 import { Calendar24 } from "@/components/ui/calendar";
 import type { ScheduleState } from "../../types/ticket-details";
-import { MAX_DURATION_HOURS, isDurationExceeded, formatDateWithOffset, getInitialStartDate,getTimezoneFromCookie,now,yyyy,mm,dd,formattedDate} from "../../lib/ticket-details-utils";
+import { MAX_DURATION_HOURS, isDurationExceeded, formatDateWithOffset, getInitialStartDate, getTimezoneFromCookie, now, yyyy, mm, dd, formattedDate } from "../../lib/ticket-details-utils";
 import type { TravelModeType } from "../../lib/ticket-details-utils";
 import { formatToISTDateOnly, formatToISTTimeOnly, cn } from "@/lib/utils";
 import RecurringVisitDialog from "../helpers/recurring-visit-dialog";
@@ -34,7 +34,12 @@ import ServiceCatalogDialog from "../helpers/service-catalog-dialog";
 import BestMatchAiDialog from "../helpers/best-match-ai-dialog";
 import AutoScheduleAiDialog from "../helpers/auto-schedule-ai-dialog";
 
-export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails | null; }) {
+interface ScheduleVisitViewProps {
+  ticket: TicketDetails | null;
+  onVisitCreated?: () => void;
+}
+
+export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVisitViewProps) {
   const [frList, setFrList] = useState<any>(null);
   const [frLoading, setFrLoading] = useState(false);
   const [frError, setFrError] = useState<string | null>(null);
@@ -66,7 +71,7 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
   // Expanded calendar dialog state
   const [expandedCalendar, setExpandedCalendar] = useState(false);
   // Map agent info state
-    const [mapAgentInfo, setMapAgentInfo] = useState<{
+  const [mapAgentInfo, setMapAgentInfo] = useState<{
     agent: any | null;
     eta: string | null;
     loading: boolean;
@@ -502,6 +507,8 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
           { id: "schedule-visit", duration: 8000 }
         );
         handleClearAll();
+        // Notify parent to refresh ticket data
+        onVisitCreated?.();
       } else {
         toast.error(response.error?.message || "Failed to schedule visit. Please try again.", { id: "schedule-visit" });
       }
@@ -612,15 +619,17 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
         const agentName = visit.assigned_user?.full_name || "Field Agent";
         const visitDate = formatToISTDateOnly(visit.expected_start_time);
         const visitTime = formatToISTTimeOnly(visit.expected_start_time);
-        
+
         setBestMatchScheduled(true);
         toast.success(
           `Visit #${visit.id} scheduled! ${agentName} assigned for ${visitDate} at ${visitTime}`,
           { id: "best-match-schedule", duration: 8000 }
         );
-        
+
         // Refresh the FR list to reflect the new visit
         await refreshFrList();
+        // Notify parent to refresh ticket data
+        onVisitCreated?.();
       } else {
         toast.error(response.error?.message || "Failed to schedule visit", { id: "best-match-schedule" });
       }
@@ -670,6 +679,8 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
         setAutoScheduleScheduled(true);
         toast.success("Work order broadcasted successfully!", { id: "auto-schedule", duration: 8000 });
         await refreshFrList();
+        // Notify parent to refresh ticket data
+        onVisitCreated?.();
       } else {
         toast.error(response.error?.msg || "Failed to broadcast work order", { id: "auto-schedule" });
       }
@@ -712,30 +723,49 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
               </Button>
             )}
 
+            {/* Recurring Visit Dialog */}
+            <RecurringVisitDialog
+              open={showRecurringDialog}
+              onOpenChange={setShowRecurringDialog}
+              ticket={ticket}
+              assignedAgent={assignedAgent}
+              setAssignedAgent={setAssignedAgent}
+              agentOptions={agentOptions}
+              group={group}
+              timezone={selectedTz}
+              maxVisits={maxRecurringVisits}
+              onSuccess={() => {
+                refreshFrList();
+                onVisitCreated?.();
+              }}
+              serviceCatalogManualFlow={userAccessPermissions?.service_catalog_manual_flow}
+              scName={ticket?.sc_name}
+            />
+
             {showAutoSchedule && (ticket?.total_visit_count !== ticket?.close_visit_count ? (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="whitespace-nowrap"
-                        disabled
-                        tabIndex={-1}
-                      >
-                        AutoSchedule AI
-                      </Button>
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent sideOffset={6} className="max-w-xs text-center">
-                    AutoSchedule AI works only when there are no open tickets against the parent ticket.
-                  </TooltipContent>
-                </Tooltip>
-              ) : (
-                <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={handleOpenAutoScheduleDialog}>
-                  AutoSchedule AI
-                </Button>
-              )
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="whitespace-nowrap"
+                      disabled
+                      tabIndex={-1}
+                    >
+                      AutoSchedule AI
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent sideOffset={6} className="max-w-xs text-center">
+                  AutoSchedule AI works only when there are no open tickets against the parent ticket.
+                </TooltipContent>
+              </Tooltip>
+            ) : (
+              <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={handleOpenAutoScheduleDialog}>
+                AutoSchedule AI
+              </Button>
+            )
             )}
             {/* AutoSchedule AI Dialog */}
             <AutoScheduleAiDialog
@@ -780,6 +810,17 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
                 Service Catalog
               </Button>
             )}
+            {/* Service Catalog Dialog */}
+            <ServiceCatalogDialog
+              open={showServiceCatalogDialog}
+              onOpenChange={setShowServiceCatalogDialog}
+              ticket={ticket}
+              onSuccess={() => {
+                refreshFrList();
+                onVisitCreated?.();
+              }}
+            />
+            
             <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={handleClearAll}>
               Clear All
             </Button>
@@ -795,29 +836,6 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
         </div>
       </Card>
 
-      {/* Recurring Visit Dialog */}
-      <RecurringVisitDialog
-        open={showRecurringDialog}
-        onOpenChange={setShowRecurringDialog}
-        ticket={ticket}
-        assignedAgent={assignedAgent}
-        setAssignedAgent={setAssignedAgent}
-        agentOptions={agentOptions}
-        group={group}
-        timezone={selectedTz}
-        maxVisits={maxRecurringVisits}
-        onSuccess={refreshFrList}
-        serviceCatalogManualFlow={userAccessPermissions?.service_catalog_manual_flow}
-        scName={ticket?.sc_name}
-      />
-
-      {/* Service Catalog Dialog */}
-      <ServiceCatalogDialog
-        open={showServiceCatalogDialog}
-        onOpenChange={setShowServiceCatalogDialog}
-        ticket={ticket}
-        onSuccess={refreshFrList}
-      />
 
       {/* ================= PAGE BODY ================= */}
       <main className="flex-1 px-2 sm:px-4 md:px-1 py-6 overflow-x-hidden">
