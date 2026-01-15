@@ -914,22 +914,22 @@ export default function ScheduleVisitView({ ticket, }: { ticket: TicketDetails |
 
                 {nearTicket && (
                   <div className="rounded-md bg-muted/30 p-2">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 
                       {/* Helper text */}
-                      <span className="text-sm text-muted-foreground shrink-0">
+                      <span className="text-sm text-muted-foreground">
                         Search agents within <span className="font-medium text-foreground">{radius} km</span> of the ticket location
                       </span>
 
                       {/* Slider + Action */}
-                      <div className="flex items-center gap-3 min-w-0 w-full sm:w-auto">
+                      <div className="flex items-center gap-2 shrink-0">
                         <Slider
                           value={[radius]}
                           onValueChange={([val]) => setRadius(val)}
                           min={5}
                           max={200}
                           step={5}
-                          className="flex-1 min-w-[120px] max-w-[260px] [&_[data-slot=slider-track]]:h-2 [&_[data-slot=slider-range]]:h-2 [&_[data-slot=slider-thumb]]:h-5 [&_[data-slot=slider-thumb]]:w-5 [&_[data-slot=slider-thumb]]:border-2"
+                          className="w-[160px] sm:w-[200px] [&_[data-slot=slider-track]]:h-2 [&_[data-slot=slider-range]]:h-2 [&_[data-slot=slider-thumb]]:h-5 [&_[data-slot=slider-thumb]]:w-5 [&_[data-slot=slider-thumb]]:border-2"
                         />
 
                         <Button
