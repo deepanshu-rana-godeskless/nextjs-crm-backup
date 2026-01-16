@@ -35,6 +35,12 @@ import { getPlansConfigFromCookie } from "../../../tickets/[ticket_id]/lib/ticke
 import Flex from "antd/es/flex";
 import { Timeline, TimelineProps, Typography, Button as TimeLineButton } from "antd";
 import { getCrmType } from "../../../tickets/lib/ticket-utils";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const styles: TimelineProps['styles'] = {
     itemIcon: {
@@ -384,6 +390,15 @@ export default function VisitStackView({
                         const isOpen = openVisitId === visit.id;
                         const statusConfig = getVisitStatusConfig(visit.status);
                         const priorityStyle = PRIORITY_STYLES[(visit.visit_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES] ?? PRIORITY_STYLES.low;
+                        const isDisabled =
+                            ticket?.ticket_type === "Asset Replenish" ||
+                            visit.visit_type === "Transfer" ||
+                            visit.visit_type === "Drop";
+
+                        const disabledMessage =
+                            (ticket?.ticket_type === "Asset Replenish" ||
+                                visit.visit_type === "Transfer" ||
+                                visit.visit_type === "Drop") ? "Editing is disabled for Inventory Visit" : "";
 
                         return (
                             <Card key={visit.id} className="flex flex-col rounded-md bg-card shadow-sm hover:shadow-md transition border">
@@ -548,18 +563,37 @@ export default function VisitStackView({
                                     <div className="flex items-center gap-2">
                                         {crmType === "GoDeskless" && (
                                             <>
-                                                <button
-                                                    type="button"
-                                                    className="
-                                        flex items-center justify-center
-                                        h-8 w-8 rounded-md
-                                        border border-border
-                                        text-foreground
-                                        hover:bg-accent hover:text-accent-foreground
-                                        transition"
-                                                >
-                                                    <Edit className="h-4 w-4" />
-                                                </button>
+                                                <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <span className="inline-block">
+                                                                <button
+                                                                    type="button"
+                                                                    disabled={isDisabled}
+                                                                    className={`
+                                                                        flex items-center justify-center
+                                                                        h-8 w-8 rounded-md
+                                                                        border border-border
+                                                                        transition
+                                                                        ${isDisabled
+                                                                            ? "cursor-not-allowed opacity-50"
+                                                                            : "text-foreground hover:bg-accent hover:text-accent-foreground"
+                                                                        }
+                                                                     `}
+                                                                >
+                                                                    <Edit className="h-4 w-4" />
+                                                                </button>
+                                                            </span>
+                                                        </TooltipTrigger>
+
+                                                        {isDisabled && (
+                                                            <TooltipContent>
+                                                                <p className="text-sm">{disabledMessage}</p>
+                                                            </TooltipContent>
+                                                        )}
+                                                    </Tooltip>
+                                                </TooltipProvider>
+
 
                                                 {visit.status === "Open" && (
                                                     <button

@@ -263,9 +263,9 @@ function VisitsListPage({
         console.log("FINAL BULK UPDATE PAYLOAD:", payload);
 
         // 🔜 later: call API here
-        await updateVisit(token, payload).then((res: any) => {
-            // const selectedFA = fieldAgents.length > 0 ? fieldAgents[0] : null;
-
+        await updateVisit(token, payload).then(async (res: any) => {
+            await getTicketDetails(token, ticket?.id ?? "");
+            window.location.reload();
             // 🔥 Call API / Function to assign Field Agent
             console.log("Selected Field Agent:", res);
             toast.success(res?.data?.[0]?.msg || "Visits updated successfully");

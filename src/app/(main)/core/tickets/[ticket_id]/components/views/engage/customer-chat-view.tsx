@@ -72,6 +72,18 @@ export default function CustomerChatView({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [open, setOpen] = useState(false)
   const [templates, setTemplates] = useState<Template[]>([])
+  const FILE_EXTENSIONS = [
+    "jpeg", "jpg", "png",
+    "pdf",
+    "mp4", "mov", "3gp", "mkv",
+    "doc", "docx", "odt",
+    "xls", "xlsx", "ods",
+    "ppt", "pptx",
+    "txt", "html",
+    "crt",
+  ];
+  const ACCEPT_STRING = FILE_EXTENSIONS.map(ext => `.${ext}`).join(",");
+
   /// Reset input and file selection when channel changes
   useEffect(() => {
     setInputValue("");
@@ -342,19 +354,20 @@ export default function CustomerChatView({
           type="file"
           ref={fileInputRef}
           className="hidden"
-          accept="
-              image/*,
-              video/*,
-              application/pdf,
-              application/msword,
-              application/vnd.openxmlformats-officedocument.wordprocessingml.document,
-              application/vnd.ms-excel,
-              application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,
-              text/plain
-            "
+          accept={ACCEPT_STRING}
           onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) setSelectedFile(f);
+            const file = e.target.files?.[0];
+            if (!file) return;
+
+            const ext = file.name.split(".").pop()?.toLowerCase();
+
+            if (!ext || !FILE_EXTENSIONS.includes(ext)) {
+              alert("Unsupported file format");
+              e.target.value = ""; // reset input
+              return;
+            }
+
+            setSelectedFile(file);
           }}
         />
 
