@@ -9,6 +9,12 @@ import { formatToIST, getBearerToken } from "@/lib/utils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Ticket } from "lucide-react";
 import { deleteTicket, getAllTicketsList } from "../../services";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 // Priority styles (keep in sync with list/card views)
 const PRIORITY_STYLES = {
@@ -179,9 +185,18 @@ export default function StackView({
                                                 </span>
                                             </div>
                                             {/* Subject */}
-                                            <div className="text-base font-medium truncate mt-1 mb-1" title={ticket.name}>
-                                                {ticket.name}
-                                            </div>
+                                            <TooltipProvider delayDuration={300}>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <div className="text-base font-medium truncate mt-1 mb-1 cursor-default max-w-[720px]">
+                                                            {ticket.name}
+                                                        </div>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent side="top" align="start" className="max-w-[420px]">
+                                                        {ticket.name}
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
                                             {/* Reported on and location */}
                                             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                                                 <span>
@@ -190,8 +205,8 @@ export default function StackView({
                                             </div>
                                         </div>
                                         {/* Right: Agent and Requester avatars (mobile responsive, spaced, shifted left) */}
-                                        <div className="flex flex-col justify-center min-w-[120px] pr-2 sm:pr-0">
-                                            <div className="flex flex-row gap-4 sm:gap-6 justify-start">
+                                        <div className="flex flex-col justify-center w-[160px] shrink-0">
+                                            <div className="flex flex-row gap-6 justify-start">
                                                 {/* Agent avatar */}
                                                 <div className="flex flex-col items-center min-w-0 w-25">
                                                     <Avatar className="h-8 w-8">
@@ -210,23 +225,23 @@ export default function StackView({
                                                 </div>
                                             </div>
                                         </div>
-                                          {/* Ticket Actions Icons */}
-                                            <div className="flex-cols justify-end mb-1">
-                                                <TicketActionsIcons ticket={ticket} meta={{
-                                                    deleteTicket,
-                                                    getAllTicketsList,
-                                                    token,
-                                                    params,
-                                                    page,
-                                                    cookies,
-                                                    goToTicketDetails: (id: string | number) => goToTicketDetails(id)
-                                                }} />
-                                            </div>
+                                        {/* Ticket Actions Icons */}
+                                        <div className="flex items-center justify-end w-10 shrink-0">
+                                            <TicketActionsIcons ticket={ticket} meta={{
+                                                deleteTicket,
+                                                getAllTicketsList,
+                                                token,
+                                                params,
+                                                page,
+                                                cookies,
+                                                goToTicketDetails: (id: string | number) => goToTicketDetails(id)
+                                            }} />
+                                        </div>
                                     </CardContent>
                                 </Card>
                             );
                         })}
             </div>
-        </div>
+        </div >
     );
 }
