@@ -56,9 +56,10 @@ interface CreateTicketSheetProps {
     ticketId?: string | number;
     onUpdateSuccess?: (updatedTicket: any) => void; // Callback for successful updates
     onTicketUpdate?: (updatedTicket: any) => void; // Callback to update parent ticket state
+    onCreateSuccess?: () => void; // Callback for successful ticket creation
 }
 
-export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketData, ticketId, onUpdateSuccess, onTicketUpdate }: CreateTicketSheetProps) {
+export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketData, ticketId, onUpdateSuccess, onTicketUpdate, onCreateSuccess }: CreateTicketSheetProps) {
 
     // Form state
     const [subject, setSubject] = React.useState('');
@@ -551,6 +552,10 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                     const ticket = response.data[0];
                     toastSuccess(`🎉  Ticket ${ticket.id} : ${ticket.name || subject} has been created successfully !` // ⏱ 6 seconds 
                     );
+                    // Call the callback to refresh ticket list
+                    if (onCreateSuccess) {
+                        onCreateSuccess();
+                    }
                     // Reset form and close sheet
                     resetForm();
                     onOpenChange(false);
