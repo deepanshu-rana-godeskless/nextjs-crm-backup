@@ -10,6 +10,7 @@ import {
     DropdownMenuLabel,
     DropdownMenuItem,
     DropdownMenuSeparator,
+    DropdownMenuCheckboxItem,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { EllipsisVertical, CalendarCheck2, Eye, Trash2 } from "lucide-react";

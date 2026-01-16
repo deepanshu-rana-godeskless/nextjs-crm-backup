@@ -318,23 +318,23 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
           {!isEditing ? (
             crmType === "GoDeskless" && (
               <div className="flex gap-1">
-                <Button
+                {/* <Button
                   variant="ghost"
                   size="sm"
                   aria-label="Quick edit"
                   className="p-2"
                   onClick={handleEdit}
-                  disabled={dropdownLoading || saving}
+                  disabled={dropdownLoading || saving || localTicket?.ticket_type === 'Asset Replenish'}
                 >
                   <Edit3 className="w-3 h-3" />
-                </Button>
+                </Button> */}
                 <Button
                   variant="ghost"
                   size="sm"
                   aria-label="Detailed edit"
                   className="p-2"
                   onClick={() => setDetailEditSheetOpen(true)}
-                  disabled={dropdownLoading || saving}
+                  disabled={dropdownLoading || saving || localTicket?.ticket_type === 'Asset Replenish'}
                 >
                   <Edit className="w-3 h-3" />
                 </Button>
