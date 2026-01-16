@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 type OpenTokVideoProps = {
     creds: any;
     small?: boolean;
+    requesterName?: string | null | undefined;
 };
-export default function OpenTokVideo({ creds, small = false }: OpenTokVideoProps) {
+export default function OpenTokVideo({ creds, small = false, requesterName }: OpenTokVideoProps) {
     const publisherRef = useRef<HTMLDivElement | null>(null);
     const subscriberRef = useRef<HTMLDivElement | null>(null);
 
@@ -63,6 +64,9 @@ export default function OpenTokVideo({ creds, small = false }: OpenTokVideoProps
                     width: "100%",
                     height: "100%",
                     fitMode: "cover",
+                    style: {
+                        nameDisplayMode: "off", // 🔥 hide OpenTok label
+                    },
                 }
             );
         };
@@ -84,7 +88,9 @@ export default function OpenTokVideo({ creds, small = false }: OpenTokVideoProps
                             width: "100%",
                             height: "100%",
                             fitMode: "cover",
-                            style: { buttonDisplayMode: "off" },
+                            style: {
+                                buttonDisplayMode: "off",
+                            },
                         },
                         () => {
                             session.publish(window.currentPublisher);

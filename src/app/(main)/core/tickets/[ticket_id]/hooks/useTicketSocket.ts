@@ -30,7 +30,7 @@ const normalizeIncoming = (raw: any) => {
         message_text: typeof text === "string" ? text : String(text ?? ""),
         created_at,
         _cid: payload._cid ?? getCanonicalId(payload),
-        visit_id: payload.visit_id ?? payload.visit,
+        visit_id: payload.visit_id ?? payload.visit ?? undefined,
     };
 
     return normalized;
@@ -103,47 +103,40 @@ export const useTicketSocket = (ticketId: number | undefined, userToken: string 
                 data?.type === "d_to_c_message" ||
                 data?.type === "fr_2_d_message" ||
                 data?.type === "c_to_d_message";
+            if (!isChat) return;
 
             const isWhatsApp = data?.source === "whatsApp";
             const isSMS = data?.source === "sms";
 
-            if (isChat || isWhatsApp || isSMS || data?.visit) {
-                const normalized = normalizeIncoming(data);
-                const cid = normalized._cid;
+            const normalized = normalizeIncoming(data);
+            const cid = normalized._cid;
 
-                setSocketMessages((prev) => {
-                    // remove matching optimistic message
-                    // const withoutOptimistic = prev.filter(
-                    //     (m) => !(m._optimistic && m._cid && m._cid === normalized._cid)
-                    // );
+            setSocketMessages((prev) => {
 
-                    const withoutOptimistic = prev.filter(
-                        (m) =>
-                            !(
-                                m._optimistic &&
-                                normalized.type === "fr_2_d_message" &&
-                                m.visit_id === normalized.visit_id &&
-                                m.message_text === normalized.message_text
-                            )
-                    );
+                const withoutOptimistic = prev.filter(
+                    (m) =>
+                        !(
+                            m._optimistic &&
+                            normalized.type === "fr_2_d_message" &&
+                            m.visit_id === normalized.visit_id &&
+                            m.message_text === normalized.message_text
+                        )
+                );
 
-                    const key =
-                        normalized.id ??
-                        normalized.message_id ??
-                        normalized.uuid ??
-                        normalized._cid;
+                const key =
+                    normalized.id ??
+                    normalized.message_id ??
+                    normalized.uuid ??
+                    normalized._cid;
 
-                    if (seenIdsRef.current.has(String(key))) return withoutOptimistic;
+                if (seenIdsRef.current.has(String(key))) return withoutOptimistic;
 
-                    seenIdsRef.current.add(String(key));
-                    return [...withoutOptimistic, normalized];
-                });
+                seenIdsRef.current.add(String(key));
+                return [...withoutOptimistic, normalized];
+            });
 
 
-            }
-            else if (data?.type === "C_to_D_video_call") {
 
-            }
         };
 
         socket.onerror = (err) => {
@@ -231,26 +224,6 @@ export const useTicketSocket = (ticketId: number | undefined, userToken: string 
         console.log("[SOCKET] SENT:", payloadWithCid);
         if (!isRealtime) return; // ❌ skip optimistic for SMS/WA
 
-        // 🔥 OPTIMISTIC APPEND (REQUIRED)
-        // const optimisticMsg = normalizeIncoming({
-        //     ...payload,
-        //     created_at: new Date().toISOString(),
-        //     _optimistic: true,
-        // });
-
-        // setSocketMessages((prev) => {
-        //     const cid = optimisticMsg._cid;
-        //     if (cid && seenIdsRef.current.has(cid)) return prev;
-        //     if (cid) seenIdsRef.current.add(cid);
-
-        //     return [
-        //         ...prev,
-        //         {
-        //             ...optimisticMsg,
-        //             visit: optimisticMsg.visit ?? optimisticMsg.visit_id,
-        //         },
-        //     ];
-        // });
 
         const optimisticMsg: AnyMsg = {
             _cid: clientCid,
@@ -271,7 +244,7 @@ export const useTicketSocket = (ticketId: number | undefined, userToken: string 
             optimisticMsg.ticket = payload.ticket;
         }
 
-        setSocketMessages((prev) => [...prev, optimisticMsg]);
+        // setSocketMessages((prev) => [...prev, optimisticMsg]);
 
         // Do NOT optimistic-append. Server will echo; hook will capture and dedupe.
     };

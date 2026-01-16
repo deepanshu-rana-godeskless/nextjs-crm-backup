@@ -24,6 +24,7 @@ interface VideoCallContainerProps {
     endCall?: () => void;
     onDeleteSession: (id: number, token: string) => Promise<void>;
     authToken: string;
+    visitId: string;
 }
 
 export default function VideoCallContainer({
@@ -38,7 +39,7 @@ export default function VideoCallContainer({
     resetCallState,
     endCall,
     onDeleteSession,
-    authToken
+    authToken, visitId
 }: VideoCallContainerProps) {
     const isOpen = showVideoModal || showPip;
     const [isMuted, setIsMuted] = useState(false);
@@ -80,12 +81,20 @@ export default function VideoCallContainer({
 
 
                         <CardHeader>
-                            <h2 className="text-lg font-semibold">Video Call</h2>
+                            <div className="flex flex-col gap-1">
+                                <h2 className="text-lg font-semibold">
+                                    Video Call from {requesterName}
+                                </h2>
+                                <span className="text-sm text-muted-foreground">
+                                    Ticket Id {ticketId}
+                                    {visitId && ` • Visit Id ${visitId}`}
+                                </span>
+                            </div>
                         </CardHeader>
 
                         <CardContent>
                             <div className="w-full h-[600px] bg-neutral-200 dark:bg-neutral-800 rounded-lg overflow-hidden">
-                                {videoCredentials && <OpenTokVideo creds={videoCredentials} />}
+                                {videoCredentials && <OpenTokVideo creds={videoCredentials} requesterName={requesterName} />}
                             </div>
                         </CardContent>
 
@@ -150,7 +159,7 @@ export default function VideoCallContainer({
                     style={{ width: "400px", height: "280px" }}
                 >
                     <div className="flex items-center justify-between px-2 py-1 border-b bg-card gap-1">
-                        <p className="text-[14px] font-medium leading-none">Video Call</p>
+                        <p className="text-[14px] font-medium leading-none">Video Call from {requesterName}</p>
 
                         <div className="flex gap-2">
                             <Button
@@ -194,7 +203,7 @@ export default function VideoCallContainer({
                             setShowVideoModal(true);
                         }}
                     >
-                        {videoCredentials && <OpenTokVideo creds={videoCredentials} small />}
+                        {videoCredentials && <OpenTokVideo creds={videoCredentials} small requesterName={requesterName}/>}
                         <p className="absolute bottom-1 right-1 text-[10px] bg-black/50 text-white px-1.5 py-0.5 rounded">
                             <Maximize2 />
                         </p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import clsx from "clsx";
@@ -48,19 +48,19 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
     const [pageNumber, setPageNumber] = useState(1);
     const [hasMore, setHasMore] = useState(false);
     const [token, setToken] = useState("");
-    const [pageNo, setPageNo] = useState(1);
 
     const { socketMessages, send } = useTicketSocket(ticket?.id, token);
-
+    useEffect(() => {
+        const t = authUtils.getToken();
+        if (t) setToken(t);
+    }, []);
     const fetchVisitMessages = async (visitId: string | number) => {
         try {
             setLoadingMessages(true);
 
-            const tokenz = authUtils.getToken();
-            setToken(tokenz ?? "");
 
             const res = await getFaToDispChatMessages(
-                tokenz ?? "",
+                token ?? "",
                 1,
                 ticket?.id,
                 visitId
@@ -92,10 +92,9 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
         if (!selectedWorkOrder) return;
 
         const nextPage = pageNumber + 1;
-        const tokenz = authUtils.getToken();
 
         const res = await getFaToDispChatMessages(
-            tokenz ?? "",
+            token ?? "",
             nextPage,
             ticket?.id,
             selectedWorkOrder.id
@@ -113,8 +112,6 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
     };
 
     const videoCallToFA = async (agentType: string, visit_id: number, recieverID: number) => {
-        const tokenz = authUtils.getToken();
-        console.log("Video call for FA Requested ", tokenz);
         toastSuccess(`Video call for FA Requested ${agentType}`);
         try {
             const payload = {
@@ -127,7 +124,7 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
 
             }
             console.log("payload", payload);
-            const resp = await sendVideoReqToCust(tokenz ?? "", payload);
+            const resp = await sendVideoReqToCust(token ?? "", payload);
             const page = resp?.results || [];
             console.log("resp of video req", resp);
         } catch (err: any) {
@@ -145,7 +142,7 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
             allType: visit.status,
             agetType: visit.assigned_user?.role,
             recieverID: visit.assigned_user?.id,
-            messages: [], // chat comes from another API later
+            messages: [],
         })
     );
     const filteredOrders = workOrders.filter((wo) => {

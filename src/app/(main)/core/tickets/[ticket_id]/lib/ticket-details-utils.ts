@@ -158,38 +158,38 @@ export type TravelModeType = keyof typeof TRAVEL_MODES;
 
 // Helper: format date with timezone offset (ISO8601, e.g. 2025-12-20T23:15:32+0530)
 export function formatDateWithOffset(date: Date) {
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const tzOffset = -date.getTimezoneOffset();
-    const sign = tzOffset >= 0 ? '+' : '-';
-    const absOffset = Math.abs(tzOffset);
-    const hours = pad(Math.floor(absOffset / 60));
-    const mins = pad(absOffset % 60);
-    return (
-      date.getFullYear() +
-      '-' + pad(date.getMonth() + 1) +
-      '-' + pad(date.getDate()) +
-      'T' + pad(date.getHours()) +
-      ':' + pad(date.getMinutes()) +
-      ':' + pad(date.getSeconds()) +
-      sign + hours + mins
-    );
-  }
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const tzOffset = -date.getTimezoneOffset();
+  const sign = tzOffset >= 0 ? '+' : '-';
+  const absOffset = Math.abs(tzOffset);
+  const hours = pad(Math.floor(absOffset / 60));
+  const mins = pad(absOffset % 60);
+  return (
+    date.getFullYear() +
+    '-' + pad(date.getMonth() + 1) +
+    '-' + pad(date.getDate()) +
+    'T' + pad(date.getHours()) +
+    ':' + pad(date.getMinutes()) +
+    ':' + pad(date.getSeconds()) +
+    sign + hours + mins
+  );
+}
 
 
-  // Parse plansConfig from cookies
+// Parse plansConfig from cookies
 export const getPlansConfigFromCookie = () => {
-    const plansCookie = document.cookie
-      .split('; ')
-      .find(row => row.startsWith('plansConfig='));
-    if (!plansCookie) return null;
-    try {
-      const decoded = decodeURIComponent(plansCookie.split('=')[1]);
-      return JSON.parse(decoded);
-    } catch (e) {
-      console.error('Failed to parse plansConfig cookie', e);
-      return null;
-    }
-  };
+  const plansCookie = document.cookie
+    .split('; ')
+    .find(row => row.startsWith('plansConfig='));
+  if (!plansCookie) return null;
+  try {
+    const decoded = decodeURIComponent(plansCookie.split('=')[1]);
+    return JSON.parse(decoded);
+  } catch (e) {
+    console.error('Failed to parse plansConfig cookie', e);
+    return null;
+  }
+};
 
 
 // Get initial start date (current time rounded to nearest 15 min)
@@ -197,12 +197,12 @@ export const getPlansConfigFromCookie = () => {
 // Minimum visit duration in minutes
 export const MIN_VISIT_DURATION_MINUTES = 60;
 
-  export function getInitialStartDate(minuteStep = 15): Date {
-    const now = new Date();
-    const roundedMinutes = Math.ceil(now.getMinutes() / minuteStep) * minuteStep;
-    now.setMinutes(roundedMinutes, 0, 0);
-    return now;
-  }
+export function getInitialStartDate(minuteStep = 15): Date {
+  const now = new Date();
+  const roundedMinutes = Math.ceil(now.getMinutes() / minuteStep) * minuteStep;
+  now.setMinutes(roundedMinutes, 0, 0);
+  return now;
+}
 
 /**
  * Calculate the minimum preferred time for Best Match AI
@@ -242,30 +242,30 @@ export function formatMinutesToHumanReadable(minutes: number): string {
   return `${hours} ${hourLabel} ${remainingMins} mins`;
 }
 
-  // Get timezone from cookies (default to empty string if not found)
-  export const getTimezoneFromCookie = () => {
-    const tzCookie = document.cookie
-      .split("; ")
-      .find(row => row.startsWith("selectedTz="));
+// Get timezone from cookies (default to empty string if not found)
+export const getTimezoneFromCookie = () => {
+  const tzCookie = document.cookie
+    .split("; ")
+    .find(row => row.startsWith("selectedTz="));
 
-    if (!tzCookie) return "";
+  if (!tzCookie) return "";
 
-    try {
-      const decoded = decodeURIComponent(tzCookie.split("=")[1]);
-      const parsed = JSON.parse(decoded);
-      return parsed.code || "";
-    } catch (e) {
-      console.error("Failed to parse timezone cookie", e);
-      return "";
-    }
-  };
+  try {
+    const decoded = decodeURIComponent(tzCookie.split("=")[1]);
+    const parsed = JSON.parse(decoded);
+    return parsed.code || "";
+  } catch (e) {
+    console.error("Failed to parse timezone cookie", e);
+    return "";
+  }
+};
 
-  // Format current date as YYYY-MM-DD
-  export const now = new Date();
-  export const yyyy = now.getFullYear();
-  export const mm = String(now.getMonth() + 1).padStart(2, '0');
-  export const dd = String(now.getDate()).padStart(2, '0');
-  export const formattedDate = `${yyyy}-${mm}-${dd}`;
+// Format current date as YYYY-MM-DD
+export const now = new Date();
+export const yyyy = now.getFullYear();
+export const mm = String(now.getMonth() + 1).padStart(2, '0');
+export const dd = String(now.getDate()).padStart(2, '0');
+export const formattedDate = `${yyyy}-${mm}-${dd}`;
 
 
 // ============ Recurring Visit Utilities ============

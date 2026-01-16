@@ -277,6 +277,7 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
             videoCredentials={videoCredentials}
             onDeleteSession={handleDeleteSession}
             authToken={token}
+            visitId={videoData?.message?.visit_id}
           />
         )}
       </ClientLayout>
