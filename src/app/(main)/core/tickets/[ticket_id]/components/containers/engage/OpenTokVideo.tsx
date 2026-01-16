@@ -65,7 +65,8 @@ export default function OpenTokVideo({ creds, small = false, requesterName }: Op
                     height: "100%",
                     fitMode: "cover",
                     style: {
-                        nameDisplayMode: "off",
+                        nameDisplayMode: "off", // 🔥 hide OpenTok label
+                    },
                 }
             );
         };
