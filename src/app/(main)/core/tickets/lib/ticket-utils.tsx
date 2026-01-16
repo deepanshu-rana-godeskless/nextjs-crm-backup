@@ -10,6 +10,7 @@ import {
     DropdownMenuLabel,
     DropdownMenuItem,
     DropdownMenuSeparator,
+    DropdownMenuCheckboxItem,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { EllipsisVertical, CalendarCheck2, Eye, Trash2 } from "lucide-react";
@@ -103,15 +104,15 @@ export function TicketActionsIcons({ ticket, meta }: { ticket: any; meta: any })
 
     return (
         <div className="flex justify-evenly gap-2 items-center">
-            <button
+            {/* <button
                 aria-label="Schedule Visit"
                 disabled={disabled.schedule}
                 className={`p-1 rounded hover:bg-muted ${disabled.schedule ? "opacity-50 cursor-not-allowed" : ""}`}
                 onClick={() => handleScheduleVisit(ticket, meta)}
             >
                 <CalendarCheck2 className="h-5 w-5" />
-            </button>
-
+            </button> */}
+            {/* 
             <button
                 aria-label="View Ticket Details"
                 // disabled={disabled.view}
@@ -121,14 +122,13 @@ export function TicketActionsIcons({ ticket, meta }: { ticket: any; meta: any })
                 onClick={() => handleViewDetails(ticket, meta)}
             >
                 <Eye className="h-5 w-5" />
-            </button>
+            </button> */}
 
             <button
                 aria-label="Delete Ticket"
                 disabled={disabled.delete}
-                className={`p-1 rounded hover:bg-muted text-destructive ${
-                    disabled.delete ? "opacity-50 cursor-not-allowed" : ""
-                }`}
+                className={`p-1 rounded hover:bg-muted text-destructive ${disabled.delete ? "opacity-50 cursor-not-allowed" : ""
+                    }`}
                 onClick={() => handleDeleteTicket(ticket, meta)}
             >
                 <Trash2 className="h-5 w-5" />
@@ -213,22 +213,23 @@ export function getTicketActions(ticket: any, meta?: Record<string, any>) {
             <DropdownMenuContent align="end">
                 <DropdownMenuLabel>Actions</DropdownMenuLabel>
 
-                <DropdownMenuItem
-                    onClick={() =>
-                        navigator.clipboard.writeText(
-                            String(ticket.fw_ticket_id ?? ticket.id)
-                        )
-                    }
-                >
-                    Copy Ticket ID
-                </DropdownMenuItem>
+                    <DropdownMenuItem
+                        onClick={() => {
+                            navigator.clipboard.writeText(
+                                String(ticket.fw_ticket_id ?? ticket.id)
+                            );
+                            toast.success("Ticket ID copied to clipboard");
+                        }}
+                    >
+                        Copy Ticket ID
+                    </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem
+                {/* <DropdownMenuItem
                     disabled={disabled.schedule}
                     onClick={() => !disabled.schedule && handleScheduleVisit(ticket, meta)}
                 >
                     Schedule Visit
-                </DropdownMenuItem>
+                </DropdownMenuItem> */}
                 <DropdownMenuItem
                     disabled={disabled.view}
                     onClick={() => handleViewDetails(ticket, meta)}
@@ -250,4 +251,60 @@ export function getTicketActions(ticket: any, meta?: Record<string, any>) {
             </DropdownMenuContent>
         </DropdownMenu>
     );
+}
+
+/* -------------------------------------------------------------------------- */
+/*                           CARD CLICK HOOK                                  */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Custom hook for handling click and keyboard navigation in card-based views
+ * (card-view, kanban-view, stack-view, etc.)
+ * 
+ * @param ticket - The ticket object
+ * @param goToTicketDetails - Navigation callback function
+ * @returns Object with handleClick and handleKeyDown functions
+ */
+export function useCardClick(
+    ticket: any,
+    goToTicketDetails: (id: string | number) => void
+) {
+    const handleClick = React.useCallback(
+        (e: React.MouseEvent<HTMLElement>) => {
+            // Prevent navigation if clicking on interactive elements
+            const target = e.target as HTMLElement;
+
+            // Check for interactive elements
+            if (
+                target.closest('[role="checkbox"]') ||
+                target.closest('button') ||
+                target.closest('[role="menuitem"]') ||
+                target.closest('[role="menu"]') ||
+                target.closest('a')
+            ) {
+                return;
+            }
+
+            // Check if text is selected
+            const selection = window.getSelection();
+            if (selection && selection.toString().length > 0) {
+                return;
+            }
+
+            goToTicketDetails(ticket.id);
+        },
+        [ticket.id, goToTicketDetails]
+    );
+
+    const handleKeyDown = React.useCallback(
+        (e: React.KeyboardEvent<HTMLElement>) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                goToTicketDetails(ticket.id);
+            }
+        },
+        [ticket.id, goToTicketDetails]
+    );
+
+    return { handleClick, handleKeyDown };
 }

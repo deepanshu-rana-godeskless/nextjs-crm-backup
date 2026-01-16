@@ -82,18 +82,18 @@ export const ComboBox: React.FC<ComboBoxProps> = ({
                         className={cn(
                             "w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-left",
                             "text-sm text-foreground placeholder:text-muted-foreground",
-                            "flex items-center focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+                            "flex items-center overflow-hidden focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
                             disabled && "opacity-50 cursor-not-allowed",
                             className
                         )}
                     >
                         {selected ? (
-                            selected.label
+                            <span className="truncate pr-3">{selected.label}</span>
                         ) : (
                             typeof placeholder === 'string' ? (
-                                <span className="text-muted-foreground">{placeholder}</span>
+                                <span className="text-muted-foreground truncate pr-3">{placeholder}</span>
                             ) : (
-                                <span className="flex items-center gap-2 text-muted-foreground">{placeholder}</span>
+                                <span className="flex items-center gap-2 text-muted-foreground truncate pr-3">{placeholder}</span>
                             )
                         )}
                     </button>

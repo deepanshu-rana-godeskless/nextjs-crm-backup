@@ -11,6 +11,7 @@ import {
     getRequesterDisplay,
     getUserRole,
     TicketActionsIcons,
+    useCardClick,
 } from "../../lib/ticket-utils";
 import { deleteTicket, getAllTicketsList } from "../../services";
 import { Separator } from "@/components/ui/separator";
@@ -101,6 +102,7 @@ const TicketCard = React.memo(function TicketCard({
 
     const goToTicketDetails = useGoToTicketDetails();
     const userRole = getUserRole();
+    const { handleClick, handleKeyDown } = useCardClick(ticket, goToTicketDetails);
 
     /* ---------------------------------------------------------------------- */
     /*                            MEMOIZED VALUES                             */
@@ -109,7 +111,7 @@ const TicketCard = React.memo(function TicketCard({
     const priorityStyle = React.useMemo(() => {
         return (
             PRIORITY_STYLES[
-                (ticket.ticket_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES
+            (ticket.ticket_priority ?? "low").toLowerCase() as keyof typeof PRIORITY_STYLES
             ] ?? PRIORITY_STYLES.low
         );
     }, [ticket.ticket_priority]);
@@ -133,6 +135,8 @@ const TicketCard = React.memo(function TicketCard({
             className="h-72 py-0 flex flex-col justify-between hover:shadow-md transition-shadow group rounded-md cursor-pointer"
             tabIndex={0}
             aria-label={`View details for ticket ${ticket.id}`}
+            onClick={handleClick}
+            onKeyDown={handleKeyDown}
         >
             <CardContent className="flex flex-col h-full p-4">
                 {/* Header */}
@@ -161,11 +165,11 @@ const TicketCard = React.memo(function TicketCard({
                         <span className="text-primary font-medium">{reportedDate}</span>
                     </span>
                 </div>
-                
+
                 {/* Status */}
                 <div className="flex items-center gap-2 text-xs text-foreground mt-4">
                     <span className="text-muted-foreground">Status:</span>
-                   <span className="capitalize px-2 py-1 rounded text-xs font-semibold bg-gray-100 dark:bg-gray-800">
+                    <span className="capitalize px-2 py-1 rounded text-xs font-semibold bg-gray-100 dark:bg-gray-800">
                         {ticket.ticket_status ?? "NA"}
                     </span>
                 </div>
@@ -228,7 +232,7 @@ const TicketCard = React.memo(function TicketCard({
                         }}
                     />
                 </div>
-                
+
             </CardContent>
         </Card>
     );
@@ -348,7 +352,7 @@ export default function CardView({
                             params={params}
                             page={currentPage}
                             cookies={cookies}
-                            onTicketDeleted={() => {}}
+                            onTicketDeleted={() => { }}
                         />
                     ))}
             </div>

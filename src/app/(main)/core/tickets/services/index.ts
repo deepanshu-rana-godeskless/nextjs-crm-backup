@@ -53,7 +53,8 @@ export async function getTicketListFilterData(token: string, cookies?: string): 
 export async function getAllTicketsList(token: string, params: Omit<AllTicketsListRequest, 'timezone'>, page: number = 1, cookies?: string): Promise<AllTicketsListResponse> {
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     return fetchApi({
-        endpoint: `/api/admin/all_ticket/?page=${page}`,
+        // endpoint: `/api/admin/all_ticket/?page=${page}`, (Old Working API)
+        endpoint: `/api/v2/admin/all_ticket/?page=${page}`, // (New Optimised API )
         token,
         method: 'POST',
         body: { ...params, timezone },
@@ -129,5 +130,51 @@ export async function deleteTicket(
         token,
         method: 'DELETE',
         cookies,
+    });
+}
+
+// ---Assets Dropdown API ---
+export async function getAssetDropdown(token: string, { asset_type = "", search_text = "", page = 1 } = {}) {
+    return fetchApi({
+        endpoint: `/api/assets/dropdown/?page=${page}`,
+        token,
+        method: "POST",
+        body: { asset_type, search_text },
+    });
+}
+
+// Fetch assets by asset type and requester id
+export async function getAssetsByTypeAndRequester(token: string, assetType: string, requesterId: number, cookies?: string): Promise<any> {
+    return fetchApi({
+        endpoint: '/api/inventory/location/asset/',
+        token,
+        method: 'POST',
+        body: {asset_type: assetType,requestor_id: requesterId},
+        cookies,
+    });
+}
+
+// close video call Session
+export async function sessionDelete(
+    token: string,
+    ticketId: number | string,
+    cookies?: string
+): Promise<any> {
+    return fetchApi({
+        endpoint: `/api/v4/session/detail/${ticketId}/`,
+        token,
+        method: 'DELETE',
+    });
+}
+
+export async function userSessionCheck(
+    token: string,
+    sessionID: number
+): Promise<any> {
+    return fetchApi({
+        endpoint: `/api/check/user_token/`,
+        token,
+        body: { "session_id": sessionID, "device_type": "web", "auth_token": token },
+        method: 'POST',
     });
 }
