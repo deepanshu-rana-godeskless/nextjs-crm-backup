@@ -103,15 +103,15 @@ export function TicketActionsIcons({ ticket, meta }: { ticket: any; meta: any })
 
     return (
         <div className="flex justify-evenly gap-2 items-center">
-            <button
+            {/* <button
                 aria-label="Schedule Visit"
                 disabled={disabled.schedule}
                 className={`p-1 rounded hover:bg-muted ${disabled.schedule ? "opacity-50 cursor-not-allowed" : ""}`}
                 onClick={() => handleScheduleVisit(ticket, meta)}
             >
                 <CalendarCheck2 className="h-5 w-5" />
-            </button>
-
+            </button> */}
+            {/* 
             <button
                 aria-label="View Ticket Details"
                 // disabled={disabled.view}
@@ -121,7 +121,7 @@ export function TicketActionsIcons({ ticket, meta }: { ticket: any; meta: any })
                 onClick={() => handleViewDetails(ticket, meta)}
             >
                 <Eye className="h-5 w-5" />
-            </button>
+            </button> */}
 
             <button
                 aria-label="Delete Ticket"
@@ -223,12 +223,12 @@ export function getTicketActions(ticket: any, meta?: Record<string, any>) {
                         Copy Ticket ID
                     </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem
+                {/* <DropdownMenuItem
                     disabled={disabled.schedule}
                     onClick={() => !disabled.schedule && handleScheduleVisit(ticket, meta)}
                 >
                     Schedule Visit
-                </DropdownMenuItem>
+                </DropdownMenuItem> */}
                 <DropdownMenuItem
                     disabled={disabled.view}
                     onClick={() => handleViewDetails(ticket, meta)}
