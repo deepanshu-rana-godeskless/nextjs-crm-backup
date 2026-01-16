@@ -63,7 +63,7 @@ export default function TicketDetailsLayout() {
       <div className="flex flex-col flex-1 min-w-0">
         {/* Top Card */}
         <div className="w-full flex-shrink-0">
-          <TopCardContainer ticket={ticket} />
+          <TopCardContainer ticket={ticket} onTicketUpdate={handleTicketUpdate} />
         </div>
 
         {/* Tabs and Content Area */}

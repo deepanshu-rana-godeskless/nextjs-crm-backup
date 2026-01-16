@@ -1,23 +1,31 @@
 import React, { useState } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Ticket, Copy, CopyCheck } from "lucide-react";
+import { Ticket, Copy, CopyCheck, Edit } from "lucide-react";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
 import type { TicketDetails } from "../../types/ticket-details";
 import { formatToRelativeTime, formatToIST,formatToISTDateOnly } from "@/lib/utils";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
+import { CreateTicketSheet } from "../../../components/containers/create-ticket-sheet";
+import { getCrmType } from "../../../lib/ticket-utils";
 
 interface TopCardProps {
   ticket: TicketDetails | null;
+  onTicketUpdate?: (updatedTicket: any) => void;
 }
 
-export default function TopCard({ ticket }: TopCardProps) {
+export default function TopCard({ ticket, onTicketUpdate }: TopCardProps) {
   const [copied, setCopied] = useState(false);
+  const [detailEditSheetOpen, setDetailEditSheetOpen] = useState(false);
   const requestor = ticket?.requestor_info || {};
   const phone =
     requestor.country_code && requestor.phone_number
       ? `${requestor.country_code} ${requestor.phone_number}`
       : null;
+  
+  // Memoized CRM type detection
+  const crmType = React.useMemo(() => getCrmType(), []);
 
   const handleCopy = async () => {
     if (!phone) return;
@@ -47,21 +55,45 @@ export default function TopCard({ ticket }: TopCardProps) {
       {/* Content */}
       <div className="flex flex-col min-w-0 gap-1">
         {/* Title */}
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <h1
-              className="
-                text-lg font-semibold text-foreground truncate cursor-default
-                max-w-[70vw] sm:max-w-[75vw] md:max-w-[80vw] lg:max-w-[1000px]
-              "
-            >
+        <div className="flex items-start gap-2 min-w-0">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <h1
+                className="
+                  text-lg font-semibold text-foreground truncate cursor-default
+                  max-w-[65vw] sm:max-w-[70vw] md:max-w-[75vw] lg:max-w-[950px]
+                "
+              >
+                {ticket.name}
+              </h1>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="max-w-sm">
               {ticket.name}
-            </h1>
-          </TooltipTrigger>
-          <TooltipContent side="bottom" className="max-w-sm">
-            {ticket.name}
-          </TooltipContent>
-        </Tooltip>
+            </TooltipContent>
+          </Tooltip>
+          
+          {/* Edit Button */} 
+          {/*/ Commented it out - to do : will uncomment when integrating full edit functionality in topcard */}
+          {/* {crmType === "GoDeskless" && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setDetailEditSheetOpen(true)}
+                  className="shrink-0 p-2 h-auto"
+                  aria-label="Edit ticket details"
+                >
+                  Edit
+                  <Edit className="w-4 h-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                Edit ticket details
+              </TooltipContent>
+            </Tooltip>
+          )} */}
+        </div>
 
         {/* Metadata */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -212,6 +244,19 @@ export default function TopCard({ ticket }: TopCardProps) {
           </div>
         </div>
       </div>
+      
+      {/* Edit Ticket Sheet */}
+      <CreateTicketSheet 
+        open={detailEditSheetOpen}
+        onOpenChange={setDetailEditSheetOpen}
+        mode="edit"
+        ticketData={ticket}
+        ticketId={ticket?.id}
+        onUpdateSuccess={(updatedTicket) => {
+          // Handle local updates if needed
+        }}
+        onTicketUpdate={onTicketUpdate}
+      />
     </div>
   );
 }

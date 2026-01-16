@@ -21,7 +21,7 @@ export default function TabsView({ activeTab, setActiveTab, ticket, onVisitCreat
   
   // Get CRM type and filter tabs accordingly
   const crmType = React.useMemo(() => getCrmType(), []);
-  const visibleTabs = React.useMemo(() => getVisibleTabs(crmType), [crmType]);
+  const visibleTabs = React.useMemo(() => getVisibleTabs(crmType, ticket ?? undefined), [crmType, ticket]);
 
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full flex flex-col overflow-hidden">
@@ -60,9 +60,9 @@ export default function TabsView({ activeTab, setActiveTab, ticket, onVisitCreat
         {visibleTabs.some(tab => tab.key === 'engage') && ticket && (
           <TabsContent value="engage" className="h-full overflow-auto" ><EngageView ticket={ticket}/></TabsContent>
         )}
-        {visibleTabs.some(tab => tab.key === 'map') && ticket && (
+        {/* {visibleTabs.some(tab => tab.key === 'map') && ticket && (
           <TabsContent value="map" className="h-full overflow-auto" ><MapView homeLocation={{ latitude: lat, longitude: lng }} ticketId={ticket?.id} ticket={ticket} /></TabsContent>
-        )}
+        )} */}
         {visibleTabs.some(tab => tab.key === 'activities') && ticket && (
           <TabsContent value="activities" className="h-full overflow-hidden"><ActivitiesView ticket={ticket}/></TabsContent>
         )}

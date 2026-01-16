@@ -56,9 +56,10 @@ interface CreateTicketSheetProps {
     ticketId?: string | number;
     onUpdateSuccess?: (updatedTicket: any) => void; // Callback for successful updates
     onTicketUpdate?: (updatedTicket: any) => void; // Callback to update parent ticket state
+    onCreateSuccess?: () => void; // Callback for successful ticket creation
 }
 
-export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketData, ticketId, onUpdateSuccess, onTicketUpdate }: CreateTicketSheetProps) {
+export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketData, ticketId, onUpdateSuccess, onTicketUpdate, onCreateSuccess }: CreateTicketSheetProps) {
 
     // Form state
     const [subject, setSubject] = React.useState('');
@@ -337,8 +338,16 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                 );
                 if (skill) setSelectedSkill(skill);
             }
+            
+            // Set service catalog from dropdown data
+            if (serviceCatalog.length > 0 && ticketData.sc_name) {
+                const catalog = serviceCatalog.find(
+                    (c: any) => c.name === ticketData.sc_name
+                );
+                if (catalog) setSelectedServiceCatalog(catalog);
+            }
         }
-    }, [isEditMode, ticketData, open, priorities, agents, ticketDropdownData]);
+    }, [isEditMode, ticketData, open, priorities, agents, ticketDropdownData, serviceCatalog]);
     
     // Effect to handle asset accordion expansion and selection when assets are loaded
     const hasInitializedAssets = React.useRef(false);
@@ -543,6 +552,10 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                     const ticket = response.data[0];
                     toastSuccess(`🎉  Ticket ${ticket.id} : ${ticket.name || subject} has been created successfully !` // ⏱ 6 seconds 
                     );
+                    // Call the callback to refresh ticket list
+                    if (onCreateSuccess) {
+                        onCreateSuccess();
+                    }
                     // Reset form and close sheet
                     resetForm();
                     onOpenChange(false);
@@ -1118,7 +1131,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                     </div>
                                     <Separator className="my-1" />
                                     {/* Conditionally render Payment Accordion */}
-                                    {typeof window !== "undefined" && showPaymentAccordion && (
+                                    {/* {typeof window !== "undefined" && showPaymentAccordion && (
                                         <Accordion
                                             type="single"
                                             collapsible
@@ -1132,7 +1145,6 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                                 const enabled = v === "payment-required";
                                                 setIsPaymentRequired(enabled);
                                                 if (enabled) {
-                                                    // ⛔ Clear previously selected date/time
                                                     setPreferredDateTime(null);
                                                 }
                                             }}
@@ -1141,9 +1153,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                             <AccordionItem value="payment-required">
                                                 <AccordionTrigger className="text-base font-semibold">Payment Required?</AccordionTrigger>
                                                 <AccordionContent>
-                                                    {/* Payment-related UI */}
                                                     <div className="space-y-6">
-                                                        {/* Payment Type Toggle */}
                                                         <div className="p-3 rounded-md bg-muted/40 border border-muted flex items-center justify-center gap-6">
                                                             <Label className="text-md font-medium">Full Payment</Label>
                                                             <Switch
@@ -1159,19 +1169,16 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                                                 Partial Payment
                                                             </Label>
                                                         </div>
-                                                        {/* Grand Total */}
                                                         {selectedServiceCatalog && (
                                                             <div className="text-sm font-medium text-primary">
                                                                 Grand Total : ₹{selectedServiceCatalog.total_cost}
                                                             </div>
                                                         )}
-                                                        {/* PAYMENT INPUT SECTIONS */}
                                                         {paymentType === "Partial" ? (
                                                             <>
-                                                                {/* Partial Payment Section */}
+
                                                                 <div className="space-y-2">
                                                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                                        {/* Advance */}
                                                                         <div className="flex flex-col">
                                                                             <Label className="text-xs mb-1">Advance Amount</Label>
                                                                             <Input
@@ -1184,7 +1191,6 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
 
                                                                             />
                                                                         </div>
-                                                                        {/* Remaining */}
                                                                         <div className="flex flex-col">
                                                                             <Label className="text-xs mb-1">Remaining Amount</Label>
                                                                             <Input
@@ -1206,7 +1212,6 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                                             </>
                                                         ) : (
                                                             <>
-                                                                {/* Full Payment Section */}
                                                                 <div className="space-y-2">
                                                                     <div className="flex flex-col gap-3">
                                                                         <div className="flex flex-col">
@@ -1225,7 +1230,6 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                                                                 readOnly={!!selectedServiceCatalog}
                                                                             />
                                                                         </div>
-                                                                        {/* Move the checkbox BELOW the input */}
                                                                         <label className="flex items-center gap-2 text-xs">
                                                                             <Checkbox
                                                                                 checked={postWorkOrderCompletion}
@@ -1242,7 +1246,8 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                                 </AccordionContent>
                                             </AccordionItem>
                                         </Accordion>
-                                    )}
+                                    )} */}
+                                    
                                     {/* Asset Label and Accordion */}
                                     <div>
                                         {/* ASSET SECTION (Main Accordion) */}
