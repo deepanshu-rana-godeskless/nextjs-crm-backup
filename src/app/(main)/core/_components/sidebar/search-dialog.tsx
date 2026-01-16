@@ -13,7 +13,16 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 
-const searchItems = [
+
+type SearchItem = {
+  group: string;
+  icon: React.ElementType;
+  label: string;
+  href: string;
+  disabled?: boolean;
+};
+
+const searchItems: SearchItem[] = [
   { group: "Dashboards", icon: LayoutDashboard, label: "Dashboard", href: "/core/dashboard" },
   { group: "Dashboards", icon: ChartBar, label: "Tickets", href: "/core/tickets" },
 ];
@@ -41,7 +50,7 @@ export function SearchDialog() {
       >
         <Search className="size-4" />
         Search Page
-        <kbd className="bg-muted inline-flex h-5 items-center gap-1 rounded border px-1.5 text-[10px] font-medium select-none">
+        <kbd className="bg-muted inline-flex h-5 items-end gap-1 rounded border px-1.5 text-[10px] font-medium select-none">
           <span className="text-xs">⌘</span>J
         </kbd>
       </Button>

@@ -21,7 +21,7 @@ export default function TabsView({ activeTab, setActiveTab, ticket, onVisitCreat
   
   // Get CRM type and filter tabs accordingly
   const crmType = React.useMemo(() => getCrmType(), []);
-  const visibleTabs = React.useMemo(() => getVisibleTabs(crmType, ticket), [crmType, ticket]);
+  const visibleTabs = React.useMemo(() => getVisibleTabs(crmType, ticket ?? undefined), [crmType, ticket]);
 
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full flex flex-col overflow-hidden">
