@@ -374,7 +374,7 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
           onInputChange={e => handleInputChange('description', e.target.value)}
           value={
             <DescriptionDisplay 
-              description={details.description || 'N/A'} 
+              description={details.description || '—'} 
               crmType={crmType || 'GoDeskless'}
             />
           }
@@ -395,7 +395,7 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
                 disabled={dropdownLoading}
               />
             ) : (
-              <span>{details.ticket_status}</span>
+              <span>{details.ticket_status || '—'}</span>
             )
           }
         />
@@ -414,7 +414,7 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
                 disabled={dropdownLoading}
               />
             ) : (
-              <span>{details.ticket_priority}</span>
+              <span>{details.ticket_priority || '—'}</span>
             )
           }
         />
@@ -434,7 +434,7 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
                 disabled={dropdownLoading}
               />
             ) : (
-              <span>{details.ticket_type}</span>
+              <span>{details.ticket_type || '—'}</span>
             )
           }
         />
@@ -461,26 +461,26 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
                 disabled={dropdownLoading}
               />
             ) : (
-              details.assign_dispatcher?.full_name || 'N/A'
+              details.assign_dispatcher?.full_name || '—'
             )
           }
         />
         <DetailRow
           label="Email"
           isEditing={false}
-          value={details.assign_dispatcher?.email || 'N/A'}
+          value={details.assign_dispatcher?.email || '—'}
         />
         <DetailRow
           label="Phone"
           isEditing={false}
-          value={details.assign_dispatcher?.phone_number || 'N/A'}
+          value={details.assign_dispatcher?.phone_number || '—'}
         />
 
         <Label className="mt-2 text-lg font-semibold text-foreground">Location Info</Label>
         <DetailRow
           label="Location"
           isEditing={false}
-          value={details.location_address?.location_name || 'N/A'}
+          value={details.location_address?.location_name || '—'}
         />
         <DetailRow
           label="Address"
@@ -488,18 +488,18 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
           value={
             (details.location_address?.street1
               ? `${details.location_address.street1}${details.location_address.city ? ', ' + details.location_address.city : ''}`
-              : 'N/A')
+              : '—')
           }
         />
         <DetailRow
           label="State"
           isEditing={false}
-          value={details.location_address?.state || 'N/A'}
+          value={details.location_address?.state || '—'}
         />
         <DetailRow
           label="Country"
           isEditing={false}
-          value={details.location_address?.country || 'N/A'}
+          value={details.location_address?.country || '—'}
         />
 
         <Label className="mt-2 text-lg font-semibold text-foreground">Additional Properties</Label>
@@ -516,7 +516,7 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
               />
             ) : (
               <span className="text-xs font-semibold tracking-tight text-foreground whitespace-normal break-words">
-                {details.tags || "N/A"}
+                {details.tags || "—"}
               </span>
             )
           }
@@ -535,14 +535,14 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
                 disabled={dropdownLoading}
               />
             ) : (
-              details.skill || 'N/A'
+              details.skill || '—'
             )
           }
         />
         <DetailRow
           label="Source"
           isEditing={false}
-          value={details.source || 'N/A'}
+          value={details.source || '—'}
         />
         {/* Preferred Channel */}
         <DetailRow
@@ -577,8 +577,8 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
                 ? Object.entries(details.preferred_channel_selected)
                     .filter(([_, v]) => v)
                     .map(([k]) => k.charAt(0).toUpperCase() + k.slice(1))
-                    .join(', ') || 'N/A'
-                : 'N/A'
+                    .join(', ') || '—'
+                : '—'
             )
           }
         />
