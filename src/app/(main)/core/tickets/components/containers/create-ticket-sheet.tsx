@@ -476,7 +476,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                 // Add optional fields if they exist
                 if (selectedRequester) payload.requester_email = selectedRequester.email;
                 if (selectedAgent) payload.assign_agent_email = selectedAgent.email;
-                if (selectedTicketType) payload.ticket_type = selectedTicketType.id;
+                if (selectedTicketType) payload.ticket_type = selectedTicketType.name;
                 if (selectedSkill) payload.skill = selectedSkill.id;
                 if (location_address) payload.location_address = location_address;
                 if (attachments) payload.attachments = attachments;
@@ -521,7 +521,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                     priority: selectedPriority!.name,
                     assign_agent_email: selectedAgent!.email,
                     skill: selectedSkill?.id,
-                    ticket_type: selectedTicketType?.id,
+                    ticket_type: selectedTicketType?.name,
                     preferred_time: !isPaymentRequired && preferredDateTime
                         ? preferredDateTime.toISOString()
                         : undefined,
@@ -1092,9 +1092,11 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                                         minuteStep: 15,       //  nearest 15-min slot
                                                     }}
                                                     onChange={(date) => {
-                                                        if (isPaymentRequired) return; //preventing accidental assignment
+                                                        if (isEditMode) return;
+                                                        if (isPaymentRequired) return;
                                                         setPreferredDateTime(date ?? null);
                                                     }}
+                                                    disabled={isEditMode}
                                                 />
 
                                             </div>
@@ -1393,7 +1395,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                     <div>
                                         <Label className="text-sm font-medium mb-2 block">Attachment</Label>
                                         <div className="flex flex-col justify-center items-center space-y-2">
-                                            <FileUpload files={files} setFiles={setFiles} />
+                                            <FileUpload files={files} setFiles={setFiles} disabled={isEditMode} />
                                         </div>
                                     </div>
                                     {/* Location Details */}

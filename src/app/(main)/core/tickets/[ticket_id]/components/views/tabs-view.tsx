@@ -52,7 +52,7 @@ export default function TabsView({ activeTab, setActiveTab, ticket, onVisitCreat
       </TabsList>
       <div className="border-dotted border-2 rounded-lg flex-1 py-3 px-2 overflow-hidden">
         {visibleTabs.some(tab => tab.key === 'child-ticket') && ticket && (
-          <TabsContent value="child-ticket" className="h-full overflow-auto" ><ChildTicketView ticket={ticket} /></TabsContent>
+          <TabsContent value="child-ticket" className="h-full overflow-auto" ><ChildTicketView ticket={ticket} setActiveTab={setActiveTab} /></TabsContent>
         )}
         {visibleTabs.some(tab => tab.key === 'schedule-visit') && ticket && (
           <TabsContent value="schedule-visit" className="h-full overflow-auto" ><ScheduleVisitView ticket={ticket} onVisitCreated={onVisitCreated} /></TabsContent>

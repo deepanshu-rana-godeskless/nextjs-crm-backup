@@ -6,15 +6,23 @@ import { TicketDetails } from "../../types/ticket-details";
 import { authUtils } from "@/lib/auth-utils";
 import { getTicketDetails } from "../../services";
 import { useTicketSocket } from "../../hooks/useTicketSocket";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { CalendarCheck,Clock,ArrowRight} from "lucide-react";
+
+interface ChildTicketViewProps {
+  ticket: TicketDetails;
+  setActiveTab?: (tab: string) => void;
+}
 
 export default function ChildTicketView({
   ticket: initialTicket,
-}: {
-  ticket: TicketDetails;
-}) {
+  setActiveTab,
+}: ChildTicketViewProps) {
   const [ticket, setTicket] = useState<TicketDetails>(initialTicket);
 
-    const token = authUtils.getToken();
+  const token = authUtils.getToken();
 
   useTicketSocket(ticket?.id, token ?? undefined, async (data) => {
     if (data?.type === "update_ticket") {
@@ -28,12 +36,33 @@ export default function ChildTicketView({
 
   const visitDetails = ticket?.visit_details ?? [];
 
+  const handleCreateWorkOrder = () => {
+    if (setActiveTab) {
+      setActiveTab('schedule-visit');
+    }
+  };
+
   if (visitDetails.length === 0) {
     return (
-      <div className="p-4 text-center">
-        <button className="px-4 py-2 rounded-md bg-primary text-primary-foreground hover:bg-primary/90">
-          Create Work Order
-        </button>
+      <div className="h-full flex items-center justify-center p-6 lg:p-8">
+        <div className="w-full max-w-4xl">
+          <div className="text-center space-y-4">
+            <Button 
+              onClick={handleCreateWorkOrder}
+              size="lg" 
+              className="px-8 py-3 text-base font-semibold bg-primary hover:bg-primary/90 transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl"
+            >
+              <CalendarCheck className="w-5 h-5 mr-2" />
+              Create Work Order
+              <ArrowRight className="w-5 h-5 ml-2" />
+            </Button>
+            
+            <p className="text-sm text-muted-foreground">
+              <Clock className="w-4 h-4 inline mr-1" />
+              Takes less than 2 minutes to schedule
+            </p>
+          </div>
+        </div>
       </div>
     );
   }
