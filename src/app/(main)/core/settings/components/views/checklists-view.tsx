@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {  Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { authUtils } from "@/lib/auth-utils";
-import {  createServiceTask, deleteChecklist, getAllChecklist, getAllServiceTask, getAssociatedChecklists} from "../../services";
+import { deleteChecklist, getAllChecklist, getAssociatedChecklists } from "../../services";
 import { toast } from "sonner";
 import { toastError } from "@/components/ui/sonner";
 import { ChecklistTable } from "../helpers/checklist/checklist-table";
@@ -12,6 +12,7 @@ import { ChecklistColumns } from "../helpers/checklist/checklist-column";
 import { DeleteChecklistConfirmDialog } from "../helpers/checklist/delete-checklist-confirm-dialog";
 import { UpdateChecklistDialog } from "../helpers/checklist/update-checklist-dialog";
 import { AddChecklistDialog } from "../helpers/checklist/add-checklist-dialog";
+import { encrypt } from "@/lib/utils";
 
 export default function ChecklistView() {
   const [page, setPage] = useState(1);
@@ -24,11 +25,10 @@ export default function ChecklistView() {
   const [editOpen, setEditOpen] = useState(false);
   const [editRow, setEditRow] = useState<any>(null);
   const [updating, setUpdating] = useState(false);
-  const [linkOpen, setLinkOpen] = useState(false);
-  const [excludedTasks, setExcludedTasks] = useState<any[]>([]);
   const [addOpen, setAddOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [url, setUrl] = useState<string>("");
   const [deleteTask, setDeleteTask] = useState<{
     id: number;
     name: string;
@@ -91,67 +91,42 @@ export default function ChecklistView() {
     setEditRow(row);
     setEditOpen(true);
   };
-  const handleUpdateTask = async (formData: {
+  const handleUpdateTask = (data: {
     name: string;
     tags: string | null;
     cost: string;
+    form_link: string;
+    id: string;
   }) => {
     setUpdating(true);
-  };
-  const handleLinkClick = async (taskId: number) => {
-    setCatalogId(taskId);
-    setLinkOpen(true);
+    setEditOpen(true);
 
-    const res = await getAssociatedChecklists(token, taskId);
-    const excluded =
-      res?.data?.[0]?.excluded ?? [];
-
-    setExcludedTasks(excluded);
-  };
-
-  const handleCreatTask = async (data: {
-    name: string;
-    description: string | null;
-    cost: string;
-  }): Promise<boolean> => {
-    setCreating(true);
-
-    try {
-      const payload = {
-        name: data.name,
-        description: data.description,
-        cost: data.cost === "" ? null : Number(data.cost),
-      };
-
-      // ❗ Optional validation
-      if (payload.cost !== null && isNaN(payload.cost)) {
-        toast.error("Cost must be a valid number");
-        return false;
-      }
-
-      const addedRes = await createServiceTask(token, payload);
-      console.log(addedRes);
-      if (addedRes.status === true) {
-        const res = await getAllServiceTask(token, page);
-        setData(res.data?.[0]?.results ?? []);
-
-        toast.success("Service catalog created successfully");
-        return true; // ✅ SUCCESS
-      } else {
-        console.log("ELSE")
-        const innerData = addedRes.error;
-        const parsedMessage = JSON.parse(innerData.message);
-        const errorMsg = parsedMessage.error?.msg;
-        console.log(errorMsg);
-        toastError(errorMsg);
-        return false
-      }
-    } catch (error) {
-      toast.error("Failed to create service catalog");
-      return false; // ❌ FAILURE
-    } finally {
-      setCreating(false);
+    let link = data.form_link;
+    if (link.includes("/form")) {
+      link = link.replace("/form", "/edit");
     }
+    const checklistID = data.id;
+    if (!link) {
+      return <span className="text-muted-foreground">—</span>;
+    }
+    const encryptedToken = encodeURIComponent(encrypt(token));
+    const url = `${link}&adminAccessToken=${encryptedToken}&formId=${checklistID}`;
+    setUrl(url);
+  };
+
+  const handleCreatTask = async () => {
+    setAddOpen(true);
+    setCreating(true);
+    let link = data?.[0].form_link;
+    if (link.includes("/form")) {
+      link = link.replace("/form", "/");
+    }
+    if (!link) {
+      return <span className="text-muted-foreground">—</span>;
+    }
+    const encryptedToken = encodeURIComponent(encrypt(token));
+    const url = `${link}&adminAccessToken=${encryptedToken}`;
+    setUrl(url);
   };
   return (
     <div className="space-y-4 p-4">
@@ -163,7 +138,7 @@ export default function ChecklistView() {
       </div>
 
       <ChecklistTable
-        columns={ChecklistColumns(handleView, handleDeleteClick)}
+        columns={ChecklistColumns(handleView, handleDeleteClick, handleEditClick)}
         data={data}
         page={page}
         pageSize={pageSize}
@@ -179,11 +154,14 @@ export default function ChecklistView() {
       />
       <UpdateChecklistDialog
         open={editOpen}
+        url={url}
         onClose={() => setEditOpen(false)}
         initialData={{
           name: editRow?.form_name,
           tags: editRow?.tags,
           cost: editRow?.cost,
+          form_link: editRow?.form_link,
+          id: editRow?.id,
         }}
         loading={updating}
         onUpdate={handleUpdateTask}
@@ -191,10 +169,19 @@ export default function ChecklistView() {
      
 
       <AddChecklistDialog
+        token={token}
         open={addOpen}
         onClose={() => setAddOpen(false)}
-        onSave={handleCreatTask}
+        initialData={{
+          name: editRow?.form_name,
+          tags: editRow?.tags,
+          cost: editRow?.cost,
+          form_link: editRow?.form_link,
+          id: editRow?.id,
+        }}
+        createChecklist={handleCreatTask}
         loading={creating}
+        url={url}
       />
 
     </div>
