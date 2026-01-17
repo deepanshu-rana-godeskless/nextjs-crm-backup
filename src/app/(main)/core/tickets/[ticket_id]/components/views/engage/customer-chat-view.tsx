@@ -175,6 +175,17 @@ export default function CustomerChatView({
     const exts = [".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".svg"];
     return exts.some(ext => name.toLowerCase().endsWith(ext));
   };
+
+  const handleSend = () => {
+    if (!inputValue.trim() && !selectedFile) return;
+
+    onSendMessage?.(inputValue, selectedFile ?? undefined);
+    setInputValue("");
+    setSelectedFile(null);
+
+    setTimeout(scrollToBottom, 60);
+  };
+
   const getBubbleClasses = (isMe: boolean) =>
     isMe
       ? "bg-primary text-primary-foreground rounded-tr-lg rounded-bl-lg"
@@ -378,6 +389,12 @@ export default function CustomerChatView({
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             rows={1}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault(); // ⛔ stop new line
+                handleSend();       // ✅ same logic as button
+              }
+            }}
             className={`
               w-full resize-none border shadow-none text-sm
               leading-5
@@ -435,15 +452,7 @@ export default function CustomerChatView({
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => {
-            if (!inputValue.trim() && !selectedFile) return;
-
-            onSendMessage?.(inputValue, selectedFile ?? undefined);
-            setInputValue("");
-            setSelectedFile(null);
-
-            setTimeout(scrollToBottom, 60);
-          }}
+          onClick={handleSend}
         >
           <span className={uploading ? "hourglass-rotate" : ""}>
             {uploading ? "⏳" : "➤"}
