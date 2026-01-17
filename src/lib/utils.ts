@@ -2,6 +2,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { VisitStatus } from "../app/(main)/core/visits/components/helper/visit-helpers";
 import { VISIT_STATUS_CONFIG } from "../app/(main)/core/visits/lib/visit-status-config";
+import CryptoJS from "crypto-js";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -168,4 +169,19 @@ export const getUserTimezone = (): string => {
   } catch {
     return "UTC";
   }
+};
+
+const encryptionKey = "Your16CharacterK";
+
+export const encrypt = (text: string) => {
+  const key = CryptoJS.enc.Utf8.parse(encryptionKey);
+  const iv = CryptoJS.enc.Utf8.parse(encryptionKey.substring(0, 16));
+
+  const encrypted = CryptoJS.AES.encrypt(text, key, {
+    iv,
+    mode: CryptoJS.mode.CBC,
+    padding: CryptoJS.pad.Pkcs7,
+  });
+
+  return encrypted.toString();
 };

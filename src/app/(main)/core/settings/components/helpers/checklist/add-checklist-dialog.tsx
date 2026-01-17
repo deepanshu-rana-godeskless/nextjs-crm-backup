@@ -8,33 +8,46 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Info } from "lucide-react";
 
 interface Props {
+    token: string;
     open: boolean;
     onClose: () => void;
-    onSave: (data: { name: string; description: string | null, cost: string }) => Promise<boolean>;
+    initialData?: {
+        name?: string;
+        tags?: string | null;
+        cost?: string;
+        form_link?: string;
+        id?: string;
+    };
+    createChecklist: () => void;
     loading?: boolean;
+    url:string;
 }
 
 export function AddChecklistDialog({
+    token,
     open,
     onClose,
-    onSave,
+    createChecklist,
     loading,
+    initialData,url,
 }: Props) {
     const [name, setName] = useState("");
-    const [description, setDescription] = useState("");
+    const [tags, setTags] = useState("");
     const [cost, setCost] = useState<string>("");
+    const [form_link, setFormLink] = useState<string>("");
+    const [id, setId] = useState<string>("");
     const NAME_LIMIT = 100;
     const MIN_COST = 0;
     const MAX_COST = 999999; // 1,000,000
 
     const resetForm = () => {
         setName("");
-        setDescription("");
+        setTags("");
         setCost("");
     };
     const handleClose = () => {
@@ -58,6 +71,15 @@ export function AddChecklistDialog({
         setCost(value);
     };
 
+    useEffect(() => {
+        if (open) {
+            setName(initialData?.name ?? "");
+            setTags(initialData?.tags ?? "");
+            setCost(initialData?.cost ?? "")
+            setFormLink(initialData?.form_link ?? "")
+            setId(initialData?.id ?? "")
+        }
+    }, [open, initialData]);
     return (
         <Dialog open={open} onOpenChange={handleClose}>
             <DialogContent className="max-w-2xl p-0 overflow-hidden [&>button]:hidden">
@@ -91,10 +113,20 @@ export function AddChecklistDialog({
                                 <p>Please design new checklist from here</p>
                             </TooltipContent>
                         </Tooltip>
-                        <Button
+                        <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-600 underline italic hover:text-blue-800 whitespace-nowrap"
                         >
-                            Design form
-                        </Button>
+                            <Button
+                                onClick={() =>
+                                    createChecklist()
+                                }
+                            >
+                                Design form
+                            </Button>
+                        </a>
                     </div>
                     <div>
                         <label className="text-sm font-medium">
@@ -146,18 +178,9 @@ export function AddChecklistDialog({
                     <Button
                         disabled={loading || !name.trim()}
                         onClick={async () => {
-                            const success = await onSave({
-                                name,
-                                description: description || null,
-                                cost,
-                            });
-
-                            if (success) {
-                                resetForm();
-                            }
-                        }}
+                     }}
                     >
-                         Save
+                        Save
                     </Button>
                 </div>
             </DialogContent>

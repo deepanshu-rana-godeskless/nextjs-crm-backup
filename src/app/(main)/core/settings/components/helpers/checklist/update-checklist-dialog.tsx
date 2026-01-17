@@ -21,8 +21,11 @@ interface Props {
         name?: string;
         tags?: string | null;
         cost?: string;
+        form_link?: string;
+        id?: string;
     };
-    onUpdate: (data: { name: string; tags: string | null; cost: string }) => void;
+    onUpdate: (data: { name: string; tags: string | null; cost: string, form_link: string, id: string }) => void;
+    url: string,
 }
 
 export function UpdateChecklistDialog({
@@ -31,10 +34,13 @@ export function UpdateChecklistDialog({
     loading,
     initialData,
     onUpdate,
+    url,
 }: Props) {
     const [name, setName] = useState("");
     const [tags, setTags] = useState<string | null>("");
     const [cost, setCost] = useState<string>("");
+    const [id, setId] = useState<string>("");
+    const [form_link, setLink] = useState<string>("");
     const NAME_LIMIT = 100;
     const MIN_COST = 0;
     const MAX_COST = 999999; // 1,000,000
@@ -54,6 +60,8 @@ export function UpdateChecklistDialog({
             setName(initialData?.name ?? "");
             setTags(initialData?.tags ?? "");
             setCost(initialData?.cost ?? "")
+            setLink(initialData?.form_link ?? "")
+            setId(initialData?.id ?? "")
         }
     }, [open, initialData]);
 
@@ -89,18 +97,26 @@ export function UpdateChecklistDialog({
                                 <p>Please update checklist from here</p>
                             </TooltipContent>
                         </Tooltip>
-                        <Button
-                            disabled={loading || !name.trim()}
-                            onClick={() =>
-                                onUpdate({
-                                    name,
-                                    tags: tags || null,
-                                    cost,
-                                })
-                            }
+                        <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-600 underline italic hover:text-blue-800 whitespace-nowrap"
                         >
-                            Update form
-                        </Button>
+                            <Button
+                                onClick={() =>
+                                    onUpdate({
+                                        name,
+                                        tags: tags || null,
+                                        cost,
+                                        form_link,
+                                        id
+                                    })
+                                }
+                            >
+                                Update form
+                            </Button>
+                        </a>
                     </div>
                     <div>
                         <label className="text-sm font-medium">
@@ -146,6 +162,8 @@ export function UpdateChecklistDialog({
                                 name,
                                 tags: tags || null,
                                 cost,
+                                form_link,
+                                id
                             })
                         }
                     >

@@ -6,9 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Edit, Trash2 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { authUtils } from "@/lib/auth-utils";
+import { encrypt } from "@/lib/utils";
 const token = authUtils.getToken() || "";
 
 export const ChecklistColumns = (
+    onView:(row: any)=> void,
     onDelete: (row: any) => void,
     onEdit: (row: any) => void,
 
@@ -70,15 +72,11 @@ export const ChecklistColumns = (
             cell: ({ row }) => {
                 const link = row.original.form_link;
                 const checklistID = row.original.id;
-                console.log("link", link)
-                console.log("checklistID", checklistID)
-                console.log("token", token)
-                const url =
-                    `${link}&userToken=${token}&formId=${checklistID}`;
                 if (!link) {
                     return <span className="text-muted-foreground">—</span>;
                 }
-
+                const encryptedToken = encodeURIComponent(encrypt(token));
+                const url = `${link}&userToken=${encryptedToken}&formId=${checklistID}`;
                 return (
                     <a
                         href={url}
