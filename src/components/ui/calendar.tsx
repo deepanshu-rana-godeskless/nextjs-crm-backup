@@ -228,11 +228,13 @@ function Calendar24({
   onChange,
   constraints = { minOffsetMinutes: 60, minuteStep: 15 },
   className,
+  disabled = false,
 }: {
   value?: Date;
   onChange?: (date: Date | undefined) => void;
   constraints?: DateTimeConstraint;
   className?: string;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
   const [date, setDate] = React.useState<Date | undefined>(value);
@@ -294,6 +296,7 @@ function Calendar24({
   const lastEmittedRef = React.useRef<number | null>(null);
 
   React.useEffect(() => {
+    if (disabled) return;
     if (!date || !time || !onChange) return;
 
     const [h, m] = time.split(":");
@@ -307,7 +310,7 @@ function Calendar24({
 
     lastEmittedRef.current = ts;
     onChange(d);
-  }, [date, time, minDateTime, onChange]);
+  }, [date, time, minDateTime, onChange, disabled]);
 
   /* ----------------------- Disable Past Dates ----------------------------- */
 
@@ -358,7 +361,7 @@ function Calendar24({
   /* ------------------------------- Render -------------------------------- */
 
   return (
-    <div className={cn("flex flex-wrap gap-2", className)}>
+    <div className={cn("flex flex-wrap gap-2", className, disabled && "cursor-not-allowed opacity-50")}> 
       {/* Date */}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
@@ -368,6 +371,7 @@ function Calendar24({
               "min-w-[120px] flex-1 justify-between font-normal h-10",
               value ? "text-foreground" : "text-muted-foreground"
             )}
+            disabled={disabled}
           >
             {date
               ? `${String(date.getDate()).padStart(2, "0")} ${date.toLocaleString(
@@ -390,6 +394,7 @@ function Calendar24({
               }}
               className="absolute right-2 top-2 z-10 rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-accent mt-2"
               aria-label="Reset date and time"
+              disabled={disabled}
             >
               <Undo2 className="h-4 w-4" />
             </button>
@@ -399,6 +404,7 @@ function Calendar24({
             mode="single"
             selected={date}
             onSelect={(d) => {
+              if (disabled) return;
               setDate(d);
               setOpen(false);
             }}
@@ -412,10 +418,11 @@ function Calendar24({
       {/* Time */}
       <TimeDropdown
         value={time}
-        onChange={setTime}
+        onChange={disabled ? () => {} : setTime}
         options={allowedTimes}
         showReset={Boolean(date || time)}
-        onReset={handleReset}
+        onReset={disabled ? undefined : handleReset}
+        disabled={disabled}
       />
 
     </div>
@@ -432,23 +439,26 @@ function TimeDropdown({
   options,
   showReset,
   onReset,
+  disabled = false,
 }: {
   value: string;
   onChange: (v: string) => void;
   options: string[];
   showReset?: boolean;
   onReset?: () => void;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
 
   return (
-    <Popover open={open} onOpenChange={setOpen} modal={true}>
+    <Popover open={disabled ? false : open} onOpenChange={disabled ? undefined : setOpen} modal={true}>
       <PopoverTrigger asChild>
         <Button
           variant="outline"
           className={cn(
             "min-w-[90px] flex-1 justify-between font-normal h-10",
-            value ? "text-foreground" : "text-muted-foreground"
+            value ? "text-foreground" : "text-muted-foreground",
+            disabled && "opacity-50 cursor-not-allowed"
           )}
         >
           {value || "Select time"}

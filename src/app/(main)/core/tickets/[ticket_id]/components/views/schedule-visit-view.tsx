@@ -8,7 +8,7 @@ import { ComboBox } from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Wrench, Search, ChevronDown, Car, Footprints, Bike, Bus, Maximize2 } from "lucide-react";
+import { Wrench, Search, ChevronDown, Car, Footprints, Bike, Bus, Maximize2, ChevronLeft, ChevronRight, Route } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, } from "@/components/ui/dropdown-menu";
 import {
   Accordion,
@@ -70,6 +70,8 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
   const [confirmingVisit, setConfirmingVisit] = useState(false);
   // Expanded calendar dialog state
   const [expandedCalendar, setExpandedCalendar] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  
   // Map agent info state
   const [mapAgentInfo, setMapAgentInfo] = useState<{
     agent: any | null;
@@ -820,7 +822,7 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
                 onVisitCreated?.();
               }}
             />
-            
+
             <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={handleClearAll}>
               Clear All
             </Button>
@@ -839,9 +841,9 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
 
       {/* ================= PAGE BODY ================= */}
       <main className="flex-1 px-2 sm:px-4 md:px-1 py-6 overflow-x-hidden">
-        <div className="flex flex-col lg:flex-row gap-2 lg:gap-4 items-stretch">
+        <div className="flex flex-col lg:flex-row gap-2 lg:gap-4 items-stretch transition-all duration-300">
           {/* ================= MAIN COLUMN ================= */}
-          <section className="flex-1 flex flex-col gap-4 min-w-0 overflow-hidden">
+          <section className={cn("flex flex-col gap-4 min-w-0 overflow-hidden transition-all duration-300", sidebarCollapsed ? "flex-1" : "flex-1 lg:flex-[1]")}>
 
             <Card className="w-full py-2">
               <div className="p-3 flex flex-col gap-4">
@@ -1135,8 +1137,34 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
           </section>
 
           {/* ================= SIDEBAR ================= */}
-          <aside className="w-full lg:w-[300px] xl:w-[320px] lg:min-w-[260px] flex-shrink">
-            <Card className="h-full lg:sticky lg:top-24 p-2 overflow-hidden">
+          <aside className={cn("relative transition-all duration-300 flex-shrink-0", "w-full",sidebarCollapsed ? "lg:w-18" : "lg:w-[300px] xl:w-[320px] lg:min-w-[260px]")}>
+            <button
+              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              className="hidden lg:flex absolute -left-3 top-2 z-20 rounded-full bg-primary text-primary-foreground p-1 
+                         hover:opacity-90 shadow-lg transition-all duration-200 items-center justify-center cursor-pointer"
+              aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {sidebarCollapsed ? <ChevronLeft className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+            </button>
+
+            {sidebarCollapsed && (
+              <div
+                onClick={() => setSidebarCollapsed(false)}
+                className="hidden lg:flex w-full h-full cursor-pointer rounded-xl bg-card shadow-md flex-col items-center justify-center gap-3 hover:bg-accent transition-all duration-200 lg:sticky lg:top-24"
+                role="button"
+                aria-label="Expand sidebar"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === 'Enter' && setSidebarCollapsed(false)}
+              >
+                <Route className="h-6 w-6 text-primary" />
+                <div className="w-6 h-1 rounded bg-primary/70" />
+                <span className="text-xs font-bold text-foreground">Smart</span>
+                <span className="text-xs font-bold text-foreground">Route</span>
+                <span className="text-xs font-bold text-foreground">AI</span>
+              </div>
+            )}
+
+            <Card className={cn("h-full overflow-hidden transition-all duration-300","lg:sticky lg:top-24", sidebarCollapsed ? "hidden lg:hidden" : "p-2")}>
               <div className="h-full flex flex-col">
                 <Accordion
                   type="multiple"
