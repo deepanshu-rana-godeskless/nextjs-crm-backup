@@ -23,9 +23,6 @@ import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, } from "@/components/ui/dialog";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { authUtils } from "@/lib/auth-utils";
 import { Calendar24 } from "@/components/ui/calendar";
 import type { ScheduleState } from "../../types/ticket-details";
@@ -34,6 +31,8 @@ import type { TravelModeType } from "../../lib/ticket-details-utils";
 import { formatToISTDateOnly, formatToISTTimeOnly, cn } from "@/lib/utils";
 import RecurringVisitDialog from "../helpers/recurring-visit-dialog";
 import ServiceCatalogDialog from "../helpers/service-catalog-dialog";
+import BestMatchAiDialog from "../helpers/best-match-ai-dialog";
+import AutoScheduleAiDialog from "../helpers/auto-schedule-ai-dialog";
 
 interface ScheduleVisitViewProps {
   ticket: TicketDetails | null;
@@ -771,51 +770,17 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
             )
             )}
             {/* AutoSchedule AI Dialog */}
-            <Dialog open={showAutoScheduleDialog} onOpenChange={setShowAutoScheduleDialog}>
-              <DialogContent className="sm:max-w-[500px]">
-                <DialogHeader className="gap-2">
-                  <DialogTitle className="text-base font-semibold">
-                    Auto Schedule AI
-                  </DialogTitle>
-                  <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
-                    Automatically broadcast and schedule work orders to the best available field agents.
-                  </DialogDescription>
-                </DialogHeader>
-
-                <div className="py-4 space-y-4">
-                  {!autoScheduleScheduled ? (
-                    <div className="text-sm text-foreground bg-muted p-4 rounded-md">
-                      This will broadcast the work order to the best available field agents and schedule it for{" "}
-                      <span className="font-semibold">{formatMinutesToHumanReadable(scheduleWorkOrderForTime)}</span>{" "}
-                      after{" "}
-                      <span className="font-semibold">{formatMinutesToHumanReadable(scheduleWorkOrderAfterTime)}</span>{" "}
-                      from now.
-                    </div>
-                  ) : (
-                    <div className="text-center py-6 space-y-2">
-                      <div className="text-4xl">✅</div>
-                      <p className="text-sm font-medium text-green-600 dark:text-green-400">
-                        Work order broadcasted successfully!
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        The work order has been sent to the best available field agents.
-                      </p>
-                    </div>
-                  )}
-                </div>
-
-                <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-between gap-2">
-                  <Button variant="outline" onClick={handleCloseAutoScheduleDialog}>
-                    {autoScheduleScheduled ? "Close" : "Cancel"}
-                  </Button>
-                  {!autoScheduleScheduled && (
-                    <Button onClick={handleAutoScheduleSubmit} disabled={autoScheduleLoading}>
-                      {autoScheduleLoading ? "Broadcasting..." : "Broadcast Visit"}
-                    </Button>
-                  )}
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+            <AutoScheduleAiDialog
+              open={showAutoScheduleDialog}
+              onOpenChange={setShowAutoScheduleDialog}
+              autoScheduleLoading={autoScheduleLoading}
+              autoScheduleScheduled={autoScheduleScheduled}
+              scheduleWorkOrderForTime={scheduleWorkOrderForTime}
+              scheduleWorkOrderAfterTime={scheduleWorkOrderAfterTime}
+              formatMinutesToHumanReadable={formatMinutesToHumanReadable}
+              onSubmit={handleAutoScheduleSubmit}
+              onClose={handleCloseAutoScheduleDialog}
+            />
 
             {showBestMatch && (
               <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={handleOpenBestMatchDialog}>
@@ -823,150 +788,25 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
               </Button>
             )}
             {/* Best Match AI Dialog */}
-                <Dialog open={showBestMatchDialog} onOpenChange={setShowBestMatchDialog}>
-                  <DialogContent className="sm:max-w-[600px] max-h-[100vh] overflow-y-auto overflow-x-visible">
-                    <DialogHeader className="gap-2 sticky top-0 bg-background">
-                      <DialogTitle className="text-base font-semibold">
-                        Best Match AI 
-                      </DialogTitle>
-                      <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
-                        AI-powered job assignment that matches the right technician using real-time location, skills, availability, and parts.
-                      </DialogDescription>
-                    </DialogHeader>
-
-                    <div className="py-4 space-y-4 overflow-y-auto">
-                      {/* Preferred Time Picker */}
-                      {!bestMatchScheduled && (
-                        <div className="space-y-2 relative z-50">
-                          <label className="text-sm font-medium">Preferred Time</label>
-                          <div className="relative mt-2">
-                            <Calendar24
-                              key={`best-match-time-${resetKey}`}
-                              value={bestMatchPreferredTime}
-                              onChange={setBestMatchPreferredTime}
-                              constraints={{ minOffsetMinutes: preferredTimeLimit, minuteStep: 15 }}
-                            />
-                            <div className="text-xs text-muted-foreground mt-2">
-                              Note: Preferred time should be {preferredTimeLimit} minutes more than current time.
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-
-                      {/* Search & Clear Buttons */}
-                      {!bestMatchScheduled && (
-                        <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            onClick={() => setBestMatchPreferredTime(undefined)}
-                            disabled={bestMatchLoading}
-                            className="flex-1"
-                          >
-                            Clear
-                          </Button>
-                          <Button
-                            onClick={handleBestMatchSearch}
-                            disabled={!bestMatchPreferredTime || bestMatchLoading}
-                            className="flex-1"
-                          >
-                            {bestMatchLoading ? "Finding Best Match..." : "Find Best Match"}
-                          </Button>
-                        </div>
-                      )}
-
-                        {/* Agent Results */}
-                        {!bestMatchScheduled && filteredBestMatchAgents.length > 0 && (
-                          <div className="space-y-2">
-                            <label className="text-sm font-medium">Select Agent</label>
-                            <ScrollArea className="h-[200px] rounded-md border p-2">
-                              <RadioGroup
-                                value={selectedBestMatchAgent}
-                                onValueChange={setSelectedBestMatchAgent}
-                                className="space-y-2"
-                              >
-                              {filteredBestMatchAgents.map((agent) => (
-                                <div
-                                  key={agent.agent_id}
-                                  className="flex items-center space-x-3 p-2 rounded-md hover:bg-muted/50 cursor-pointer"
-                                >
-                                  <RadioGroupItem
-                                    value={String(agent.agent_id)}
-                                    id={`agent-${agent.agent_id}`}
-                                  />
-                                  <label
-                                    htmlFor={`agent-${agent.agent_id}`}
-                                    className="flex-1 cursor-pointer"
-                                  >
-                                    <div className="flex items-center justify-between">
-                                      <span className="text-sm font-medium">
-                                        {agent.field_rep_name}
-                                      </span>
-                                      <Badge variant="secondary" className="text-xs">
-                                        ⭐ {agent.rating?.toFixed(1) ?? "N/A"}
-                                      </Badge>
-                                    </div>
-                                    {agent.skills && agent.skills.length > 0 && (
-                                      <div className="flex flex-wrap gap-1 mt-1">
-                                        {agent.skills.map((skill, idx) => (
-                                          <Badge key={idx} variant="outline" className="text-xs">
-                                            {skill.name} ({skill.proficiency})
-                                          </Badge>
-                                        ))}
-                                      </div>
-                                    )}
-                                  </label>
-                                </div>
-                              ))}
-                            </RadioGroup>
-                          </ScrollArea>
-                        </div>
-                      )}
-
-                      {/* No Agents Fallback */}
-                      {showNoAgentsFallback && (
-                        <div className="text-center py-4 text-sm text-muted-foreground">
-                          <p>No agents meet the minimum rating requirement of {minRatingFilter} stars.</p>
-                          <p className="mt-1">Try a different time or adjust the rating filter in settings.</p>
-                        </div>
-                      )}
-
-                      {/* No Results Message */}
-                      {!bestMatchLoading && bestMatchAgents.length === 0 && !showNoAgentsFallback && selectedBestMatchAgent === "" && bestMatchPreferredTime && (
-                        <div className="text-center py-4 text-sm text-muted-foreground">
-                          Click &quot;Find Best Match&quot; to let AI choose the best available agents.
-                        </div>
-                      )}
-
-                      {/* Success Message */}
-                      {bestMatchScheduled && (
-                        <div className="text-center py-6 space-y-2">
-                          <div className="text-4xl">✅</div>
-                          <p className="text-sm font-medium text-green-600 dark:text-green-400">
-                            Visit scheduled successfully!
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            The agent has been assigned and the visit is now scheduled.
-                          </p>
-                        </div>
-                      )}
-                    </div>
-
-                    <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-between gap-2">
-                      <Button variant="outline" onClick={handleCloseBestMatchDialog}>
-                        {bestMatchScheduled ? "Close" : "Cancel"}
-                      </Button>
-                      {!bestMatchScheduled && (
-                        <Button
-                          onClick={handleBestMatchAssign}
-                          disabled={!selectedBestMatchAgent || bestMatchScheduling}
-                        >
-                          {bestMatchScheduling ? "Scheduling..." : "Assign Agent"}
-                        </Button>
-                      )}
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
+            <BestMatchAiDialog
+              open={showBestMatchDialog}
+              onOpenChange={setShowBestMatchDialog}
+              bestMatchPreferredTime={bestMatchPreferredTime}
+              setBestMatchPreferredTime={setBestMatchPreferredTime}
+              filteredBestMatchAgents={filteredBestMatchAgents}
+              selectedBestMatchAgent={selectedBestMatchAgent}
+              setSelectedBestMatchAgent={setSelectedBestMatchAgent}
+              bestMatchLoading={bestMatchLoading}
+              bestMatchScheduling={bestMatchScheduling}
+              bestMatchScheduled={bestMatchScheduled}
+              showNoAgentsFallback={showNoAgentsFallback}
+              preferredTimeLimit={preferredTimeLimit}
+              minRatingFilter={minRatingFilter}
+              resetKey={resetKey}
+              onSearch={handleBestMatchSearch}
+              onAssign={handleBestMatchAssign}
+              onClose={handleCloseBestMatchDialog}
+            />
             {showServiceCatalog && (
               <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={() => setShowServiceCatalogDialog(true)}>
                 Service Catalog
