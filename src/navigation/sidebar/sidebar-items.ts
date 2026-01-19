@@ -17,6 +17,7 @@ import {
   GraduationCap,
   Ticket,
   type LucideIcon,
+  Settings,
 } from "lucide-react";
 
 export interface NavSubItem {
@@ -125,6 +126,11 @@ export const sidebarItems: NavGroup[] = [
         url: "/core/coming-soon",
         icon: Users,
         comingSoon: true,
+      },
+      {
+        title: "Settings",
+        url: "/core/settings",
+        icon: Settings,
       },
       {
         title: "Roles",
