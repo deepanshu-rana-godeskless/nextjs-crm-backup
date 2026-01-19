@@ -3,7 +3,7 @@ import type { Tag } from "@/components/ui/tag-input";
 import { ComboBox } from "@/components/ui/combobox";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Edit3, Check, X, Edit } from "lucide-react";
+import { Edit3, Check, X } from "lucide-react";
 import { cn, formatToIST } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { TagInput } from "@/components/ui/tag-input";
@@ -23,7 +23,6 @@ import {
   updatePreferredChannel,
   updateTicketDetails,
 } from "../../services";
-import { CreateTicketSheet } from "../../../components/containers/create-ticket-sheet";
 import { toast } from "sonner";
 import { SpinnerCustom } from "@/components/ui/spinner";
 
@@ -106,11 +105,10 @@ const DescriptionDisplay = ({ description, crmType }: { description: string; crm
 /* ---------- Props ---------- */
 interface RightSidebarCardProps {
   ticket: TicketDetails | null;
-  onTicketUpdate?: (updatedTicket: any) => void; // Callback to update parent ticket state
 }
 
 /* ---------- Component ---------- */
-export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSidebarCardProps) {
+export default function RightSidebarCard({ ticket }: RightSidebarCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedDetails, setEditedDetails] = useState<TicketDetails | null>(null);
   const [dropdownData, setDropdownData] = useState<any>(null);
@@ -121,7 +119,6 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
     useState(false);
   const [saving, setSaving] = useState(false);
   const [localTicket, setLocalTicket] = useState<TicketDetails | null>(ticket);
-  const [detailEditSheetOpen, setDetailEditSheetOpen] = useState(false);
 
   // Memoized CRM type detection
   const crmType = React.useMemo(() => getCrmType(), []);
@@ -583,20 +580,6 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
           }
         />
       </div>
-      
-      {/* Detailed Edit Sheet */}
-      <CreateTicketSheet 
-        open={detailEditSheetOpen}
-        onOpenChange={setDetailEditSheetOpen}
-        mode="edit"
-        ticketData={localTicket}
-        ticketId={localTicket?.id}
-        onUpdateSuccess={(updatedTicket) => {
-          // Update the local ticket data with the updated ticket
-          setLocalTicket(updatedTicket);
-        }}
-        onTicketUpdate={onTicketUpdate}
-      />
     </Card>
   );
 }

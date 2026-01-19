@@ -31,7 +31,6 @@ import {
     getAssetTypes,
     getAssetsByTypeAndRequester
 } from "../../services";
-import { updateTicketDetails } from "../../[ticket_id]/services";
 import type {
     TicketPriority,
     AgentType,
@@ -114,7 +113,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
 
 
     // Location Picker state
-    const [location, setLocation] = React.useState<LocationValue | null>(null);
+    const [location, setLocation] = React.useState(null);
     const [structuredLocation, setStructuredLocation] = React.useState<any>(null);
 
     // File upload state
@@ -137,8 +136,6 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
     const [assetsByType, setAssetsByType] = React.useState<any[]>([]);
     const [loadingAssetsByType, setLoadingAssetsByType] = React.useState(false);
     const [selectedAssetByType, setSelectedAssetByType] = React.useState<any>(null);
-    // Asset accordion state for edit mode
-    const [assetAccordionOpen, setAssetAccordionOpen] = React.useState(false);
 
     const token = authUtils.getToken();
     if (!token) {
@@ -146,8 +143,6 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
     }
 
     const safeString = (val?: string | null) => val ?? "";
-    const isEditMode = mode === 'edit';
-    const isCreateMode = mode === 'create' || !mode;
 
 
     // Calculate payment values based on selection
@@ -189,8 +184,9 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
     // Debounce timer ref for requester search
     const debounceTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
-    // Check if form is valid (all required fields filled) - same validation for both create and edit modes
+    // Check if form is valid (all required fields filled)
     const isFormValid = subject.trim() && description.trim() && selectedRequester && selectedAgent && selectedPriority;
+
     // Fetch priorities and agents on mount
     React.useEffect(() => {
         if (!token || !open) return;
@@ -564,8 +560,8 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                 }
             }
         } catch (error) {
-            console.error('Error submitting ticket:', error);
-            toastError(isEditMode ? "Failed to update ticket. Please try again." : "Failed to create ticket. Please try again.");
+            console.error('Error creating ticket:', error);
+            toastError("Failed to create ticket. Please try again.");
         } finally {
             setLoadingSubmit(false);
         }
@@ -640,8 +636,6 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
         setSelectedAssetType(null);
         setAssetsByType([]);
         setSelectedAssetByType(null);
-        setAssetAccordionOpen(false);
-        hasInitializedAssets.current = false;
     };
 
     // Convert data to ComboBox options with null checks
@@ -720,19 +714,6 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
     }
 
     // --- Location logic helpers ---
-    function formatLocationAddress(locationData: any): string {
-        if (!locationData) return '';
-        const parts = [
-            locationData.location_name,
-            locationData.street1,
-            locationData.city,
-            locationData.pincode,
-            locationData.state,
-            locationData.country
-        ].filter(part => part && part.trim());
-        return parts.join(', ');
-    }
-    
     async function handleRequesterLocation(
         requester: any,
         setLocation: (location: any) => void,
@@ -921,7 +902,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                     </AvatarFallback>
                                 </Avatar>
                                 <span className="text-base sm:text-lg font-semibold">
-                                    {isEditMode ? 'Edit Ticket' : 'Create New Ticket'}
+                                    Create New Ticket
                                 </span>
                             </div>
 
@@ -997,19 +978,14 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                                 options={requesterOptionsList}
                                                 value={selectedRequester?.email || null}
                                                 onChange={async (value) => {
-                                                    if (isEditMode) return; // Disable in edit mode
                                                     const requester = requesterOptions.find((r) => r.email === value);
                                                     setSelectedRequester(requester || null);
                                                     await handleRequesterLocation(requester, setLocation, setStructuredLocation);
                                                 }}
                                                 placeholder="Search requester"
                                                 search={requesterSearch}
-                                                onSearchChange={(value) => {
-                                                    if (isEditMode) return; // Disable in edit mode
-                                                    setRequesterSearch(value);
-                                                }}
+                                                onSearchChange={setRequesterSearch}
                                                 error={loadingRequester ? "Searching..." : undefined}
-                                                disabled={isEditMode} // Disable in edit mode
                                             />
                                         </div>
 
@@ -1269,13 +1245,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                                         )}
                                                     >
                                                         {/* ASSOCIATE ASSET ACCORDION */}
-                                                        <Accordion 
-                                                            type="single" 
-                                                            collapsible 
-                                                            className="w-full"
-                                                            value={assetAccordionOpen ? "associate-asset" : ""}
-                                                            onValueChange={(value) => setAssetAccordionOpen(value === "associate-asset")}
-                                                        >
+                                                        <Accordion type="single" collapsible className="w-full">
                                                             <AccordionItem value="associate-asset">
                                                                 <AccordionTrigger className="text-sm font-medium">
                                                                     Associate Asset
@@ -1403,13 +1373,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                         {/* Location Picker */}
                                         <LocationPicker
                                             value={location}
-                                            onChange={(val) => {
-                                                handleLocationPickerChange(val, setLocation, setStructuredLocation);
-                                                // Reset asset accordion state when location changes (unless in edit mode with existing assets)
-                                                if (!isEditMode || !ticketData?.associated_assets?.length) {
-                                                    setAssetAccordionOpen(false);
-                                                }
-                                            }}
+                                            onChange={(val) => handleLocationPickerChange(val, setLocation, setStructuredLocation)}
                                             label="Select Location"
                                             required={false}
                                         />
@@ -1438,10 +1402,10 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                 {loadingSubmit ? (
                                     <span className="flex items-center justify-center h-6 gap-2">
                                         <SpinnerCustom className="text-secondary size-5" />
-                                        {isEditMode ? 'Updating...' : 'Creating...'}
+                                        Creating...
                                     </span>
                                 ) : (
-                                    isEditMode ? "Update Ticket" : "Create Ticket"
+                                    "Create Ticket"
                                 )}
                             </Button>
                         </footer>

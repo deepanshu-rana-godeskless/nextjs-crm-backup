@@ -16,6 +16,7 @@ import {
   Gauge,
   GraduationCap,
   Ticket,
+  Settings,
   type LucideIcon,
 } from "lucide-react";
 
@@ -131,6 +132,11 @@ export const sidebarItems: NavGroup[] = [
         url: "/core/coming-soon",
         icon: Lock,
         comingSoon: true,
+      },
+      {
+        title: "Settings",
+        url: "/core/settings",
+        icon: Settings,
       },
       {
         title: "Authentication",
