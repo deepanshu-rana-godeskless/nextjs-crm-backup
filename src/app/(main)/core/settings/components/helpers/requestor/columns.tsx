@@ -223,7 +223,10 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8"
-                        onClick={handleEdit}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleEdit();
+                        }}
                         title="Edit requestor"
                     >
                         <Edit className="h-4 w-4" />
@@ -233,7 +236,10 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
                         variant="ghost"
                         size="icon"
                         className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={handleDelete}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            handleDelete();
+                        }}
                         title="Delete requestor"
                     >
                         <Trash2 className="h-4 w-4" />
