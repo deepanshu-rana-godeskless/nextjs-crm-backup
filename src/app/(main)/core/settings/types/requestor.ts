@@ -121,6 +121,7 @@ export interface RequestorRow extends RequestorItem {
 // ============================================================================
 
 export interface GetRequestorsListRequest {
+    search_text: string;      // Search by name, email, phone, etc. or ""
     from_date: string;        // "YYYY-MM-DD" format or ""
     to_date: string;          // "YYYY-MM-DD" format or ""
     source: string;           // Filter by source or ""

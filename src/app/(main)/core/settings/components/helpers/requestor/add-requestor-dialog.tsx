@@ -88,7 +88,7 @@ export function AddRequestorDialog({
                 const [countriesRes, timezonesRes, locationsRes] =
                     await Promise.all([
                         getCountryDialCodes(token || ""),
-                        getTimezones(token),
+                        getTimezones(token || ""),
                         getAllLocations(token || ""),
                     ]);
 
@@ -106,11 +106,11 @@ export function AddRequestorDialog({
 
                 // Set locations
                 if (locationsRes.status && locationsRes.data) {
-                    // Handle nested array structure from API
-                    const flattenedLocations = Array.isArray(locationsRes.data[0])
-                        ? locationsRes.data[0]
-                        : locationsRes.data;
-                    setLocations(flattenedLocations);
+                    // Handle nested array structure from API - flatten it
+                    const locationsList = (Array.isArray(locationsRes.data[0]) 
+                        ? locationsRes.data[0] 
+                        : locationsRes.data) as LocationOption[];
+                    setLocations(locationsList);
                 }
                 setLoadingLocations(false);
             } catch (err: any) {
@@ -225,7 +225,7 @@ export function AddRequestorDialog({
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
+                <DialogHeader className="mb-4">
                     <DialogTitle className="flex items-center gap-2">
                         <Plus className="h-5 w-5" />
                         Add New Requestor
@@ -354,7 +354,7 @@ export function AddRequestorDialog({
                     </div>
                 </div>
 
-                <DialogFooter className="gap-2 sm:gap-0 sm:justify-between">
+                <DialogFooter className="gap-2 sm:gap-0 sm:justify-between mt-8">
                     <Button
                         variant="outline"
                         onClick={() => onOpenChange(false)}

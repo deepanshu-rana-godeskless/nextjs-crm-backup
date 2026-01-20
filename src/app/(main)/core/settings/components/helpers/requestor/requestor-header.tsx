@@ -193,8 +193,8 @@ export function RequestorHeader({
                     disabled={
                         isApplying ||
                         isLoading ||
-                        (filterState.fromDate && !filterState.toDate) ||
-                        (!filterState.fromDate && filterState.toDate)
+                        (!!filterState.fromDate && !filterState.toDate) ||
+                        (!filterState.fromDate && !!filterState.toDate)
                     }
                     title={
                         filterState.fromDate && !filterState.toDate
