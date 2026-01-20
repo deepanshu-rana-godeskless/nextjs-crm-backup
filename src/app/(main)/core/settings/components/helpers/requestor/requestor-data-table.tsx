@@ -137,6 +137,7 @@ interface RequestorDataTableProps {
     loading?: boolean;
     onPageChange?: (page: number) => void;
     onTableInstance?: (table: any) => void;
+    onRowClick?: (requestor: RequestorItem) => void;
     meta?: Record<string, any>;
 }
 
@@ -149,6 +150,7 @@ export function RequestorDataTable({
     loading = false,
     onPageChange,
     onTableInstance,
+    onRowClick,
     meta,
 }: RequestorDataTableProps) {
     // Convert data to RequestorRow with Sr.No
@@ -254,7 +256,11 @@ export function RequestorDataTable({
                             <TableRow
                                 key={row.id}
                                 data-state={row.getIsSelected() && "selected"}
-                                className="hover:bg-muted/50 transition-colors"
+                                className="hover:bg-muted/50 transition-colors cursor-pointer"
+                                onClick={() => {
+                                    const requestor = row.original as RequestorItem;
+                                    onRowClick?.(requestor);
+                                }}
                             >
                                 {row.getVisibleCells().map((cell) => (
                                     <TableCell key={cell.id} className="py-3">

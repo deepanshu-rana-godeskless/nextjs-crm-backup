@@ -8,6 +8,7 @@ import { RequestorHeader } from "../helpers/requestor/requestor-header";
 import { RequestorDataTable } from "../helpers/requestor/requestor-data-table";
 import { DeleteRequestorDialog } from "../helpers/requestor/delete-requestor-dialog";
 import { AddRequestorDialog } from "../helpers/requestor/add-requestor-dialog";
+import { RequestorDetailsSheet } from "../helpers/requestor/requestor-details-sheet";
 import {getUserAccessPermissions,getRequestorsList,deleteRequestor,} from "../../services/index";
 import {formatDateForApi,getTimezone,} from "../../lib/requestor-utils";
 import type {RequestorItem,RequestorFilterState,UserAccessPermissionsResponse,OpenVisitItem,} from "../../types/requestor";
@@ -48,6 +49,10 @@ export default function RequestorsView() {
     // Edit dialog states
     const [editDialogOpen, setEditDialogOpen] = React.useState(false);
     const [editingRequestor, setEditingRequestor] = React.useState<RequestorItem | null>(null);
+
+    // Details sheet states
+    const [detailsSheetOpen, setDetailsSheetOpen] = React.useState(false);
+    const [selectedRequestor, setSelectedRequestor] = React.useState<RequestorItem | null>(null);
 
     // ========================================================================
     // HELPER: Get timezone from cookies
@@ -274,6 +279,15 @@ export default function RequestorsView() {
     }, []);
 
     /**
+     * Handle Row Click
+     * Open details sheet with requestor information
+     */
+    const handleRowClick = React.useCallback((requestor: RequestorItem) => {
+        setSelectedRequestor(requestor);
+        setDetailsSheetOpen(true);
+    }, []);
+
+    /**
      * Handle Edit Requestor
      * Open edit dialog with requestor data
      */
@@ -442,6 +456,7 @@ export default function RequestorsView() {
                         loading={loadingRequestors}
                         onPageChange={handlePageChange}
                         onTableInstance={setTable}
+                        onRowClick={handleRowClick}
                         meta={{
                             onEditRequestor: handleEditRequestor,
                             onDeleteRequestor: handleDeleteRequestor,
@@ -479,6 +494,13 @@ export default function RequestorsView() {
             };
             await fetchRequestorsList(payload, currentPage);
         }}
+    />
+
+    {/* Requestor Details Sheet */}
+    <RequestorDetailsSheet
+        open={detailsSheetOpen}
+        onOpenChange={setDetailsSheetOpen}
+        requestor={selectedRequestor}
     />
 </div>
     );
