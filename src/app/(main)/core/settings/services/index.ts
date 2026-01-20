@@ -228,3 +228,21 @@ export async function deleteChecklist(
         cookies,
     });
 }
+
+export async function getMobileConfig(token: string,  cookies?: string): Promise<any> {
+    return fetchApi({ endpoint: `/api/admin/set_config_param/`, token, cookies });
+}
+
+export async function updateMobileConfig(
+    token: string,
+    payload: any,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/admin/set_config_param/`,
+        method: "POST",
+        body: payload,
+        token,
+        cookies,
+    });
+}

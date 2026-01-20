@@ -1,0 +1,345 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Info } from "lucide-react";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
+
+type Props = {
+    value: any; // work_complete
+    isResolveWithRFC: boolean;
+    onRFCChange: (v: boolean) => void;
+    onSave: (wc: any, rfc: boolean) => Promise<void>;
+    canEditRFC: boolean;            // 🔥 NEW
+
+    onChange: (v: any) => void;
+    onClose: () => void;
+};
+
+/* ---------------- FIELD CONFIGS ---------------- */
+
+const ISSUE_INFO_FIELD_CONFIG = {
+    is_issue_description_enabled: { label: "Service Description", disabled: false },
+    is_issue_subject_enabled: { label: "Subject", disabled: true },
+    is_issue_created_enabled: { label: "Reported Date", disabled: false },
+    is_issue_godesk_id_enabled: { label: "GoDeskless ID", disabled: false },
+    is_expected_start_time_enabled: { label: "Expected Start Time", disabled: false },
+    is_expected_end_time_enabled: { label: "Expected End Time", disabled: false },
+    is_parent_ticket_enabled: { label: "Parent Ticket CRM Number", disabled: false },
+    is_crm_id_enabled: { label: "Child Ticket CRM Number", disabled: false },
+} as const;
+
+type IssueInfoKey = keyof typeof ISSUE_INFO_FIELD_CONFIG;
+
+const LOGISTIC_FIELD_CONFIG = {
+    is_part_name_enabled: { label: "Part Name", disabled: false },
+    is_part_num_enabled: { label: "Part Number", disabled: false },
+    is_serial_num_enabled: { label: "Serial Number", disabled: false },
+    is_count_enabled: { label: "Count", disabled: false },
+} as const;
+
+type LogisticKey = keyof typeof LOGISTIC_FIELD_CONFIG;
+
+const WORK_DONE_FIELD_CONFIG = {
+    is_mission_status_enabled: { label: "Mission Status", disabled: false },
+    is_work_done_note_enabled: { label: "Notes", disabled: false },
+    is_customer_satisfied_enabled: { label: "Customer Satisfied", disabled: false },
+} as const;
+
+type WorkDoneKey = keyof typeof WORK_DONE_FIELD_CONFIG;
+
+
+const WORK_DONE_TIME_CONFIG = {
+    is_start_work_time_enabled: { label: "Start Work Time" },
+    is_end_work_time_enabled: { label: "End Work Time" },
+    is_start_travel_time_enabled: { label: "Start Travel Time" },
+    is_end_travel_time_enabled: { label: "End Travel Time" },
+    // is_travel_time_enabled: { label: "Total Travel Time" },
+} as const;
+
+type WorkDoneTimeKey = keyof typeof WORK_DONE_TIME_CONFIG;
+
+/* ---------------- COMPONENT ---------------- */
+
+export default function CustomFormDialog({
+    value,
+    isResolveWithRFC,
+    onSave,
+    canEditRFC,            // 🔥 NEW
+    onRFCChange,
+    onChange,
+    onClose,
+}: Props) {
+    // ✅ Local draft state (CRITICAL)
+    const [draftWC, setDraftWC] = useState(value);
+    const [draftRFC, setDraftRFC] = useState(isResolveWithRFC);
+    const [saving, setSaving] = useState(false);
+
+    useEffect(() => {
+        setDraftWC(value);
+        setDraftRFC(isResolveWithRFC);
+    }, [value, isResolveWithRFC]);
+
+
+    return (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 max-h-[75vh] overflow-y-auto px-2">
+
+            {/* CUSTOMER */}
+            <Section title="Customer Section">
+                <CheckboxRow label="Name" checked disabled />
+                <CheckboxRow label="Contact Number" checked disabled />
+                <CheckboxRow label="Email Address" checked disabled />
+                <CheckboxRow
+                    label="Address"
+                    checked={draftWC.customer_details?.is_address_enabled ?? ""}
+                    onChange={(v) =>
+                        setDraftWC({
+                            ...draftWC,
+                            customer_details: {
+                                ...draftWC.customer_details,
+                                is_address_enabled: v ?? "",
+                            },
+                        })
+                    }
+                />
+            </Section>
+
+            {/* ISSUE INFO */}
+            <Section title="Issue Information">
+                {(Object.keys(ISSUE_INFO_FIELD_CONFIG) as IssueInfoKey[]).map((key) => {
+                    const field = ISSUE_INFO_FIELD_CONFIG[key];
+                    return (
+                        <CheckboxRow
+                            key={key}
+                            label={field.label}
+                            checked={draftWC?.issue_info[key] ?? 0}
+                            // checked={draftWC?.issue_info?.[key]}
+                            disabled={field.disabled}
+                            onChange={(v) =>
+                                setDraftWC({
+                                    ...draftWC,
+                                    issue_info: {
+                                        ...draftWC.issue_info,
+                                        [key]: v,
+                                    },
+                                })
+                            }
+                        />
+                    );
+                })}
+            </Section>
+
+            {/* WORK DONE */}
+            {/* WORK DONE */}
+            <Section title="Work Done">
+                {/* Existing fields (if any) */}
+                {(Object.keys(WORK_DONE_FIELD_CONFIG) as WorkDoneKey[]).map((key) => {
+                    const field = WORK_DONE_FIELD_CONFIG[key];
+                    return (
+                        <CheckboxRow
+                            key={key}
+                            label={field.label}
+                            checked={draftWC[key]}
+                            disabled={field.disabled}
+                            onChange={(v) =>
+                                setDraftWC({
+                                    ...draftWC,
+                                    [key]: v,
+                                })
+                            }
+                        />
+                    );
+                })}
+
+                {/* ✅ NEW TIME FIELDS */}
+                {(Object.keys(WORK_DONE_TIME_CONFIG) as WorkDoneTimeKey[]).map((key) => {
+                    const field = WORK_DONE_TIME_CONFIG[key];
+
+                    return (
+                        <CheckboxRow
+                            key={key}
+                            label={field.label}
+                            checked={draftWC.work_done?.[key] ?? false}
+                            onChange={(v) =>
+                                setDraftWC({
+                                    ...draftWC,
+                                    work_done: {
+                                        ...draftWC.work_done,
+                                        [key]: v,
+                                    },
+                                })
+                            }
+                        />
+                    );
+                })}
+            </Section>
+
+
+            {/* LOGISTICS */}
+            <Section title="Logistics Details">
+                {(Object.keys(LOGISTIC_FIELD_CONFIG) as LogisticKey[]).map((key) => {
+                    const field = LOGISTIC_FIELD_CONFIG[key];
+                    return (
+                        <CheckboxRow
+                            key={key}
+                            label={field.label}
+                            checked={draftWC?.logistic_data?.[key]?? 0}
+                            disabled={field.disabled}
+                            onChange={(v) =>
+                                setDraftWC({
+                                    ...draftWC,
+                                    logistic_data: {
+                                        ...draftWC.logistic_data,
+                                        [key]: v,
+                                    },
+                                })
+                            }
+                        />
+                    );
+                })}
+            </Section>
+
+            {/* RFC */}
+            {/* <div className="col-span-full">
+                <div className="flex items-center gap-2 pt-2">
+                    <Checkbox
+                        checked={draftRFC}
+                        disabled={!canEditRFC}
+
+                        onCheckedChange={(checked) => setDraftRFC(!!checked)}
+                    />
+
+                    <Label>Request for Closure</Label>
+
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
+                            </TooltipTrigger>
+                            <TooltipContent className="max-w-xs">
+                                Send request to Field manager/Dispatcher for approval of the closure.
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
+                </div>
+            </div> */}
+
+            {/* LOGO */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 col-span-full">
+                <div className="space-y-4">
+                    <h4 className="text-sm font-semibold">Customer Logo</h4>
+                    <div className="flex gap-4">
+                        <Input
+                            type="number"
+                            placeholder="Height"
+                            value={draftWC.customer_logo_height}
+                            onChange={(e) =>
+                                setDraftWC({
+                                    ...draftWC,
+                                    customer_logo_height: Number(e.target.value),
+                                })
+                            }
+                        />
+                        <Input
+                            type="number"
+                            placeholder="Width"
+                            value={draftWC.customer_logo_width}
+                            onChange={(e) =>
+                                setDraftWC({
+                                    ...draftWC,
+                                    customer_logo_width: Number(e.target.value),
+                                })
+                            }
+                        />
+                    </div>
+                </div>
+
+                {draftWC.customer_logo && (
+                    <img
+                        src={draftWC.customer_logo}
+                        className="max-h-32 rounded border object-contain"
+                    />
+                )}
+            </div>
+
+            {/* FOOTER */}
+            <div className="flex justify-end gap-4 pt-6 border-t col-span-full">
+                <Button variant="outline" onClick={onClose}>
+                    Cancel
+                </Button>
+                {/* <Button
+                    onClick={() => {
+                        onChange(draftWC);      // ✅ commit work_complete
+                        onRFCChange(draftRFC);  // ✅ commit RFC
+                        onClose();
+                    }}
+                >
+                    Ok
+                </Button> */}
+                <Button
+                    // disabled={saving}
+                    onClick={async () => {
+                        // setSaving(true);
+                        await onSave(draftWC, draftRFC); // 🚀 commit
+                        setSaving(false);
+                        onClose();
+                    }}
+                >
+                    Ok
+                </Button>
+            </div>
+        </div>
+    );
+}
+
+/* ---------------- HELPERS ---------------- */
+
+function Section({
+    title,
+    children,
+}: {
+    title: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <div className="space-y-4">
+            <h4 className="text-sm font-semibold">{title}</h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+                {children}
+            </div>
+        </div>
+    );
+}
+
+function CheckboxRow({
+    label,
+    checked,
+    disabled,
+    onChange,
+}: {
+    label: string;
+    checked: boolean;
+    disabled?: boolean;
+    onChange?: (v: boolean) => void;
+}) {
+    return (
+        <label className="flex items-center gap-3 text-sm">
+            <Checkbox
+                checked={checked}
+                disabled={disabled}
+                onCheckedChange={(v) => onChange?.(!!v)}
+            />
+            <span className={disabled ? "text-muted-foreground" : ""}>
+                {label}
+            </span>
+        </label>
+    );
+}
