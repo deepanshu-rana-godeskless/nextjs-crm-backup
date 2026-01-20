@@ -1,6 +1,6 @@
 import { fetchApi } from "@/lib/api-utils";
 import { AllServiceCatalogResponse } from "../types/service-catalog";
-import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest } from "../types/requestor";
+import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest, DeleteRequestorResponse } from "../types/requestor";
 
 
 export async function getAllServiceCatalog(token: string, pageNo: number, cookies?: string): Promise<AllServiceCatalogResponse> {
@@ -261,6 +261,23 @@ export async function getRequestorsList(
         token,
         method: 'POST',
         body: params,
+        cookies,
+    });
+}
+
+/**
+ * Delete a requestor by ID
+ * Returns open visits if deletion is blocked, or success message if deleted
+ */
+export async function deleteRequestor(
+    token: string,
+    requestorId: number,
+    cookies?: string
+): Promise<DeleteRequestorResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/requestor/${requestorId}/`,
+        method: 'DELETE',
+        token,
         cookies,
     });
 }

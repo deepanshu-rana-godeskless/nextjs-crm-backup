@@ -138,7 +138,7 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
         cell: ({ row }) => {
             const locationDisplay = getLocationDisplay(row.original);
             return (
-                <div className="truncate block text-sm max-w-[130px]" title={locationDisplay}>
+                <div className="truncate block text-sm max-w-[160px]" title={locationDisplay}>
                     {locationDisplay}
                 </div>
             );
@@ -209,7 +209,9 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
 
             const handleDelete = () => {
                 if (meta?.onDeleteRequestor) {
-                    meta.onDeleteRequestor(row.original.id);
+                    // Use user.id as the requestor ID for the delete API
+                    const requestorId = row.original.user?.id || row.original.id;
+                    meta.onDeleteRequestor(requestorId);
                 } else {
                     toast.error("Delete functionality coming soon");
                 }

@@ -126,3 +126,51 @@ export interface GetRequestorsListRequest {
     source: string;           // Filter by source or ""
     timezone: string;         // e.g., "Asia/Kolkata"
 }
+
+// ============================================================================
+// Delete Requestor Types
+// ============================================================================
+
+/**
+ * Open visit item - returned when deletion is blocked due to open visits
+ */
+export interface OpenVisitItem {
+    id: number;
+    subject: string;
+}
+
+/**
+ * Successful deletion message
+ */
+export interface DeleteSuccessMessage {
+    msg: string;
+    success_code: number;
+}
+
+/**
+ * Delete requestor API response
+ * Can return either open visits (blocking deletion) or success message
+ */
+export interface DeleteRequestorResponse {
+    status: boolean;
+    data: Array<OpenVisitItem | DeleteSuccessMessage>;
+    error: Record<string, unknown>;
+}
+
+/**
+ * Type guard to check if response contains open visits
+ */
+export function hasOpenVisits(
+    data: DeleteRequestorResponse["data"]
+): data is OpenVisitItem[] {
+    return data.length > 0 && "subject" in data[0];
+}
+
+/**
+ * Type guard to check if response is successful deletion
+ */
+export function isSuccessfulDeletion(
+    data: DeleteRequestorResponse["data"]
+): data is DeleteSuccessMessage[] {
+    return data.length > 0 && "success_code" in data[0];
+}

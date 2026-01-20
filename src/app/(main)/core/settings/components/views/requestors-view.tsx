@@ -6,25 +6,13 @@ import { Users } from "lucide-react";
 import { toast } from "sonner";
 import { RequestorHeader } from "../helpers/requestor/requestor-header";
 import { RequestorDataTable } from "../helpers/requestor/requestor-data-table";
-import {
-    getUserAccessPermissions,
-    getRequestorsList,
-} from "../../services/index";
-import {
-    formatDateForApi,
-    getTimezone,
-} from "../../lib/requestor-utils";
-import type {
-    RequestorItem,
-    RequestorFilterState,
-    UserAccessPermissionsResponse,
-} from "../../types/requestor";
+import { DeleteRequestorDialog } from "../helpers/requestor/delete-requestor-dialog";
+import {getUserAccessPermissions,getRequestorsList,deleteRequestor,} from "../../services/index";
+import {formatDateForApi,getTimezone,} from "../../lib/requestor-utils";
+import type {RequestorItem,RequestorFilterState,UserAccessPermissionsResponse,OpenVisitItem,} from "../../types/requestor";
+import { hasOpenVisits, isSuccessfulDeletion } from "../../types/requestor";
 
 export default function RequestorsView() {
-    // ========================================================================
-    // STATE
-    // ========================================================================
-
     // Data states
     const [requestors, setRequestors] = React.useState<RequestorItem[]>([]);
     const [userAccessPermissions, setUserAccessPermissions] =
@@ -49,6 +37,12 @@ export default function RequestorsView() {
 
     // Table instance
     const [table, setTable] = React.useState<any>(null);
+
+    // Delete dialog states
+    const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
+    const [requestorToDelete, setRequestorToDelete] = React.useState<RequestorItem | null>(null);
+    const [isDeleting, setIsDeleting] = React.useState(false);
+    const [openVisits, setOpenVisits] = React.useState<OpenVisitItem[]>([]);
 
     // ========================================================================
     // HELPER: Get timezone from cookies
@@ -285,12 +279,80 @@ export default function RequestorsView() {
 
     /**
      * Handle Delete Single Requestor
-     * Call delete API
+     * Opens the delete confirmation dialog
      */
-    const handleDeleteRequestor = React.useCallback(async (requestorId: number) => {
-        // TODO: Implement delete API call
-        toast.info("Delete functionality coming soon");
-    }, []);
+    const handleDeleteRequestor = React.useCallback((requestorId: number) => {
+        // Find the requestor from the list (check both user.id and top-level id)
+        const requestor = requestors.find((r) => r.user?.id === requestorId || r.id === requestorId);
+        if (!requestor) {
+            toast.error("Requestor not found");
+            return;
+        }
+
+        // Reset state and open dialog
+        setRequestorToDelete(requestor);
+        setOpenVisits([]);
+        setDeleteDialogOpen(true);
+    }, [requestors]);
+
+    /**
+     * Handle Confirm Delete
+     * Called when user confirms deletion in the dialog
+     */
+    const handleConfirmDelete = React.useCallback(async () => {
+        if (!requestorToDelete) return;
+
+        const toastId = toast.loading("Deleting requestor...");
+        setIsDeleting(true);
+
+        try {
+            const token = localStorage.getItem("token");
+            if (!token) throw new Error("No access token found");
+
+            // Use user.id for the API call
+            const deleteId = requestorToDelete.user?.id || requestorToDelete.id;
+            const response = await deleteRequestor(token, deleteId);
+
+            if (!response.status) {
+                throw new Error("Failed to delete requestor");
+            }
+
+            // Check if response contains open visits
+            if (hasOpenVisits(response.data)) {
+                toast.dismiss(toastId);
+                setOpenVisits(response.data);
+                toast.warning(`Cannot delete: ${response.data.length} open visit(s) found`);
+                return;
+            }
+
+            // Check if deletion was successful
+            if (isSuccessfulDeletion(response.data)) {
+                toast.dismiss(toastId);
+                toast.success(response.data[0].msg || "Requestor deleted successfully");
+                
+                // Close dialog
+                setDeleteDialogOpen(false);
+                setRequestorToDelete(null);
+                setOpenVisits([]);
+
+                // Silently refresh the list with current filters and page
+                const timezone = getTimezoneFromCookies();
+                const payload = {
+                    search_text: filterState.search || "",
+                    from_date: formatDateForApi(filterState.fromDate) || "",
+                    to_date: formatDateForApi(filterState.toDate) || "",
+                    source: "",
+                    timezone,
+                };
+                await fetchRequestorsList(payload, currentPage);
+            }
+        } catch (err: any) {
+            toast.dismiss(toastId);
+            toast.error(err.message || "Failed to delete requestor");
+        } finally {
+            setIsDeleting(false);
+        }
+    }, [requestorToDelete, filterState, currentPage, fetchRequestorsList, getTimezoneFromCookies]);
 
     // ========================================================================
     // DERIVED VALUES
@@ -373,6 +435,16 @@ export default function RequestorsView() {
             </>
         )}
     </div>
+
+    {/* Delete Confirmation Dialog */}
+    <DeleteRequestorDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        requestor={requestorToDelete}
+        onConfirmDelete={handleConfirmDelete}
+        isDeleting={isDeleting}
+        openVisits={openVisits}
+    />
 </div>
     );
 }
