@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 import {
+  getCsrPreview,
   getMobileConfig,
   updateMobileConfig,
 } from "../../services/index";
@@ -19,12 +20,17 @@ import PostJobAction from "../helpers/mobile-config/post-job-action";
 export default function MobileConfigPage() {
   const [config, setConfig] = useState<any>(null);
   const [saving, setSaving] = useState(false);
+  const [pdfPreview, setPdfPreview] = useState("")
   const token = authUtils.getToken();
 
   useEffect(() => {
     getMobileConfig(token ?? "").then((res) => {
       setConfig(res.data[0]);
     });
+    getCsrPreview(token ?? "").then((res) => {
+      setPdfPreview(res.data?.[0].configurable_form)
+    })
+
   }, []);
 
   if (!config) return null;
@@ -111,7 +117,20 @@ export default function MobileConfigPage() {
             },
           }))
         }
-
+        noteAsSignature={mobileConfig.contextual_menu.is_signature}
+        pdfPreview={pdfPreview}
+        onNoteAsSignatureChange={(v: any) =>
+          setConfig((prev: any) => ({
+            ...prev,
+            config_mobile_param: {
+              ...prev.config_mobile_param,
+              contextual_menu: {
+                ...prev.config_mobile_param.contextual_menu,
+                is_signature: v, // ✅ SAME KEY
+              },
+            },
+          }))
+        }
         job_resolve={mobileConfig.contextual_menu.job_resolve}
         onLocalChange={(job_resolve) =>
           setConfig((prev: any) => ({

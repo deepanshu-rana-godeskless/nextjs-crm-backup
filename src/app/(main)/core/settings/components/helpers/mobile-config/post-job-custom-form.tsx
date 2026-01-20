@@ -12,6 +12,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { uploadLogo } from "../../../services";
 
 type Props = {
     value: any; // work_complete
@@ -82,12 +83,32 @@ export default function CustomFormDialog({
     const [draftWC, setDraftWC] = useState(value);
     const [draftRFC, setDraftRFC] = useState(isResolveWithRFC);
     const [saving, setSaving] = useState(false);
-
+    const [logoFile, setLogoFile] = useState<File | null>(null);
+    const [logoPreview, setLogoPreview] = useState<string | null>(
+        draftWC.customer_logo || null
+    );
     useEffect(() => {
         setDraftWC(value);
         setDraftRFC(isResolveWithRFC);
+        setLogoFile(null);
+        setLogoPreview(value?.customer_logo || null);
     }, [value, isResolveWithRFC]);
 
+    useEffect(() => {
+        return () => {
+            if (logoPreview?.startsWith("blob:")) {
+                URL.revokeObjectURL(logoPreview);
+            }
+        };
+    }, [logoPreview]);
+    const imageSrc = logoPreview ?? draftWC.customer_logo;
+
+    function onLogoSelect(file: File) {
+        setLogoFile(file);
+
+        const preview = URL.createObjectURL(file);
+        setLogoPreview(preview);
+    }
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 max-h-[75vh] overflow-y-auto px-2">
@@ -191,7 +212,7 @@ export default function CustomFormDialog({
                         <CheckboxRow
                             key={key}
                             label={field.label}
-                            checked={draftWC?.logistic_data?.[key]?? 0}
+                            checked={draftWC?.logistic_data?.[key] ?? 0}
                             disabled={field.disabled}
                             onChange={(v) =>
                                 setDraftWC({
@@ -233,46 +254,146 @@ export default function CustomFormDialog({
             </div> */}
 
             {/* LOGO */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 col-span-full">
-                <div className="space-y-4">
-                    <h4 className="text-sm font-semibold">Customer Logo</h4>
-                    <div className="flex gap-4">
-                        <Input
-                            type="number"
-                            placeholder="Height"
-                            value={draftWC.customer_logo_height}
-                            onChange={(e) =>
-                                setDraftWC({
-                                    ...draftWC,
-                                    customer_logo_height: Number(e.target.value),
-                                })
-                            }
-                        />
-                        <Input
-                            type="number"
-                            placeholder="Width"
-                            value={draftWC.customer_logo_width}
-                            onChange={(e) =>
-                                setDraftWC({
-                                    ...draftWC,
-                                    customer_logo_width: Number(e.target.value),
-                                })
-                            }
-                        />
-                    </div>
-                </div>
+            {/* SUPPORT EMAIL */}
+            <Section title="Support Email">
+                <Input
+                    value={draftWC.support_email}
+                    onChange={(e) =>
+                        setDraftWC({
+                            ...draftWC,
+                            support_email: e.target.value,
+                        })
+                    }
+                />
+            </Section>
+            {/* CUSTOMER LOGO */}
+            <Section title="Custoer Logo">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 col-span-full">
+                    <div className="space-y-4">
 
-                {draftWC.customer_logo && (
-                    <img
-                        src={draftWC.customer_logo}
-                        className="max-h-32 rounded border object-contain"
-                    />
-                )}
-            </div>
+                        <div className="flex gap-4">
+                            <Input
+                                type="number"
+                                placeholder="Height"
+                                value={draftWC.customer_logo_height}
+                                onChange={(e) =>
+                                    setDraftWC({
+                                        ...draftWC,
+                                        customer_logo_height: Number(e.target.value),
+                                    })
+                                }
+                            />
+                            <Input
+                                type="number"
+                                placeholder="Width"
+                                value={draftWC.customer_logo_width}
+                                onChange={(e) =>
+                                    setDraftWC({
+                                        ...draftWC,
+                                        customer_logo_width: Number(e.target.value),
+                                    })
+                                }
+                            />
+                        </div>
+
+                        {/* Upload */}
+                        <label className="border border-dashed rounded-lg p-4 cursor-pointer text-center text-sm text-muted-foreground hover:bg-muted">
+                            <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) => {
+                                    const file = e.target.files?.[0];
+                                    if (file) onLogoSelect(file);
+                                }}
+                            />
+                            {"Select a file"}
+
+                        </label>
+                        <br></br>
+                        {logoFile ? logoFile.name : ""}
+
+                    </div>
+
+                    {/* Preview */}
+                    {imageSrc && (
+                        <div className="relative">
+                            <img
+                                src={imageSrc}
+                                className="max-h-32 rounded border object-contain"
+                            />
+                            {logoPreview?.startsWith("blob:") ?
+                                <button
+                                    type="button"
+                                    className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 text-xs"
+                                    onClick={() => {
+                                        setLogoFile(null);
+                                        setLogoPreview(null);
+                                        // setDraftWC({
+                                        //     ...draftWC,
+                                        //     customer_logo: "",
+                                        // });
+                                    }}
+                                >
+                                    ✕
+                                </button> : ""}
+                        </div>
+                    )}
+
+                </div>
+            </Section>
+            {/* <Section title="Customer Logo">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 col-span-full">
+                    <div className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-1">
+                                <Label htmlFor="logo-height">Height</Label>
+                                <Input
+                                    id="logo-height"
+                                    type="number"
+                                    value={draftWC.customer_logo_height}
+                                    onChange={(e) =>
+                                        setDraftWC({
+                                            ...draftWC,
+                                            customer_logo_height: Number(e.target.value),
+                                        })
+                                    }
+                                />
+                            </div>
+
+                            <div className="space-y-1">
+                                <Label htmlFor="logo-width">Width</Label>
+                                <Input
+                                    id="logo-width"
+                                    type="number"
+                                    value={draftWC.customer_logo_width}
+                                    onChange={(e) =>
+                                        setDraftWC({
+                                            ...draftWC,
+                                            customer_logo_width: Number(e.target.value),
+                                        })
+                                    }
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {draftWC.customer_logo && (
+                        <img
+                            src={draftWC.customer_logo}
+                            className="max-h-32 rounded border object-contain self-start"
+                        />
+                    )}
+                </div>
+            </Section> */}
 
             {/* FOOTER */}
             <div className="flex justify-end gap-4 pt-6 border-t col-span-full">
-                <Button variant="outline" onClick={onClose}>
+                <Button variant="outline" onClick={() => {
+                    onClose(),
+                        setLogoFile(null);
+                    setLogoPreview(null);
+                }}>
                     Cancel
                 </Button>
                 {/* <Button
@@ -285,16 +406,28 @@ export default function CustomFormDialog({
                     Ok
                 </Button> */}
                 <Button
-                    // disabled={saving}
                     onClick={async () => {
-                        // setSaving(true);
-                        await onSave(draftWC, draftRFC); // 🚀 commit
-                        setSaving(false);
+                        let finalWC = { ...draftWC };
+                        const token = localStorage.getItem("token");
+
+                        // 🔥 Upload logo only if a new file is selected
+                        if (logoFile) {
+                            const res = await uploadLogo(token ?? "", logoFile);
+                            const link = res.data?.[0]?.attachment;
+                            console.log("LINKLINKLINK", link)
+
+                            if (link) {
+                                finalWC.customer_logo = link;
+                            }
+                        }
+
+                        await onSave(finalWC, draftRFC);
                         onClose();
                     }}
                 >
                     Ok
                 </Button>
+
             </div>
         </div>
     );

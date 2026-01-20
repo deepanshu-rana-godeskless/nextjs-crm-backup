@@ -40,7 +40,7 @@ export default function ContextualMenu({
     onContextualChange,
     onAddNoteChange,
 }: Props) {
-    console.log("contextualMenucontextualMenucontextualMenucontextualMenu",contextualMenu)
+    console.log("contextualMenucontextualMenucontextualMenucontextualMenu", contextualMenu)
     return (
         <Card>
             <CardHeader>
@@ -94,7 +94,7 @@ export default function ContextualMenu({
                         }
                     />
 
-                    <CheckboxItem
+                    {/* <CheckboxItem
                         label="Note as Signature"
                         checked={contextualMenu.is_signature}
                         onChange={(v) =>
@@ -103,7 +103,7 @@ export default function ContextualMenu({
                                 is_signature: v,
                             })
                         }
-                    />
+                    /> */}
                 </div>
 
                 <Separator />

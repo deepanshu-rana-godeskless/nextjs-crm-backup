@@ -16,16 +16,28 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import CustomFormDialog from "./post-job-custom-form";
+import { Checkbox } from "@/components/ui/checkbox";
+import Link from "next/link";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
+import { ToggleGroupItem } from "@/components/ui/toggle-group";
+import { THEME_PRESET_OPTIONS } from "@/types/preferences/theme";
+import { Settings } from "lucide-react";
+import { Select, ToggleGroup } from "radix-ui";
+import { Button } from "react-day-picker";
 
 type Props = {
     job_resolve: any;
+    noteAsSignature: boolean;
+    onNoteAsSignatureChange: (v: boolean) => void;
     onChange: (v: any) => void;
     onSaveJobResolve: (v: any) => Promise<void>;
     onLocalChange: (v: any) => void;
+    pdfPreview: string
 
 };
 
-export default function PostJobAction({ job_resolve, onChange, onLocalChange, onSaveJobResolve }: Props) {
+export default function PostJobAction({ job_resolve, noteAsSignature, onNoteAsSignatureChange, onChange, onLocalChange, onSaveJobResolve, pdfPreview }: Props) {
     const [open, setOpen] = useState(false);
     type ResolveUI = "signature" | "custom_form" | "rfc";
 
@@ -39,6 +51,7 @@ export default function PostJobAction({ job_resolve, onChange, onLocalChange, on
     });
 
     type ResolveBackend = "signature" | "custom_form";
+    const [openPreview, setOpenPreview] = useState(false);
 
 
     useEffect(() => {
@@ -104,6 +117,8 @@ export default function PostJobAction({ job_resolve, onChange, onLocalChange, on
 
             <CardContent className="space-y-4">
                 <RadioGroup
+                    className="pl-6"   // 👈 adds space from left
+
                     value={localResolveWith}
                     onValueChange={(val: ResolveUI) => {
                         setLocalResolveWith(val);
@@ -145,42 +160,41 @@ export default function PostJobAction({ job_resolve, onChange, onLocalChange, on
                         <div onClick={() => setOpen(true)}>
                             <Label htmlFor="rfc">Request for Closure</Label>
                         </div>
+
                     </div>
+                    <Label
+                        className="cursor-pointer text-blue-600 hover:underline dark:text-blue-400 pl-6"
+                        onClick={() => setOpenPreview(true)}
+                    >
+                        <i>Preview</i>
+                    </Label>
                 </RadioGroup>
 
-
-
-                {/* 
-                <RadioGroup
-                    value={localResolveWith}
-                    onValueChange={(val) => {
-                        if (val !== "signature" && val !== "custom_form") return;
-
-                        setLocalResolveWith(val);
-
-                        const updated = buildJobResolve(job_resolve, val);
-                        console.log("updatedupdatedupdatedupdated", updated);
-                        onChange(updated);
-
-                        if (val === "custom_form") {
-                            setOpen(true);
-                        }
-                    }}
-                >
-
-                    <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="signature" id="signature" />
-                        <Label htmlFor="signature">Signature</Label>
-                    </div>
-
-                    <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="custom_form" id="custom_form" />
-                        <Label htmlFor="custom_form">Custom Form</Label>
-                    </div>
-
-
-                </RadioGroup> */}
-
+                <div className="flex items-center gap-2 pt-4">
+                    <Checkbox
+                        checked={noteAsSignature && job_resolve.is_resolve_with !== "signature"}
+                        disabled={job_resolve.is_resolve_with === "signature"}
+                        onCheckedChange={(v: any) => onNoteAsSignatureChange(!!v)}
+                    />
+                    <Label>Note as Signature</Label>
+                </div>
+                <Dialog open={openPreview} onOpenChange={setOpenPreview}>
+                    <DialogContent className="
+                        w-300
+                        h-150
+                        p-5
+                    ">
+                        {/* <DialogHeader className="px-6 pt-">
+                            
+                        </DialogHeader> */}
+                        <DialogTitle>SCR Form Preview</DialogTitle>
+                        <iframe
+                            className="w-115 h-135 border-0"
+                            srcDoc={pdfPreview}
+                            sandbox=""
+                        />
+                    </DialogContent>
+                </Dialog>
 
                 <Dialog open={open} onOpenChange={setOpen}>
                     <DialogContent className="w-[80vw] max-w-[80vw] sm:w-[70vw] sm:max-w-[70vw] max-h-[85vh] overflow-hidden">
@@ -221,6 +235,6 @@ export default function PostJobAction({ job_resolve, onChange, onLocalChange, on
                     </DialogContent>
                 </Dialog>
             </CardContent>
-        </Card>
+        </Card >
     );
 }
