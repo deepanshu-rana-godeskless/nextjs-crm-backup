@@ -176,7 +176,7 @@ export const SETTINGS_CATEGORIES = {
     title: 'Assets',
     description: 'Manage company assets and equipment',
     icon: Building,
-    featured: true,
+    featured: false,
   },
   'stock': {
     id: 'stock',
@@ -304,3 +304,13 @@ export const SETTINGS_SECTIONS: Record<string, SettingsSection> = {
 
 export type SettingsCategory = keyof typeof SETTINGS_CATEGORIES;
 export type SettingsSectionKey = keyof typeof SETTINGS_SECTIONS;
+
+export function getCrmType(): string | undefined {
+    if (typeof window === "undefined") return;
+
+    try {
+        return JSON.parse(localStorage.getItem("client_info") || "{}")?.crm_type;
+    } catch {
+        return undefined;
+    }
+}

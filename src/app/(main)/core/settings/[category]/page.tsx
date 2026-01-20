@@ -124,20 +124,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      {/* Breadcrumb Navigation */}
-      <div className="flex items-center gap-2">
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          className="h-8 px-2"
-          onClick={() => router.push('/core/settings')}
-        >
-          <ChevronLeft className="w-4 h-4 mr-1" />
-          Back to Settings
-        </Button>
-      </div>
-
+    <div className="flex flex-col gap-6 p-2">
       {/* Page Header */}
       <div className="space-y-2">
         <div className="flex items-center gap-3">
