@@ -1,0 +1,227 @@
+"use client";
+
+import * as React from "react";
+import {
+    ColumnDef,
+    ColumnFiltersState,
+    SortingState,
+    VisibilityState,
+    flexRender,
+    getCoreRowModel,
+    getFilteredRowModel,
+    getSortedRowModel,
+    useReactTable,
+} from "@tanstack/react-table";
+
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
+import { requestorColumns } from "./columns";
+import { calculateSerialNumber } from "../../../lib/requestor-utils";
+import type { RequestorRow, RequestorItem } from "../../../types/requestor";
+
+// Pagination Component
+function RequestorFooterPagination({
+    currentPage,
+    totalPages,
+    totalCount,
+    pageSize = 20,
+    onPageChange,
+}: {
+    currentPage: number;
+    totalPages: number;
+    totalCount: number;
+    pageSize?: number;
+    onPageChange?: (page: number) => void;
+}) {
+    const { startItem, endItem } = React.useMemo(() => {
+        if (totalCount === 0) return { startItem: 0, endItem: 0 };
+        return {
+            startItem: (currentPage - 1) * pageSize + 1,
+            endItem: Math.min(currentPage * pageSize, totalCount),
+        };
+    }, [currentPage, pageSize, totalCount]);
+
+    const isFirstPage = currentPage <= 1;
+    const isLastPage = currentPage >= totalPages || totalPages === 0;
+
+    return (
+        <div className="flex items-center justify-between px-2 mt-4">
+            {/* Showing Data Range */}
+            <p className="flex-1 text-sm text-muted-foreground">
+                {totalCount === 0 ? (
+                    "No requestors found"
+                ) : (
+                    <>Showing {startItem.toLocaleString()}–{endItem.toLocaleString()} of {totalCount.toLocaleString()} requestors</>
+                )}
+            </p>
+
+            {/* Pagination Controls */}
+            <div className="flex items-center space-x-6 lg:space-x-8">
+                <span className="flex w-[120px] items-center justify-center text-sm font-medium">
+                    Page {currentPage.toLocaleString()} of {totalPages.toLocaleString()}
+                </span>
+            </div>
+        </div>
+    );
+}
+
+interface RequestorDataTableProps {
+    columns?: ColumnDef<RequestorRow, any>[];
+    data: RequestorItem[];
+    currentPage: number;
+    totalPages: number;
+    totalCount: number;
+    loading?: boolean;
+    onPageChange?: (page: number) => void;
+    onTableInstance?: (table: any) => void;
+    meta?: Record<string, any>;
+}
+
+export function RequestorDataTable({
+    columns = requestorColumns,
+    data,
+    currentPage,
+    totalPages,
+    totalCount,
+    loading = false,
+    onPageChange,
+    onTableInstance,
+    meta,
+}: RequestorDataTableProps) {
+    // Convert data to RequestorRow with Sr.No
+    const dataWithSerialNumber: RequestorRow[] = React.useMemo(() => {
+        return data.map((item, index) => ({
+            ...item,
+            srNo: calculateSerialNumber(index, currentPage),
+        }));
+    }, [data, currentPage]);
+
+    // Table states
+    const [sorting, setSorting] = React.useState<SortingState>([]);
+    const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+    const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
+    const [rowSelection, setRowSelection] = React.useState<Record<string, boolean>>({});
+
+    // React Table instance config
+    const table = useReactTable({
+        data: dataWithSerialNumber,
+        columns,
+        manualPagination: true,
+        pageCount: totalPages,
+        onSortingChange: setSorting,
+        onColumnFiltersChange: setColumnFilters,
+        onColumnVisibilityChange: setColumnVisibility,
+        onRowSelectionChange: setRowSelection,
+        getCoreRowModel: getCoreRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+        getFilteredRowModel: getFilteredRowModel(),
+        state: {
+            sorting,
+            columnFilters,
+            columnVisibility,
+            rowSelection,
+            pagination: {
+                pageIndex: currentPage - 1,
+                pageSize: 20,
+            },
+        },
+        meta,
+    });
+
+    // Clear row selection when data changes
+    React.useEffect(() => {
+        setRowSelection((prev) => {
+            const currentIds = new Set(dataWithSerialNumber.map((row) => row.id));
+            const next: Record<string, boolean> = {};
+            for (const id of Object.keys(prev)) {
+                if (currentIds.has(Number(id))) next[id] = prev[id];
+            }
+            return next;
+        });
+    }, [dataWithSerialNumber]);
+
+    // Lift table instance upward
+    React.useEffect(() => {
+        onTableInstance?.(table);
+    }, [table, onTableInstance]);
+
+    // Show loading skeleton
+    if (loading) {
+        return (
+            <div className="space-y-2">
+                {[...Array(5)].map((_, i) => (
+                    <Skeleton key={i} className="h-12 w-full" />
+                ))}
+            </div>
+        );
+    }
+
+    // Show empty state
+    if (dataWithSerialNumber.length === 0) {
+        return (
+            <div className="text-center py-8">
+                <p className="text-muted-foreground">No requestors found.</p>
+            </div>
+        );
+    }
+
+    return (
+        <div className="space-y-4">
+            {/* Table */}
+            <div className="border rounded-lg">
+                <Table>
+                    <TableHeader>
+                        {table.getHeaderGroups().map((headerGroup) => (
+                            <TableRow key={headerGroup.id}>
+                                {headerGroup.headers.map((header) => (
+                                    <TableHead key={header.id} className="bg-muted/50">
+                                        {header.isPlaceholder
+                                            ? null
+                                            : flexRender(
+                                                header.column.columnDef.header,
+                                                header.getContext()
+                                            )}
+                                    </TableHead>
+                                ))}
+                            </TableRow>
+                        ))}
+                    </TableHeader>
+                    <TableBody>
+                        {table.getRowModel().rows.map((row) => (
+                            <TableRow
+                                key={row.id}
+                                data-state={row.getIsSelected() && "selected"}
+                                className="hover:bg-muted/50 transition-colors"
+                            >
+                                {row.getVisibleCells().map((cell) => (
+                                    <TableCell key={cell.id} className="py-3">
+                                        {flexRender(
+                                            cell.column.columnDef.cell,
+                                            cell.getContext()
+                                        )}
+                                    </TableCell>
+                                ))}
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
+
+            {/* Pagination Footer */}
+            <RequestorFooterPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalCount={totalCount}
+                pageSize={20}
+                onPageChange={onPageChange}
+            />
+        </div>
+    );
+}

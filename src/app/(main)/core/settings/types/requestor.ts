@@ -1,0 +1,128 @@
+// ============================================================================
+// Requestor Types - API Responses and UI Models
+// ============================================================================
+
+// ============================================================================
+// API Response Types
+// ============================================================================
+
+/**
+ * Response from getUserAccessPermissions API
+ * Used to determine which buttons/features to show in the UI
+ */
+export interface UserAccessPermissionsResponse {
+    status: boolean;
+    data: Array<{
+        is_requestor_allowed: boolean; // Controls: Upload Bulk & Add New buttons
+        requesters_sync: boolean;       // Controls: Sync Requestor button
+        [key: string]: any;             // Other permission fields
+    }>;
+    error: Record<string, unknown>;
+}
+
+// ============================================================================
+// Requestor User Object (nested in results)
+// ============================================================================
+
+export interface RequestorUser {
+    id: number;
+    email: string;
+    full_name: string;
+    phone_number: string;
+    date_joined: string; // ISO 8601 datetime: "2025-12-17T10:24:46.755951Z"
+    first_name?: string;
+    last_name?: string;
+    is_active?: boolean;
+    is_deactivated?: boolean;
+    role?: string;
+    source?: string;
+    [key: string]: any;
+}
+
+// ============================================================================
+// Requestor Location Object
+// ============================================================================
+
+export interface RequestorLocation {
+    id: number;
+    name: string;
+    primary_contact_id?: number;
+    created_at?: string;
+    updated_at?: string;
+    [key: string]: any;
+}
+
+// ============================================================================
+// Main Requestor Item (Table Row)
+// ============================================================================
+
+export interface RequestorItem {
+    id: number;
+    user: RequestorUser;
+    location: RequestorLocation;
+    location_name: string;
+    created_at: string; // ISO 8601 datetime
+    city: string;
+    country: string;
+    complete_address: string;
+    company_name?: string;
+    fw_location_id?: string;
+    source?: string;
+    state?: string;
+    zipcode?: string;
+    latitude?: number;
+    longitude?: number;
+    line1?: string;
+    line2?: string;
+    location_type?: string;
+    [key: string]: any;
+}
+
+// ============================================================================
+// Paginated List Response
+// ============================================================================
+
+export interface RequestorListResponse {
+    status: boolean;
+    data: Array<{
+        next: string | null;
+        previous: string | null;
+        count: number;
+        total_pages: number;
+        results: RequestorItem[];
+    }>;
+    error: Record<string, unknown>;
+}
+
+// ============================================================================
+// UI Models
+// ============================================================================
+
+/**
+ * Filter state for the UI
+ * Used for controlled inputs in RequestorHeader
+ */
+export interface RequestorFilterState {
+    search: string;           // Name, Email, or Phone
+    fromDate?: Date;
+    toDate?: Date;
+}
+
+/**
+ * Extended requestor row for table display
+ * Adds Sr.No for serial numbering
+ */
+export interface RequestorRow extends RequestorItem {
+    srNo: number;             // Display serial number (1, 2, 3...)
+}
+
+// ============================================================================
+// API Request Payload
+// ============================================================================
+
+export interface GetRequestorsListRequest {
+    from_date: string;        // "YYYY-MM-DD" format or ""
+    to_date: string;          // "YYYY-MM-DD" format or ""
+    source: string;           // Filter by source or ""
+    timezone: string;         // e.g., "Asia/Kolkata"
+}

@@ -1,5 +1,6 @@
 import { fetchApi } from "@/lib/api-utils";
 import { AllServiceCatalogResponse } from "../types/service-catalog";
+import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest } from "../types/requestor";
 
 
 export async function getAllServiceCatalog(token: string, pageNo: number, cookies?: string): Promise<AllServiceCatalogResponse> {
@@ -225,6 +226,41 @@ export async function deleteChecklist(
         endpoint: `/api/form/checklist/${checklistId}/`,
         method: "DELETE",
         token,
+        cookies,
+    });
+}
+
+// ============================================================================
+// REQUESTOR APIs
+// ============================================================================
+
+/**
+ * Get user access permissions for requestor module
+ * Determines which buttons/features to show (is_requestor_allowed, requesters_sync)
+ */
+export async function getUserAccessPermissions(token: string, cookies?: string): Promise<UserAccessPermissionsResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/user_access_permission/v2/',
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Get paginated list of requestors with optional filters
+ * POST endpoint with from_date, to_date, source, timezone payload
+ */
+export async function getRequestorsList(
+    token: string,
+    params: GetRequestorsListRequest,
+    page: number = 1,
+    cookies?: string
+): Promise<RequestorListResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/requestor/list/?page=${page}`,
+        token,
+        method: 'POST',
+        body: params,
         cookies,
     });
 }

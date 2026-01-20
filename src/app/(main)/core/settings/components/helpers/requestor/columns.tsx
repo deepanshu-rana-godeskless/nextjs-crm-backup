@@ -1,0 +1,206 @@
+"use client";
+
+import * as React from "react";
+import { ColumnDef } from "@tanstack/react-table";
+import { Trash2, Edit, EllipsisVertical } from "lucide-react";
+import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import {
+    formatRequestorDate,
+    getRequestorDisplayName,
+    getLocationDisplay,
+    getCrmType,
+} from "../../../lib/requestor-utils";
+import type { RequestorRow } from "../../../types/requestor";
+
+/**
+ * Define columns for the requestor data table
+ * Sr.No, Full Name, Email, Location, Created On, Actions (conditional)
+ */
+export const requestorColumns: ColumnDef<RequestorRow>[] = [
+    // ============================================================================
+    // Selection Checkbox Column
+    // ============================================================================
+    {
+        id: "select",
+        header: ({ table }) => (
+            <Checkbox
+                checked={
+                    table.getIsAllPageRowsSelected() ||
+                    (table.getIsSomePageRowsSelected() && "indeterminate")
+                }
+                onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+                aria-label="Select all rows"
+            />
+        ),
+        cell: ({ row }) => (
+            <Checkbox
+                checked={row.getIsSelected()}
+                onCheckedChange={(value) => row.toggleSelected(!!value)}
+                aria-label="Select row"
+            />
+        ),
+        enableSorting: false,
+        enableHiding: false,
+    },
+
+    // ============================================================================
+    // Sr.No Column (Serial Number)
+    // ============================================================================
+    {
+        accessorKey: "srNo",
+        header: "Sr.No",
+        cell: ({ row }) => (
+            <div className="text-sm font-medium tabular-nums">
+                {row.original.srNo}
+            </div>
+        ),
+        enableSorting: false,
+        enableHiding: false,
+        size: 60,
+    },
+
+    // ============================================================================
+    // Full Name Column
+    // ============================================================================
+    {
+        accessorKey: "user.full_name",
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Full Name" />
+        ),
+        cell: ({ row }) => {
+            const displayName = getRequestorDisplayName(row.original.user);
+            return (
+                <div className="flex items-center gap-2">
+                    <span className="truncate block font-medium max-w-[200px]">
+                        {displayName}
+                    </span>
+                </div>
+            );
+        },
+        enableHiding: false,
+    },
+
+    // ============================================================================
+    // Email Column
+    // ============================================================================
+    {
+        accessorKey: "user.email",
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Email" />
+        ),
+        cell: ({ row }) => (
+            <div className="truncate block text-sm text-muted-foreground max-w-[250px]">
+                {row.original.user?.email || "-"}
+            </div>
+        ),
+    },
+
+    // ============================================================================
+    // Location Column
+    // ============================================================================
+    {
+        accessorKey: "location_name",
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Location" />
+        ),
+        cell: ({ row }) => {
+            const locationDisplay = getLocationDisplay(row.original);
+            return (
+                <div className="truncate block text-sm max-w-[200px]" title={locationDisplay}>
+                    {locationDisplay}
+                </div>
+            );
+        },
+    },
+
+    // ============================================================================
+    // Created On Column (date_joined)
+    // ============================================================================
+    {
+        accessorKey: "user.date_joined",
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Created On" />
+        ),
+        cell: ({ row }) => {
+            const dateJoined = row.original.user?.date_joined;
+            const formattedDate = formatRequestorDate(dateJoined);
+            return (
+                <div className="text-sm text-muted-foreground">
+                    {formattedDate}
+                </div>
+            );
+        },
+    },
+
+    // ============================================================================
+    // Actions Column (Conditional - only if CRM type = 'GoDeskless')
+    // ============================================================================
+    {
+        id: "actions",
+        header: "Actions",
+        cell: ({ row, table }) => {
+            const crmType = getCrmType();
+            const meta = table.options.meta as any;
+
+            // Only show actions if CRM is 'GoDeskless'
+            if (crmType !== "GoDeskless") {
+                return null;
+            }
+
+            const handleEdit = () => {
+                if (meta?.onEditRequestor) {
+                    meta.onEditRequestor(row.original);
+                } else {
+                    toast.info("Edit functionality coming soon");
+                }
+            };
+
+            const handleDelete = () => {
+                if (meta?.onDeleteRequestor) {
+                    meta.onDeleteRequestor(row.original.id);
+                } else {
+                    toast.error("Delete functionality coming soon");
+                }
+            };
+
+            return (
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <EllipsisVertical className="h-4 w-4" />
+                            <span className="sr-only">Open menu</span>
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-[160px]">
+                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={handleEdit}>
+                            <Edit className="mr-2 h-4 w-4" />
+                            <span>Edit</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                            onClick={handleDelete}
+                            className="text-destructive focus:text-destructive"
+                        >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            <span>Delete</span>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            );
+        },
+        enableSorting: false,
+        enableHiding: false,
+    },
+];
