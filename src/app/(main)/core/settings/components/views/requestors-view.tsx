@@ -51,6 +51,58 @@ export default function RequestorsView() {
     const [table, setTable] = React.useState<any>(null);
 
     // ========================================================================
+    // HELPER: Get timezone from cookies
+    // ========================================================================
+
+    const getTimezoneFromCookies = React.useCallback(() => {
+        if (typeof window === "undefined") return getTimezone();
+        
+        const cookies = document.cookie.split(";");
+        for (let cookie of cookies) {
+            const [name, value] = cookie.trim().split("=");
+            if (name === "timezone_code") {
+                return decodeURIComponent(value);
+            }
+        }
+        
+        return getTimezone();
+    }, []);
+
+    // ========================================================================
+    // HELPER: Fetch and set requestors list
+    // ========================================================================
+
+    const fetchRequestorsList = React.useCallback(async (
+        payload: Parameters<typeof getRequestorsList>[1],
+        page: number = 1
+    ) => {
+        try {
+            const token = localStorage.getItem("token");
+            if (!token) throw new Error("No access token found");
+
+            const resp = await getRequestorsList(token, payload, page);
+
+            if (!resp.status || !resp.data?.[0]) {
+                throw new Error("Failed to fetch requestors");
+            }
+
+            const paginationData = resp.data[0];
+            setRequestors(paginationData.results || []);
+            setTotalPages(paginationData.total_pages || 1);
+            setTotalCount(paginationData.count || 0);
+            setCurrentPage(page);
+            setError(null);
+
+            return paginationData;
+        } catch (err: any) {
+            const errorMsg = err.message || "Failed to fetch requestors";
+            setError(errorMsg);
+            setRequestors([]);
+            throw err;
+        }
+    }, []);
+
+    // ========================================================================
     // INITIAL LOAD: Get Permissions & Data
     // ========================================================================
 
@@ -74,10 +126,10 @@ export default function RequestorsView() {
                 }
 
                 // Step 2: Get requestors list (page 1, no filters)
-                const timezone = getTimezone();
-                const listResp = await getRequestorsList(
-                    token,
+                const timezone = getTimezoneFromCookies();
+                await fetchRequestorsList(
                     {
+                        search_text: "",
                         from_date: "",
                         to_date: "",
                         source: "",
@@ -85,16 +137,6 @@ export default function RequestorsView() {
                     },
                     1
                 );
-
-                if (listResp.status && listResp.data?.[0]) {
-                    const paginationData = listResp.data[0];
-                    setRequestors(paginationData.results || []);
-                    setTotalPages(paginationData.total_pages || 1);
-                    setTotalCount(paginationData.count || 0);
-                    setCurrentPage(1);
-                } else {
-                    throw new Error("Failed to fetch requestors");
-                }
             } catch (err: any) {
                 setError(err.message || "Failed to load initial data");
                 console.error("Error loading initial data:", err);
@@ -104,7 +146,7 @@ export default function RequestorsView() {
         };
 
         fetchInitialData();
-    }, []);
+    }, [fetchRequestorsList]);
 
     // ========================================================================
     // EVENT HANDLERS
@@ -114,47 +156,29 @@ export default function RequestorsView() {
      * Handle Apply Filters
      * Build payload from filterState and fetch requestors
      */
-    const handleApplyFilters = async () => {
+    const handleApplyFilters = React.useCallback(async () => {
         setLoadingRequestors(true);
-        setError(null);
-
         try {
-            const token = localStorage.getItem("token");
-            if (!token) throw new Error("No access token found");
-
-            const timezone = getTimezone();
+            const timezone = getTimezoneFromCookies();
             const payload = {
-                from_date: formatDateForApi(filterState.fromDate),
-                to_date: formatDateForApi(filterState.toDate),
+                search_text: filterState.search || "",
+                from_date: formatDateForApi(filterState.fromDate) || "",
+                to_date: formatDateForApi(filterState.toDate) || "",
                 source: "",
                 timezone,
             };
 
-            const resp = await getRequestorsList(token, payload, 1);
-
-            if (resp.status && resp.data?.[0]) {
-                const paginationData = resp.data[0];
-                setRequestors(paginationData.results || []);
-                setTotalPages(paginationData.total_pages || 1);
-                setTotalCount(paginationData.count || 0);
-                setCurrentPage(1);
-            } else {
-                throw new Error("No requestors found");
-            }
-        } catch (err: any) {
-            setError(err.message || "Failed to apply filters");
-            setRequestors([]);
-            throw err;
+            await fetchRequestorsList(payload, 1);
         } finally {
             setLoadingRequestors(false);
         }
-    };
+    }, [filterState, fetchRequestorsList, getTimezoneFromCookies]);
 
     /**
      * Handle Clear Filters
      * Reset filter state and fetch all requestors
      */
-    const handleClearFilters = async () => {
+    const handleClearFilters = React.useCallback(async () => {
         setFilterState({
             search: "",
             fromDate: undefined,
@@ -162,16 +186,11 @@ export default function RequestorsView() {
         });
 
         setLoadingRequestors(true);
-        setError(null);
-
         try {
-            const token = localStorage.getItem("token");
-            if (!token) throw new Error("No access token found");
-
-            const timezone = getTimezone();
-            const resp = await getRequestorsList(
-                token,
+            const timezone = getTimezoneFromCookies();
+            await fetchRequestorsList(
                 {
+                    search_text: "",
                     from_date: "",
                     to_date: "",
                     source: "",
@@ -179,66 +198,38 @@ export default function RequestorsView() {
                 },
                 1
             );
-
-            if (resp.status && resp.data?.[0]) {
-                const paginationData = resp.data[0];
-                setRequestors(paginationData.results || []);
-                setTotalPages(paginationData.total_pages || 1);
-                setTotalCount(paginationData.count || 0);
-                setCurrentPage(1);
-            } else {
-                throw new Error("Failed to fetch requestors");
-            }
-        } catch (err: any) {
-            setError(err.message || "Failed to clear filters");
-            throw err;
         } finally {
             setLoadingRequestors(false);
         }
-    };
+    }, [fetchRequestorsList, getTimezoneFromCookies]);
 
     /**
      * Handle Page Change
      * Fetch requestors for a specific page with current filters
      */
-    const handlePageChange = async (pageNumber: number) => {
+    const handlePageChange = React.useCallback(async (pageNumber: number) => {
         setLoadingRequestors(true);
-        setError(null);
-
         try {
-            const token = localStorage.getItem("token");
-            if (!token) throw new Error("No access token found");
-
-            const timezone = getTimezone();
+            const timezone = getTimezoneFromCookies();
             const payload = {
-                from_date: formatDateForApi(filterState.fromDate),
-                to_date: formatDateForApi(filterState.toDate),
+                search_text: filterState.search || "",
+                from_date: formatDateForApi(filterState.fromDate) || "",
+                to_date: formatDateForApi(filterState.toDate) || "",
                 source: "",
                 timezone,
             };
 
-            const resp = await getRequestorsList(token, payload, pageNumber);
-
-            if (resp.status && resp.data?.[0]) {
-                const paginationData = resp.data[0];
-                setRequestors(paginationData.results || []);
-                setCurrentPage(pageNumber);
-            } else {
-                throw new Error("Failed to fetch page data");
-            }
-        } catch (err: any) {
-            setError(err.message || "Failed to change page");
-            throw err;
+            await fetchRequestorsList(payload, pageNumber);
         } finally {
             setLoadingRequestors(false);
         }
-    };
+    }, [filterState, fetchRequestorsList, getTimezoneFromCookies]);
 
     /**
      * Handle Delete Selected Requestors
      * Get selected rows and delete them
      */
-    const handleDeleteSelected = async () => {
+    const handleDeleteSelected = React.useCallback(async () => {
         if (!table) {
             toast.error("Table not ready");
             return;
@@ -253,53 +244,53 @@ export default function RequestorsView() {
         // TODO: Implement delete API call
         toast.info("Delete functionality coming soon");
         throw new Error("Delete functionality not yet implemented");
-    };
+    }, [table]);
 
     /**
      * Handle Upload Bulk Requestors
      * Open modal or navigate to upload page
      */
-    const handleUploadBulk = () => {
+    const handleUploadBulk = React.useCallback(() => {
         // TODO: Implement upload modal
         toast.info("Upload functionality coming soon");
-    };
+    }, []);
 
     /**
      * Handle Add New Requestor
      * Open modal or navigate to create form
      */
-    const handleAddNew = () => {
+    const handleAddNew = React.useCallback(() => {
         // TODO: Implement create form modal
         toast.info("Create new requestor functionality coming soon");
-    };
+    }, []);
 
     /**
      * Handle Sync Requestors
      * Call sync API
      */
-    const handleSync = async () => {
+    const handleSync = React.useCallback(async () => {
         // TODO: Implement sync API call
         toast.info("Sync functionality coming soon");
         throw new Error("Sync functionality not yet implemented");
-    };
+    }, []);
 
     /**
      * Handle Edit Requestor
      * Navigate to edit page or open modal
      */
-    const handleEditRequestor = (requestor: RequestorItem) => {
+    const handleEditRequestor = React.useCallback((requestor: RequestorItem) => {
         // TODO: Implement edit modal
         toast.info("Edit functionality coming soon");
-    };
+    }, []);
 
     /**
      * Handle Delete Single Requestor
      * Call delete API
      */
-    const handleDeleteRequestor = async (requestorId: number) => {
+    const handleDeleteRequestor = React.useCallback(async (requestorId: number) => {
         // TODO: Implement delete API call
         toast.info("Delete functionality coming soon");
-    };
+    }, []);
 
     // ========================================================================
     // DERIVED VALUES

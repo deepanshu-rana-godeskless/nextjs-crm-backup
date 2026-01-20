@@ -99,7 +99,7 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
         ),
     },
 
-     // ============================================================================
+    // ============================================================================
     // Email Verification Status Column
     // ============================================================================
     {
@@ -153,11 +153,17 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
         header: ({ column }) => (
             <DataTableColumnHeader column={column} title="Source" />
         ),
-        cell: ({ row }) => (
-            <div className="text-sm text-foreground">
-                {row.original.user?.source || "-"}
-            </div>
-        ),
+        cell: ({ row }) => {
+            const source = row.original.user?.source;
+
+            return source ? (
+                <Badge variant="outline" className="text-sm capitalize">
+                    {source}
+                </Badge>
+            ) : (
+                <span className="text-muted-foreground text-sm">-</span>
+            );
+        },
     },
 
     // ============================================================================

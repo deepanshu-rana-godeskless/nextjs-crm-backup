@@ -154,11 +154,11 @@ export function RequestorHeader({
                 {/* From Date */}
                 <div className="min-w-[100px] sm:min-w-[120px] max-w-[150px]">
                     <PastOnlyCalendar
-                        value={filterState.fromDate ? new Date(filterState.fromDate) : undefined}
+                        value={filterState.fromDate}
                         onChange={(date) =>
                             onFilterStateChange({
                                 ...filterState,
-                                fromDate: date ? formatDateForApi(date) : undefined,
+                                fromDate: date,
                             })
                         }
                         disabled={isLoading}
@@ -170,11 +170,11 @@ export function RequestorHeader({
                 {/* To Date */}
                 <div className="min-w-[100px] sm:min-w-[120px] max-w-[150px]">
                     <PastOnlyCalendar
-                        value={filterState.toDate ? new Date(filterState.toDate) : undefined}
+                        value={filterState.toDate}
                         onChange={(date) =>
                             onFilterStateChange({
                                 ...filterState,
-                                toDate: date ? formatDateForApi(date) : undefined,
+                                toDate: date,
                             })
                         }
                         disabled={isLoading}
@@ -186,7 +186,19 @@ export function RequestorHeader({
                 {/* Search Button */}
                 <Button
                     onClick={handleApplyFilters}
-                    disabled={isApplying || isLoading}
+                    disabled={
+                        isApplying ||
+                        isLoading ||
+                        (filterState.fromDate && !filterState.toDate) ||
+                        (!filterState.fromDate && filterState.toDate)
+                    }
+                    title={
+                        filterState.fromDate && !filterState.toDate
+                            ? "Please select a To Date"
+                            : !filterState.fromDate && filterState.toDate
+                              ? "Please select a From Date"
+                              : undefined
+                    }
                     size="sm"
                     className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[70px] sm:min-w-[80px]"
                 >
