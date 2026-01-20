@@ -43,8 +43,8 @@ export function DeleteRequestorDialog({
 
     return (
         <AlertDialog open={open} onOpenChange={onOpenChange}>
-            <AlertDialogContent className="max-w-md">
-                <AlertDialogHeader>
+            <AlertDialogContent className="max-w-md max-h-[85vh] flex flex-col">
+                <AlertDialogHeader className="flex-shrink-0">
                     <AlertDialogTitle className="flex items-center gap-2">
                         {hasOpenVisits ? (
                             <>
@@ -68,26 +68,26 @@ export function DeleteRequestorDialog({
                                 {openVisits.length > 1 ? "s" : ""} that must be resolved before deletion:
                                 </p>
 
-                                <ScrollArea className="max-h-[200px] rounded-md border">
-                                <div className="p-2 space-y-2">
-                                    {openVisits.map((visit) => (
-                                    <div
-                                        key={visit.id}
-                                        className="flex items-center justify-between gap-2 p-2 bg-muted/30 rounded-md"
-                                    >
-                                        <div className="flex items-center gap-2 min-w-0">
-                                        <Badge variant="outline" className="shrink-0">
-                                            #{visit.id}
-                                        </Badge>
-                                        <span className="text-sm truncate">
-                                            {visit.subject}
-                                        </span>
+                                <div className="h-[250px] w-full overflow-hidden rounded-md border">
+                                    <ScrollArea className="h-full w-full">
+                                        <div className="p-2 space-y-2 w-full">
+                                            {openVisits.map((visit) => (
+                                            <div
+                                                key={visit.id}
+                                                className="flex items-center gap-2 p-2 bg-muted/30 rounded-md w-full overflow-hidden"
+                                            >
+                                                <Badge variant="outline" className="shrink-0">
+                                                    #{visit.id}
+                                                </Badge>
+                                                <span className="text-sm truncate flex-1 min-w-0" title={visit.subject}>
+                                                    {visit.subject}
+                                                </span>
+                                                <ExternalLink className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                                            </div>
+                                            ))}
                                         </div>
-                                        <ExternalLink className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                                    </div>
-                                    ))}
+                                    </ScrollArea>
                                 </div>
-                                </ScrollArea>
                             </div>
                             ) : (
                             <>
@@ -114,7 +114,7 @@ export function DeleteRequestorDialog({
 
                 </AlertDialogHeader>
 
-                <AlertDialogFooter className="sm:justify-between">
+                <AlertDialogFooter className="sm:justify-between flex-shrink-0">
                     <Button
                         variant="outline"
                         onClick={() => onOpenChange(false)}
