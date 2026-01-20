@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { Trash2, Edit, Check, X } from "lucide-react";
+import { Trash2, Edit, CheckCircle, XCircle } from "lucide-react";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
@@ -75,7 +75,7 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
             const displayName = getRequestorDisplayName(row.original.user);
             return (
                 <div className="flex items-center gap-2">
-                    <span className="truncate block font-medium max-w-[200px]">
+                    <span className="truncate block font-medium max-w-[150px]">
                         {displayName}
                     </span>
                 </div>
@@ -93,10 +93,38 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
             <DataTableColumnHeader column={column} title="Email" />
         ),
         cell: ({ row }) => (
-            <div className="truncate block text-sm text-muted-foreground max-w-[250px]">
+            <div className="truncate block text-sm font-normal text-foreground max-w-[180px]">
                 {row.original.user?.email || "-"}
             </div>
         ),
+    },
+
+     // ============================================================================
+    // Email Verification Status Column
+    // ============================================================================
+    {
+        accessorKey: "user.is_email_verified",
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Verified" />
+        ),
+        cell: ({ row }) => {
+            const isEmailVerified = row.original.user?.is_email_verified;
+            return (
+                <div className="flex items-center gap-1">
+                    {isEmailVerified ? (
+                        <Badge variant="default" className="bg-green-100 text-green-800 border-green-100 font-semibold">
+                            <CheckCircle className="mr-1 h-3 w-3" />
+                            Verified
+                        </Badge>
+                    ) : (
+                        <Badge variant="secondary" className="bg-red-100 text-red-800 border-red-100 font-semibold">
+                            <XCircle className="mr-1 h-3 w-3" />
+                            Not Verified
+                        </Badge>
+                    )}
+                </div>
+            );
+        },
     },
 
     // ============================================================================
@@ -110,11 +138,26 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
         cell: ({ row }) => {
             const locationDisplay = getLocationDisplay(row.original);
             return (
-                <div className="truncate block text-sm max-w-[200px]" title={locationDisplay}>
+                <div className="truncate block text-sm max-w-[130px]" title={locationDisplay}>
                     {locationDisplay}
                 </div>
             );
         },
+    },
+
+    // ============================================================================
+    // Source Column
+    // ============================================================================
+    {
+        accessorKey: "user.source",
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Source" />
+        ),
+        cell: ({ row }) => (
+            <div className="text-sm text-foreground">
+                {row.original.user?.source || "-"}
+            </div>
+        ),
     },
 
     // ============================================================================
@@ -129,41 +172,12 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
             const dateJoined = row.original.user?.date_joined;
             const formattedDate = formatRequestorDate(dateJoined);
             return (
-                <div className="text-sm text-muted-foreground">
+                <div className="text-sm text-foreground">
                     {formattedDate}
                 </div>
             );
         },
     },
-
-    // ============================================================================
-    // Email Verification Status Column
-    // ============================================================================
-    {
-        accessorKey: "user.is_email_verified",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Email Status" />
-        ),
-        cell: ({ row }) => {
-            const isEmailVerified = row.original.user?.is_email_verified;
-            return (
-                <div className="flex items-center gap-1">
-                    {isEmailVerified ? (
-                        <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                            <Check className="mr-1 h-3 w-3" />
-                            Verified
-                        </Badge>
-                    ) : (
-                        <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">
-                            <X className="mr-1 h-3 w-3" />
-                            Not Verified
-                        </Badge>
-                    )}
-                </div>
-            );
-        },
-    },
-
     // ============================================================================
     // Actions Column (Conditional - only if CRM type = 'GoDeskless')
     // ============================================================================
