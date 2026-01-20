@@ -5,14 +5,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Info } from "lucide-react";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { uploadLogo } from "../../../services";
+import Image from "next/image";
 
 type Props = {
     value: any; // work_complete
@@ -108,6 +102,23 @@ export default function CustomFormDialog({
 
         const preview = URL.createObjectURL(file);
         setLogoPreview(preview);
+    }
+    function truncateFileName(fileName: string, maxLength = 20) {
+        const lastDotIndex = fileName.lastIndexOf(".");
+
+        if (lastDotIndex === -1) {
+            // no extension
+            return fileName.length > maxLength
+                ? fileName.slice(0, maxLength) + "..."
+                : fileName;
+        }
+
+        const name = fileName.slice(0, lastDotIndex);
+        const ext = fileName.slice(lastDotIndex);
+
+        if (name.length <= maxLength) return fileName;
+
+        return `${name.slice(0, maxLength)}...${ext}`;
     }
 
     return (
@@ -297,7 +308,7 @@ export default function CustomFormDialog({
                         </div>
 
                         {/* Upload */}
-                        <label className="border border-dashed rounded-lg p-4 cursor-pointer text-center text-sm text-muted-foreground hover:bg-muted">
+                        <Label className="border border-dashed rounded-lg p-4 cursor-pointer text-center text-sm text-muted-foreground hover:bg-muted">
                             <input
                                 type="file"
                                 accept="image/*"
@@ -309,19 +320,23 @@ export default function CustomFormDialog({
                             />
                             {"Select a file"}
 
-                        </label>
-                        <br></br>
-                        {logoFile ? logoFile.name : ""}
+                        </Label>
+                        {logoFile ? truncateFileName(logoFile.name) : ""}
 
                     </div>
 
                     {/* Preview */}
                     {imageSrc && (
                         <div className="relative">
-                            <img
-                                src={imageSrc}
-                                className="max-h-32 rounded border object-contain"
-                            />
+                            <div className="relative h-32 w-full max-w-sm border rounded">
+                                <Image
+                                    alt="Customer logo"
+                                    src={imageSrc}
+                                    fill
+                                    unoptimized
+                                    className="object-contain"
+                                />
+                            </div>
                             {logoPreview?.startsWith("blob:") ?
                                 <button
                                     type="button"
