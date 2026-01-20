@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { validateDateRange } from "../../../lib/requestor-utils";
+import { AddRequestorDialog } from "./add-requestor-dialog";
 import type { RequestorFilterState, UserAccessPermissionsResponse } from "../../../types/requestor";
 import { PastOnlyCalendar } from "@/components/ui/calendar";
 
@@ -32,6 +33,7 @@ interface RequestorHeaderProps {
     onSync?: () => Promise<void>;
     isLoading: boolean;
     selectedCount?: number;
+    onCreateSuccess?: () => void;
 }
 
 export function RequestorHeader({
@@ -46,11 +48,13 @@ export function RequestorHeader({
     onSync,
     isLoading,
     selectedCount = 0,
+    onCreateSuccess,
 }: RequestorHeaderProps) {
     const [isApplying, setIsApplying] = React.useState(false);
     const [isClearing, setIsClearing] = React.useState(false);
     const [isSyncing, setIsSyncing] = React.useState(false);
     const [isDeleting, setIsDeleting] = React.useState(false);
+    const [addDialogOpen, setAddDialogOpen] = React.useState(false);
 
     // Get permissions from API response
     const isRequestorAllowed = userAccessPermissions?.data?.[0]?.is_requestor_allowed ?? false;
@@ -255,7 +259,7 @@ export function RequestorHeader({
                 {/* Add New Button */}
                 {isRequestorAllowed && (
                     <Button
-                        onClick={onAddNew}
+                        onClick={() => setAddDialogOpen(true)}
                         size="sm"
                         disabled={isLoading}
                         className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[70px] sm:min-w-[90px]"
@@ -283,6 +287,13 @@ export function RequestorHeader({
                     </Button>
                 )}
             </div>
+
+            {/* Add Requestor Dialog */}
+            <AddRequestorDialog
+                open={addDialogOpen}
+                onOpenChange={setAddDialogOpen}
+                onCreateSuccess={onCreateSuccess}
+            />
         </div>
     );
 }

@@ -1,6 +1,6 @@
 import { fetchApi } from "@/lib/api-utils";
 import { AllServiceCatalogResponse } from "../types/service-catalog";
-import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest, DeleteRequestorResponse } from "../types/requestor";
+import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest, DeleteRequestorResponse, CountryDialCodesResponse, TimezonesResponse, LocationsResponse, CreateRequestorPayload, CreateRequestorApiResponse } from "../types/requestor";
 
 
 export async function getAllServiceCatalog(token: string, pageNo: number, cookies?: string): Promise<AllServiceCatalogResponse> {
@@ -278,6 +278,54 @@ export async function deleteRequestor(
         endpoint: `/api/admin/requestor/${requestorId}/`,
         method: 'DELETE',
         token,
+        cookies,
+    });
+}
+
+/**
+ * Get country dial codes for combobox
+ */
+export async function getCountryDialCodes(token: string): Promise<CountryDialCodesResponse> {
+    return fetchApi({
+        endpoint: '/api/get/country_dial_code/',
+        token,
+    });
+}
+
+/**
+ * Get timezones for combobox
+ */
+export async function getTimezones(token: string): Promise<TimezonesResponse> {
+    return fetchApi({
+        endpoint: '/api/timezone/',
+        token,
+    });
+}
+
+/**
+ * Get all locations for combobox
+ */
+export async function getAllLocations(token: string, cookies?: string): Promise<LocationsResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/all_location/',
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Create a new requestor
+ */
+export async function createRequestor(
+    token: string,
+    payload: CreateRequestorPayload,
+    cookies?: string
+): Promise<CreateRequestorApiResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/requestor/',
+        method: 'POST',
+        token,
+        body: payload,
         cookies,
     });
 }

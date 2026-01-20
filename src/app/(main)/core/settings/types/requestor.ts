@@ -174,3 +174,90 @@ export function isSuccessfulDeletion(
 ): data is DeleteSuccessMessage[] {
     return data.length > 0 && "success_code" in data[0];
 }
+
+// ============================================================================
+// Add Requestor Form Types
+// ============================================================================
+
+/**
+ * Country dial code option for combobox
+ */
+export interface CountryDialCode {
+    name: string;
+    dial_code: string;
+    code: string;
+}
+
+/**
+ * Timezone option for combobox
+ */
+export interface Timezone {
+    name: string;
+    code: string;
+}
+
+/**
+ * Location option for combobox
+ */
+export interface LocationOption {
+    id: number;
+    name: string | null;
+    city?: string;
+    state?: string;
+    country?: string;
+    line1?: string;
+    location_type?: string;
+}
+
+/**
+ * Country dial codes API response
+ */
+export interface CountryDialCodesResponse {
+    status: boolean;
+    data: CountryDialCode[];
+    error: Record<string, unknown>;
+}
+
+/**
+ * Timezones API response
+ */
+export interface TimezonesResponse {
+    status: boolean;
+    data: Timezone[];
+    error: Record<string, unknown>;
+}
+
+/**
+ * Locations API response
+ * Note: API returns data as nested array [[{...}, {...}]]
+ */
+export interface LocationsResponse {
+    status: boolean;
+    data: LocationOption[][] | LocationOption[];
+    error: Record<string, unknown>;
+}
+
+/**
+ * Create requestor request payload
+ */
+export interface CreateRequestorPayload {
+    first_name: string;
+    last_name: string;
+    email: string;
+    country_code: string;
+    phone_number: string;
+    location: number;
+    timezone?: string;
+}
+
+/**
+ * Create requestor API response
+ */
+export interface CreateRequestorApiResponse {
+    status: boolean;
+    data: Array<{
+        user: RequestorUser;
+        location: RequestorLocation;
+    }>;
+    error: Record<string, unknown>;
+}

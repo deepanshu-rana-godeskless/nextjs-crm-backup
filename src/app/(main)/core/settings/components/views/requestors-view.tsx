@@ -413,6 +413,17 @@ export default function RequestorsView() {
                         onSync={handleSync}
                         isLoading={isLoading}
                         selectedCount={selectedCount}
+                        onCreateSuccess={async () => {
+                            const timezone = getTimezoneFromCookies();
+                            const payload = {
+                                search_text: filterState.search || "",
+                                from_date: formatDateForApi(filterState.fromDate) || "",
+                                to_date: formatDateForApi(filterState.toDate) || "",
+                                source: "",
+                                timezone,
+                            };
+                            await fetchRequestorsList(payload, 1);
+                        }}
                     />
                 </div>
 
