@@ -5,12 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
-import {
     Search,
     Filter,
     Trash2,
@@ -22,6 +16,8 @@ import {
 import { toast } from "sonner";
 import { validateDateRange } from "../../../lib/requestor-utils";
 import type { RequestorFilterState, UserAccessPermissionsResponse } from "../../../types/requestor";
+import { PastOnlyCalendar } from "@/components/ui/calendar";
+
 
 interface RequestorHeaderProps {
     userAccessPermissions?: UserAccessPermissionsResponse;
@@ -58,6 +54,10 @@ export function RequestorHeader({
     // Get permissions from API response
     const isRequestorAllowed = userAccessPermissions?.data?.[0]?.is_requestor_allowed ?? false;
     const requestersSyncAllowed = userAccessPermissions?.data?.[0]?.requesters_sync ?? false;
+
+    // Get today's date for disabling future dates
+    const today = new Date();
+    const disableFutureDates = (date: Date) => date > today;
 
     // Handle Apply Filters
     const handleApplyFilters = async () => {
@@ -127,116 +127,149 @@ export function RequestorHeader({
     };
 
     return (
-        <div className="space-y-4">
-            {/* First Row: Search, Dates, Apply/Clear Buttons */}
-            <div className="flex flex-col lg:flex-row gap-4 items-start lg:items-end">
-                {/* Search Input */}
-                <div className="flex-1 min-w-[250px]">
-                    <Label htmlFor="search-requestor" className="text-xs font-semibold mb-2 block">
-                        Search
-                    </Label>
-                    <div className="relative">
-                        <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                        <Input
-                            id="search-requestor"
-                            placeholder="Name, Email or Phone"
-                            value={filterState.search}
-                            onChange={(e) =>
-                                onFilterStateChange({
-                                    ...filterState,
-                                    search: e.target.value,
-                                })
-                            }
-                            disabled={isLoading}
-                            className="pl-10"
-                        />
-                    </div>
-                </div>
-
-                <Button
-                    onClick={handleApplyFilters}
-                    disabled={isApplying || isLoading}
-                    className="w-full lg:w-auto"
-                >
-                    <Filter className="mr-2 h-4 w-4" />
-                    Search
-                </Button>
-
-                {/* Clear Button */}
-                <Button
-                    onClick={handleClearFilters}
-                    variant="outline"
-                    disabled={isClearing || isLoading}
-                    className="w-full lg:w-auto"
-                >
-                    <X className="mr-2 h-4 w-4" />
-                    Clear
-                </Button>
-            </div>
-
-            {/* Second Row: Action Buttons on Right */}
-            <div className="flex flex-col lg:flex-row gap-2 items-end justify-between">
-                {/* Left: Delete Button */}
-                <div>
-                    <Button
-                        onClick={handleDeleteSelected}
-                        disabled={isDeleting || selectedCount === 0}
-                        variant="destructive"
-                        size="sm"
-                        className="w-full lg:w-auto"
-                    >
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        Delete ({selectedCount})
-                    </Button>
-                </div>
-
-                {/* Right: Upload, Add, Sync Buttons */}
-                <div className="flex flex-col lg:flex-row gap-2 w-full lg:w-auto">
-                    {/* Upload Bulk Requester Button (Conditional) */}
-                    {isRequestorAllowed && (
-                        <Button
-                            onClick={onUploadBulk}
-                            variant="outline"
-                            size="sm"
-                            disabled={isLoading}
-                            className="w-full lg:w-auto"
-                            title="Upload bulk requestors from CSV"
-                        >
-                            <Upload className="mr-2 h-4 w-4" />
-                            Upload Bulk
-                        </Button>
-                    )}
-
-                    {/* Add New Requester Button (Conditional) */}
-                    {isRequestorAllowed && (
-                        <Button
-                            onClick={onAddNew}
-                            size="sm"
-                            disabled={isLoading}
-                            className="w-full lg:w-auto"
-                            title="Create a new requestor"
-                        >
-                            <Plus className="mr-2 h-4 w-4" />
-                            Add New
-                        </Button>
-                    )}
-
-                    {/* Sync Requester Button (Conditional) */}
-                    {requestersSyncAllowed && (
-                        <Button
-                            onClick={handleSync}
-                            variant="outline"
-                            size="sm"
-                            disabled={isSyncing || isLoading}
-                            className="w-full lg:w-auto"
-                            title="Sync requestors from external source"
-                        >
-                            <RefreshCw className={`mr-2 h-4 w-4 ${isSyncing ? "animate-spin" : ""}`} />
-                            Sync Requestor
-                        </Button>
-                    )}
-                </div>
+       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-4">
+    {/* LEFT HALF: Search, Dates, Filter Buttons */}
+    <div className="space-y-2">
+        {/* Search Input */}
+        <div>
+            <Label htmlFor="search-requestor" className="text-xs font-medium mb-1 block">
+                Search
+            </Label>
+            <div className="relative">
+                <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-muted-foreground h-3.5 w-3.5" />
+                <Input
+                    id="search-requestor"
+                    placeholder="Name, Email or Phone"
+                    value={filterState.search}
+                    onChange={(e) =>
+                        onFilterStateChange({
+                            ...filterState,
+                            search: e.target.value,
+                        })
+                    }
+                    disabled={isLoading}
+                    className="pl-9 text-xs h-8"
+                />
             </div>
         </div>
+
+        {/* Date Range */}
+        <div className="grid grid-cols-2 gap-2">
+                {/* From Date */}
+                <div>
+                    <Label className="text-xs font-medium mb-1 block">From</Label>
+                    <PastOnlyCalendar
+                        value={filterState.fromDate ? new Date(filterState.fromDate) : undefined}
+                        onChange={(date) =>
+                            onFilterStateChange({
+                                ...filterState,
+                                fromDate: date ? formatDateForApi(date) : undefined,
+                            })
+                        }
+                        disabled={isLoading}
+                    />
+                </div>
+
+                {/* To Date */}
+                <div>
+                    <Label className="text-xs font-medium mb-1 block">To</Label>
+                    <PastOnlyCalendar
+                        value={filterState.toDate ? new Date(filterState.toDate) : undefined}
+                        onChange={(date) =>
+                            onFilterStateChange({
+                                ...filterState,
+                                toDate: date ? formatDateForApi(date) : undefined,
+                            })
+                        }
+                        disabled={isLoading}
+                    />
+                </div>
+        </div>
+
+        {/* Filter Action Buttons */}
+        <div className="grid grid-cols-3 gap-2">
+            <Button
+                onClick={handleApplyFilters}
+                disabled={isApplying || isLoading}
+                size="sm"
+                className="text-xs h-8 px-2"
+            >
+                <Filter className="mr-1 h-3 w-3" />
+                <span className="hidden sm:inline">Search</span>
+                <span className="sm:hidden">Go</span>
+            </Button>
+
+            <Button
+                onClick={handleClearFilters}
+                variant="outline"
+                disabled={isClearing || isLoading}
+                size="sm"
+                className="text-xs h-8 px-2"
+            >
+                <X className="mr-1 h-3 w-3" />
+                Clear
+            </Button>
+
+            <Button
+                onClick={handleDeleteSelected}
+                disabled={isDeleting || selectedCount === 0}
+                variant="destructive"
+                size="sm"
+                className="text-xs h-8 px-2"
+            >
+                <Trash2 className="mr-1 h-3 w-3" />
+                <span className="hidden sm:inline">Delete</span>
+                <span className="sm:hidden">Del</span>
+            </Button>
+        </div>
+    </div>
+
+    {/* RIGHT HALF: Action Buttons */}
+    <div className="space-y-2 lg:pt-[22px]">
+        {/* Upload Bulk Button */}
+        {isRequestorAllowed && (
+            <Button
+                onClick={onUploadBulk}
+                variant="outline"
+                size="sm"
+                disabled={isLoading}
+                className="w-full text-xs h-8 px-2"
+                title="Upload bulk requestors from CSV"
+            >
+                <Upload className="mr-1.5 h-3 w-3 flex-shrink-0" />
+                <span className="truncate">Upload Bulk</span>
+            </Button>
+        )}
+
+        {/* Add New Button */}
+        {isRequestorAllowed && (
+            <Button
+                onClick={onAddNew}
+                size="sm"
+                disabled={isLoading}
+                className="w-full text-xs h-8 px-2"
+                title="Create a new requestor"
+            >
+                <Plus className="mr-1.5 h-3 w-3 flex-shrink-0" />
+                <span className="truncate">Add New</span>
+            </Button>
+        )}
+
+        {/* Sync Button */}
+        {requestersSyncAllowed && (
+            <Button
+                onClick={handleSync}
+                variant="outline"
+                size="sm"
+                disabled={isSyncing || isLoading}
+                className="w-full text-xs h-8 px-2"
+                title="Sync requestors from external source"
+            >
+                <RefreshCw className={`mr-1.5 h-3 w-3 flex-shrink-0 ${isSyncing ? "animate-spin" : ""}`} />
+                <span className="truncate">Sync Requestor</span>
+            </Button>
+        )}
+    </div>
+</div>
     );
 }

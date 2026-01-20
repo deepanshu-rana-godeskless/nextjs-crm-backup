@@ -22,6 +22,8 @@ import {
     TableRow,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { requestorColumns } from "./columns";
 import { calculateSerialNumber } from "../../../lib/requestor-utils";
 import type { RequestorRow, RequestorItem } from "../../../types/requestor";
@@ -51,6 +53,11 @@ function RequestorFooterPagination({
     const isFirstPage = currentPage <= 1;
     const isLastPage = currentPage >= totalPages || totalPages === 0;
 
+    const goToPage = (page: number) => {
+        if (!onPageChange) return;
+        onPageChange(Math.max(1, Math.min(page, totalPages)));
+    };
+
     return (
         <div className="flex items-center justify-between px-2 mt-4">
             {/* Showing Data Range */}
@@ -63,10 +70,59 @@ function RequestorFooterPagination({
             </p>
 
             {/* Pagination Controls */}
-            <div className="flex items-center space-x-6 lg:space-x-8">
-                <span className="flex w-[120px] items-center justify-center text-sm font-medium">
+            <div className="flex items-center space-x-2">
+                {/* First Page Button */}
+                <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-8 w-8 hidden lg:flex"
+                    onClick={() => goToPage(1)}
+                    disabled={isFirstPage}
+                    title="First page"
+                >
+                    <ChevronsLeft className="h-4 w-4" />
+                </Button>
+
+                {/* Previous Button */}
+                <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => goToPage(currentPage - 1)}
+                    disabled={isFirstPage}
+                    title="Previous page"
+                >
+                    <ChevronLeft className="h-4 w-4" />
+                </Button>
+
+                {/* Page Info */}
+                <span className="flex items-center justify-center min-w-[80px] text-sm font-medium px-2">
                     Page {currentPage.toLocaleString()} of {totalPages.toLocaleString()}
                 </span>
+
+                {/* Next Button */}
+                <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => goToPage(currentPage + 1)}
+                    disabled={isLastPage}
+                    title="Next page"
+                >
+                    <ChevronRight className="h-4 w-4" />
+                </Button>
+
+                {/* Last Page Button */}
+                <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-8 w-8 hidden lg:flex"
+                    onClick={() => goToPage(totalPages)}
+                    disabled={isLastPage}
+                    title="Last page"
+                >
+                    <ChevronsRight className="h-4 w-4" />
+                </Button>
             </div>
         </div>
     );

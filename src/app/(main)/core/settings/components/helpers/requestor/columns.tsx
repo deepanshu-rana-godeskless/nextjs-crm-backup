@@ -2,17 +2,10 @@
 
 import * as React from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { Trash2, Edit, EllipsisVertical } from "lucide-react";
+import { Trash2, Edit, Check, X } from "lucide-react";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import {
@@ -144,6 +137,34 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
     },
 
     // ============================================================================
+    // Email Verification Status Column
+    // ============================================================================
+    {
+        accessorKey: "user.is_email_verified",
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Email Status" />
+        ),
+        cell: ({ row }) => {
+            const isEmailVerified = row.original.user?.is_email_verified;
+            return (
+                <div className="flex items-center gap-1">
+                    {isEmailVerified ? (
+                        <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                            <Check className="mr-1 h-3 w-3" />
+                            Verified
+                        </Badge>
+                    ) : (
+                        <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">
+                            <X className="mr-1 h-3 w-3" />
+                            Not Verified
+                        </Badge>
+                    )}
+                </div>
+            );
+        },
+    },
+
+    // ============================================================================
     // Actions Column (Conditional - only if CRM type = 'GoDeskless')
     // ============================================================================
     {
@@ -175,29 +196,28 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
             };
 
             return (
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
-                            <EllipsisVertical className="h-4 w-4" />
-                            <span className="sr-only">Open menu</span>
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-[160px]">
-                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={handleEdit}>
-                            <Edit className="mr-2 h-4 w-4" />
-                            <span>Edit</span>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                            onClick={handleDelete}
-                            className="text-destructive focus:text-destructive"
-                        >
-                            <Trash2 className="mr-2 h-4 w-4" />
-                            <span>Delete</span>
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                <div className="flex items-center gap-1">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={handleEdit}
+                        title="Edit requestor"
+                    >
+                        <Edit className="h-4 w-4" />
+                        <span className="sr-only">Edit</span>
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                        onClick={handleDelete}
+                        title="Delete requestor"
+                    >
+                        <Trash2 className="h-4 w-4" />
+                        <span className="sr-only">Delete</span>
+                    </Button>
+                </div>
             );
         },
         enableSorting: false,
