@@ -120,9 +120,12 @@ export default function CustomFormDialog({
 
         return `${name.slice(0, maxLength)}...${ext}`;
     }
-
+    const FILE_EXTENSIONS = [
+        "jpeg", "jpg", "png",
+    ];
+    const ACCEPT_STRING = FILE_EXTENSIONS.map(ext => `.${ext}`).join(",");
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 max-h-[75vh] overflow-y-auto px-2">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-h-[75vh] overflow-y-auto px-2">
 
             {/* CUSTOMER */}
             <Section title="Customer Section">
@@ -311,7 +314,7 @@ export default function CustomFormDialog({
                         <Label className="border border-dashed rounded-lg p-4 cursor-pointer text-center text-sm text-muted-foreground hover:bg-muted">
                             <input
                                 type="file"
-                                accept="image/*"
+                                accept={ACCEPT_STRING}
                                 className="hidden"
                                 onChange={(e) => {
                                     const file = e.target.files?.[0];
@@ -403,7 +406,7 @@ export default function CustomFormDialog({
             </Section> */}
 
             {/* FOOTER */}
-            <div className="flex justify-end gap-4 pt-6 border-t col-span-full">
+            <div className="flex justify-end gap-4  col-span-full">
                 <Button variant="outline" onClick={() => {
                     onClose(),
                         setLogoFile(null);
