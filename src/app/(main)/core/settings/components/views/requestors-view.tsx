@@ -313,71 +313,75 @@ export default function RequestorsView() {
     // ========================================================================
 
     return (
-        <Card className="h-full flex flex-col">
-            {/* Header */}
-            <CardHeader>
-                <div className="flex items-center gap-2">
-                    <Users className="w-5 h-5 text-primary" />
-                    <CardTitle>Requestors</CardTitle>
+        <div className="h-full flex flex-col overflow-hidden">
+    {/* Header */}
+    <div className="px-4 sm:px-6 py-4 sm:py-5 border-b flex-shrink-0">
+        <div className="flex items-center gap-2 mb-1">
+            <Users className="w-5 h-5 text-primary flex-shrink-0" />
+            <h2 className="text-lg sm:text-xl font-semibold truncate">Requestors</h2>
+        </div>
+        <p className="text-sm text-muted-foreground mt-1 truncate">
+            Manage requestor accounts and permissions
+        </p>
+    </div>
+
+    {/* Content */}
+    <div className="flex-1 overflow-auto px-4 sm:px-6 py-4 space-y-4">
+        {/* Error Alert */}
+        {error && (
+            <div className="bg-destructive/10 text-destructive px-3 sm:px-4 py-2.5 sm:py-3 rounded-md text-xs sm:text-sm break-words">
+                {error}
+            </div>
+        )}
+
+        {/* Loading State */}
+        {loading ? (
+            <div className="space-y-4">
+                <div className="h-10 sm:h-12 bg-muted rounded-md animate-pulse" />
+                <div className="space-y-2">
+                    {[...Array(5)].map((_, i) => (
+                        <div key={i} className="h-10 sm:h-12 bg-muted rounded-md animate-pulse" />
+                    ))}
                 </div>
-                <CardDescription>
-                    Manage requestor accounts and permissions
-                </CardDescription>
-            </CardHeader>
+            </div>
+        ) : (
+            <>
+                {/* Filter Header */}
+                <div className="overflow-hidden">
+                    <RequestorHeader
+                        userAccessPermissions={userAccessPermissions || undefined}
+                        filterState={filterState}
+                        onFilterStateChange={setFilterState}
+                        onApplyFilters={handleApplyFilters}
+                        onClearFilters={handleClearFilters}
+                        onDeleteSelected={handleDeleteSelected}
+                        onUploadBulk={handleUploadBulk}
+                        onAddNew={handleAddNew}
+                        onSync={handleSync}
+                        isLoading={isLoading}
+                        selectedCount={selectedCount}
+                    />
+                </div>
 
-            {/* Content */}
-            <CardContent className="flex-1 overflow-auto space-y-4">
-                {/* Error Alert */}
-                {error && (
-                    <div className="bg-destructive/10 text-destructive px-4 py-3 rounded-md text-sm">
-                        {error}
-                    </div>
-                )}
-
-                {/* Loading State */}
-                {loading ? (
-                    <div className="space-y-4">
-                        <div className="h-12 bg-muted rounded-md animate-pulse" />
-                        <div className="space-y-2">
-                            {[...Array(5)].map((_, i) => (
-                                <div key={i} className="h-12 bg-muted rounded-md animate-pulse" />
-                            ))}
-                        </div>
-                    </div>
-                ) : (
-                    <>
-                        {/* Filter Header */}
-                        <RequestorHeader
-                            userAccessPermissions={userAccessPermissions || undefined}
-                            filterState={filterState}
-                            onFilterStateChange={setFilterState}
-                            onApplyFilters={handleApplyFilters}
-                            onClearFilters={handleClearFilters}
-                            onDeleteSelected={handleDeleteSelected}
-                            onUploadBulk={handleUploadBulk}
-                            onAddNew={handleAddNew}
-                            onSync={handleSync}
-                            isLoading={isLoading}
-                            selectedCount={selectedCount}
-                        />
-
-                        {/* Data Table */}
-                        <RequestorDataTable
-                            data={requestors}
-                            currentPage={currentPage}
-                            totalPages={totalPages}
-                            totalCount={totalCount}
-                            loading={loadingRequestors}
-                            onPageChange={handlePageChange}
-                            onTableInstance={setTable}
-                            meta={{
-                                onEditRequestor: handleEditRequestor,
-                                onDeleteRequestor: handleDeleteRequestor,
-                            }}
-                        />
-                    </>
-                )}
-            </CardContent>
-        </Card>
+                {/* Data Table */}
+                <div className="overflow-hidden">
+                    <RequestorDataTable
+                        data={requestors}
+                        currentPage={currentPage}
+                        totalPages={totalPages}
+                        totalCount={totalCount}
+                        loading={loadingRequestors}
+                        onPageChange={handlePageChange}
+                        onTableInstance={setTable}
+                        meta={{
+                            onEditRequestor: handleEditRequestor,
+                            onDeleteRequestor: handleDeleteRequestor,
+                        }}
+                    />
+                </div>
+            </>
+        )}
+    </div>
+</div>
     );
 }
