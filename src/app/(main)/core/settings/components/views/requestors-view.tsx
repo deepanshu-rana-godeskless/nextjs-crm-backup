@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { RequestorHeader } from "../helpers/requestor/requestor-header";
 import { RequestorDataTable } from "../helpers/requestor/requestor-data-table";
 import { DeleteRequestorDialog } from "../helpers/requestor/delete-requestor-dialog";
+import { AddRequestorDialog } from "../helpers/requestor/add-requestor-dialog";
 import {getUserAccessPermissions,getRequestorsList,deleteRequestor,} from "../../services/index";
 import {formatDateForApi,getTimezone,} from "../../lib/requestor-utils";
 import type {RequestorItem,RequestorFilterState,UserAccessPermissionsResponse,OpenVisitItem,} from "../../types/requestor";
@@ -43,6 +44,10 @@ export default function RequestorsView() {
     const [requestorToDelete, setRequestorToDelete] = React.useState<RequestorItem | null>(null);
     const [isDeleting, setIsDeleting] = React.useState(false);
     const [openVisits, setOpenVisits] = React.useState<OpenVisitItem[]>([]);
+
+    // Edit dialog states
+    const [editDialogOpen, setEditDialogOpen] = React.useState(false);
+    const [editingRequestor, setEditingRequestor] = React.useState<RequestorItem | null>(null);
 
     // ========================================================================
     // HELPER: Get timezone from cookies
@@ -270,11 +275,11 @@ export default function RequestorsView() {
 
     /**
      * Handle Edit Requestor
-     * Navigate to edit page or open modal
+     * Open edit dialog with requestor data
      */
     const handleEditRequestor = React.useCallback((requestor: RequestorItem) => {
-        // TODO: Implement edit modal
-        toast.info("Edit functionality coming soon");
+        setEditingRequestor(requestor);
+        setEditDialogOpen(true);
     }, []);
 
     /**
@@ -455,6 +460,25 @@ export default function RequestorsView() {
         onConfirmDelete={handleConfirmDelete}
         isDeleting={isDeleting}
         openVisits={openVisits}
+    />
+
+    {/* Add/Edit Requestor Dialog */}
+    <AddRequestorDialog
+        open={editDialogOpen}
+        onOpenChange={setEditDialogOpen}
+        mode={editingRequestor ? "edit" : "add"}
+        editData={editingRequestor || undefined}
+        onCreateSuccess={async () => {
+            const timezone = getTimezoneFromCookies();
+            const payload = {
+                search_text: filterState.search || "",
+                from_date: formatDateForApi(filterState.fromDate) || "",
+                to_date: formatDateForApi(filterState.toDate) || "",
+                source: "",
+                timezone,
+            };
+            await fetchRequestorsList(payload, currentPage);
+        }}
     />
 </div>
     );

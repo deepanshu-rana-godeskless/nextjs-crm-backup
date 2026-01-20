@@ -13,30 +13,37 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ComboBox, type ComboBoxOption } from "@/components/ui/combobox";
-import { Loader2, Plus } from "lucide-react";
+import { Loader2, Plus, Pencil, Save } from "lucide-react";
 import { toast } from "sonner";
 import {
     getCountryDialCodes,
     getTimezones,
     getAllLocations,
     createRequestor,
+    updateRequestor,
 } from "../../../services/index";
 import type {
     CountryDialCode,
     Timezone,
     LocationOption,
     CreateRequestorPayload,
+    UpdateRequestorPayload,
+    RequestorItem,
 } from "../../../types/requestor";
 
 interface AddRequestorDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
+    mode?: "add" | "edit"; // "add" for new, "edit" for existing
+    editData?: RequestorItem; // Required when mode="edit"
     onCreateSuccess?: () => void;
 }
 
 export function AddRequestorDialog({
     open,
     onOpenChange,
+    mode = "add",
+    editData,
     onCreateSuccess,
 }: AddRequestorDialogProps) {
     // ========================================================================
@@ -113,6 +120,50 @@ export function AddRequestorDialog({
                     setLocations(locationsList);
                 }
                 setLoadingLocations(false);
+
+                // ========================================================================
+                // PRE-POPULATE FIELDS FOR EDIT MODE
+                // ========================================================================
+                if (mode === "edit" && editData) {
+                    // Basic fields
+                    setFirstName(editData.user?.first_name || "");
+                    setLastName(editData.user?.last_name || "");
+                    setEmail(editData.user?.email || "");
+                    setPhoneNumber(editData.user?.phone_number || "");
+
+                    // Match Country Code: Compare dial_code with country_code
+                    if (editData.user?.country_code && countriesRes.status && countriesRes.data) {
+                        const matchedCountry = countriesRes.data.find(
+                            (c) => c.dial_code === editData.user?.country_code
+                        );
+                        if (matchedCountry) {
+                            setSelectedCountryCode(matchedCountry.dial_code);
+                        }
+                    }
+
+                    // Match Timezone: Compare name with fw_time_zone
+                    if (editData.user?.fw_time_zone && timezonesRes.status && timezonesRes.data) {
+                        const matchedTimezone = timezonesRes.data.find(
+                            (t) => t.name === editData.user?.fw_time_zone
+                        );
+                        if (matchedTimezone) {
+                            setSelectedTimezone(matchedTimezone.name);
+                        }
+                    }
+
+                    // Match Location: Compare name with location.name
+                    if (editData.location && locationsRes.status && locationsRes.data) {
+                        const locationsList = (Array.isArray(locationsRes.data[0])
+                            ? locationsRes.data[0]
+                            : locationsRes.data) as LocationOption[];
+                        const matchedLocation = locationsList.find(
+                            (l) => l.name === editData.location?.name
+                        );
+                        if (matchedLocation) {
+                            setSelectedLocation(String(matchedLocation.id));
+                        }
+                    }
+                }
             } catch (err: any) {
                 console.error("Error fetching form data:", err);
                 setLoadingCountryCodes(false);
@@ -122,6 +173,16 @@ export function AddRequestorDialog({
         };
 
         fetchData();
+    }, [open, mode, editData]);
+
+    // ========================================================================
+    // RESET FORM WHEN DIALOG CLOSES
+    // ========================================================================
+
+    React.useEffect(() => {
+        if (!open) {
+            resetForm();
+        }
     }, [open]);
 
     // ========================================================================
@@ -154,32 +215,61 @@ export function AddRequestorDialog({
         if (!isFormValid) return;
 
         setIsCreating(true);
-        const toastId = toast.loading("Creating requestor...");
+        const isEditing = mode === "edit" && editData;
+        const loadingMessage = isEditing ? "Updating requestor..." : "Creating requestor...";
+        const toastId = toast.loading(loadingMessage);
 
         try {
             const token = localStorage.getItem("token");
             if (!token) throw new Error("No access token found");
 
-            const payload: CreateRequestorPayload = {
-                first_name: firstName,
-                last_name: lastName,
-                email: email,
-                country_code: selectedCountryCode!,
-                phone_number: phoneNumber,
-                location: parseInt(selectedLocation!),
-                timezone: selectedTimezone || undefined,
-            };
+            if (isEditing) {
+                // ========================================================================
+                // EDIT MODE: Call updateRequestor API
+                // ========================================================================
+                const updatePayload: UpdateRequestorPayload = {
+                    first_name: firstName,
+                    last_name: lastName,
+                    email: email,
+                    country_code: selectedCountryCode!,
+                    phone_number: phoneNumber,
+                    location: parseInt(selectedLocation!),
+                    timezone: selectedTimezone || undefined,
+                };
 
-            const response = await createRequestor(token, payload);
+                const response = await updateRequestor(token, editData.id, updatePayload);
 
-            if (!response.status) {
-                throw new Error("Failed to create requestor");
+                if (!response.status) {
+                    throw new Error("Failed to update requestor");
+                }
+
+                toast.dismiss(toastId);
+                toast.success("Requestor updated successfully");
+            } else {
+                // ========================================================================
+                // ADD MODE: Call createRequestor API
+                // ========================================================================
+                const createPayload: CreateRequestorPayload = {
+                    first_name: firstName,
+                    last_name: lastName,
+                    email: email,
+                    country_code: selectedCountryCode!,
+                    phone_number: phoneNumber,
+                    location: parseInt(selectedLocation!),
+                    timezone: selectedTimezone || undefined,
+                };
+
+                const response = await createRequestor(token, createPayload);
+
+                if (!response.status) {
+                    throw new Error("Failed to create requestor");
+                }
+
+                toast.dismiss(toastId);
+                toast.success("Requestor created successfully");
             }
 
-            toast.dismiss(toastId);
-            toast.success("Requestor created successfully");
-
-            // Trigger parent to refresh list
+            // Trigger parent to refresh list (works for both add and edit)
             onCreateSuccess?.();
 
             // Reset and close
@@ -187,7 +277,7 @@ export function AddRequestorDialog({
             onOpenChange(false);
         } catch (err: any) {
             toast.dismiss(toastId);
-            toast.error(err.message || "Failed to create requestor");
+            toast.error(err.message || (isEditing ? "Failed to update requestor" : "Failed to create requestor"));
         } finally {
             setIsCreating(false);
         }
@@ -227,11 +317,18 @@ export function AddRequestorDialog({
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader className="mb-4">
                     <DialogTitle className="flex items-center gap-2">
-                        <Plus className="h-5 w-5" />
-                        Add New Requestor
+                        {mode === "edit" ? (
+                            <Pencil className="h-5 w-5 text-muted-foreground" />
+                        ) : (
+                            <Plus className="h-5 w-5 text-muted-foreground" />
+                        )}
+                        {mode === "edit" ? "Edit Requestor" : "Add New Requestor"}
                     </DialogTitle>
+
                     <DialogDescription>
-                        Fill in the details below to create a new requestor.
+                        {mode === "edit"
+                            ? "Update the requestor details below."
+                            : "Fill in the details below to create a new requestor."}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -365,16 +462,21 @@ export function AddRequestorDialog({
                     <Button
                         onClick={handleAddRequestor}
                         disabled={!isFormValid || isCreating}
-                    >
+                        >
                         {isCreating ? (
                             <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Adding...
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            {mode === "edit" ? "Updating..." : "Adding..."}
+                            </>
+                        ) : mode === "edit" ? (
+                            <>
+                            <Save className="mr-2 h-4 w-4" />
+                            Update Requestor
                             </>
                         ) : (
                             <>
-                                <Plus className="mr-2 h-4 w-4" />
-                                Add Requestor
+                            <Plus className="mr-2 h-4 w-4" />
+                            Add Requestor
                             </>
                         )}
                     </Button>

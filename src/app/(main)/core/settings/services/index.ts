@@ -1,6 +1,6 @@
 import { fetchApi } from "@/lib/api-utils";
 import { AllServiceCatalogResponse } from "../types/service-catalog";
-import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest, DeleteRequestorResponse, CountryDialCodesResponse, TimezonesResponse, LocationsResponse, CreateRequestorPayload, CreateRequestorApiResponse } from "../types/requestor";
+import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest, DeleteRequestorResponse, CountryDialCodesResponse, TimezonesResponse, LocationsResponse, CreateRequestorPayload, CreateRequestorApiResponse, UpdateRequestorPayload, UpdateRequestorApiResponse } from "../types/requestor";
 
 
 export async function getAllServiceCatalog(token: string, pageNo: number, cookies?: string): Promise<AllServiceCatalogResponse> {
@@ -324,6 +324,25 @@ export async function createRequestor(
     return fetchApi({
         endpoint: '/api/admin/requestor/',
         method: 'POST',
+        token,
+        body: payload,
+        cookies,
+    });
+}
+
+/**
+ * Update an existing requestor by ID
+ * Accepts partial payload - only provided fields will be updated
+ */
+export async function updateRequestor(
+    token: string,
+    requestorId: number,
+    payload: UpdateRequestorPayload,
+    cookies?: string
+): Promise<UpdateRequestorApiResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/requestor/${requestorId}/`,
+        method: 'PUT',
         token,
         body: payload,
         cookies,

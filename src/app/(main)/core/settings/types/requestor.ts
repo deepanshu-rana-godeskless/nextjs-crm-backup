@@ -36,6 +36,8 @@ export interface RequestorUser {
     is_deactivated?: boolean;
     role?: string;
     source?: string;
+    country_code?: string; // e.g., "+1", "+91"
+    fw_time_zone?: string; // e.g., "America/New_York", "Asia/Kolkata"
     [key: string]: any;
 }
 
@@ -255,6 +257,32 @@ export interface CreateRequestorPayload {
  * Create requestor API response
  */
 export interface CreateRequestorApiResponse {
+    status: boolean;
+    data: Array<{
+        user: RequestorUser;
+        location: RequestorLocation;
+    }>;
+    error: Record<string, unknown>;
+}
+
+/**
+ * Update requestor request payload
+ * All fields are optional for partial updates
+ */
+export interface UpdateRequestorPayload {
+    first_name?: string;
+    last_name?: string;
+    email?: string;
+    country_code?: string;
+    phone_number?: string;
+    location?: number;
+    timezone?: string;
+}
+
+/**
+ * Update requestor API response
+ */
+export interface UpdateRequestorApiResponse {
     status: boolean;
     data: Array<{
         user: RequestorUser;
