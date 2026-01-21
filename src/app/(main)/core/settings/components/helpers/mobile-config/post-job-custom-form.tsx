@@ -81,6 +81,23 @@ export default function CustomFormDialog({
     const [logoPreview, setLogoPreview] = useState<string | null>(
         draftWC.customer_logo || null
     );
+
+    const [sectionEnabled, setSectionEnabled] = useState({
+        customer: value?.is_customer_details_enabled ?? true,
+        issue: value?.is_issue_info_enabled ?? true,
+        workDone: value?.is_work_done_enabled ?? true,
+        logistics: value?.is_logistics_enabled ?? true,
+    });
+
+    useEffect(() => {
+        setSectionEnabled({
+            customer: value?.is_customer_details_enabled ?? true,
+            issue: value?.is_issue_info_enabled ?? true,
+            workDone: value?.is_work_done_enabled ?? true,
+            logistics: value?.is_logistics_enabled ?? true,
+        });
+    }, [value]);
+
     useEffect(() => {
         setDraftWC(value);
         setDraftRFC(isResolveWithRFC);
@@ -128,7 +145,10 @@ export default function CustomFormDialog({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-h-[75vh] overflow-y-auto px-2">
 
             {/* CUSTOMER */}
-            <Section title="Customer Section">
+            <Section title="Customer Section" enabled={sectionEnabled.customer} disabled={true}
+                onToggle={(v) =>
+                    setSectionEnabled((s) => ({ ...s, customer: v }))
+                }>
                 <CheckboxRow label="Name" checked disabled />
                 <CheckboxRow label="Contact Number" checked disabled />
                 <CheckboxRow label="Email Address" checked disabled />
@@ -148,7 +168,10 @@ export default function CustomFormDialog({
             </Section>
 
             {/* ISSUE INFO */}
-            <Section title="Issue Information">
+            <Section title="Issue Information" enabled={sectionEnabled.issue} disabled={true}
+                onToggle={(v) =>
+                    setSectionEnabled((s) => ({ ...s, issue: v }))
+                }>
                 {(Object.keys(ISSUE_INFO_FIELD_CONFIG) as IssueInfoKey[]).map((key) => {
                     const field = ISSUE_INFO_FIELD_CONFIG[key];
                     return (
@@ -174,7 +197,10 @@ export default function CustomFormDialog({
 
             {/* WORK DONE */}
             {/* WORK DONE */}
-            <Section title="Work Done">
+            <Section title="Work Done" enabled={sectionEnabled.workDone}
+                onToggle={(v) =>
+                    setSectionEnabled((s) => ({ ...s, workDone: v }))
+                }>
                 {/* Existing fields (if any) */}
                 {(Object.keys(WORK_DONE_FIELD_CONFIG) as WorkDoneKey[]).map((key) => {
                     const field = WORK_DONE_FIELD_CONFIG[key];
@@ -219,7 +245,10 @@ export default function CustomFormDialog({
 
 
             {/* LOGISTICS */}
-            <Section title="Logistics Details">
+            <Section title="Logistics Details" enabled={sectionEnabled.logistics}
+                onToggle={(v) =>
+                    setSectionEnabled((s) => ({ ...s, logistics: v }))
+                }>
                 {(Object.keys(LOGISTIC_FIELD_CONFIG) as LogisticKey[]).map((key) => {
                     const field = LOGISTIC_FIELD_CONFIG[key];
                     return (
@@ -282,7 +311,7 @@ export default function CustomFormDialog({
                 />
             </Section>
             {/* CUSTOMER LOGO */}
-            <Section title="Custoer Logo">
+            <Section title="Customer Logo">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 col-span-full">
                     <div className="space-y-4">
 
@@ -429,12 +458,16 @@ export default function CustomFormDialog({
                         let finalWC = { ...draftWC };
                         const token = localStorage.getItem("token");
 
-                        // 🔥 Upload logo only if a new file is selected
+                        // 🔥 SAVE SECTION ENABLE FLAGS
+                        finalWC.is_customer_details_enabled = sectionEnabled.customer;
+                        finalWC.is_issue_info_enabled = sectionEnabled.issue;
+                        finalWC.is_work_done_enabled = sectionEnabled.workDone;
+                        finalWC.is_logistics_enabled = sectionEnabled.logistics;
+
+                        // 🔥 Upload logo if selected
                         if (logoFile) {
                             const res = await uploadLogo(token ?? "", logoFile);
                             const link = res.data?.[0]?.attachment;
-                            console.log("LINKLINKLINK", link)
-
                             if (link) {
                                 finalWC.customer_logo = link;
                             }
@@ -447,6 +480,7 @@ export default function CustomFormDialog({
                     Ok
                 </Button>
 
+
             </div>
         </div>
     );
@@ -456,20 +490,46 @@ export default function CustomFormDialog({
 
 function Section({
     title,
+    enabled,
+    onToggle,
+    disabled = false,
     children,
 }: {
     title: string;
+    enabled?: boolean;               // ✅ optional
+    onToggle?: (v: boolean) => void; // ✅ optional
     children: React.ReactNode;
+    disabled?: boolean;
 }) {
+    const isToggleable = typeof enabled === "boolean" && !!onToggle;
+
     return (
         <div className="space-y-4">
-            <h4 className="text-sm font-semibold">{title}</h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
-                {children}
-            </div>
+            {isToggleable ? (
+                // ✅ Checkbox header
+                <label className="flex items-center gap-2 font-semibold">
+                    <Checkbox
+                        disabled={disabled}
+                        checked={enabled}
+                        onCheckedChange={(v) => onToggle(!!v)}
+                    />
+                    {title}
+                </label>
+            ) : (
+                // ✅ Normal header
+                <h4 className="text-sm font-semibold">{title}</h4>
+            )}
+
+            {/* Show children always if not toggleable, else only when enabled */}
+            {(!isToggleable || enabled) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+                    {children}
+                </div>
+            )}
         </div>
     );
 }
+
 
 function CheckboxRow({
     label,
@@ -488,6 +548,8 @@ function CheckboxRow({
                 checked={checked}
                 disabled={disabled}
                 onCheckedChange={(v) => onChange?.(!!v)}
+                className="scale-80"   // 👈 SMALLER CONTENT CHECKBOX
+
             />
             <span className={disabled ? "text-muted-foreground" : ""}>
                 {label}
