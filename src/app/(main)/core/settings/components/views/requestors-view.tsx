@@ -9,10 +9,11 @@ import { RequestorDataTable } from "../helpers/requestor/requestor-data-table";
 import { DeleteRequestorDialog } from "../helpers/requestor/delete-requestor-dialog";
 import { AddRequestorDialog } from "../helpers/requestor/add-requestor-dialog";
 import { RequestorDetailsSheet } from "../helpers/requestor/requestor-details-sheet";
-import {getUserAccessPermissions,getRequestorsList,deleteRequestor,} from "../../services/index";
+import {getUserAccessPermissions,getRequestorsList,deleteRequestor,syncRequestors,} from "../../services/index";
 import {formatDateForApi,getTimezone,} from "../../lib/requestor-utils";
 import type {RequestorItem,RequestorFilterState,UserAccessPermissionsResponse,OpenVisitItem,} from "../../types/requestor";
 import { hasOpenVisits, isSuccessfulDeletion } from "../../types/requestor";
+import {INSTANCE_NAME} from "@/lib/api-utils";
 
 export default function RequestorsView() {
     // Data states
@@ -23,6 +24,7 @@ export default function RequestorsView() {
     // Loading & Error states
     const [loading, setLoading] = React.useState(true);
     const [loadingRequestors, setLoadingRequestors] = React.useState(false);
+    const [isSyncing, setIsSyncing] = React.useState(false);
     const [error, setError] = React.useState<string | null>(null);
 
     // Pagination states
@@ -270,13 +272,49 @@ export default function RequestorsView() {
 
     /**
      * Handle Sync Requestors
-     * Call sync API
+     * Call sync API and refresh list silently
      */
     const handleSync = React.useCallback(async () => {
-        // TODO: Implement sync API call
-        toast.info("Sync functionality coming soon");
-        throw new Error("Sync functionality not yet implemented");
-    }, []);
+        const toastId = toast.loading("Syncing requestors...");
+        setIsSyncing(true);
+
+        try {
+            const token = localStorage.getItem("token");
+            if (!token) throw new Error("No access token found");
+
+            const tenantName = INSTANCE_NAME || "default_tenant";
+            // Call sync API
+            const response = await syncRequestors(token, tenantName);
+
+            if (!response.status) {
+                throw new Error("Failed to sync requestors");
+            }
+            toast.dismiss(toastId);
+            toast.success(response.data[0]?.msg || "Requestors synced successfully");
+            
+            // Silently refresh the list with current filters
+            const timezone = getTimezoneFromCookies();
+            const payload = {
+                search_text: filterState.search || "",
+                from_date: formatDateForApi(filterState.fromDate) || "",
+                to_date: formatDateForApi(filterState.toDate) || "",
+                source: "",
+                timezone,
+            };
+
+            // Silently fetch without showing loading state
+            try {
+                await fetchRequestorsList(payload, currentPage);
+            } catch {
+                // Silently fail - don't show error for background refresh
+            }
+        } catch (err: any) {
+            toast.dismiss(toastId);
+            toast.error(err.message || "Failed to sync requestors");
+        } finally {
+            setIsSyncing(false);
+        }
+    }, [filterState, currentPage, fetchRequestorsList, getTimezoneFromCookies]);
 
     /**
      * Handle Row Click
@@ -431,6 +469,7 @@ export default function RequestorsView() {
                         onAddNew={handleAddNew}
                         onSync={handleSync}
                         isLoading={isLoading}
+                        isSyncing={isSyncing}
                         selectedCount={selectedCount}
                         onCreateSuccess={async () => {
                             const timezone = getTimezoneFromCookies();

@@ -290,3 +290,19 @@ export interface UpdateRequestorApiResponse {
     }>;
     error: Record<string, unknown>;
 }
+/**
+ * Sync requestors response item
+ */
+export interface SyncRequestorsMessage {
+    msg: string;
+    success_code: number;
+}
+
+/**
+ * Sync requestors API response
+ */
+export interface SyncRequestorsResponse {
+    status: boolean;
+    data: SyncRequestorsMessage[];
+    error: Record<string, unknown>;
+}

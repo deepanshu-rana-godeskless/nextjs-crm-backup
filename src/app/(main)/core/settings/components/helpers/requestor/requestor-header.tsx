@@ -32,6 +32,7 @@ interface RequestorHeaderProps {
     onAddNew?: () => void;
     onSync?: () => Promise<void>;
     isLoading: boolean;
+    isSyncing?: boolean;
     selectedCount?: number;
     onCreateSuccess?: () => void;
 }
@@ -47,12 +48,12 @@ export function RequestorHeader({
     onAddNew,
     onSync,
     isLoading,
+    isSyncing = false,
     selectedCount = 0,
     onCreateSuccess,
 }: RequestorHeaderProps) {
     const [isApplying, setIsApplying] = React.useState(false);
     const [isClearing, setIsClearing] = React.useState(false);
-    const [isSyncing, setIsSyncing] = React.useState(false);
     const [isDeleting, setIsDeleting] = React.useState(false);
     const [addDialogOpen, setAddDialogOpen] = React.useState(false);
 
@@ -98,14 +99,10 @@ export function RequestorHeader({
 
     // Handle Sync
     const handleSync = async () => {
-        setIsSyncing(true);
         try {
             await onSync?.();
-            toast.success("Requestors synced successfully");
         } catch (err: any) {
             toast.error(err.message || "Failed to sync requestors");
-        } finally {
-            setIsSyncing(false);
         }
     };
 
@@ -240,6 +237,21 @@ export function RequestorHeader({
 
             {/* RIGHT SIDE: Action Buttons */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                 {/* Sync Button */}
+                {requestersSyncAllowed && (
+                    <Button
+                        onClick={handleSync}
+                        variant="outline"
+                        size="sm"
+                        disabled={isSyncing || isLoading}
+                        className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[60px] sm:min-w-[70px]"
+                        title="Sync requestors from external source"
+                    >
+                        <RefreshCw className={`mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 ${isSyncing ? "animate-spin" : ""}`} />
+                        <span className="hidden lg:inline">Sync Requestors</span>
+                        <span className="lg:hidden">Sync</span>
+                    </Button>
+                )}
                 {/* Upload Bulk Button */}
                 {isRequestorAllowed && (
                     <Button
@@ -268,22 +280,6 @@ export function RequestorHeader({
                         <UserPlus className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
                         <span className="hidden lg:inline">Add New Requestor</span>
                         <span className="lg:hidden">Add</span>
-                    </Button>
-                )}
-
-                {/* Sync Button */}
-                {requestersSyncAllowed && (
-                    <Button
-                        onClick={handleSync}
-                        variant="outline"
-                        size="sm"
-                        disabled={isSyncing || isLoading}
-                        className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[60px] sm:min-w-[70px]"
-                        title="Sync requestors from external source"
-                    >
-                        <RefreshCw className={`mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 ${isSyncing ? "animate-spin" : ""}`} />
-                        <span className="hidden lg:inline">Sync</span>
-                        <span className="lg:hidden">Sy</span>
                     </Button>
                 )}
             </div>

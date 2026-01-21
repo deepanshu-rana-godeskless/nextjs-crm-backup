@@ -1,6 +1,6 @@
 import { fetchApi } from "@/lib/api-utils";
 import { AllServiceCatalogResponse } from "../types/service-catalog";
-import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest, DeleteRequestorResponse, CountryDialCodesResponse, TimezonesResponse, LocationsResponse, CreateRequestorPayload, CreateRequestorApiResponse, UpdateRequestorPayload, UpdateRequestorApiResponse } from "../types/requestor";
+import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest, DeleteRequestorResponse, CountryDialCodesResponse, TimezonesResponse, LocationsResponse, CreateRequestorPayload, CreateRequestorApiResponse, UpdateRequestorPayload, UpdateRequestorApiResponse, SyncRequestorsResponse } from "../types/requestor";
 
 
 export async function getAllServiceCatalog(token: string, pageNo: number, cookies?: string): Promise<AllServiceCatalogResponse> {
@@ -329,7 +329,22 @@ export async function createRequestor(
         cookies,
     });
 }
-
+/**
+ * Sync requestors from external source
+ * GET endpoint with tenant_name query parameter
+ */
+export async function syncRequestors(
+    token: string,
+    tenantName: string,
+    cookies?: string
+): Promise<SyncRequestorsResponse> {
+    return fetchApi({
+        endpoint: `/api/get/requestors/sync/?tenant_name=${encodeURIComponent(tenantName)}`,
+        method: 'GET',
+        token,
+        cookies,
+    });
+}
 /**
  * Update an existing requestor by ID
  * Accepts partial payload - only provided fields will be updated
