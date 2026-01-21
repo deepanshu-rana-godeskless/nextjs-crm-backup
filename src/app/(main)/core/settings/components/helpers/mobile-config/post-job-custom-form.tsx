@@ -271,6 +271,7 @@ export default function CustomFormDialog({
             {/* SUPPORT EMAIL */}
             <Section title="Support Email">
                 <Input
+                    className="w-80"
                     value={draftWC.support_email}
                     onChange={(e) =>
                         setDraftWC({
