@@ -311,7 +311,7 @@ export default function CustomFormDialog({
                 />
             </Section>
             {/* CUSTOMER LOGO */}
-            <Section title="Customer Logo">
+            <Section title="Logo">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 col-span-full">
                     <div className="space-y-4">
 

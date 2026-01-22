@@ -43,7 +43,6 @@ export async function getGroupWiseFR(
     });
 }
 
-// https://circledev.godeskless.com/api/v2/group/all/
 export async function getAllGroups(
     token: string,
     cookies?: string
