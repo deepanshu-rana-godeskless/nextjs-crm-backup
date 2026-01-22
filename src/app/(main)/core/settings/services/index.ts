@@ -1,5 +1,6 @@
 import { fetchApi } from "@/lib/api-utils";
 import { AllServiceCatalogResponse } from "../types/service-catalog";
+import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 
 
 export async function getAllServiceCatalog(token: string, pageNo: number, cookies?: string): Promise<AllServiceCatalogResponse> {
@@ -227,4 +228,40 @@ export async function deleteChecklist(
         token,
         cookies,
     });
+}
+
+export async function getMobileConfig(token: string,  cookies?: string): Promise<any> {
+    return fetchApi({ endpoint: `/api/admin/set_config_param/`, token, cookies });
+}
+
+export async function updateMobileConfig(
+    token: string,
+    payload: any,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/admin/set_config_param/`,
+        method: "POST",
+        body: payload,
+        token,
+        cookies,
+    });
+}
+export async function uploadLogo(token: string, file: any): Promise<any> {
+    console.log("uploadAttachment", file)
+    const formData = new FormData();
+    formData.append("attachment", file);           // (binary)
+    formData.append("name", file.name);             // filename
+    formData.append("asset_type", String(getAssetType(file))); // e.g., 'image', 'document'
+    return fetchApi({
+        endpoint: `/api/v3/assets/multipart/`,
+        token,
+        method: 'POST',
+        body: formData,
+        isFormData: true
+    });
+}
+
+export async function getCsrPreview(token: string,  cookies?: string): Promise<any> {
+    return fetchApi({ endpoint: `/api/csr/form/data/`, token, cookies });
 }
