@@ -38,22 +38,19 @@ export default function MobileConfigPage() {
   const mobileConfig = config.config_mobile_param;
   console.log("setConfigsetConfigsetConfigsetConfigsetConfigsetConfig", mobileConfig);
 
-  /** 🔑 SINGLE SOURCE OF TRUTH SAVE */
+  /** SINGLE SOURCE OF TRUTH SAVE */
   const saveConfig = async () => {
     setSaving(true);
     try {
       await updateMobileConfig(
         token ?? "",
-        config.config_mobile_param // ✅ always latest
+        config.config_mobile_param // always latest
       );
     } finally {
       setSaving(false);
     }
   };
 
-  const onSave = async () => {
-    await updateMobileConfig(token ?? "", mobileConfig);
-  };
 
   return (
     <div className="space-y-6">
@@ -112,7 +109,7 @@ export default function MobileConfigPage() {
               ...prev.config_mobile_param,
               contextual_menu: {
                 ...prev.config_mobile_param.contextual_menu,
-                job_resolve: job_resolve, // ✅ single source of truth
+                job_resolve: job_resolve, // single source of truth
               },
             },
           }))
@@ -126,7 +123,7 @@ export default function MobileConfigPage() {
               ...prev.config_mobile_param,
               contextual_menu: {
                 ...prev.config_mobile_param.contextual_menu,
-                is_signature: v, // ✅ SAME KEY
+                is_signature: v, // SAME KEY
               },
             },
           }))
@@ -144,25 +141,7 @@ export default function MobileConfigPage() {
             },
           }))
         }
-        // onSaveJobResolve={async (jobResolve) => {
-        //   setConfig((prev: any) => {
-        //     const nextConfig = {
-        //       ...prev,
-        //       config_mobile_param: {
-        //         ...prev.config_mobile_param,
-        //         contextual_menu: {
-        //           ...prev.config_mobile_param.contextual_menu,
-        //           job_resolve: jobResolve, // ✅ latest value
-        //         },
-        //       },
-        //     };
-
-        //     // 🔥 call API with the SAME object
-        //     saveConfig();
-
-        //     return nextConfig;
-        //   });
-        // }}
+     
         onSaveJobResolve={async (jobResolve) => {
           setConfig((prev: any) => ({
             ...prev,
@@ -175,10 +154,7 @@ export default function MobileConfigPage() {
             },
           }));
         }}
-
-
       />
-
 
       <AddOns
         isCalendarEnabled={mobileConfig.is_calender_sync_enabled}
@@ -212,7 +188,6 @@ export default function MobileConfigPage() {
           })
         }
       />
-
 
       <TeamMember
         value={mobileConfig.team_member_enabled}

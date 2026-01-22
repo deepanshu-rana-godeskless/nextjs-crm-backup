@@ -9,11 +9,11 @@ import { uploadLogo } from "../../../services";
 import Image from "next/image";
 
 type Props = {
-    value: any; // work_complete
+    value: any;
     isResolveWithRFC: boolean;
     onRFCChange: (v: boolean) => void;
     onSave: (wc: any, rfc: boolean) => Promise<void>;
-    canEditRFC: boolean;            // 🔥 NEW
+    canEditRFC: boolean;           
 
     onChange: (v: any) => void;
     onClose: () => void;
@@ -179,7 +179,6 @@ export default function CustomFormDialog({
                             key={key}
                             label={field.label}
                             checked={draftWC?.issue_info[key] ?? 0}
-                            // checked={draftWC?.issue_info?.[key]}
                             disabled={field.disabled}
                             onChange={(v) =>
                                 setDraftWC({
@@ -195,7 +194,6 @@ export default function CustomFormDialog({
                 })}
             </Section>
 
-            {/* WORK DONE */}
             {/* WORK DONE */}
             <Section title="Work Done" enabled={sectionEnabled.workDone}
                 onToggle={(v) =>
@@ -220,7 +218,7 @@ export default function CustomFormDialog({
                     );
                 })}
 
-                {/* ✅ NEW TIME FIELDS */}
+                {/* NEW TIME FIELDS */}
                 {(Object.keys(WORK_DONE_TIME_CONFIG) as WorkDoneTimeKey[]).map((key) => {
                     const field = WORK_DONE_TIME_CONFIG[key];
 
@@ -271,32 +269,6 @@ export default function CustomFormDialog({
                 })}
             </Section>
 
-            {/* RFC */}
-            {/* <div className="col-span-full">
-                <div className="flex items-center gap-2 pt-2">
-                    <Checkbox
-                        checked={draftRFC}
-                        disabled={!canEditRFC}
-
-                        onCheckedChange={(checked) => setDraftRFC(!!checked)}
-                    />
-
-                    <Label>Request for Closure</Label>
-
-                    <TooltipProvider>
-                        <Tooltip>
-                            <TooltipTrigger asChild>
-                                <Info className="h-4 w-4 text-muted-foreground cursor-pointer" />
-                            </TooltipTrigger>
-                            <TooltipContent className="max-w-xs">
-                                Send request to Field manager/Dispatcher for approval of the closure.
-                            </TooltipContent>
-                        </Tooltip>
-                    </TooltipProvider>
-                </div>
-            </div> */}
-
-            {/* LOGO */}
             {/* SUPPORT EMAIL */}
             <Section title="Support Email">
                 <Input
@@ -390,51 +362,6 @@ export default function CustomFormDialog({
 
                 </div>
             </Section>
-            {/* <Section title="Customer Logo">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 col-span-full">
-                    <div className="space-y-4">
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-1">
-                                <Label htmlFor="logo-height">Height</Label>
-                                <Input
-                                    id="logo-height"
-                                    type="number"
-                                    value={draftWC.customer_logo_height}
-                                    onChange={(e) =>
-                                        setDraftWC({
-                                            ...draftWC,
-                                            customer_logo_height: Number(e.target.value),
-                                        })
-                                    }
-                                />
-                            </div>
-
-                            <div className="space-y-1">
-                                <Label htmlFor="logo-width">Width</Label>
-                                <Input
-                                    id="logo-width"
-                                    type="number"
-                                    value={draftWC.customer_logo_width}
-                                    onChange={(e) =>
-                                        setDraftWC({
-                                            ...draftWC,
-                                            customer_logo_width: Number(e.target.value),
-                                        })
-                                    }
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    {draftWC.customer_logo && (
-                        <img
-                            src={draftWC.customer_logo}
-                            className="max-h-32 rounded border object-contain self-start"
-                        />
-                    )}
-                </div>
-            </Section> */}
-
             {/* FOOTER */}
             <div className="flex justify-end gap-4  col-span-full">
                 <Button variant="outline" onClick={() => {
@@ -444,27 +371,18 @@ export default function CustomFormDialog({
                 }}>
                     Cancel
                 </Button>
-                {/* <Button
-                    onClick={() => {
-                        onChange(draftWC);      // ✅ commit work_complete
-                        onRFCChange(draftRFC);  // ✅ commit RFC
-                        onClose();
-                    }}
-                >
-                    Ok
-                </Button> */}
                 <Button
                     onClick={async () => {
                         let finalWC = { ...draftWC };
                         const token = localStorage.getItem("token");
 
-                        // 🔥 SAVE SECTION ENABLE FLAGS
+                        // SAVE SECTION ENABLE FLAGS
                         finalWC.is_customer_details_enabled = sectionEnabled.customer;
                         finalWC.is_issue_info_enabled = sectionEnabled.issue;
                         finalWC.is_work_done_enabled = sectionEnabled.workDone;
                         finalWC.is_logistics_enabled = sectionEnabled.logistics;
 
-                        // 🔥 Upload logo if selected
+                        // Upload logo if selected
                         if (logoFile) {
                             const res = await uploadLogo(token ?? "", logoFile);
                             const link = res.data?.[0]?.attachment;
@@ -482,6 +400,7 @@ export default function CustomFormDialog({
 
 
             </div>
+            <div></div>
         </div>
     );
 }
@@ -496,8 +415,8 @@ function Section({
     children,
 }: {
     title: string;
-    enabled?: boolean;               // ✅ optional
-    onToggle?: (v: boolean) => void; // ✅ optional
+    enabled?: boolean;               // optional
+    onToggle?: (v: boolean) => void; // optional
     children: React.ReactNode;
     disabled?: boolean;
 }) {
@@ -506,7 +425,7 @@ function Section({
     return (
         <div className="space-y-4">
             {isToggleable ? (
-                // ✅ Checkbox header
+                // Checkbox header
                 <label className="flex items-center gap-2 font-semibold">
                     <Checkbox
                         disabled={disabled}
@@ -516,7 +435,7 @@ function Section({
                     {title}
                 </label>
             ) : (
-                // ✅ Normal header
+                // Normal header
                 <h4 className="text-sm font-semibold">{title}</h4>
             )}
 

@@ -93,17 +93,6 @@ export default function ContextualMenu({
                             })
                         }
                     />
-
-                    {/* <CheckboxItem
-                        label="Note as Signature"
-                        checked={contextualMenu.is_signature}
-                        onChange={(v) =>
-                            onContextualChange({
-                                ...contextualMenu,
-                                is_signature: v,
-                            })
-                        }
-                    /> */}
                 </div>
 
                 <Separator />

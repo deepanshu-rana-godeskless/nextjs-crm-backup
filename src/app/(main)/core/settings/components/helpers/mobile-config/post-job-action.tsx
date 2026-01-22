@@ -17,14 +17,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import CustomFormDialog from "./post-job-custom-form";
 import { Checkbox } from "@/components/ui/checkbox";
-import Link from "next/link";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
-import { ToggleGroupItem } from "@/components/ui/toggle-group";
-import { THEME_PRESET_OPTIONS } from "@/types/preferences/theme";
-import { Settings } from "lucide-react";
-import { Select, ToggleGroup } from "radix-ui";
-import { Button } from "react-day-picker";
+import { Separator } from "radix-ui";
 
 type Props = {
     job_resolve: any;
@@ -117,7 +110,7 @@ export default function PostJobAction({ job_resolve, noteAsSignature, onNoteAsSi
 
             <CardContent className="space-y-4">
                 <RadioGroup
-                    className="pl-6"   // 👈 adds space from left
+                    className="pl-6"   
 
                     value={localResolveWith}
                     onValueChange={(val: ResolveUI) => {
@@ -135,10 +128,6 @@ export default function PostJobAction({ job_resolve, noteAsSignature, onNoteAsSi
                         }
 
                         onChange(updated);
-
-                        // if (val !== "signature") {
-                        //     setOpen(true);
-                        // }
                     }}
                 >
                     <div className="flex items-center space-x-2">
@@ -184,9 +173,6 @@ export default function PostJobAction({ job_resolve, noteAsSignature, onNoteAsSi
                         h-150
                         p-5
                     ">
-                        {/* <DialogHeader className="px-6 pt-">
-                            
-                        </DialogHeader> */}
                         <DialogTitle>SCR Form Preview</DialogTitle>
                         <iframe
                             className="w-115 h-135 border-0"
@@ -202,6 +188,9 @@ export default function PostJobAction({ job_resolve, noteAsSignature, onNoteAsSi
                             <DialogTitle>Custom Form Fields</DialogTitle>
                         </DialogHeader>
 
+                        <div className="text-slate-500 text-sm font-medium">
+                            Please select the fields which you want to display in SCR form.
+                        </div>
                         <CustomFormDialog
                             value={job_resolve.work_complete}
                             isResolveWithRFC={job_resolve.is_resolve_with_rfc}
@@ -220,9 +209,9 @@ export default function PostJobAction({ job_resolve, noteAsSignature, onNoteAsSi
                                     is_resolve_with_rfc: rfc,
                                 };
 
-                                await onSaveJobResolve(updated); // 🔥 API
-                                onLocalChange(updated);          // 🔥 sync UI
-                                setOpen(false);                  // 🔥 close AFTER success
+                                await onSaveJobResolve(updated); 
+                                onLocalChange(updated);          
+                                setOpen(false);                  
                             }}
                             onChange={(v) =>
                                 onChange({
