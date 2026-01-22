@@ -1,130 +1,216 @@
 "use client";
 
-import { useState } from 'react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { Separator } from '@/components/ui/separator';
-import { Smartphone, Wifi, Battery, Settings } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 
-export default function MobileConfigurationView() {
-  const [pushNotifications, setPushNotifications] = useState(true);
-  const [offlineSync, setOfflineSync] = useState(false);
-  const [autoUpdate, setAutoUpdate] = useState(true);
+import {
+  getCsrPreview,
+  getMobileConfig,
+  updateMobileConfig,
+} from "../../services/index";
+
+import TrackingLocationMaps from "../helpers/mobile-config/tracking-location-maps";
+import AddOns from "../helpers/mobile-config/add-ons";
+import TeamMember from "../helpers/mobile-config/team-member";
+import ContextualMenu from "../helpers/mobile-config/contextual-menu";
+
+import { authUtils } from "@/lib/auth-utils";
+import PostJobAction from "../helpers/mobile-config/post-job-action";
+
+export default function MobileConfigPage() {
+  const [config, setConfig] = useState<any>(null);
+  const [saving, setSaving] = useState(false);
+  const [pdfPreview, setPdfPreview] = useState("")
+  const token = authUtils.getToken();
+
+  useEffect(() => {
+    getMobileConfig(token ?? "").then((res) => {
+      setConfig(res.data[0]);
+    });
+    getCsrPreview(token ?? "").then((res) => {
+      setPdfPreview(res.data?.[0].configurable_form)
+    })
+
+  }, []);
+
+  if (!config) return null;
+
+  const mobileConfig = config.config_mobile_param;
+  console.log("setConfigsetConfigsetConfigsetConfigsetConfigsetConfig", mobileConfig);
+
+  /** SINGLE SOURCE OF TRUTH SAVE */
+  const saveConfig = async () => {
+    setSaving(true);
+    try {
+      await updateMobileConfig(
+        token ?? "",
+        config.config_mobile_param // always latest
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
 
   return (
     <div className="space-y-6">
-      {/* App Configuration */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <Smartphone className="w-5 h-5 text-primary" />
-            <CardTitle>Mobile App Configuration</CardTitle>
-          </div>
-          <CardDescription>
-            Configure mobile application settings and behavior
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <Label className="text-base">Push Notifications</Label>
-                <p className="text-sm text-muted-foreground">
-                  Enable push notifications for mobile devices
-                </p>
-              </div>
-              <Switch 
-                checked={pushNotifications} 
-                onCheckedChange={setPushNotifications}
-              />
-            </div>
-            
-            <Separator />
-            
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <Label className="text-base">Offline Synchronization</Label>
-                <p className="text-sm text-muted-foreground">
-                  Allow data synchronization when offline
-                </p>
-              </div>
-              <Switch 
-                checked={offlineSync} 
-                onCheckedChange={setOfflineSync}
-              />
-            </div>
-            
-            <Separator />
-            
-            <div className="flex items-center justify-between">
-              <div className="space-y-0.5">
-                <Label className="text-base">Automatic Updates</Label>
-                <p className="text-sm text-muted-foreground">
-                  Automatically update the mobile application
-                </p>
-              </div>
-              <Switch 
-                checked={autoUpdate} 
-                onCheckedChange={setAutoUpdate}
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <TrackingLocationMaps
+        value={mobileConfig.location_tracking}
+        onChange={(v) =>
+          setConfig({
+            ...config,
+            config_mobile_param: {
+              ...mobileConfig,
+              location_tracking: v,
+            },
+          })
+        }
+      />
 
-      {/* Performance Settings */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <Battery className="w-5 h-5 text-primary" />
-            <CardTitle>Performance Settings</CardTitle>
-          </div>
-          <CardDescription>
-            Optimize mobile app performance and battery usage
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="cache-size">Cache Size (MB)</Label>
-              <Input
-                id="cache-size"
-                type="number"
-                defaultValue="50"
-                placeholder="Enter cache size"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="sync-interval">Sync Interval (minutes)</Label>
-              <Input
-                id="sync-interval"
-                type="number"
-                defaultValue="15"
-                placeholder="Enter sync interval"
-              />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <ContextualMenu
+        contextualMenu={{
+          is_text_chat_enabled: mobileConfig.contextual_menu.is_text_chat_enabled,
+          is_video_chat_enabled: mobileConfig.contextual_menu.is_video_chat_enabled,
+          is_start_end_travel: mobileConfig.contextual_menu.is_start_end_travel,
+          is_start_end_work: mobileConfig.contextual_menu.is_start_end_work,
+          is_signature: mobileConfig.contextual_menu.is_signature,
+        }}
+        addNoteEnabled={mobileConfig.add_note_enabled}
+        onContextualChange={(v) =>
+          setConfig({
+            ...config,
+            config_mobile_param: {
+              ...mobileConfig,
+              contextual_menu: {
+                ...mobileConfig.contextual_menu,
+                ...v,
+              },
+            },
+          })
+        }
 
-      {/* Save Changes */}
-      <Card>
-        <CardContent className="flex items-center justify-between p-6">
-          <div>
-            <p className="font-medium">Save Configuration</p>
-            <p className="text-sm text-muted-foreground">
-              Apply changes to mobile configuration settings
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline">Reset</Button>
-            <Button>Save Changes</Button>
-          </div>
-        </CardContent>
-      </Card>
+        onAddNoteChange={(v) =>
+          setConfig({
+            ...config,
+            config_mobile_param: {
+              ...mobileConfig,
+              add_note_enabled: v,
+            },
+          })
+        }
+      />
+
+
+      <PostJobAction
+        onChange={(job_resolve) =>
+          setConfig((prev: any) => ({
+            ...prev,
+            config_mobile_param: {
+              ...prev.config_mobile_param,
+              contextual_menu: {
+                ...prev.config_mobile_param.contextual_menu,
+                job_resolve: job_resolve, // single source of truth
+              },
+            },
+          }))
+        }
+        noteAsSignature={mobileConfig.contextual_menu.is_signature}
+        pdfPreview={pdfPreview}
+        onNoteAsSignatureChange={(v: any) =>
+          setConfig((prev: any) => ({
+            ...prev,
+            config_mobile_param: {
+              ...prev.config_mobile_param,
+              contextual_menu: {
+                ...prev.config_mobile_param.contextual_menu,
+                is_signature: v, // SAME KEY
+              },
+            },
+          }))
+        }
+        job_resolve={mobileConfig.contextual_menu.job_resolve}
+        onLocalChange={(job_resolve) =>
+          setConfig((prev: any) => ({
+            ...prev,
+            config_mobile_param: {
+              ...prev.config_mobile_param,
+              contextual_menu: {
+                ...prev.config_mobile_param.contextual_menu,
+                job_resolve: job_resolve,
+              },
+            },
+          }))
+        }
+     
+        onSaveJobResolve={async (jobResolve) => {
+          setConfig((prev: any) => ({
+            ...prev,
+            config_mobile_param: {
+              ...prev.config_mobile_param,
+              contextual_menu: {
+                ...prev.config_mobile_param.contextual_menu,
+                job_resolve: jobResolve,
+              },
+            },
+          }));
+        }}
+      />
+
+      <AddOns
+        isCalendarEnabled={mobileConfig.is_calender_sync_enabled}
+        calendarSync={mobileConfig.calender_sync}
+        userLicense={mobileConfig.user_license_agreement}
+        onCalendarEnableChange={(v) =>
+          setConfig({
+            ...config,
+            config_mobile_param: {
+              ...mobileConfig,
+              is_calender_sync_enabled: v,
+            },
+          })
+        }
+        onCalendarSyncChange={(v) =>
+          setConfig({
+            ...config,
+            config_mobile_param: {
+              ...mobileConfig,
+              calender_sync: v,
+            },
+          })
+        }
+        onLicenseChange={(v) =>
+          setConfig({
+            ...config,
+            config_mobile_param: {
+              ...mobileConfig,
+              user_license_agreement: v,
+            },
+          })
+        }
+      />
+
+      <TeamMember
+        value={mobileConfig.team_member_enabled}
+        onChange={(v) =>
+          setConfig({
+            ...config,
+            config_mobile_param: {
+              ...mobileConfig,
+              team_member_enabled: v,
+            },
+          })
+        }
+      />
+
+      <div className="flex justify-end">
+        <Button
+          size="lg"
+          disabled={saving}
+          onClick={() => saveConfig()}
+        >
+          Save
+        </Button>
+      </div>
     </div>
   );
 }
