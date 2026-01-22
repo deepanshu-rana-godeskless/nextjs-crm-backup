@@ -8,6 +8,7 @@ import { RequestorHeader } from "../helpers/requestor/requestor-header";
 import { RequestorDataTable } from "../helpers/requestor/requestor-data-table";
 import { DeleteRequestorDialog } from "../helpers/requestor/delete-requestor-dialog";
 import { AddRequestorDialog } from "../helpers/requestor/add-requestor-dialog";
+import { BulkUploadDialog } from "../helpers/requestor/bulk-upload-dialog";
 import { RequestorDetailsSheet } from "../helpers/requestor/requestor-details-sheet";
 import { getUserAccessPermissions, getRequestorsList, deleteRequestor, syncRequestors, } from "../../services/index";
 import { formatDateForApi, getTimezone, } from "../../lib/requestor-utils";
@@ -55,6 +56,9 @@ export default function RequestorsView() {
   // Details sheet states
   const [detailsSheetOpen, setDetailsSheetOpen] = React.useState(false);
   const [selectedRequestor, setSelectedRequestor] = React.useState<RequestorItem | null>(null);
+
+  // Bulk upload dialog states
+  const [bulkUploadDialogOpen, setBulkUploadDialogOpen] = React.useState(false);
 
   // ========================================================================
   // HELPER: Get timezone from cookies
@@ -254,11 +258,10 @@ export default function RequestorsView() {
 
   /**
    * Handle Upload Bulk Requestors
-   * Open modal or navigate to upload page
+   * Open bulk upload dialog
    */
   const handleUploadBulk = React.useCallback(() => {
-    // TODO: Implement upload modal
-    toast.info("Upload functionality coming soon");
+    setBulkUploadDialogOpen(true);
   }, []);
 
   /**
@@ -523,6 +526,23 @@ export default function RequestorsView() {
         mode={editingRequestor ? "edit" : "add"}
         editData={editingRequestor || undefined}
         onCreateSuccess={async () => {
+          const timezone = getTimezoneFromCookies();
+          const payload = {
+            search_text: filterState.search || "",
+            from_date: formatDateForApi(filterState.fromDate) || "",
+            to_date: formatDateForApi(filterState.toDate) || "",
+            source: "",
+            timezone,
+          };
+          await fetchRequestorsList(payload, currentPage);
+        }}
+      />
+
+      {/* Bulk Upload Dialog */}
+      <BulkUploadDialog
+        open={bulkUploadDialogOpen}
+        onOpenChange={setBulkUploadDialogOpen}
+        onUploadSuccess={async () => {
           const timezone = getTimezoneFromCookies();
           const payload = {
             search_text: filterState.search || "",

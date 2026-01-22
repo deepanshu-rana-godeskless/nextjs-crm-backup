@@ -306,3 +306,17 @@ export interface SyncRequestorsResponse {
     data: SyncRequestorsMessage[];
     error: Record<string, unknown>;
 }
+
+/**
+ * Bulk upload requestors API response
+ */
+export interface BulkUploadMessage {
+    msg: string;
+    success_code: number;
+}
+
+export interface BulkUploadResponse {
+    status: boolean;
+    data: BulkUploadMessage[];
+    error: Record<string, unknown>;
+}

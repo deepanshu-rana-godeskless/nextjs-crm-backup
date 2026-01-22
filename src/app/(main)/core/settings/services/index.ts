@@ -1,6 +1,6 @@
 import { fetchApi } from "@/lib/api-utils";
 import { AllServiceCatalogResponse } from "../types/service-catalog";
-import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest, DeleteRequestorResponse, CountryDialCodesResponse, TimezonesResponse, LocationsResponse, CreateRequestorPayload, CreateRequestorApiResponse, UpdateRequestorPayload, UpdateRequestorApiResponse, SyncRequestorsResponse } from "../types/requestor";
+import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest, DeleteRequestorResponse, CountryDialCodesResponse, TimezonesResponse, LocationsResponse, CreateRequestorPayload, CreateRequestorApiResponse, UpdateRequestorPayload, UpdateRequestorApiResponse, SyncRequestorsResponse, BulkUploadResponse } from "../types/requestor";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 
 
@@ -404,5 +404,27 @@ export async function updateRequestor(
         token,
         body: payload,
         cookies,
+    });
+}
+
+/**
+ * Upload bulk requestors from CSV file
+ * POST endpoint with multipart/form-data containing the CSV file
+ */
+export async function uploadBulkRequestors(
+    token: string,
+    file: File,
+    cookies?: string
+): Promise<BulkUploadResponse> {
+    const formData = new FormData();
+    formData.append('attachment', file);
+
+    return fetchApi({
+        endpoint: '/api/requestor/upload/',
+        method: 'POST',
+        token,
+        body: formData,
+        cookies,
+        isFormData: true,
     });
 }
