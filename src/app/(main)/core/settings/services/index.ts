@@ -1,6 +1,6 @@
 import { fetchApi } from "@/lib/api-utils";
 import { AllServiceCatalogResponse } from "../types/service-catalog";
-import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest, DeleteRequestorResponse, CountryDialCodesResponse, TimezonesResponse, LocationsResponse, CreateRequestorPayload, CreateRequestorApiResponse, UpdateRequestorPayload, UpdateRequestorApiResponse, SyncRequestorsResponse, BulkUploadResponse } from "../types/requestor";
+import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest, DeleteRequestorResponse, CountryDialCodesResponse, TimezonesResponse, LocationsResponse, CreateRequestorPayload, CreateRequestorApiResponse, UpdateRequestorPayload, UpdateRequestorApiResponse, SyncRequestorsResponse, BulkUploadResponse, BulkDeleteResponse, BulkDeleteRequest } from "../types/requestor";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 
 
@@ -426,5 +426,23 @@ export async function uploadBulkRequestors(
         body: formData,
         cookies,
         isFormData: true,
+    });
+}
+
+/**
+ * Bulk delete requestors
+ * Single handles both validation (check_data: true) and deletion (check_data: false)
+ */
+export async function bulkDeleteRequestors(
+    token: string,
+    payload: BulkDeleteRequest,
+    cookies?: string
+): Promise<BulkDeleteResponse> {
+    return fetchApi({
+        endpoint: '/api/requester/bulk/delete/',
+        method: 'POST',
+        token,
+        body: payload,
+        cookies,
     });
 }

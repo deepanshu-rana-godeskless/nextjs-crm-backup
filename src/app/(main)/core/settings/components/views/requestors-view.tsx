@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { RequestorHeader } from "../helpers/requestor/requestor-header";
 import { RequestorDataTable } from "../helpers/requestor/requestor-data-table";
 import { DeleteRequestorDialog } from "../helpers/requestor/delete-requestor-dialog";
+import { BulkDeleteDialog } from "../helpers/requestor/bulk-delete-dialog";
 import { AddRequestorDialog } from "../helpers/requestor/add-requestor-dialog";
 import { BulkUploadDialog } from "../helpers/requestor/bulk-upload-dialog";
 import { RequestorDetailsSheet } from "../helpers/requestor/requestor-details-sheet";
@@ -42,6 +43,7 @@ export default function RequestorsView() {
 
   // Table instance
   const [table, setTable] = React.useState<any>(null);
+  const [selectedCount, setSelectedCount] = React.useState(0);
 
   // Delete dialog states
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
@@ -59,6 +61,10 @@ export default function RequestorsView() {
 
   // Bulk upload dialog states
   const [bulkUploadDialogOpen, setBulkUploadDialogOpen] = React.useState(false);
+
+  // Bulk delete dialog states
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = React.useState(false);
+  const [bulkDeleteSelectedIds, setBulkDeleteSelectedIds] = React.useState<number[]>([]);
 
   // ========================================================================
   // HELPER: Get timezone from cookies
@@ -237,7 +243,7 @@ export default function RequestorsView() {
 
   /**
    * Handle Delete Selected Requestors
-   * Get selected rows and delete them
+   * Get selected rows and open bulk delete dialog
    */
   const handleDeleteSelected = React.useCallback(async () => {
     if (!table) {
@@ -251,9 +257,10 @@ export default function RequestorsView() {
       return;
     }
 
-    // TODO: Implement delete API call
-    toast.info("Delete functionality coming soon");
-    throw new Error("Delete functionality not yet implemented");
+    // Extract user IDs from selected rows
+    const ids = selectedRows.map((row: any) => row.original.user?.id || row.original.id);
+    setBulkDeleteSelectedIds(ids);
+    setBulkDeleteDialogOpen(true);
   }, [table]);
 
   /**
@@ -418,7 +425,6 @@ export default function RequestorsView() {
   // DERIVED VALUES
   // ========================================================================
 
-  const selectedCount = table?.getSelectedRowModel().rows.length || 0;
   const isLoading = loading || loadingRequestors;
 
   // ========================================================================
@@ -499,6 +505,7 @@ export default function RequestorsView() {
                 onPageChange={handlePageChange}
                 onTableInstance={setTable}
                 onRowClick={handleRowClick}
+                onSelectionChange={setSelectedCount}
                 meta={{
                   onEditRequestor: handleEditRequestor,
                   onDeleteRequestor: handleDeleteRequestor,
@@ -517,6 +524,27 @@ export default function RequestorsView() {
         onConfirmDelete={handleConfirmDelete}
         isDeleting={isDeleting}
         openVisits={openVisits}
+      />
+
+      {/* Bulk Delete Dialog */}
+      <BulkDeleteDialog
+        open={bulkDeleteDialogOpen}
+        onOpenChange={setBulkDeleteDialogOpen}
+        selectedIds={bulkDeleteSelectedIds}
+        onDeleteSuccess={async () => {
+          // Clear selections
+          table?.toggleAllPageRowsSelected(false);
+          // Silently refresh the list with current filters
+          const timezone = getTimezoneFromCookies();
+          const payload = {
+            search_text: filterState.search || "",
+            from_date: formatDateForApi(filterState.fromDate) || "",
+            to_date: formatDateForApi(filterState.toDate) || "",
+            source: "",
+            timezone,
+          };
+          await fetchRequestorsList(payload, currentPage);
+        }}
       />
 
       {/* Add/Edit Requestor Dialog */}

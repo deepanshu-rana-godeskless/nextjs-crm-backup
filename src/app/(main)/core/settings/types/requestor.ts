@@ -320,3 +320,37 @@ export interface BulkUploadResponse {
     data: BulkUploadMessage[];
     error: Record<string, unknown>;
 }
+
+/**
+ * User item in bulk delete response
+ */
+export interface BulkDeleteUser {
+    id: number;
+    full_name: string;
+}
+
+/**
+ * Bulk delete check response data structure
+ */
+export interface BulkDeleteCheckData {
+    delete_user: BulkDeleteUser[];      // Users that can be deleted
+    user_list: BulkDeleteUser[];        // Users that cannot be deleted (active refs)
+}
+
+/**
+ * Bulk delete API response
+ * Used for both check_data: true and check_data: false
+ */
+export interface BulkDeleteResponse {
+    status: boolean;
+    data: BulkDeleteCheckData[];
+    error: Record<string, unknown>;
+}
+
+/**
+ * Bulk delete request payload
+ */
+export interface BulkDeleteRequest {
+    check_data: boolean;                // true for validation, false for actual delete
+    req_ids: number[];                  // List of requestor user IDs
+}

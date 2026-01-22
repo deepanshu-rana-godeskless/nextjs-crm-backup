@@ -113,14 +113,9 @@ export function RequestorHeader({
             return;
         }
 
-        if (!window.confirm(`Are you sure you want to delete ${selectedCount} requestor(s)?`)) {
-            return;
-        }
-
         setIsDeleting(true);
         try {
             await onDeleteSelected?.();
-            toast.success(`${selectedCount} requestor(s) deleted successfully`);
         } catch (err: any) {
             toast.error(err.message || "Failed to delete requestors");
         } finally {
@@ -197,11 +192,11 @@ export function RequestorHeader({
                         filterState.fromDate && !filterState.toDate
                             ? "Please select a To Date"
                             : !filterState.fromDate && filterState.toDate
-                              ? "Please select a From Date"
-                              : undefined
+                                ? "Please select a From Date"
+                                : undefined
                     }
                     size="sm"
-                    className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[70px] sm:min-w-[80px]"
+                    className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[70px] sm:min-w-[80px] cursor-pointer"
                 >
                     <Filter className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     <span className="hidden sm:inline">Search</span>
@@ -214,7 +209,7 @@ export function RequestorHeader({
                     variant="outline"
                     disabled={isClearing || isLoading}
                     size="sm"
-                    className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[60px] sm:min-w-[70px]"
+                    className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[60px] sm:min-w-[70px] cursor-pointer"
                 >
                     <X className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     <span className="hidden sm:inline">Clear</span>
@@ -227,24 +222,26 @@ export function RequestorHeader({
                     disabled={isDeleting || selectedCount === 0}
                     variant="destructive"
                     size="sm"
-                    className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[60px] sm:min-w-[80px]"
+                    className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[60px] sm:min-w-[80px] bg-destructive hover:bg-destructive/80 dark:bg-red-600 dark:hover:bg-red-700 cursor-pointer"
                 >
                     <Trash2 className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span className="hidden sm:inline">Delete</span>
+                    <span className="hidden sm:inline">
+                        Delete {selectedCount > 0 ? `(${selectedCount})` : ''}
+                    </span>
                     <span className="sm:hidden">Del</span>
                 </Button>
             </div>
 
             {/* RIGHT SIDE: Action Buttons */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                 {/* Sync Button */}
+                {/* Sync Button */}
                 {requestersSyncAllowed && (
                     <Button
                         onClick={handleSync}
                         variant="outline"
                         size="sm"
                         disabled={isSyncing || isLoading}
-                        className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[60px] sm:min-w-[70px]"
+                        className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[60px] sm:min-w-[70px] cursor-pointer"
                         title="Sync requestors from external source"
                     >
                         <RefreshCw className={`mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0 ${isSyncing ? "animate-spin" : ""}`} />
@@ -259,7 +256,7 @@ export function RequestorHeader({
                         variant="outline"
                         size="sm"
                         disabled={isLoading}
-                        className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[90px] sm:min-w-[110px]"
+                        className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[90px] sm:min-w-[110px] cursor-pointer"
                         title="Upload bulk requestors from CSV"
                     >
                         <Users className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
@@ -274,7 +271,7 @@ export function RequestorHeader({
                         onClick={() => setAddDialogOpen(true)}
                         size="sm"
                         disabled={isLoading}
-                        className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[70px] sm:min-w-[90px]"
+                        className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[70px] sm:min-w-[90px] cursor-pointer"
                         title="Create a new requestor"
                     >
                         <UserPlus className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />

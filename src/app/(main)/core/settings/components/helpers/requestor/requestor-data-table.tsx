@@ -138,6 +138,7 @@ interface RequestorDataTableProps {
     onPageChange?: (page: number) => void;
     onTableInstance?: (table: any) => void;
     onRowClick?: (requestor: RequestorItem) => void;
+    onSelectionChange?: (selectedCount: number) => void;
     meta?: Record<string, any>;
 }
 
@@ -151,6 +152,7 @@ export function RequestorDataTable({
     onPageChange,
     onTableInstance,
     onRowClick,
+    onSelectionChange,
     meta,
 }: RequestorDataTableProps) {
     // Convert data to RequestorRow with Sr.No
@@ -209,6 +211,13 @@ export function RequestorDataTable({
     React.useEffect(() => {
         onTableInstance?.(table);
     }, [table, onTableInstance]);
+
+    // Notify parent when row selection changes
+    React.useEffect(() => {
+        if (!table) return;
+        const selectedCount = table.getSelectedRowModel().rows.length || 0;
+        onSelectionChange?.(selectedCount);
+    }, [table?.getState().rowSelection, onSelectionChange, table]);
 
     // Show loading skeleton
     if (loading) {

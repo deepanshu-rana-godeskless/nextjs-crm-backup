@@ -34,13 +34,16 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
                 }
                 onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
                 aria-label="Select all rows"
+                className="cursor-pointer"
             />
         ),
         cell: ({ row }) => (
             <Checkbox
                 checked={row.getIsSelected()}
                 onCheckedChange={(value) => row.toggleSelected(!!value)}
+                onClick={(e) => e.stopPropagation()}
                 aria-label="Select row"
+                className="cursor-pointer"
             />
         ),
         enableSorting: false,
