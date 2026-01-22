@@ -264,7 +264,7 @@ export function RequestorHeader({
                     >
                         <Users className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
                         <span className="hidden lg:inline">Upload Bulk Requestors</span>
-                        <span className="lg:hidden">Upload</span>
+                        <span className="lg:hidden">Add Bulk Requestors</span>
                     </Button>
                 )}
 
