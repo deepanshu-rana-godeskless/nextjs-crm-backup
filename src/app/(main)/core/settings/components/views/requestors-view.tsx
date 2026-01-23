@@ -440,7 +440,7 @@ export default function RequestorsView() {
   return (
     <div className="h-full flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="px-4 sm:px-6 py-4 sm:py-5 flex-shrink-0">
+      <div className="px-1 sm:px-3 py-1 sm:py-2 flex-shrink-0">
         <div className="flex items-center gap-2 mb-1">
           <Users className="w-5 h-5 text-primary flex-shrink-0" />
           <h2 className="text-lg sm:text-xl font-semibold truncate">Requestors</h2>
@@ -451,14 +451,7 @@ export default function RequestorsView() {
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-auto px-4 sm:px-6 py-4 space-y-4">
-        {/* Error Alert */}
-        {error && (
-          <div className="bg-destructive/10 text-destructive px-3 sm:px-4 py-2.5 sm:py-3 rounded-md text-xs sm:text-sm break-words">
-            {error}
-          </div>
-        )}
-
+      <div className="flex-1 overflow-auto px-1 sm:px-3 py-1 sm:py-2 space-y-4">
         {/* Loading State */}
         {loading ? (
           <div className="space-y-4">
