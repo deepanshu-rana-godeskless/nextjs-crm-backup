@@ -14,8 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 
 import { toast } from "sonner";
-import { EulaTable } from "../helpers/end-user-license-agreement/eula-table";
-import { EulaColumns } from "../helpers/end-user-license-agreement/eula-columns";
+import { EulaTable } from "../helpers/end-user-license-agreement/eula-table-data";
+import { EulaColumns } from "../helpers/end-user-license-agreement/eula-column-data";
 import { DeleteConfirmEulaDialog } from "../helpers/end-user-license-agreement/delete-eula-dialog";
 import { UpdateEulaDialog } from "../helpers/end-user-license-agreement/update-eula-dialog";
 import { AddEulaDialog } from "../helpers/end-user-license-agreement/add-eula-dialog";
