@@ -1,5 +1,6 @@
 import { fetchApi } from "@/lib/api-utils";
 import { AllServiceCatalogResponse } from "../types/service-catalog";
+import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest, DeleteRequestorResponse, CountryDialCodesResponse, TimezonesResponse, LocationsResponse, CreateRequestorPayload, CreateRequestorApiResponse, UpdateRequestorPayload, UpdateRequestorApiResponse, SyncRequestorsResponse, BulkUploadResponse, BulkDeleteResponse, BulkDeleteRequest } from "../types/requestor";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 
 
@@ -230,7 +231,11 @@ export async function deleteChecklist(
     });
 }
 
-export async function getMobileConfig(token: string, cookies?: string): Promise<any> {
+// ============================================================================
+// MOBILE CONFIGURATION APIs
+// ============================================================================
+
+export async function getMobileConfig(token: string,  cookies?: string): Promise<any> {
     return fetchApi({ endpoint: `/api/admin/set_config_param/`, token, cookies });
 }
 
@@ -247,6 +252,7 @@ export async function updateMobileConfig(
         cookies,
     });
 }
+
 export async function uploadLogo(token: string, file: any): Promise<any> {
     console.log("uploadAttachment", file)
     const formData = new FormData();
@@ -267,27 +273,198 @@ export async function getCsrPreview(token: string,  cookies?: string): Promise<a
 }
 
 
-export async function getEulaList(token: string,pageNo: number, cookies?: string): Promise<any> {
-    return fetchApi({ endpoint: `/api/eula/licence/list/?page=${pageNo}`, token, cookies });
-}
+// ============================================================================
+// REQUESTOR APIs
+// ============================================================================
 
-
-export async function deleteAgreement(
-    token: string,
-    id: number,
-    cookies?: string
-) {
-    console.log("deleteAgreementdeleteAgreementdeleteAgreementdeleteAgreement")
+/**
+ * Get user access permissions for requestor module
+ * Determines which buttons/features to show (is_requestor_allowed, requesters_sync)
+ */
+export async function getUserAccessPermissions(token: string, cookies?: string): Promise<UserAccessPermissionsResponse> {
     return fetchApi({
-        endpoint: `/api/user/license/agreement/${id}`,
-        method: "DELETE",
+        endpoint: '/api/admin/user_access_permission/v2/',
         token,
         cookies,
     });
 }
 
+/**
+ * Get paginated list of requestors with optional filters
+ * POST endpoint with from_date, to_date, source, timezone payload
+ */
+export async function getRequestorsList(
+    token: string,
+    params: GetRequestorsListRequest,
+    page: number = 1,
+    cookies?: string
+): Promise<RequestorListResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/requestor/list/?page=${page}`,
+        token,
+        method: 'POST',
+        body: params,
+        cookies,
+    });
+}
 
+/**
+ * Delete a requestor by ID
+ * Returns open visits if deletion is blocked, or success message if deleted
+ */
+export async function deleteRequestor(
+    token: string,
+    requestorId: number,
+    cookies?: string
+): Promise<DeleteRequestorResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/requestor/${requestorId}/`,
+        method: 'DELETE',
+        token,
+        cookies,
+    });
+}
 
+/**
+ * Get country dial codes for combobox
+ */
+export async function getCountryDialCodes(token: string): Promise<CountryDialCodesResponse> {
+    return fetchApi({
+        endpoint: '/api/get/country_dial_code/',
+        token,
+    });
+}
+
+/**
+ * Get timezones for combobox
+ */
+export async function getTimezones(token: string): Promise<TimezonesResponse> {
+    return fetchApi({
+        endpoint: '/api/timezone/',
+        token,
+    });
+}
+
+/**
+ * Get all locations for combobox
+ */
+export async function getAllLocations(token: string, cookies?: string): Promise<LocationsResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/all_location/',
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Create a new requestor
+ */
+export async function createRequestor(
+    token: string,
+    payload: CreateRequestorPayload,
+    cookies?: string
+): Promise<CreateRequestorApiResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/requestor/',
+        method: 'POST',
+        token,
+        body: payload,
+        cookies,
+    });
+}
+/**
+ * Sync requestors from external source
+ * GET endpoint with tenant_name query parameter
+ */
+export async function syncRequestors(
+    token: string,
+    tenantName: string,
+    cookies?: string
+): Promise<SyncRequestorsResponse> {
+    return fetchApi({
+        endpoint: `/api/get/requestors/sync/?tenant_name=${encodeURIComponent(tenantName)}`,
+        method: 'GET',
+        token,
+        cookies,
+    });
+}
+/**
+ * Update an existing requestor by ID
+ * Accepts partial payload - only provided fields will be updated
+ */
+export async function updateRequestor(
+    token: string,
+    requestorId: number,
+    payload: UpdateRequestorPayload,
+    cookies?: string
+): Promise<UpdateRequestorApiResponse> {
+    // Defensive validation: ensure ID is valid before making API call
+    if (!requestorId || requestorId === undefined || typeof requestorId !== 'number') {
+        throw new Error(`Invalid requestor ID for update: ${requestorId}. ID must be a valid number.`);
+    }
+
+    return fetchApi({
+        endpoint: `/api/admin/requestor/${requestorId}/`,
+        method: 'PUT',
+        token,
+        body: payload,
+        cookies,
+    });
+}
+
+/**
+ * Upload bulk requestors from CSV file
+ * POST endpoint with multipart/form-data containing the CSV file
+ */
+export async function uploadBulkRequestors(
+    token: string,
+    file: File,
+    cookies?: string
+): Promise<BulkUploadResponse> {
+    const formData = new FormData();
+    formData.append('attachment', file);
+
+    return fetchApi({
+        endpoint: '/api/requestor/upload/',
+        method: 'POST',
+        token,
+        body: formData,
+        cookies,
+        isFormData: true,
+    });
+}
+
+/**
+ * Bulk delete requestors
+ * Single handles both validation (check_data: true) and deletion (check_data: false)
+ */
+export async function bulkDeleteRequestors(
+    token: string,
+    payload: BulkDeleteRequest,
+    cookies?: string
+): Promise<BulkDeleteResponse> {
+    return fetchApi({
+        endpoint: '/api/requester/bulk/delete/',
+        method: 'POST',
+        token,
+        body: payload,
+        cookies,
+    });
+}
+
+// ============================================================================
+// EULA / LICENSE AGREEMENT APIs
+// ============================================================================
+
+/**
+ * Get list of EULA/license agreements
+ */
+
+export async function getEulaList(token: string,pageNo: number, cookies?: string): Promise<any> {
+    return fetchApi({ endpoint: `/api/eula/licence/list/?page=${pageNo}`, token, cookies });
+}
+
+// Update existing EULA/license agreement
 export async function updateEula(
     token: string,
     payload: any,
@@ -302,6 +479,22 @@ export async function updateEula(
     });
 }
 
+// Delete EULA/license agreement by ID
+export async function deleteAgreement(
+    token: string,
+    id: number,
+    cookies?: string
+) {
+    console.log("deleteAgreementdeleteAgreementdeleteAgreementdeleteAgreement")
+    return fetchApi({
+        endpoint: `/api/user/license/agreement/${id}`,
+        method: "DELETE",
+        token,
+        cookies,
+    });
+}
+
+// Save EULA/license agreement
 export async function saveEula(
     token: string,
     payload: any,
@@ -316,6 +509,7 @@ export async function saveEula(
     });
 }
 
+// Accept default EULA/license agreement
 export async function DefaultEula(
     token: string,
     cookies?: string
