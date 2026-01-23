@@ -230,7 +230,7 @@ export async function deleteChecklist(
     });
 }
 
-export async function getMobileConfig(token: string,  cookies?: string): Promise<any> {
+export async function getMobileConfig(token: string, cookies?: string): Promise<any> {
     return fetchApi({ endpoint: `/api/admin/set_config_param/`, token, cookies });
 }
 
@@ -264,4 +264,67 @@ export async function uploadLogo(token: string, file: any): Promise<any> {
 
 export async function getCsrPreview(token: string,  cookies?: string): Promise<any> {
     return fetchApi({ endpoint: `/api/csr/form/data/`, token, cookies });
+}
+
+
+export async function getEulaList(token: string,pageNo: number, cookies?: string): Promise<any> {
+    return fetchApi({ endpoint: `/api/eula/licence/list/?page=${pageNo}`, token, cookies });
+}
+
+
+export async function deleteAgreement(
+    token: string,
+    id: number,
+    cookies?: string
+) {
+    console.log("deleteAgreementdeleteAgreementdeleteAgreementdeleteAgreement")
+    return fetchApi({
+        endpoint: `/api/user/license/agreement/${id}`,
+        method: "DELETE",
+        token,
+        cookies,
+    });
+}
+
+
+
+export async function updateEula(
+    token: string,
+    payload: any,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/draft/agreement/data/`,
+        method: "POST",
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+export async function saveEula(
+    token: string,
+    payload: any,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/user/license/agreement/`,
+        method: "PUT",
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+export async function DefaultEula(
+    token: string,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/user/license/agreement/`,
+        method: "POST",
+        body: {version:null},
+        token,
+        cookies,
+    });
 }

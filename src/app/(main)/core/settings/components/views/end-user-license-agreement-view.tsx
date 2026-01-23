@@ -6,10 +6,14 @@ import { columns } from "../helpers/service-catalog/column";
 import { useEffect, useState } from "react";
 import {
   associateCatalogTask,
+  deleteAgreement,
   deleteServiceCatalog,
   detachCatalogTask,
   getAllServiceCatalog,
+  getEulaList,
   getLinkedServiceTasks,
+  saveEula,
+  updateEula,
 } from "../../services/index";
 import { authUtils } from "@/lib/auth-utils";
 import { Button } from "@/components/ui/button";
@@ -23,6 +27,12 @@ import { LinkServiceTasksModal } from "../helpers/service-catalog/link-service-t
 import { AddServiceCatalogDialog } from "../helpers/service-catalog/add-service-catalog-dialog";
 import { createServiceCatalog } from "../../services/index";
 import { toast } from "sonner";
+import { EulaTable } from "../helpers/end-user-license-agreement/Eula-table";
+import { EulaColumns } from "../helpers/end-user-license-agreement/Eula-columns";
+import { DeleteConfirmEulaDialog } from "../helpers/end-user-license-agreement/delete-eula-dialog";
+import { UpdateEulaDialog } from "../helpers/end-user-license-agreement/update-eula-dialog";
+import { AddEulaDialog } from "../helpers/end-user-license-agreement/add-eula-dialog";
+import { ViewEulaDialog } from "../helpers/end-user-license-agreement/view-eula-dialog";
 
 export default function EndUserLicenseAgreementView() {
   const [page, setPage] = useState(1);
@@ -46,22 +56,26 @@ export default function EndUserLicenseAgreementView() {
   const [addOpen, setAddOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleteCatalog, setDeleteCatalog] = useState<{
+  const [deleteEula, setDeleteEula] = useState<{
     id: number;
     name: string;
   } | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  const [viewOpen, setViewOpen] = useState(false);
+  const [viewData, setViewData] = useState<any>(null);
 
+  const handleRowClick = (row: any) => {
+    setViewData(row);
+    setViewOpen(true);
+  };
 
-
-
-  const pageSize = 10;
+  const pageSize = 20;
   const token = authUtils.getToken() || "";
 
   useEffect(() => {
     async function load() {
-      const res = await getAllServiceCatalog(token, page);
+      const res = await getEulaList(token, page);
       const list = res.data?.[0]?.results ?? [];
       setData(list);
       setTotal(list?.length ?? list.length);
@@ -76,7 +90,7 @@ export default function EndUserLicenseAgreementView() {
 
     const res = await getLinkedServiceTasks(token, scId);
     const associatedTasks =
-      res?.data?.[0]?.Associated_Tasks ?? [];
+      res?.data?.[0]?.results ?? [];
 
     setTasks(associatedTasks);
   };
@@ -121,29 +135,34 @@ export default function EndUserLicenseAgreementView() {
   };
 
   const handleDeleteClick = (row: any) => {
-    setDeleteCatalog({
+    setDeleteEula({
       id: row.id,
-      name: row.name,
+      name: row.version,
     });
     setDeleteOpen(true);
   };
 
   const handleConfirmDelete = async () => {
-    if (!deleteCatalog) return;
+    if (!deleteEula) return;
 
     setDeleting(true);
 
     try {
-      await deleteServiceCatalog(token, deleteCatalog.id);
-
-      const res = await getAllServiceCatalog(token, page);
-      setData(res.data?.[0]?.results ?? []);
-
-      toast.success("Service catalog deleted successfully");
-      setDeleteOpen(false);
-      setDeleteCatalog(null);
+      const deleted = await deleteAgreement(token, deleteEula.id);
+      console.log("deleteddeleteddeleteddeleteddeleteddeleted", deleted, deleteEula.id)
+      if (deleted.status === true) {
+        const res = await getEulaList(token, page);
+        console.log("resresresresresresresresresresres"), res
+        const list = res.data?.[0]?.results;
+        setData(list ?? []);
+        toast.success("Agreement deleted successfully");
+        setDeleteOpen(false);
+        setDeleteEula(null);
+      } else {
+        toast.error("Failed to delete agreement");
+      }
     } catch (err) {
-      toast.error("Failed to delete service catalog");
+      toast.error("Failed to delete agreement");
     } finally {
       setDeleting(false);
     }
@@ -152,39 +171,66 @@ export default function EndUserLicenseAgreementView() {
 
   const handleEditClick = (row: any) => {
     setEditRow(row);
+    console.log("ROWROWROWROWORWROWROWORWORWOROW", row)
     setEditOpen(true);
   };
 
-  const handleUpdateCatalog = async (formData: {
-    name: string;
+
+  const handleSaveDraftEula = async (data: {
+    version: string;
     description: string | null;
   }) => {
-    if (!editRow) return;
-
     setUpdating(true);
-
+    setCreating(true);
     const payload = {
-      id: editRow.id,
-      name: formData.name,
-      description: formData.description,
-      discount: editRow.discount ?? null,
-      is_deleted: editRow.is_deleted ?? false,
-      created_by: editRow.created_by,
-      last_updated_by: editRow.last_updated_by,
+      license_version: data.version,
+      draft_data: data.description,
+
     };
-
     try {
-      await updateServiceCatalog(token, editRow.id, payload);
+      await updateEula(token, payload);
 
-      const res = await getAllServiceCatalog(token, page);
+      const res = await getEulaList(token, page);
       setData(res.data?.[0]?.results ?? []);
 
       setEditOpen(false);
-      toast.success("Service catalog updated successfully");
+      toast.success("Agreement updated successfully");
     } catch (error) {
       toast.error("Failed to update service catalog");
     } finally {
       setUpdating(false);
+       setCreating(false);
+    }
+  };
+
+  saveEula
+
+
+  const handleSavePublishEula = async (data: {
+    version: string;
+    description: string | null;
+  }) => {
+    setUpdating(true);
+    setCreating(true);
+    const payload = {
+      license_version: data.version,
+      user_agreement_data: data.description,
+      is_publish: true,
+
+    };
+    try {
+      await saveEula(token, payload);
+
+      const res = await getEulaList(token, page);
+      setData(res.data?.[0]?.results ?? []);
+
+      setEditOpen(false);
+      toast.success("Agreement updated successfully");
+    } catch (error) {
+      toast.error("Failed to update service catalog");
+    } finally {
+      setUpdating(false);
+      setCreating(false);
     }
   };
 
@@ -255,13 +301,14 @@ export default function EndUserLicenseAgreementView() {
         </Button>
       </div>
 
-      <ServiceCatalogTable
-        columns={columns(handleView, handleDeleteClick, handleEditClick, handleLinkClick)}
+      <EulaTable
+        columns={EulaColumns(handleView, handleDeleteClick, handleEditClick, handleLinkClick)}
         data={data}
         page={page}
         pageSize={pageSize}
         total={total}
         onPageChange={setPage}
+        onRowClick={(row) => handleRowClick(row)}
       />
 
       {/* ✅ View Modal */}
@@ -271,7 +318,11 @@ export default function EndUserLicenseAgreementView() {
         tasks={tasks}
         onUnlinkClick={handleUnlinkClick}
       />
-
+      <ViewEulaDialog
+        open={viewOpen}
+        onClose={() => setViewOpen(false)}
+        data={viewData}
+      />
       {/* ✅ Confirmation Modal */}
       <UnlinkConfirmDialog
         open={confirmOpen}
@@ -279,36 +330,43 @@ export default function EndUserLicenseAgreementView() {
         onConfirm={handleConfirmUnlink}
         loading={loading}
       />
-      <DeleteConfirmDialog
+      <DeleteConfirmEulaDialog
         open={deleteOpen}
-        catalogName={deleteCatalog?.name}
+        catalogName={deleteEula?.name}
         onCancel={() => setDeleteOpen(false)}
         onConfirm={handleConfirmDelete}
         loading={deleting}
       />
-      <UpdateServiceCatalogDialog
+      <UpdateEulaDialog
         open={editOpen}
         onClose={() => setEditOpen(false)}
-        initialData={{
-          name: editRow?.name,
-          description: editRow?.description,
-        }}
         loading={updating}
-        onUpdate={handleUpdateCatalog}
+        initialData={{
+          version: editRow?.version,
+          description: editRow?.draft_data,
+        }}
+        onSaveDraft={handleSaveDraftEula}
+        onSavePublish={handleSavePublishEula}
+        token={token}
+      // handleDefault={handleDefault}
       />
+      {/* 
       <LinkServiceTasksModal
         open={linkOpen}
         onClose={() => setLinkOpen(false)}
         tasks={excludedTasks}
         onSave={handleLinkSave}
         loading={linking}
-      />
+      /> */}
 
-      <AddServiceCatalogDialog
+      <AddEulaDialog
         open={addOpen}
         onClose={() => setAddOpen(false)}
-        onSave={handleCreateCatalog}
+        // onSave={handleCreateCatalog}
+        onSaveDraft={handleSaveDraftEula}
+        onSavePublish={handleSavePublishEula}
         loading={creating}
+        token={token}
       />
 
     </div>
