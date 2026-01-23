@@ -81,6 +81,16 @@ export function formatToISTDateOnly(dateString: string): string {
   });
 }
 
+export function formatToISTDateShort(dateString: string): string {
+  if (!dateString) return "-";
+
+  return new Date(dateString).toLocaleDateString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+  });
+}
 
 /**
  * Retrieves the Bearer token from localStorage, always prefixed with 'Bearer '.

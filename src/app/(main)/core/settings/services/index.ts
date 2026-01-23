@@ -451,3 +451,74 @@ export async function bulkDeleteRequestors(
         cookies,
     });
 }
+
+// ============================================================================
+// EULA / LICENSE AGREEMENT APIs
+// ============================================================================
+
+/**
+ * Get list of EULA/license agreements
+ */
+
+export async function getEulaList(token: string,pageNo: number, cookies?: string): Promise<any> {
+    return fetchApi({ endpoint: `/api/eula/licence/list/?page=${pageNo}`, token, cookies });
+}
+
+// Update existing EULA/license agreement
+export async function updateEula(
+    token: string,
+    payload: any,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/draft/agreement/data/`,
+        method: "POST",
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+// Delete EULA/license agreement by ID
+export async function deleteAgreement(
+    token: string,
+    id: number,
+    cookies?: string
+) {
+    console.log("deleteAgreementdeleteAgreementdeleteAgreementdeleteAgreement")
+    return fetchApi({
+        endpoint: `/api/user/license/agreement/${id}`,
+        method: "DELETE",
+        token,
+        cookies,
+    });
+}
+
+// Save EULA/license agreement
+export async function saveEula(
+    token: string,
+    payload: any,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/user/license/agreement/`,
+        method: "PUT",
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+// Accept default EULA/license agreement
+export async function DefaultEula(
+    token: string,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/user/license/agreement/`,
+        method: "POST",
+        body: {version:null},
+        token,
+        cookies,
+    });
+}
