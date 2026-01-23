@@ -398,6 +398,11 @@ export async function updateRequestor(
     payload: UpdateRequestorPayload,
     cookies?: string
 ): Promise<UpdateRequestorApiResponse> {
+    // Defensive validation: ensure ID is valid before making API call
+    if (!requestorId || requestorId === undefined || typeof requestorId !== 'number') {
+        throw new Error(`Invalid requestor ID for update: ${requestorId}. ID must be a valid number.`);
+    }
+
     return fetchApi({
         endpoint: `/api/admin/requestor/${requestorId}/`,
         method: 'PUT',

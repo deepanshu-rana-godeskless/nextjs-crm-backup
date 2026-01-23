@@ -103,13 +103,19 @@ export default function RequestorsView() {
       }
 
       const paginationData = resp.data[0];
-      setRequestors(paginationData.results || []);
+      // Normalize requestor IDs: API returns user.id as the primary ID
+      // Ensure top-level id matches user.id for consistency
+      const normalizedResults = (paginationData.results || []).map((r: RequestorItem) => ({
+        ...r,
+        id: r.id || r.user?.id, // Use existing id, fallback to user.id
+      }));
+      setRequestors(normalizedResults);
       setTotalPages(paginationData.total_pages || 1);
       setTotalCount(paginationData.count || 0);
       setCurrentPage(page);
       setError(null);
 
-      return paginationData;
+      return { ...paginationData, results: normalizedResults };
     } catch (err: any) {
       const errorMsg = err.message || "Failed to fetch requestors";
       setError(errorMsg);

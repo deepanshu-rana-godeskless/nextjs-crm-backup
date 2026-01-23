@@ -204,7 +204,13 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
 
             const handleEdit = () => {
                 if (meta?.onEditRequestor) {
-                    meta.onEditRequestor(row.original);
+                    // Normalize the requestor data before passing to edit handler
+                    // Ensure id is set (use user.id as primary source)
+                    const requestorData = {
+                        ...row.original,
+                        id: row.original.id || row.original.user?.id,
+                    };
+                    meta.onEditRequestor(requestorData);
                 } else {
                     toast.info("Edit functionality coming soon");
                 }

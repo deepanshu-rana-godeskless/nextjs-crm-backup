@@ -227,6 +227,12 @@ export function AddRequestorDialog({
                 // ========================================================================
                 // EDIT MODE: Call updateRequestor API
                 // ========================================================================
+                // Defensive: Use user.id as primary ID source, fallback to top-level id
+                const requestorId = editData.user?.id || editData.id;
+                if (!requestorId || requestorId === undefined) {
+                    throw new Error("Invalid requestor ID: cannot identify requestor for update");
+                }
+
                 const updatePayload: UpdateRequestorPayload = {
                     first_name: firstName,
                     last_name: lastName,
@@ -237,7 +243,7 @@ export function AddRequestorDialog({
                     timezone: selectedTimezone || undefined,
                 };
 
-                const response = await updateRequestor(token, editData.id, updatePayload);
+                const response = await updateRequestor(token, requestorId, updatePayload);
 
                 if (!response.status) {
                     throw new Error("Failed to update requestor");
