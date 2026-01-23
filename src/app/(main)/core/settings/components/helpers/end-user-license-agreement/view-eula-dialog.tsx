@@ -13,13 +13,12 @@ import { Button } from "@/components/ui/button";
 interface ViewEulaDialogProps {
     open: boolean;
     onClose: () => void;
-    data: any; // The EULA row data
+    data: any; 
 }
 
 export function ViewEulaDialog({ open, onClose, data }: ViewEulaDialogProps) {
     if (!data) return null;
 
-    // Prioritize the published content over draft content
     const htmlContent = data.user_agreement_data || data.draft_data || "";
     return (
         <Dialog open={open} onOpenChange={onClose}>
@@ -33,7 +32,6 @@ export function ViewEulaDialog({ open, onClose, data }: ViewEulaDialogProps) {
                         size="icon"
                         className="absolute right-4 top-4"
                         onClick={onClose}
-                    // disabled={loading}
                     >
                         ✕
                     </Button>

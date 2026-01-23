@@ -43,16 +43,9 @@ export default function EndUserLicenseAgreementView() {
   const [catalogId, setCatalogId] = useState<number | null>(null);
   const [tasks, setTasks] = useState<any[]>([]);
 
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [selectedTask, setSelectedTask] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
-  const [deleteId, setDeleteId] = useState<number | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [editRow, setEditRow] = useState<any>(null);
   const [updating, setUpdating] = useState(false);
-  const [linkOpen, setLinkOpen] = useState(false);
-  const [excludedTasks, setExcludedTasks] = useState<any[]>([]);
-  const [linking, setLinking] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -95,44 +88,6 @@ export default function EndUserLicenseAgreementView() {
     setTasks(associatedTasks);
   };
 
-  // ✅ Open confirmation dialog
-  const handleUnlinkClick = (task: any) => {
-    setSelectedTask(task);
-    setConfirmOpen(true);
-  };
-
-  // ✅ Confirm unlink → API → refresh list
-  const handleConfirmUnlink = async () => {
-    if (!catalogId || !selectedTask) return;
-
-    setLoading(true);
-
-    try {
-      // 1️⃣ Detach task
-      await detachCatalogTask(token, {
-        sc_id: catalogId,
-        st_id: [selectedTask.id],
-      });
-
-      // 2️⃣ Re-fetch linked tasks
-      const res = await getLinkedServiceTasks(token, catalogId);
-
-      const updatedTasks =
-        res?.data?.[0]?.Associated_Tasks ?? [];
-
-      // 3️⃣ Update UI
-      setTasks(updatedTasks);
-      setConfirmOpen(false);
-
-      // ✅ 4️⃣ SUCCESS TOAST ONLY AFTER REFRESH
-      toast.success("Service task unlinked successfully");
-    } catch (error) {
-      // ❌ Any failure (detach or refresh)
-      toast.error("Failed to unlink service task");
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleDeleteClick = (row: any) => {
     setDeleteEula({
@@ -149,7 +104,6 @@ export default function EndUserLicenseAgreementView() {
 
     try {
       const deleted = await deleteAgreement(token, deleteEula.id);
-      console.log("deleteddeleteddeleteddeleteddeleteddeleted", deleted, deleteEula.id)
       if (deleted.status === true) {
         const res = await getEulaList(token, page);
         console.log("resresresresresresresresresresres"), res
@@ -171,7 +125,6 @@ export default function EndUserLicenseAgreementView() {
 
   const handleEditClick = (row: any) => {
     setEditRow(row);
-    console.log("ROWROWROWROWORWROWROWORWORWOROW", row)
     setEditOpen(true);
   };
 
@@ -202,8 +155,6 @@ export default function EndUserLicenseAgreementView() {
        setCreating(false);
     }
   };
-
-  saveEula
 
 
   const handleSavePublishEula = async (data: {
@@ -236,62 +187,6 @@ export default function EndUserLicenseAgreementView() {
 
 
 
-  const handleLinkClick = async (scId: number) => {
-    setCatalogId(scId);
-    setLinkOpen(true);
-
-    const res = await getLinkedServiceTasks(token, scId);
-    const excluded =
-      res?.data?.[0]?.excluded_tasks ?? [];
-
-    setExcludedTasks(excluded);
-  };
-
-  const handleLinkSave = async (taskIds: number[]) => {
-    if (!catalogId) return;
-
-    setLinking(true);
-
-    try {
-      await associateCatalogTask(token, {
-        sc_id: catalogId,
-        st_id: taskIds,
-      });
-
-      // Refresh linked tasks (optional but recommended)
-      await getLinkedServiceTasks(token, catalogId);
-
-      toast.success("Service tasks linked successfully");
-      setLinkOpen(false);
-    } catch (err) {
-      toast.error("Failed to link service tasks");
-    } finally {
-      setLinking(false);
-    }
-  };
-
-  const handleCreateCatalog = async (data: {
-    name: string;
-    description: string | null;
-  }): Promise<boolean> => {
-    setCreating(true);
-
-    try {
-      await createServiceCatalog(token, data);
-
-      const res = await getAllServiceCatalog(token, page);
-      setData(res.data?.[0]?.results ?? []);
-
-      toast.success("Service catalog created successfully");
-      return true; // ✅ SUCCESS
-    } catch (error) {
-      toast.error("Failed to create service catalog");
-      return false; // ❌ FAILURE
-    } finally {
-      setCreating(false);
-    }
-  };
-
   return (
     <div className="space-y-4 p-4">
       <div className="flex justify-end">
@@ -302,7 +197,7 @@ export default function EndUserLicenseAgreementView() {
       </div>
 
       <EulaTable
-        columns={EulaColumns(handleView, handleDeleteClick, handleEditClick, handleLinkClick)}
+        columns={EulaColumns( handleDeleteClick, handleEditClick)}
         data={data}
         page={page}
         pageSize={pageSize}
@@ -311,28 +206,16 @@ export default function EndUserLicenseAgreementView() {
         onRowClick={(row) => handleRowClick(row)}
       />
 
-      {/* ✅ View Modal */}
-      <LinkedServiceTasksModal
-        open={open}
-        onClose={() => setOpen(false)}
-        tasks={tasks}
-        onUnlinkClick={handleUnlinkClick}
-      />
+     
       <ViewEulaDialog
         open={viewOpen}
         onClose={() => setViewOpen(false)}
         data={viewData}
       />
-      {/* ✅ Confirmation Modal */}
-      <UnlinkConfirmDialog
-        open={confirmOpen}
-        onCancel={() => setConfirmOpen(false)}
-        onConfirm={handleConfirmUnlink}
-        loading={loading}
-      />
+    
       <DeleteConfirmEulaDialog
         open={deleteOpen}
-        catalogName={deleteEula?.name}
+        EulaName={deleteEula?.name}
         onCancel={() => setDeleteOpen(false)}
         onConfirm={handleConfirmDelete}
         loading={deleting}
@@ -348,21 +231,11 @@ export default function EndUserLicenseAgreementView() {
         onSaveDraft={handleSaveDraftEula}
         onSavePublish={handleSavePublishEula}
         token={token}
-      // handleDefault={handleDefault}
       />
-      {/* 
-      <LinkServiceTasksModal
-        open={linkOpen}
-        onClose={() => setLinkOpen(false)}
-        tasks={excludedTasks}
-        onSave={handleLinkSave}
-        loading={linking}
-      /> */}
 
       <AddEulaDialog
         open={addOpen}
         onClose={() => setAddOpen(false)}
-        // onSave={handleCreateCatalog}
         onSaveDraft={handleSaveDraftEula}
         onSavePublish={handleSavePublishEula}
         loading={creating}

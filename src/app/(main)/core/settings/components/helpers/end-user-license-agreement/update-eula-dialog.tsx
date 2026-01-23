@@ -12,7 +12,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import JoditEditor from "jodit-react"; // Import integrated
 import { DefaultEula } from "../../../services";
 import { Textarea } from "@/components/ui/textarea";
-import { Code2, Eye } from "lucide-react"; // Nice icons for toggling
 
 interface Props {
     open: boolean;
@@ -39,34 +38,27 @@ export function UpdateEulaDialog({
     const editorRef = useRef(null);
     const [version, setVersion] = useState("");
     const [description, setDescription] = useState<string>("");
-    const [isRawMode, setIsRawMode] = useState(false); // 🔹 State for toggling
+    const [isRawMode, setIsRawMode] = useState(false); 
 
-    // Jodit Config
     const config = useMemo(() => ({
         readonly: false,
         placeholder: 'Enter license data here...',
-        // 🔹 Fixed Height Settings
         height: 425,
-        zIndex: 9999,      // Ensures dropdowns are above the dialog
-        useBoundary: 'window', // Helps with positioning logic
+        zIndex: 9999,      
+        useBoundary: 'window', 
 
-        // This forces the dropdown to render inside the editor's container 
-        // rather than the document body
-        inline: false,         // Sets the fixed height in pixels
-        minHeight: 425,       // Prevents shrinking
-        maxHeight: 425,       // Prevents growing (adds internal scrollbar)
+        inline: false,         
+        minHeight: 425,       
+        maxHeight: 425,       
         toolbarSticky: true,
         theme: "default",
 
-        // 🔹 Removes the entire bottom bar (including Powered by Jodit)
         showStatusbar: false,
 
-        // 🔹 Specific counters and info removal
         showCharsCounter: false,
         showWordsCounter: false,
         showXPathInStatusbar: false,
-        toolbarAdaptive: false, // 🔹 Changed to true for mobile to collapse buttons into a '...' menu if screen is too narrow
-        // 🔹 Your specific button configuration
+        toolbarAdaptive: false, 
         buttons: [
             'bold', 'italic', 'underline', 'strikethrough',
             'superscript', 'subscript', '|',
@@ -77,7 +69,6 @@ export function UpdateEulaDialog({
         ],
         removeButtons: ['image', 'video', 'file', 'table'],
 
-        // 🔹 UI and Paste settings
         askBeforePasteHTML: false,
         askBeforePasteFromWord: false,
     }), []);
@@ -102,7 +93,6 @@ export function UpdateEulaDialog({
     }, [open, initialData]);
     const isContentValid = (html: string) => {
         if (!html) return false;
-        // Remove HTML tags and check if visible text exists
         const plainText = html.replace(/<[^>]*>?/gm, '').replace(/&nbsp;/g, '').trim();
         return plainText.length > 0;
     };

@@ -23,11 +23,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+
 
 
 interface DataTableProps<TData> {
@@ -86,7 +82,6 @@ export function EulaTable<TData>({
           <TableBody>
             {table.getRowModel().rows.map((row) => (
               <TableRow key={row.id}
-                // ✅ Add these three lines
                 onClick={() => onRowClick?.(row.original)}
                 className={onRowClick ? "cursor-pointer hover:bg-muted/50 transition-colors" : ""}>
                 {row.getVisibleCells().map((cell) => (

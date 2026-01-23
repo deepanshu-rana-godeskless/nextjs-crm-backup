@@ -3,9 +3,8 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
-import { Check, CircleX, Edit, Trash2 } from "lucide-react";
+import { Edit, Trash2 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { formatToIST, formatToISTDateOnly, formatToISTDateShort } from "@/lib/utils";
 
 export const columns = (
     onView: (id: number) => void,
@@ -29,12 +28,7 @@ export const columns = (
 
                 const truncateText = (text: string, length = MAX_LENGTH) =>
                     text.length > length ? text.slice(0, length) + "…" : text;
-                const name = row.original.version;
-
-                if (!name) {
-                    return <span>-</span>;
-                }
-
+                const name: string = row.original.name;
 
                 if (name.length <= 80) {
                     return <span>{name}</span>;
@@ -45,7 +39,7 @@ export const columns = (
                         <span>{truncateText(name)}</span>
 
                         <Popover>
-                            <PopoverTrigger asChild >
+                            <PopoverTrigger>
                                 <Button
                                     variant="link"
                                     size="sm"
@@ -61,7 +55,7 @@ export const columns = (
                                 align="start"
                                 className="max-w-md max-h-60 overflow-y-auto break-words"
                             >
-                                {row.original.version}
+                                {name}
                             </PopoverContent>
                         </Popover>
                     </div>
@@ -71,64 +65,60 @@ export const columns = (
         },
 
         {
-            header: "View Service ",
+            header: "View Service Tasks",
             cell: ({ row }) => (
-                <span>{formatToISTDateShort(row.original.created_datetime)}</span>
+                <Button
+                    className="bg-blue-100 text-blue-600 hover:bg-blue-200 dark:bg-blue-900 dark:text-blue-300"
+                    size="sm"
+                    onClick={() => onView(row.original.id)}
+                >
+                    View
+                </Button>
             ),
         },
         {
-            header: "Is Live",
-            cell: ({ row }) =>
-            (
-                <>
-                    <span>
-                        {row.original.is_live === true ?
-                            <Check className="text-green-500" /> :
-                            <CircleX className="text-red-500" />}
-                    </span>
-                </>
-            )
-        },
-        {
-            header: "View Service Tasks",
+            header: "Link Service Tasks",
             cell: ({ row }) => (
-                <> <span> {row.original.live_date !== null || row.original.is_older_version === true ? <>{formatToISTDateShort(row.original.live_date)}</> : "-"}</span></>
+                <Button
+                    className="bg-green-100 text-green-600 hover:bg-green-200 dark:bg-green-900 dark:text-green-300"
+                    size="sm"
+                    onClick={() => onLink(row.original.id)}
+                >
+                    Link
+                </Button>
             ),
         },
         {
             header: "Actions",
-            cell: ({ row }) => (<>
-                {row.original.live_date !== null &&
-                    <div className="flex gap-2 justify-start">
-                        <button
-                            type="button"
-                            className="
+            cell: ({ row }) => (
+                <div className="flex gap-2 justify-start">
+                    <button
+                        type="button"
+                        className="
                         flex items-center justify-center
                         h-8 w-8 rounded-md
                         border border-border
                         text-red-600 dark:text-red-400
                         hover:bg-red-100 dark:hover:bg-red-900
                         transition"
-                            onClick={() => onDelete(row.original)}
-                        >
-                            <Trash2 className="h-4 w-4" />
-                        </button>
-                        <button
-                            type="button"
-                            className="
+                        onClick={() => onDelete(row.original)}
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </button>
+                    <button
+                        type="button"
+                        className="
                         flex items-center justify-center
                         h-8 w-8 rounded-md
                         border border-border
                         text-foreground
                         hover:bg-accent hover:text-accent-foreground
                         transition"
-                            onClick={() => onEdit(row.original)}
-                        >
-                            <Edit className="h-4 w-4" />
-                        </button>
-                    </div>
-                }
-            </>
+                        onClick={() => onEdit(row.original)}
+                    >
+                        <Edit className="h-4 w-4" />
+                    </button>
+                </div>
             ),
         },
     ];

@@ -11,13 +11,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useMemo, useRef, useState } from "react";
 import JoditEditor from "jodit-react";
-import { Code2, Eye, X } from "lucide-react";
-import { DefaultEula } from "../../../services"; // Ensure this path is correct
+import { DefaultEula } from "../../../services";
 
 interface Props {
     open: boolean;
     onClose: () => void;
-    // matches the save pattern from your update screen
     onSaveDraft: (data: { version: string; description: string | null }) => void;
     onSavePublish: (data: { version: string; description: string | null }) => void;
     loading?: boolean;
@@ -37,7 +35,6 @@ export function AddEulaDialog({
     const [description, setDescription] = useState("");
     const [isRawMode, setIsRawMode] = useState(false);
 
-    // Reset form when dialog opens/closes
     useEffect(() => {
         if (!open) {
             setVersion("");
@@ -48,28 +45,25 @@ export function AddEulaDialog({
     const config = useMemo(() => ({
         readonly: false,
         placeholder: 'Enter license data here...',
-        // 🔹 Fixed Height Settings
         height: 425,
-        zIndex: 9999,      // Ensures dropdowns are above the dialog
-        useBoundary: 'body', // Helps with positioning logic
+        zIndex: 9999,
+        useBoundary: 'body',
 
-        // This forces the dropdown to render inside the editor's container 
-        // rather than the document body
-        inline: false,         // Sets the fixed height in pixels
-        minHeight: 425,       // Prevents shrinking
-        maxHeight: 425,       // Prevents growing (adds internal scrollbar)
+
+        inline: false,
+        minHeight: 425,
+        maxHeight: 425,
         toolbarSticky: false,
         theme: "default",
         popupPlaceholder: "body",
-        // 🔹 Removes the entire bottom bar (including Powered by Jodit)
+
         showStatusbar: false,
 
-        // 🔹 Specific counters and info removal
+
         showCharsCounter: false,
         showWordsCounter: false,
         showXPathInStatusbar: false,
-        toolbarAdaptive: false, // 🔹 Changed to true for mobile to collapse buttons into a '...' menu if screen is too narrow
-        // 🔹 Your specific button configuration
+        toolbarAdaptive: false,
         buttons: [
             'bold', 'italic', 'underline', 'strikethrough',
             'superscript', 'subscript', '|',
@@ -80,7 +74,6 @@ export function AddEulaDialog({
         ],
         removeButtons: ['image', 'video', 'file', 'table'],
 
-        // 🔹 UI and Paste settings
         askBeforePasteHTML: false,
         askBeforePasteFromWord: false,
     }), []);
@@ -90,7 +83,6 @@ export function AddEulaDialog({
             const res = await DefaultEula(token);
             const fullHTML = res.data?.[0]?.default_user_agreement_data;
             if (!fullHTML) return;
-            // Clean HTML if it contains body tags
             const match = fullHTML.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
             setDescription(match ? match[1] : fullHTML);
         } catch (err) {
@@ -102,11 +94,8 @@ export function AddEulaDialog({
         setVersion("");
         setDescription("");
     };
-    // Helper to check if the HTML content is actually empty
-    // Helper to check if content is actually present
     const isContentValid = (html: string) => {
         if (!html) return false;
-        // Remove HTML tags and check if visible text exists
         const plainText = html.replace(/<[^>]*>?/gm, '').replace(/&nbsp;/g, '').trim();
         return plainText.length > 0;
     };
@@ -118,16 +107,6 @@ export function AddEulaDialog({
                         <DialogTitle className="text-base sm:text-lg font-semibold">
                             Add End User Licence Agreement
                         </DialogTitle>
-
-                        {/* 🔹 Toggle Button */}
-                        {/* <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setIsRawMode(!isRawMode)}
-                            className="flex gap-2"
-                        >
-                            {isRawMode ? <><Eye size={16} /> Visual Mode</> : <><Code2 size={16} /> Raw HTML</>}
-                        </Button> */}
                     </div>
 
                     <Button

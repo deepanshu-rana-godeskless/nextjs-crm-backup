@@ -3,15 +3,13 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
-import { Check, CircleX, Edit, Trash2, X } from "lucide-react";
+import { Check, Edit, Trash2, X } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { formatToIST, formatToISTDateOnly, formatToISTDateShort } from "@/lib/utils";
+import { formatToISTDateShort } from "@/lib/utils";
 
 export const EulaColumns = (
-    onView: (id: number) => void,
     onDelete: (row: any) => void,
     onEdit: (row: any) => void,
-    onLink: (id: number) => void,
 
 
 ): ColumnDef<any>[] => [
@@ -22,7 +20,7 @@ export const EulaColumns = (
             ),
         },
         {
-            accessorKey: "name",
+            accessorKey: "Version",
             header: "Catalog",
             cell: ({ row }) => {
                 const MAX_LENGTH = 80;
@@ -71,7 +69,7 @@ export const EulaColumns = (
         },
 
         {
-            header: "View Service ",
+            header: "Created Date ",
             cell: ({ row }) => (
                 <span>{formatToISTDateShort(row.original.created_datetime)}</span>
             ),
@@ -90,7 +88,7 @@ export const EulaColumns = (
             )
         },
         {
-            header: "View Service Tasks",
+            header: "Live Date",
             cell: ({ row }) => (
                 <> <span> {row.original.live_date !== null || row.original.is_older_version === true ? <>{formatToISTDateShort(row.original.live_date)}</> : "-"}</span></>
             ),
@@ -110,7 +108,7 @@ export const EulaColumns = (
                         hover:bg-red-100 dark:hover:bg-red-900
                         transition"
                             onClick={(e) => {
-                                e.stopPropagation(); // ✅ ADD THIS
+                                e.stopPropagation(); 
                                 onDelete(row.original);
                             }}
                         >

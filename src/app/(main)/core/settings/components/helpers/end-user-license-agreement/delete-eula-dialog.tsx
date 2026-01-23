@@ -13,7 +13,7 @@ interface Props {
     onCancel: () => void;
     onConfirm: () => void;
     loading?: boolean;
-    catalogName?: string; // ✅ NEW
+    EulaName?: string;
 }
 
 export function DeleteConfirmEulaDialog({
@@ -21,7 +21,7 @@ export function DeleteConfirmEulaDialog({
     onCancel,
     onConfirm,
     loading,
-    catalogName,
+    EulaName,
 }: Props) {
     return (
         <Dialog open={open} onOpenChange={onCancel}>
@@ -31,7 +31,7 @@ export function DeleteConfirmEulaDialog({
                 </DialogHeader>
 
                 <p className="text-sm text-muted-foreground">
-                    Do you want to delete the selected agreement <b>{catalogName}</b>?
+                    Do you want to delete the selected agreement <b>{EulaName}</b>?
                 </p>
 
                 <div className="flex justify-end gap-2 mt-4">
