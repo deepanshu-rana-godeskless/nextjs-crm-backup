@@ -212,8 +212,8 @@ export function RequestorHeader({
                     className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[60px] sm:min-w-[70px] cursor-pointer"
                 >
                     <X className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                    <span className="hidden sm:inline">Clear</span>
-                    <span className="sm:hidden">Clr</span>
+                    <span className="hidden sm:inline">Reset Filters</span>
+                    <span className="sm:hidden">Clear</span>
                 </Button>
 
                 {/* Delete Button */}
@@ -226,9 +226,9 @@ export function RequestorHeader({
                 >
                     <Trash2 className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     <span className="hidden sm:inline">
-                        Delete {selectedCount > 0 ? `(${selectedCount})` : ''}
+                       Bulk Delete {selectedCount > 0 ? `(${selectedCount})` : ''}
                     </span>
-                    <span className="sm:hidden">Del</span>
+                    <span className="sm:hidden">Bulk Delete</span>
                 </Button>
             </div>
 

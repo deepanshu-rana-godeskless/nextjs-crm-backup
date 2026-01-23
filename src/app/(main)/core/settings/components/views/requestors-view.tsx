@@ -452,67 +452,55 @@ export default function RequestorsView() {
 
       {/* Content */}
       <div className="flex-1 overflow-auto px-1 sm:px-3 py-1 sm:py-2 space-y-4">
-        {/* Loading State */}
-        {loading ? (
-          <div className="space-y-4">
-            <div className="h-10 sm:h-12 bg-muted rounded-md animate-pulse" />
-            <div className="space-y-2">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-10 sm:h-12 bg-muted rounded-md animate-pulse" />
-              ))}
-            </div>
+        <>
+          {/* Filter Header */}
+          <div className="overflow-hidden">
+            <RequestorHeader
+              userAccessPermissions={userAccessPermissions || undefined}
+              filterState={filterState}
+              onFilterStateChange={setFilterState}
+              onApplyFilters={handleApplyFilters}
+              onClearFilters={handleClearFilters}
+              onDeleteSelected={handleDeleteSelected}
+              onUploadBulk={handleUploadBulk}
+              onAddNew={handleAddNew}
+              onSync={handleSync}
+              isLoading={isLoading}
+              isSyncing={isSyncing}
+              selectedCount={selectedCount}
+              onCreateSuccess={async () => {
+                const timezone = getTimezoneFromCookies();
+                const payload = {
+                  search_text: filterState.search || "",
+                  from_date: formatDateForApi(filterState.fromDate) || "",
+                  to_date: formatDateForApi(filterState.toDate) || "",
+                  source: "",
+                  timezone,
+                };
+                await fetchRequestorsList(payload, 1);
+              }}
+            />
           </div>
-        ) : (
-          <>
-            {/* Filter Header */}
-            <div className="overflow-hidden">
-              <RequestorHeader
-                userAccessPermissions={userAccessPermissions || undefined}
-                filterState={filterState}
-                onFilterStateChange={setFilterState}
-                onApplyFilters={handleApplyFilters}
-                onClearFilters={handleClearFilters}
-                onDeleteSelected={handleDeleteSelected}
-                onUploadBulk={handleUploadBulk}
-                onAddNew={handleAddNew}
-                onSync={handleSync}
-                isLoading={isLoading}
-                isSyncing={isSyncing}
-                selectedCount={selectedCount}
-                onCreateSuccess={async () => {
-                  const timezone = getTimezoneFromCookies();
-                  const payload = {
-                    search_text: filterState.search || "",
-                    from_date: formatDateForApi(filterState.fromDate) || "",
-                    to_date: formatDateForApi(filterState.toDate) || "",
-                    source: "",
-                    timezone,
-                  };
-                  await fetchRequestorsList(payload, 1);
-                }}
-              />
-            </div>
 
-            {/* Data Table */}
-            <div className="overflow-hidden">
-              <RequestorDataTable
-                data={requestors}
-                currentPage={currentPage}
-                totalPages={totalPages}
-                totalCount={totalCount}
-                loading={loadingRequestors}
-                onPageChange={handlePageChange}
-                onTableInstance={setTable}
-                onRowClick={handleRowClick}
-                onSelectionChange={setSelectedCount}
-                meta={{
-                  onEditRequestor: handleEditRequestor,
-                  onDeleteRequestor: handleDeleteRequestor,
-                }}
-              />
-            </div>
-          </>
-        )}
+          {/* Data Table */}
+          <div className="overflow-hidden">
+            <RequestorDataTable
+              data={requestors}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalCount={totalCount}
+              loading={loadingRequestors || loading}
+              onPageChange={handlePageChange}
+              onTableInstance={setTable}
+              onRowClick={handleRowClick}
+              onSelectionChange={setSelectedCount}
+              meta={{
+                onEditRequestor: handleEditRequestor,
+                onDeleteRequestor: handleDeleteRequestor,
+              }}
+            />
+          </div>
+        </>
       </div>
 
       {/* Delete Confirmation Dialog */}

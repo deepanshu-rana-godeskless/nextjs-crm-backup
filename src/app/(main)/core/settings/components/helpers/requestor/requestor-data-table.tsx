@@ -219,13 +219,48 @@ export function RequestorDataTable({
         onSelectionChange?.(selectedCount);
     }, [table?.getState().rowSelection, onSelectionChange, table]);
 
-    // Show loading skeleton
+    // Show loading skeletons in table body
     if (loading) {
         return (
-            <div className="space-y-2">
-                {[...Array(5)].map((_, i) => (
-                    <Skeleton key={i} className="h-12 w-full" />
-                ))}
+            <div className="space-y-4">
+                <div className="border rounded-lg">
+                    <Table>
+                        <TableHeader>
+                            {table.getHeaderGroups().map((headerGroup) => (
+                                <TableRow key={headerGroup.id}>
+                                    {headerGroup.headers.map((header) => (
+                                        <TableHead key={header.id} className="bg-muted/50">
+                                            {header.isPlaceholder
+                                                ? null
+                                                : flexRender(
+                                                    header.column.columnDef.header,
+                                                    header.getContext()
+                                                )}
+                                        </TableHead>
+                                    ))}
+                                </TableRow>
+                            ))}
+                        </TableHeader>
+                        <TableBody>
+                            {[...Array(10)].map((_, i) => (
+                                <TableRow key={i}>
+                                    {table.getAllLeafColumns().map((col) => (
+                                        <TableCell key={col.id} className="py-3">
+                                            <Skeleton className="h-6 w-full" />
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </div>
+                <RequestorFooterPagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    totalCount={totalCount}
+                    pageSize={20}
+                    onPageChange={onPageChange}
+                />
             </div>
         );
     }
@@ -233,8 +268,41 @@ export function RequestorDataTable({
     // Show empty state
     if (dataWithSerialNumber.length === 0) {
         return (
-            <div className="text-center py-8">
-                <p className="text-muted-foreground">No requestors found.</p>
+            <div className="space-y-4">
+                <div className="border rounded-lg">
+                    <Table>
+                        <TableHeader>
+                            {table.getHeaderGroups().map((headerGroup) => (
+                                <TableRow key={headerGroup.id}>
+                                    {headerGroup.headers.map((header) => (
+                                        <TableHead key={header.id} className="bg-muted/50">
+                                            {header.isPlaceholder
+                                                ? null
+                                                : flexRender(
+                                                    header.column.columnDef.header,
+                                                    header.getContext()
+                                                )}
+                                        </TableHead>
+                                    ))}
+                                </TableRow>
+                            ))}
+                        </TableHeader>
+                        <TableBody>
+                            <TableRow>
+                                <TableCell colSpan={table.getAllLeafColumns().length} className="py-8 text-center">
+                                    <p className="text-muted-foreground">No requestors found.</p>
+                                </TableCell>
+                            </TableRow>
+                        </TableBody>
+                    </Table>
+                </div>
+                <RequestorFooterPagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    totalCount={totalCount}
+                    pageSize={20}
+                    onPageChange={onPageChange}
+                />
             </div>
         );
     }
