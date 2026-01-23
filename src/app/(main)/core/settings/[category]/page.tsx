@@ -125,19 +125,6 @@ export default function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-6 p-2">
-      {/* Page Header */}
-      {/* <div className="space-y-2">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-            <categoryConfig.icon className="w-5 h-5 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">{categoryConfig.title}</h1>
-            <p className="text-muted-foreground">{categoryConfig.description}</p>
-          </div>
-        </div>
-      </div> */}
-
       {/* Settings Content */}
       <div className="flex-1">
         {renderSettingsView()}
