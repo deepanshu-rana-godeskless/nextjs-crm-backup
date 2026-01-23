@@ -1,6 +1,7 @@
 import { fetchApi } from "@/lib/api-utils";
 import { AllServiceCatalogResponse } from "../types/service-catalog";
 import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest, DeleteRequestorResponse, CountryDialCodesResponse, TimezonesResponse, LocationsResponse, CreateRequestorPayload, CreateRequestorApiResponse, UpdateRequestorPayload, UpdateRequestorApiResponse, SyncRequestorsResponse, BulkUploadResponse, BulkDeleteResponse, BulkDeleteRequest } from "../types/requestor";
+import type { GroupListResponse, CreateGroupPayload, CreateGroupResponse, UpdateGroupPayload, UpdateGroupResponse, DeleteGroupResponse } from "../types/groups";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 
 
@@ -518,6 +519,76 @@ export async function DefaultEula(
         endpoint: `/api/user/license/agreement/`,
         method: "POST",
         body: {version:null},
+        token,
+        cookies,
+    });
+}
+
+// ============================================================================
+// GROUPS API FUNCTIONS
+// ============================================================================
+
+/**
+ * Get paginated list of groups
+ */
+export async function getGroupsList(
+    token: string,
+    page: number = 1,
+    cookies?: string
+): Promise<GroupListResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/groups/?page=${page}`,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Create a new group
+ */
+export async function createGroup(
+    token: string,
+    payload: CreateGroupPayload,
+    cookies?: string
+): Promise<CreateGroupResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/groups/',
+        method: 'POST',
+        token,
+        body: payload,
+        cookies,
+    });
+}
+
+/**
+ * Update an existing group by ID
+ */
+export async function updateGroup(
+    token: string,
+    groupId: number,
+    payload: UpdateGroupPayload,
+    cookies?: string
+): Promise<UpdateGroupResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/groups/${groupId}/`,
+        method: 'PUT',
+        token,
+        body: payload,
+        cookies,
+    });
+}
+
+/**
+ * Delete a group by ID
+ */
+export async function deleteGroup(
+    token: string,
+    groupId: number,
+    cookies?: string
+): Promise<DeleteGroupResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/groups/${groupId}/`,
+        method: 'DELETE',
         token,
         cookies,
     });
