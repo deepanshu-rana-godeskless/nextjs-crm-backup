@@ -9,7 +9,7 @@ import {
     SheetTitle,
 } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
-import { Hash, User, Mail, Calendar, Phone, MapPin, Building2 , CheckCircle, XCircle , Info , Zap , ZapOff , BadgeCheck, UserCog, Globe} from "lucide-react";
+import { Hash, User, Mail, Calendar, Phone, MapPin, Building2, CheckCircle, XCircle, Info, Zap, ZapOff, BadgeCheck, UserCog, Globe, Home } from "lucide-react";
 import type { RequestorItem } from "../../../types/requestor";
 import { Badge } from "@/components/ui/badge";
 
@@ -25,11 +25,10 @@ export function RequestorDetailsSheet({
     requestor,
 }: RequestorDetailsSheetProps) {
     if (!requestor) return null;
-
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
             <SheetContent className="w-full sm:max-w-md h-full overflow-y-auto p-0">
-                <SheetHeader className="px-2 pt-6 pb-4 text-xl">
+                <SheetHeader className="px-2 pt-2 pb-2 text-xl">
                     <SheetTitle className="flex items-center gap-2">
                         <User className="h-6 w-6 text-primary" />
                         Requestor Details
@@ -40,7 +39,7 @@ export function RequestorDetailsSheet({
                     <Separator className="mt-2" />
                 </SheetHeader>
 
-                <div className="px-2 pb-6 space-y-6">
+                <div className="px-2 pb-3 space-y-6">
                     {/* =====================================================================
                         USER INFORMATION SECTION
                         ===================================================================== */}
@@ -90,12 +89,12 @@ export function RequestorDetailsSheet({
                             </span>
                             <span className="text-sm font-medium text-foreground text-right break-all">
                                 {requestor.user?.is_email_verified ? <Badge variant="default" className="bg-green-100 text-green-800 border-green-100 font-semibold">
-                            <CheckCircle className="mr-1 h-3 w-3" />
-                            Verified
-                        </Badge> : <Badge variant="secondary" className="bg-red-100 text-red-800 border-red-100 font-semibold">
-                            <XCircle className="mr-1 h-3 w-3" />
-                            Not Verified
-                        </Badge>}
+                                    <CheckCircle className="mr-1 h-3 w-3" />
+                                    Verified
+                                </Badge> : <Badge variant="secondary" className="bg-red-100 text-red-800 border-red-100 font-semibold">
+                                    <XCircle className="mr-1 h-3 w-3" />
+                                    Not Verified
+                                </Badge>}
                             </span>
                         </div>
 
@@ -140,15 +139,15 @@ export function RequestorDetailsSheet({
                             </span>
                             <span className="text-sm font-medium text-foreground text-right break-all">
                                 {requestor.user?.is_active ? <Badge variant="default" className="bg-green-100 text-green-800 border-green-100 font-semibold">
-                            <Zap className="mr-1 h-3 w-3" />
-                            Active
-                        </Badge> : <Badge variant="secondary" className="bg-red-100 text-red-800 border-red-100 font-semibold">
-                            <ZapOff className="mr-1 h-3 w-3" />
-                            Inactive
-                        </Badge>}
+                                    <Zap className="mr-1 h-3 w-3" />
+                                    Active
+                                </Badge> : <Badge variant="secondary" className="bg-red-100 text-red-800 border-red-100 font-semibold">
+                                    <ZapOff className="mr-1 h-3 w-3" />
+                                    Inactive
+                                </Badge>}
                             </span>
                         </div>
-                        
+
                         {/* Role */}
                         <div className="flex justify-between items-center gap-4 py-2.5 px-1 rounded-md">
                             <span className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
@@ -159,8 +158,8 @@ export function RequestorDetailsSheet({
                                 {requestor.user?.role || "—"}
                             </span>
                         </div>
-                        
-                         {/* TimeZone*/}
+
+                        {/* TimeZone*/}
                         <div className="flex justify-between items-center gap-4 py-2.5 px-1 rounded-md">
                             <span className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
                                 <Globe className="h-3.5 w-3.5" />
@@ -183,46 +182,14 @@ export function RequestorDetailsSheet({
                             <h3 className="font-semibold text-md text-foreground">Location Information</h3>
                         </div>
 
-                        {/* Location Name */}
-                        <div className="flex justify-between items-center gap-4 py-2.5 px-1 rounded-md">
-                            <span className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
-                                <Building2 className="h-3.5 w-3.5" />
-                                Location Name
+                        {/* Complete Address */}
+                        <div className="flex gap-4 py-1.5 px-1 rounded-md items-start">
+                            <span className="text-sm font-medium text-muted-foreground flex items-start gap-1.5 flex-shrink-0 pt-0.5">
+                                <Home className="h-3.5 w-3.5 mt-0.5" />
+                                Address
                             </span>
-                            <span className="text-sm font-medium text-foreground text-right">
-                                {requestor.location?.name || "—"}
-                            </span>
-                        </div>
-
-                        {/* City */}
-                        <div className="flex justify-between items-center gap-4 py-2.5 px-1 rounded-md">
-                            <span className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
-                                <MapPin className="h-3.5 w-3.5" />
-                                City
-                            </span>
-                            <span className="text-sm font-medium text-foreground text-right">
-                                {requestor.location?.city || "—"}
-                            </span>
-                        </div>
-
-                        {/* Country */}
-                        <div className="flex justify-between items-center gap-4 py-2.5 px-1 rounded-md">
-                            <span className="text-sm font-medium text-muted-foreground flex items-center gap-1.5">
-                                <MapPin className="h-3.5 w-3.5" />
-                                Country
-                            </span>
-                            <span className="text-sm font-medium text-foreground text-right">
-                                {requestor.location?.country || "—"}
-                            </span>
-                        </div>
-
-                        {/* Zipcode */}
-                        <div className="flex justify-between items-center gap-4 py-2.5 px-1 rounded-md">
-                            <span className="text-sm font-medium text-muted-foreground">
-                                Zipcode
-                            </span>
-                            <span className="text-sm font-medium text-foreground text-right">
-                                {requestor.location?.zipcode || "—"}
+                            <span className="text-sm font-medium text-foreground text-right break-words leading-relaxed">
+                                {requestor.user?.complete_address || "Not Available"}
                             </span>
                         </div>
                     </div>

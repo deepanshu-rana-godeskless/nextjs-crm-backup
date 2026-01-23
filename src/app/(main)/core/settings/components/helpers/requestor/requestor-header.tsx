@@ -124,7 +124,7 @@ export function RequestorHeader({
     };
 
     return (
-        <div className="flex flex-wrap items-center justify-between gap-2 w-full">
+        <div className="flex flex-wrap items-center justify-between gap-2 w-full py-2 px-1">
             {/* LEFT SIDE: Filters and Actions */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 {/* Search Input */}
