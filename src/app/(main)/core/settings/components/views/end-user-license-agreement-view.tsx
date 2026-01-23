@@ -1,15 +1,9 @@
 
 "use client";
 
-import { ServiceCatalogTable } from "../helpers/service-catalog/data-table";
-import { columns } from "../helpers/service-catalog/column";
 import { useEffect, useState } from "react";
 import {
-  associateCatalogTask,
   deleteAgreement,
-  deleteServiceCatalog,
-  detachCatalogTask,
-  getAllServiceCatalog,
   getEulaList,
   getLinkedServiceTasks,
   saveEula,
@@ -18,17 +12,10 @@ import {
 import { authUtils } from "@/lib/auth-utils";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
-import { LinkedServiceTasksModal } from "../helpers/service-catalog/linked-service-tasks-modal";
-import { UnlinkConfirmDialog } from "../helpers/service-catalog/unlink-confirm-dialog";
-import { DeleteConfirmDialog } from "../helpers/service-catalog/delete-confirm-dialog";
-import { updateServiceCatalog } from "../../services/index";
-import { UpdateServiceCatalogDialog } from "../helpers/service-catalog/update-service-catalog-dialog";
-import { LinkServiceTasksModal } from "../helpers/service-catalog/link-service-tasks-modal";
-import { AddServiceCatalogDialog } from "../helpers/service-catalog/add-service-catalog-dialog";
-import { createServiceCatalog } from "../../services/index";
+
 import { toast } from "sonner";
-import { EulaTable } from "../helpers/end-user-license-agreement/Eula-table";
-import { EulaColumns } from "../helpers/end-user-license-agreement/Eula-columns";
+import { EulaTable } from "../helpers/end-user-license-agreement/eula-table";
+import { EulaColumns } from "../helpers/end-user-license-agreement/eula-columns";
 import { DeleteConfirmEulaDialog } from "../helpers/end-user-license-agreement/delete-eula-dialog";
 import { UpdateEulaDialog } from "../helpers/end-user-license-agreement/update-eula-dialog";
 import { AddEulaDialog } from "../helpers/end-user-license-agreement/add-eula-dialog";
@@ -152,7 +139,7 @@ export default function EndUserLicenseAgreementView() {
       toast.error("Failed to update service catalog");
     } finally {
       setUpdating(false);
-       setCreating(false);
+      setCreating(false);
     }
   };
 
@@ -197,7 +184,7 @@ export default function EndUserLicenseAgreementView() {
       </div>
 
       <EulaTable
-        columns={EulaColumns( handleDeleteClick, handleEditClick)}
+        columns={EulaColumns(handleDeleteClick, handleEditClick)}
         data={data}
         page={page}
         pageSize={pageSize}
@@ -206,13 +193,13 @@ export default function EndUserLicenseAgreementView() {
         onRowClick={(row) => handleRowClick(row)}
       />
 
-     
+
       <ViewEulaDialog
         open={viewOpen}
         onClose={() => setViewOpen(false)}
         data={viewData}
       />
-    
+
       <DeleteConfirmEulaDialog
         open={deleteOpen}
         EulaName={deleteEula?.name}

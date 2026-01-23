@@ -33,7 +33,7 @@ interface DataTableProps<TData> {
   pageSize: number;
   total: number;
   onPageChange: (page: number) => void;
-  onRowClick?: (row: TData) => void; // ✅ Add this optional prop
+  onRowClick?: (row: TData) => void;
 }
 
 export function EulaTable<TData>({
