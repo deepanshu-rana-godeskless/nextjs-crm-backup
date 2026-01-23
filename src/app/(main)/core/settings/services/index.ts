@@ -522,3 +522,48 @@ export async function DefaultEula(
         cookies,
     });
 }
+export async function getSuggestions(token: string, pageNo: number, cookies?: string): Promise<AllServiceCatalogResponse> {
+    return fetchApi({ endpoint: `/api/create/suggestion/msg/?page=${pageNo}`, token, cookies });
+}
+
+
+export async function createSuggestion(
+    token: string,
+    payload: any,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/create/suggestion/msg/`,
+        method: "POST",
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+export async function removeSuggestion(
+    token: string,
+    id: number,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/suggestion/msg/${id}`,
+        method: "DELETE",
+        token,
+        cookies,
+    });
+}
+export async function editSuggestion(
+    token: string,
+    id:string,
+    payload: any,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/suggestion/msg/${id}/`,
+        method: "PUT",
+        body: payload,
+        token,
+        cookies,
+    });
+}
