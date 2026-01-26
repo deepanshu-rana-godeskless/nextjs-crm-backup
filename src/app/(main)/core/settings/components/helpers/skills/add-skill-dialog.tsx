@@ -239,7 +239,7 @@ export function AddSkillDialog({
                         />
 
                         {/* Form Actions */}
-                        <div className="flex justify-end gap-2 pt-4">
+                        <div className="flex justify-between gap-2 pt-4">
                             <Button
                                 type="button"
                                 variant="outline"

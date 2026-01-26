@@ -84,39 +84,49 @@ export function ToggleSkillStatusDialog({
 
             toast.dismiss(toastId);
 
-            console.log("Toggle skill status response:", response); // Debug log
+            console.log("Toggle skill status response:", response);
+            let apiResponse = response;
+            if (response.status === false && response.error?.message) {
+                try {
+                    apiResponse = JSON.parse(response.error.message);
+                    console.log("Parsed API response from error:", apiResponse);
+                } catch {
+                    // If parsing fails, keep the original response
+                    console.log("Failed to parse error message as JSON");
+                }
+            }
 
             // Handle success response
-            if (response.success_code && response.msg) {
-                toast.success(response.msg);
+            if (apiResponse.success_code && apiResponse.msg) {
+                toast.success(apiResponse.msg);
                 onSuccess?.();
                 onOpenChange?.(false);
                 return;
             }
 
             // Handle user warning response (for deactivation) - PRIORITY OVER ERROR CODES
-            if (response.users && Array.isArray(response.users) && response.users.length > 0) {
-                console.log("Setting users warning mode"); // Debug log
-                setWarningUsers(response.users);
+            if (apiResponse.users && Array.isArray(apiResponse.users) && apiResponse.users.length > 0) {
+                console.log("Setting users warning mode with users:", apiResponse.users);
+                setWarningUsers(apiResponse.users);
                 setWarningMode('users');
                 return;
             }
 
             // Handle ticket warning response - PRIORITY OVER ERROR CODES  
-            if (response.skill_ticket_id && Array.isArray(response.skill_ticket_id) && response.skill_ticket_id.length > 0) {
-                console.log("Setting tickets warning mode"); // Debug log
-                setWarningTickets(response.skill_ticket_id);
-                setErrorMessage(response.msg || "This skill is mapped with open tickets.");
+            if (apiResponse.skill_ticket_id && Array.isArray(apiResponse.skill_ticket_id) && apiResponse.skill_ticket_id.length > 0) {
+                console.log("Setting tickets warning mode with tickets:", apiResponse.skill_ticket_id);
+                setWarningTickets(apiResponse.skill_ticket_id);
+                setErrorMessage(apiResponse.msg || "This skill is mapped with open tickets.");
                 setWarningMode('tickets');
                 return;
             }
 
             // Handle generic error (only if no specific warnings above)
-            if (response.error_code && response.msg) {
-                console.log("Setting error message:", response.msg); // Debug log
-                setErrorMessage(response.msg);
+            if (apiResponse.error_code && apiResponse.msg) {
+                console.log("Setting error message:", apiResponse.msg);
+                setErrorMessage(apiResponse.msg);
                 setWarningMode('none');
-                toast.error(response.msg);
+                toast.error(apiResponse.msg);
                 return;
             }
 
@@ -230,8 +240,8 @@ export function ToggleSkillStatusDialog({
                     </AlertDialogDescription>
                 </AlertDialogHeader>
 
-                <div className="flex justify-end gap-2">
-                    <AlertDialogCancel disabled={isSubmitting} onClick={handleCancel}>
+                <div className="flex justify-between gap-2">
+                    <AlertDialogCancel disabled={isSubmitting} onClick={handleCancel} className="cursor-pointer">
                         Cancel
                     </AlertDialogCancel>
 
@@ -241,7 +251,7 @@ export function ToggleSkillStatusDialog({
                             onClick={warningMode === 'users' ? handleConfirmWithUsers : () => handleToggleStatus(false)}
                             disabled={isSubmitting}
                             variant={!newStatus ? 'destructive' : 'default'}
-                            className="gap-2"
+                            className="gap-2 cursor-pointer hover:!bg-destructive/80"
                         >
                             {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                             {warningMode === 'users'

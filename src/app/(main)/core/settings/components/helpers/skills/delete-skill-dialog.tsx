@@ -123,8 +123,8 @@ export function DeleteSkillDialog({
                     </AlertDialogDescription>
                 </AlertDialogHeader>
 
-                <div className="flex justify-end gap-2">
-                    <AlertDialogCancel disabled={isSubmitting}>
+                <div className="flex justify-between gap-2">
+                    <AlertDialogCancel disabled={isSubmitting} className="cursor-pointer">
                         Cancel
                     </AlertDialogCancel>
 
@@ -132,7 +132,7 @@ export function DeleteSkillDialog({
                         <AlertDialogAction
                             onClick={handleDelete}
                             disabled={isSubmitting}
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90 gap-2"
+                            className="bg-destructive text-primary-foreground hover:bg-destructive/80 gap-2 cursor-pointer"
                         >
                             {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                             Delete Skill
