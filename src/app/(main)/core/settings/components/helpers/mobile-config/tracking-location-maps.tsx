@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,29 +22,32 @@ export default function TrackingLocationMaps({ value, onChange }: Props) {
 
       <CardContent className="space-y-6">
         {/* Maps & Geofence */}
-        <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2">
-            <Checkbox
+        <div className="flex flex-col gap-4">
+          {/* Maps Toggle */}
+          <div className="flex items-center justify-between gap-4">
+            <Label className="cursor-pointer">Maps</Label>
+            <Switch
               checked={value.map_enabled}
               onCheckedChange={(checked) =>
-                onChange({ ...value, map_enabled: !!checked })
+                onChange({ ...value, map_enabled: checked })
               }
             />
-            <Label>Maps</Label>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Checkbox
+          {/* Geofence Toggle */}
+          <div className="flex items-center justify-between gap-4">
+            <Label className="cursor-pointer">Geofence</Label>
+            <Switch
               checked={value.is_geofence_enabled}
               onCheckedChange={(checked) =>
-                onChange({ ...value, is_geofence_enabled: !!checked })
+                onChange({ ...value, is_geofence_enabled: checked })
               }
             />
-            <Label>Geofence</Label>
           </div>
 
+          {/* Geofence Radius */}
           {value.is_geofence_enabled && (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3 pl-4">
               <Input
                 type="number"
                 className="w-24"
@@ -62,6 +65,7 @@ export default function TrackingLocationMaps({ value, onChange }: Props) {
             </div>
           )}
         </div>
+
 
         <Separator />
 
