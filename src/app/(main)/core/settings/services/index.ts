@@ -2,6 +2,7 @@ import { fetchApi } from "@/lib/api-utils";
 import { AllServiceCatalogResponse } from "../types/service-catalog";
 import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest, DeleteRequestorResponse, CountryDialCodesResponse, TimezonesResponse, LocationsResponse, CreateRequestorPayload, CreateRequestorApiResponse, UpdateRequestorPayload, UpdateRequestorApiResponse, SyncRequestorsResponse, BulkUploadResponse, BulkDeleteResponse, BulkDeleteRequest } from "../types/requestor";
 import type { GroupListResponse, CreateGroupPayload, CreateGroupResponse, UpdateGroupPayload, UpdateGroupResponse, DeleteGroupResponse } from "../types/groups";
+import type { RoleListResponse, SearchRolesPayload, SearchRolesResponse, CreateRolePayload, CreateRoleResponse, UpdateRolePayload, UpdateRoleResponse, DeleteRoleResponse } from "../types/roles";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 
 
@@ -646,6 +647,97 @@ export async function editSuggestion(
         endpoint: `/api/suggestion/msg/${id}/`,
         method: "PUT",
         body: payload,
+        token,
+        cookies,
+    });
+}
+
+
+// ROLES API FUNCTIONS
+// ============================================================================
+
+/**
+ * Get roles list with pagination
+ */
+export async function getRolesList(
+    token: string,
+    page: number = 1,
+    cookies?: string
+): Promise<RoleListResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/roles/?page=${page}`,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Search roles by search_key
+ */
+export async function searchRoles(
+    token: string,
+    searchKey: string,
+    page: number = 1,
+    cookies?: string
+): Promise<SearchRolesResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/search/?page=${page}`,
+        method: 'POST',
+        token,
+        body: {
+            search_key: searchKey,
+            module: 'role',
+        },
+        cookies,
+    });
+}
+
+/**
+ * Create a new role
+ */
+export async function createRole(
+    token: string,
+    payload: CreateRolePayload,
+    cookies?: string
+): Promise<CreateRoleResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/roles/',
+        method: 'POST',
+        token,
+        body: payload,
+        cookies,
+    });
+}
+
+/**
+ * Update an existing role by ID
+ */
+export async function updateRole(
+    token: string,
+    roleId: number,
+    payload: UpdateRolePayload,
+    cookies?: string
+): Promise<UpdateRoleResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/roles/${roleId}/`,
+        method: 'PUT',
+        token,
+        body: payload,
+        cookies,
+    });
+}
+
+/**
+ * Delete a role by ID
+ */
+export async function deleteRole(
+    token: string,
+    roleId: number,
+    cookies?: string
+): Promise<DeleteRoleResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/roles/${roleId}/`,
+        method: 'DELETE',
         token,
         cookies,
     });
