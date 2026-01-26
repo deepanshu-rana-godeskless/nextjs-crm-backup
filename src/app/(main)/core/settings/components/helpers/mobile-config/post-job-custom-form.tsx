@@ -1,19 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { uploadLogo } from "../../../services";
 import Image from "next/image";
+import { Switch } from "@/components/ui/switch";
 
 type Props = {
     value: any;
     isResolveWithRFC: boolean;
     onRFCChange: (v: boolean) => void;
     onSave: (wc: any, rfc: boolean) => Promise<void>;
-    canEditRFC: boolean;           
+    canEditRFC: boolean;
 
     onChange: (v: any) => void;
     onClose: () => void;
@@ -149,10 +149,10 @@ export default function CustomFormDialog({
                 onToggle={(v) =>
                     setSectionEnabled((s) => ({ ...s, customer: v }))
                 }>
-                <CheckboxRow label="Name" checked disabled />
-                <CheckboxRow label="Contact Number" checked disabled />
-                <CheckboxRow label="Email Address" checked disabled />
-                <CheckboxRow
+                <SwitchRow label="Name" checked disabled />
+                <SwitchRow label="Contact Number" checked disabled />
+                <SwitchRow label="Email Address" checked disabled />
+                <SwitchRow
                     label="Address"
                     checked={draftWC.customer_details?.is_address_enabled ?? ""}
                     onChange={(v) =>
@@ -175,7 +175,7 @@ export default function CustomFormDialog({
                 {(Object.keys(ISSUE_INFO_FIELD_CONFIG) as IssueInfoKey[]).map((key) => {
                     const field = ISSUE_INFO_FIELD_CONFIG[key];
                     return (
-                        <CheckboxRow
+                        <SwitchRow
                             key={key}
                             label={field.label}
                             checked={draftWC?.issue_info[key] ?? 0}
@@ -203,7 +203,7 @@ export default function CustomFormDialog({
                 {(Object.keys(WORK_DONE_FIELD_CONFIG) as WorkDoneKey[]).map((key) => {
                     const field = WORK_DONE_FIELD_CONFIG[key];
                     return (
-                        <CheckboxRow
+                        <SwitchRow
                             key={key}
                             label={field.label}
                             checked={draftWC[key]}
@@ -223,7 +223,7 @@ export default function CustomFormDialog({
                     const field = WORK_DONE_TIME_CONFIG[key];
 
                     return (
-                        <CheckboxRow
+                        <SwitchRow
                             key={key}
                             label={field.label}
                             checked={draftWC.work_done?.[key] ?? false}
@@ -250,7 +250,7 @@ export default function CustomFormDialog({
                 {(Object.keys(LOGISTIC_FIELD_CONFIG) as LogisticKey[]).map((key) => {
                     const field = LOGISTIC_FIELD_CONFIG[key];
                     return (
-                        <CheckboxRow
+                        <SwitchRow
                             key={key}
                             label={field.label}
                             checked={draftWC?.logistic_data?.[key] ?? 0}
@@ -415,8 +415,8 @@ function Section({
     children,
 }: {
     title: string;
-    enabled?: boolean;               // optional
-    onToggle?: (v: boolean) => void; // optional
+    enabled?: boolean;
+    onToggle?: (v: boolean) => void;
     children: React.ReactNode;
     disabled?: boolean;
 }) {
@@ -425,21 +425,22 @@ function Section({
     return (
         <div className="space-y-4">
             {isToggleable ? (
-                // Checkbox header
-                <label className="flex items-center gap-2 font-semibold">
-                    <Checkbox
-                        disabled={disabled}
+                <div className="flex items-center gap-2">
+                    <span
+                        className={`text-md font-semibold ${disabled ? "text-muted-foreground" : ""
+                            }`}
+                    >
+                        {title}
+                    </span>
+                    <Switch
                         checked={enabled}
+                        disabled={disabled}
                         onCheckedChange={(v) => onToggle(!!v)}
                     />
-                    {title}
-                </label>
+                </div>
             ) : (
-                // Normal header
                 <h4 className="text-sm font-semibold">{title}</h4>
             )}
-
-            {/* Show children always if not toggleable, else only when enabled */}
             {(!isToggleable || enabled) && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
                     {children}
@@ -450,7 +451,8 @@ function Section({
 }
 
 
-function CheckboxRow({
+
+function SwitchRow({
     label,
     checked,
     disabled,
@@ -462,17 +464,18 @@ function CheckboxRow({
     onChange?: (v: boolean) => void;
 }) {
     return (
-        <label className="flex items-center gap-3 text-sm">
-            <Checkbox
+        <label className="flex items-center justify-between gap-6">
+            <span className={disabled ? "text-muted-foreground text-sm" : "text-sm"}>
+                {label}
+            </span>
+            <Switch
                 checked={checked}
                 disabled={disabled}
                 onCheckedChange={(v) => onChange?.(!!v)}
                 className="scale-80"   // 👈 SMALLER CONTENT CHECKBOX
 
             />
-            <span className={disabled ? "text-muted-foreground" : ""}>
-                {label}
-            </span>
+
         </label>
     );
 }
