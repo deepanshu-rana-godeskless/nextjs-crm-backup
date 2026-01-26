@@ -6,7 +6,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
@@ -32,28 +32,31 @@ export default function AddOns({
   onLicenseChange,
 }: Props) {
   return (
-    <Card>
+    <Card className="h-full">
       <CardHeader>
         <CardTitle>Add-ons</CardTitle>
       </CardHeader>
 
       <CardContent className="space-y-4">
-        {/* Calendar Sync (Parent) */}
-        <div className="flex items-center gap-2">
-          <Checkbox
+        {/* =====================
+            CALENDAR SYNC
+           ===================== */}
+        <div className="flex items-center justify-between gap-4">
+          <Label className="font-medium">Calendar Sync</Label>
+          <Switch
             checked={isCalendarEnabled}
             onCheckedChange={(checked) =>
               onCalendarEnableChange(!!checked)
             }
           />
-          <Label className="font-medium">Calendar Sync</Label>
         </div>
 
         {/* Child options */}
         {isCalendarEnabled && (
-          <div className="ml-6 space-y-3">
-            <div className="flex items-center gap-2">
-              <Checkbox
+          <div className="ml-4 space-y-3 border-l pl-4">
+            <div className="flex items-center justify-between gap-4">
+              <Label>Gmail Sync</Label>
+              <Switch
                 checked={calendarSync.is_google_sync}
                 onCheckedChange={(checked) =>
                   onCalendarSyncChange({
@@ -62,11 +65,11 @@ export default function AddOns({
                   })
                 }
               />
-              <Label>Gmail Sync</Label>
             </div>
 
-            <div className="flex items-center gap-2">
-              <Checkbox
+            <div className="flex items-center justify-between gap-4">
+              <Label>Outlook Sync</Label>
+              <Switch
                 checked={calendarSync.is_outlook_sync}
                 onCheckedChange={(checked) =>
                   onCalendarSyncChange({
@@ -75,20 +78,19 @@ export default function AddOns({
                   })
                 }
               />
-              <Label>Outlook Sync</Label>
             </div>
           </div>
         )}
 
         <Separator />
 
-        {/* EULA */}
-        <div className="flex items-center gap-2">
-          <Checkbox
+            {/* EULA */}
+        <div className="flex items-center justify-between gap-4">
+          <Label>End User License Agreement</Label>
+          <Switch
             checked={userLicense}
             onCheckedChange={(checked) => onLicenseChange(!!checked)}
           />
-          <Label>End User License Agreement</Label>
         </div>
       </CardContent>
     </Card>

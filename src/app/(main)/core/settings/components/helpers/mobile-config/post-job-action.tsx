@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import CustomFormDialog from "./post-job-custom-form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "radix-ui";
+import { Switch } from "@/components/ui/switch";
 
 type Props = {
     job_resolve: any;
@@ -110,7 +111,7 @@ export default function PostJobAction({ job_resolve, noteAsSignature, onNoteAsSi
 
             <CardContent className="space-y-4">
                 <RadioGroup
-                    className="pl-6"   
+                    className="pl-6"
 
                     value={localResolveWith}
                     onValueChange={(val: ResolveUI) => {
@@ -160,12 +161,14 @@ export default function PostJobAction({ job_resolve, noteAsSignature, onNoteAsSi
                 </RadioGroup>
 
                 <div className="flex items-center gap-2 pt-4">
-                    <Checkbox
+                    <Label>Note as Signature</Label>
+                    <Switch
                         checked={noteAsSignature && job_resolve.is_resolve_with !== "signature"}
                         disabled={job_resolve.is_resolve_with === "signature"}
-                        onCheckedChange={(v: any) => onNoteAsSignatureChange(!!v)}
+                        onCheckedChange={(v) => onNoteAsSignatureChange(!!v)}
                     />
-                    <Label>Note as Signature</Label>
+
+
                 </div>
                 <Dialog open={openPreview} onOpenChange={setOpenPreview}>
                     <DialogContent className="
@@ -209,9 +212,9 @@ export default function PostJobAction({ job_resolve, noteAsSignature, onNoteAsSi
                                     is_resolve_with_rfc: rfc,
                                 };
 
-                                await onSaveJobResolve(updated); 
-                                onLocalChange(updated);          
-                                setOpen(false);                  
+                                await onSaveJobResolve(updated);
+                                onLocalChange(updated);
+                                setOpen(false);
                             }}
                             onChange={(v) =>
                                 onChange({
