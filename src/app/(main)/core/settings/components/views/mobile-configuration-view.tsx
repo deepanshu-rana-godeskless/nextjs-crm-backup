@@ -17,12 +17,14 @@ import ContextualMenu from "../helpers/mobile-config/contextual-menu";
 import { authUtils } from "@/lib/auth-utils";
 import PostJobAction from "../helpers/mobile-config/post-job-action";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { toastError, toastSuccess } from "@/components/ui/sonner";
 
 export default function MobileConfigPage() {
   const [config, setConfig] = useState<any>(null);
   const [saving, setSaving] = useState(false);
   const [pdfPreview, setPdfPreview] = useState("");
   const token = authUtils.getToken();
+  const [actionType, setActionType] = useState<"save" | "default" | null>(null);
 
   useEffect(() => {
     getMobileConfig(token ?? "").then((res) => {
@@ -37,14 +39,40 @@ export default function MobileConfigPage() {
 
   const mobileConfig = config.config_mobile_param;
 
-  const saveConfig = async () => {
+  const handleSave = async () => {
+    setActionType("save");
+    await saveConfig();
+    setActionType(null);
+  };
+
+  const handleDefault = async () => {
+    setActionType("default");
+    await saveDefaultConfig();
+    setActionType(null);
+  };
+
+  const saveDefaultConfig = async () => {
     setSaving(true);
     try {
-      await updateMobileConfig(token ?? "", config.config_mobile_param);
+      // 🔥 call default reset API or logic
+       await updateMobileConfig(token ?? "", config.default_mobile_config_param);
+      toastSuccess("Default configuration successfully saved");
     } finally {
       setSaving(false);
     }
   };
+
+
+  const saveConfig = async () => {
+    setSaving(true);
+    try {
+      await updateMobileConfig(token ?? "", config.config_mobile_param);
+      toastSuccess("Configuration successfully saved");
+    } finally {
+      setSaving(false);
+    }
+  };
+
 
   return (
     <div className="space-y-8">
@@ -213,11 +241,29 @@ export default function MobileConfigPage() {
       </div>
 
       {/* SAVE BUTTON */}
-      <div className="flex justify-end">
-        <Button size="lg" disabled={saving} onClick={saveConfig}>
-          Save
+      <div className="flex justify-center gap-6">
+        <Button
+          size="lg"
+          variant="outline"
+          disabled={saving}
+          onClick={handleDefault}
+        >
+          {saving && actionType === "default"
+            ? "Applying Defaults..."
+            : "Default Settings"}
+        </Button>
+
+        <Button
+          size="lg"
+          variant="default"
+          disabled={saving}
+          onClick={handleSave}
+        >
+          {saving && actionType === "save" ? "Saving..." : "Save"}
         </Button>
       </div>
+
+
     </div>
   );
 
