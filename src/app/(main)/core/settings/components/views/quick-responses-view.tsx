@@ -1,23 +1,196 @@
 "use client";
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { MessageSquare } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { authUtils } from "@/lib/auth-utils";
+import { removeSuggestion, getSuggestions, editSuggestion, createSuggestion } from "../../services";
+import { toast } from "sonner";
+import { toastError } from "@/components/ui/sonner";
+import { QuickResponseColumn } from "../helpers/quick-response/quick-response-column";
+import { QuickResponseTable } from "../helpers/quick-response/quick-response-table";
+import { getSuggetion } from "../../../tickets/[ticket_id]/services";
+import { UpdateSuggetionDialog } from "../helpers/quick-response/update-suggetion-dialog";
+import { AddSuggetionDialog } from "../helpers/quick-response/add-suggetion-dialog";
+import { DeleteQuickResponseConfirmDialog } from "../helpers/quick-response/delete-quick-response-dialog";
 
-export default function QuickResponsesView() {
+export default function QuickResponseView() {
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<any[]>([]);
+  const [total, setTotal] = useState(0);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editRow, setEditRow] = useState<any>(null);
+  const [updating, setUpdating] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteSuggestion, setDeleteSuggestion] = useState<{
+    id: number;
+    name: string;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+
+  const pageSize = 10;
+  const token = authUtils.getToken() || "";
+
+  useEffect(() => {
+    async function load() {
+      const res = await getSuggestions(token, page);
+      const list = res.data?.[0]?.results ?? [];
+      setData(list);
+      setTotal(list?.length ?? list.length);
+    }
+    load();
+  }, [page, token]);
+
+
+  const handleDeleteClick = (row: any) => {
+    setDeleteSuggestion({
+      id: row.id,
+      name: row.msg_text,
+    });
+    setDeleteOpen(true);
+  };
+  const handleConfirmDelete = async () => {
+    if (!deleteSuggestion) return;
+    setDeleting(true);
+
+    try {
+      await removeSuggestion(token, deleteSuggestion.id);
+
+      const res = await getSuggestions(token, page);
+      setData(res.data?.[0]?.results ?? []);
+
+      toast.success("Response deleted successfully");
+      setDeleteOpen(false);
+      setDeleteSuggestion(null);
+    } catch (err) {
+      toast.error("Failed to delete quick response");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleEditClick = (row: any) => {
+    setEditRow(row);
+    setEditOpen(true);
+  };
+  const handleUpdateTask = async (formData: {
+    name: string;
+  }) => {
+    if (!editRow) return;
+    setUpdating(true);
+
+    const payload = {
+      id: editRow.id,
+      msg_text: formData.name,
+
+    };
+
+    try {
+      const updateTask = await editSuggestion(token, editRow.id, payload);
+      if (updateTask.status === true) { // Check for explicit success
+        const res = await getSuggetion(token, page);
+        setData(res.data?.[0]?.results ?? []);
+        setEditOpen(false);
+        toast.success("Quick response updated successfully");
+      }
+      else {
+        console.log("ELSE")
+        const innerData = updateTask.error;
+        const parsedMessage = JSON.parse(innerData.message);
+        const errorMsg = parsedMessage.error?.msg;
+        console.log(errorMsg);
+        toastError(errorMsg);
+      }
+    } catch (errorz: any) {
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+
+
+
+
+  const handleCreatTask = async (data: {
+    name: string;
+  }): Promise<boolean> => {
+    setCreating(true);
+
+    try {
+      const payload = {
+        msg_text: data.name,
+      };
+      // ❗ Optional validation
+
+
+      const addedRes = await createSuggestion(token, payload);
+      console.log(addedRes);
+      if (addedRes.status === true) {
+        const res = await getSuggetion(token, page);
+        setData(res.data?.[0]?.results ?? []);
+
+        toast.success("Quick response created successfully");
+        return true; // ✅ SUCCESS
+      } else {
+        console.log("ELSE")
+        const innerData = addedRes.error;
+        const parsedMessage = JSON.parse(innerData.message);
+        const errorMsg = parsedMessage.error?.msg;
+        console.log(errorMsg);
+        toastError(errorMsg);
+        return false
+      }
+    } catch (error) {
+      toast.error("Failed to create quick response");
+      return false; // ❌ FAILURE
+    } finally {
+      setCreating(false);
+    }
+  };
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <MessageSquare className="w-5 h-5 text-primary" />
-          <CardTitle>Quick Responses</CardTitle>
-        </div>
-        <CardDescription>
-          Configure quick response templates and messages
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <p className="text-muted-foreground">Quick response templates will be implemented here.</p>
-      </CardContent>
-    </Card>
+    <div className="space-y-4 p-4">
+      <div className="flex justify-end">
+        <Button className="gap-2" onClick={() => setAddOpen(true)}>
+          <Plus className="h-4 w-4" />
+          Add New
+        </Button>
+      </div>
+
+      <QuickResponseTable
+        columns={QuickResponseColumn(handleDeleteClick, handleEditClick,)}
+        data={data}
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        onPageChange={setPage}
+      />
+      <DeleteQuickResponseConfirmDialog
+        open={deleteOpen}
+        textName={deleteSuggestion?.name}
+        onCancel={() => setDeleteOpen(false)}
+        onConfirm={handleConfirmDelete}
+        loading={deleting}
+      />
+      <UpdateSuggetionDialog
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        initialData={{
+          name: editRow?.msg_text,
+        }}
+        loading={updating}
+        onUpdate={handleUpdateTask}
+      />
+
+      <AddSuggetionDialog
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        onSave={handleCreatTask}
+        loading={creating}
+      />
+
+    </div>
   );
 }

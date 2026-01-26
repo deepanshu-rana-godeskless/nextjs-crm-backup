@@ -593,3 +593,60 @@ export async function deleteGroup(
         cookies,
     });
 }
+
+// ============================================================================
+// SUGGESTION MESSAGE API FUNCTIONS
+// ============================================================================
+
+/**
+ * Get paginated list of suggestion messages
+ */
+
+export async function getSuggestions(token: string, pageNo: number, cookies?: string): Promise<AllServiceCatalogResponse> {
+    return fetchApi({ endpoint: `/api/create/suggestion/msg/?page=${pageNo}`, token, cookies });
+}
+
+// Create a new suggestion message
+export async function createSuggestion(
+    token: string,
+    payload: any,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/create/suggestion/msg/`,
+        method: "POST",
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+// Remove a suggestion message by ID
+export async function removeSuggestion(
+    token: string,
+    id: number,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/suggestion/msg/${id}`,
+        method: "DELETE",
+        token,
+        cookies,
+    });
+}
+
+// Edit an existing suggestion message by ID
+export async function editSuggestion(
+    token: string,
+    id:string,
+    payload: any,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/suggestion/msg/${id}/`,
+        method: "PUT",
+        body: payload,
+        token,
+        cookies,
+    });
+}
