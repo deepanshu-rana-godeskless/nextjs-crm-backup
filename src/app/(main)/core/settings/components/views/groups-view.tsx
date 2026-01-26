@@ -54,13 +54,13 @@ export default function GroupsView() {
 
     // Fetch groups list
     const fetchGroupsList = React.useCallback(
-        async (page: number = 1) => {
+        async (page: number = 1, showLoadingState: boolean = true) => {
             if (!token) return;
 
             try {
                 setState((prev) => ({
                     ...prev,
-                    loading: page === 1 ? true : prev.loading,
+                    loading: showLoadingState && page === 1 ? true : prev.loading,
                     currentPage: page,
                 }));
 
@@ -150,12 +150,8 @@ export default function GroupsView() {
 
     // Handle add/edit group success
     const handleAddGroupSuccess = () => {
-        // Refresh current page
-        setState((prev) => ({
-            ...prev,
-            refreshing: true,
-        }));
-        fetchGroupsList(state.currentPage);
+        // Silently refresh current page without showing loading state
+        fetchGroupsList(state.currentPage, false);
     };
 
     // Handle delete group success
@@ -167,12 +163,8 @@ export default function GroupsView() {
                 currentPage: 1,
             }));
         } else {
-            // Refresh current page
-            setState((prev) => ({
-                ...prev,
-                refreshing: true,
-            }));
-            fetchGroupsList(state.currentPage);
+            // Silently refresh current page without showing loading state
+            fetchGroupsList(state.currentPage, false);
         }
     };
 

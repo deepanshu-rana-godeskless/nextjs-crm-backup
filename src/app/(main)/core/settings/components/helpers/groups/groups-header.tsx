@@ -31,8 +31,7 @@ export function GroupsHeader({
                 <Button
                     onClick={onAddGroup}
                     disabled={isLoading}
-                    className="gap-2"
-                >
+                    className="gap-2 cursor-pointer">
                     <Plus className="h-4 w-4" />
                     Add New Group
                 </Button>

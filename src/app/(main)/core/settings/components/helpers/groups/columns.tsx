@@ -42,29 +42,10 @@ export const groupsColumns: ColumnDef<GroupRow>[] = [
         ),
         cell: ({ row }) => (
             <div className="truncate block font-medium max-w-[150px]">
-                {row.original.name || "-"}
+                {row.original.name || "Not Available"}
             </div>
         ),
         enableHiding: false,
-    },
-
-    // ============================================================================
-    // Source Column
-    // ============================================================================
-    {
-        accessorKey: "source",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Source" />
-        ),
-        cell: ({ row }) => {
-            const source = row.original.source;
-            return (
-                <Badge variant="outline" className="w-fit">
-                    {source || "-"}
-                </Badge>
-            );
-        },
-        enableSorting: false,
     },
 
     // ============================================================================
@@ -77,7 +58,7 @@ export const groupsColumns: ColumnDef<GroupRow>[] = [
         ),
         cell: ({ row }) => (
             <div className="truncate block text-sm font-normal text-foreground max-w-[100px]">
-                {row.original.group_id || "-"}
+                {row.original.group_id || "Not Available"}
             </div>
         ),
     },
@@ -93,21 +74,37 @@ export const groupsColumns: ColumnDef<GroupRow>[] = [
         cell: ({ row }) => {
             const isRestricted = row.original.read_only;
             return (
-                <Badge
-                    variant={isRestricted ? "default" : "secondary"}
-                    className="flex items-center gap-1.5 w-fit"
-                >
+                <div className="flex items-center gap-1">
                     {isRestricted ? (
-                        <>
-                            <CheckCircle className="h-3.5 w-3.5" />
-                            <span>Restricted</span>
-                        </>
+                        <Badge variant="default" className="bg-red-100 text-red-800 border-red-100 font-semibold">
+                            <CheckCircle className="mr-1 h-3 w-3" />
+                            Restricted
+                        </Badge>
                     ) : (
-                        <>
-                            <XCircle className="h-3.5 w-3.5" />
-                            <span>Unrestricted</span>
-                        </>
+                        <Badge variant="secondary" className="bg-green-100 text-green-800 border-green-100 font-semibold">
+                            <XCircle className="mr-1 h-3 w-3" />
+                            Unrestricted
+                        </Badge>
                     )}
+                </div>
+            );
+        },
+        enableSorting: false,
+    },
+
+    // ============================================================================
+    // Source Column
+    // ============================================================================
+    {
+        accessorKey: "source",
+        header: ({ column }) => (
+            <DataTableColumnHeader column={column} title="Source" />
+        ),
+        cell: ({ row }) => {
+            const source = row.original.source;
+            return (
+                <Badge variant="outline" className="w-fit">
+                    {source || "Not Available"}
                 </Badge>
             );
         },
@@ -122,7 +119,7 @@ export const groupsColumns: ColumnDef<GroupRow>[] = [
         header: "Colour",
         cell: ({ row }) => {
             const colour = row.original.colour;
-            if (!colour) return <div className="text-sm text-muted-foreground">-</div>;
+            if (!colour) return <div className="text-sm text-muted-foreground">—</div>;
 
             return (
                 <TooltipProvider>
@@ -164,7 +161,7 @@ export const groupsColumns: ColumnDef<GroupRow>[] = [
 
             const handleDelete = () => {
                 if (meta?.onDeleteGroup) {
-                    meta.onDeleteGroup(row.original.id);
+                    meta.onDeleteGroup(row.original);
                 } else {
                     toast.error("Delete functionality not available");
                 }
@@ -178,7 +175,7 @@ export const groupsColumns: ColumnDef<GroupRow>[] = [
                         size="sm"
                         onClick={handleEdit}
                         title="Edit group"
-                        className="h-8 w-8 p-0"
+                        className="h-8 w-8 p-0 cursor-pointer"
                     >
                         <Edit className="h-4 w-4" />
                     </Button>
@@ -190,7 +187,7 @@ export const groupsColumns: ColumnDef<GroupRow>[] = [
                             size="sm"
                             onClick={handleDelete}
                             title="Delete group"
-                            className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                            className="h-8 w-8 p-0 text-destructive hover:text-destructive cursor-pointer"
                         >
                             <Trash2 className="h-4 w-4" />
                         </Button>

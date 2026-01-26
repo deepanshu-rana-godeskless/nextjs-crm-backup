@@ -32,7 +32,7 @@ export function DeleteGroupDialog({
     const [isSubmitting, setIsSubmitting] = React.useState(false);
 
     const handleDelete = async () => {
-        const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+        const token = localStorage.getItem("token");
         if (!token || !group?.id) {
             toast.error("Missing required information");
             return;

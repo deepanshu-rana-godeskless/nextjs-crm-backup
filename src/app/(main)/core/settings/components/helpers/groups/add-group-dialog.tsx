@@ -88,9 +88,11 @@ export function AddGroupDialog({
     // Reset form when dialog opens/closes or group changes
     React.useEffect(() => {
         if (!open) {
+            // Dialog closing - reset everything
             form.reset();
             setSelectedColor("#808080");
         } else if (group) {
+            // Dialog opening in EDIT mode - populate with group data
             form.reset({
                 name: group.name,
                 description: group.description || "",
@@ -98,6 +100,15 @@ export function AddGroupDialog({
                 read_only: group.read_only ?? false,
             });
             setSelectedColor(group.colour || "#808080");
+        } else {
+            // Dialog opening in ADD mode - reset to defaults
+            form.reset({
+                name: "",
+                description: "",
+                colour: "#808080",
+                read_only: false,
+            });
+            setSelectedColor("#808080");
         }
     }, [open, group, form]);
 
