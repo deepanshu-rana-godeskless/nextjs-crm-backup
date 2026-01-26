@@ -3,6 +3,7 @@ import { AllServiceCatalogResponse } from "../types/service-catalog";
 import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestorsListRequest, DeleteRequestorResponse, CountryDialCodesResponse, TimezonesResponse, LocationsResponse, CreateRequestorPayload, CreateRequestorApiResponse, UpdateRequestorPayload, UpdateRequestorApiResponse, SyncRequestorsResponse, BulkUploadResponse, BulkDeleteResponse, BulkDeleteRequest } from "../types/requestor";
 import type { GroupListResponse, CreateGroupPayload, CreateGroupResponse, UpdateGroupPayload, UpdateGroupResponse, DeleteGroupResponse } from "../types/groups";
 import type { RoleListResponse, SearchRolesPayload, SearchRolesResponse, CreateRolePayload, CreateRoleResponse, UpdateRolePayload, UpdateRoleResponse, DeleteRoleResponse } from "../types/roles";
+import type { UserAccessPermissionsResponse as SkillsUserAccessPermissionsResponse, SkillListResponse, SearchSkillsPayload, SearchSkillsResponse, CreateSkillPayload, CreateSkillResponse, UpdateSkillPayload, UpdateSkillResponse, DeleteSkillResponse, SyncSkillsResponse, ToggleSkillStatusPayload, ToggleSkillStatusResponse } from "../types/skills";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 
 
@@ -237,7 +238,7 @@ export async function deleteChecklist(
 // MOBILE CONFIGURATION APIs
 // ============================================================================
 
-export async function getMobileConfig(token: string,  cookies?: string): Promise<any> {
+export async function getMobileConfig(token: string, cookies?: string): Promise<any> {
     return fetchApi({ endpoint: `/api/admin/set_config_param/`, token, cookies });
 }
 
@@ -270,7 +271,7 @@ export async function uploadLogo(token: string, file: any): Promise<any> {
     });
 }
 
-export async function getCsrPreview(token: string,  cookies?: string): Promise<any> {
+export async function getCsrPreview(token: string, cookies?: string): Promise<any> {
     return fetchApi({ endpoint: `/api/csr/form/data/`, token, cookies });
 }
 
@@ -462,7 +463,7 @@ export async function bulkDeleteRequestors(
  * Get list of EULA/license agreements
  */
 
-export async function getEulaList(token: string,pageNo: number, cookies?: string): Promise<any> {
+export async function getEulaList(token: string, pageNo: number, cookies?: string): Promise<any> {
     return fetchApi({ endpoint: `/api/eula/licence/list/?page=${pageNo}`, token, cookies });
 }
 
@@ -519,7 +520,7 @@ export async function DefaultEula(
     return fetchApi({
         endpoint: `/api/user/license/agreement/`,
         method: "POST",
-        body: {version:null},
+        body: { version: null },
         token,
         cookies,
     });
@@ -639,7 +640,7 @@ export async function removeSuggestion(
 // Edit an existing suggestion message by ID
 export async function editSuggestion(
     token: string,
-    id:string,
+    id: string,
     payload: any,
     cookies?: string
 ) {
@@ -738,6 +739,149 @@ export async function deleteRole(
     return fetchApi({
         endpoint: `/api/admin/roles/${roleId}/`,
         method: 'DELETE',
+        token,
+        cookies,
+    });
+}
+
+// ============================================================================
+// SKILLS API FUNCTIONS
+// ============================================================================
+
+/**
+ * Get user access permissions
+ */
+/**
+ * Get user access permissions for skills
+ */
+export async function getSkillsUserAccessPermissions(
+    token: string,
+    cookies?: string
+): Promise<SkillsUserAccessPermissionsResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/user_access_permission/v2/`,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Get skills list with pagination
+ */
+export async function getSkillsList(
+    token: string,
+    page: number = 1,
+    cookies?: string
+): Promise<SkillListResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/skills/?all=true&page=${page}`,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Search skills by search_key
+ */
+export async function searchSkills(
+    token: string,
+    searchKey: string,
+    page: number = 1,
+    cookies?: string
+): Promise<SearchSkillsResponse> {
+    const payload: SearchSkillsPayload = {
+        module: 'skill',
+        search_key: searchKey,
+    };
+
+    return fetchApi({
+        endpoint: `/api/admin/search/?page=${page}`,
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Create a new skill
+ */
+export async function createSkill(
+    token: string,
+    payload: CreateSkillPayload,
+    cookies?: string
+): Promise<CreateSkillResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/skills/`,
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Update an existing skill
+ */
+export async function updateSkill(
+    token: string,
+    skillId: number,
+    payload: UpdateSkillPayload,
+    cookies?: string
+): Promise<UpdateSkillResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/skills/${skillId}/`,
+        method: 'PUT',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Delete a skill
+ */
+export async function deleteSkill(
+    token: string,
+    skillId: number,
+    cookies?: string
+): Promise<DeleteSkillResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/skills/${skillId}/`,
+        method: 'DELETE',
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Sync skills (for non-GoDeskless CRM types)
+ */
+export async function syncSkills(
+    token: string,
+    cookies?: string
+): Promise<SyncSkillsResponse> {
+    return fetchApi({
+        endpoint: `/api/sync/crm/skills/`,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Toggle skill status (activate/deactivate)
+ */
+export async function toggleSkillStatus(
+    token: string,
+    skillId: number,
+    payload: ToggleSkillStatusPayload,
+    cookies?: string
+): Promise<any> {
+    // Use 'any' for now since the API returns different structures
+    return fetchApi({
+        endpoint: `/api/admin/skills/${skillId}/status/`,
+        method: 'POST',
+        body: payload,
         token,
         cookies,
     });
