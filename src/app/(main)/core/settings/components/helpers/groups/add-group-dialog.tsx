@@ -277,7 +277,7 @@ export function AddGroupDialog({
                                                 <Button
                                                     variant="outline"
                                                     size="sm"
-                                                    className="w-10 h-10 p-0"
+                                                    className="w-10 h-10 p-0 cursor-pointer"
                                                     disabled={isSubmitting}
                                                     style={{
                                                         backgroundColor: isValidHexColor(selectedColor)
