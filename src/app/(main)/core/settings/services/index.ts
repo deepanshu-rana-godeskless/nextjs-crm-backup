@@ -4,6 +4,7 @@ import type { UserAccessPermissionsResponse, RequestorListResponse, GetRequestor
 import type { GroupListResponse, CreateGroupPayload, CreateGroupResponse, UpdateGroupPayload, UpdateGroupResponse, DeleteGroupResponse } from "../types/groups";
 import type { RoleListResponse, SearchRolesPayload, SearchRolesResponse, CreateRolePayload, CreateRoleResponse, UpdateRolePayload, UpdateRoleResponse, DeleteRoleResponse } from "../types/roles";
 import type { UserAccessPermissionsResponse as SkillsUserAccessPermissionsResponse, SkillListResponse, SearchSkillsPayload, SearchSkillsResponse, CreateSkillPayload, CreateSkillResponse, UpdateSkillPayload, UpdateSkillResponse, DeleteSkillResponse, SyncSkillsResponse, ToggleSkillStatusPayload, ToggleSkillStatusResponse } from "../types/skills";
+import type { GetKnowledgeBasesResponse, CreateKBPayload, CreateKnowledgeBaseResponse, UpdateKBPayload, UpdateKnowledgeBaseResponse, DeleteKnowledgeBaseResponse, BulkDeleteKnowledgeBasesPayload, BulkDeleteKnowledgeBasesResponse, AssetUploadPayload, AssetUploadResponse, BulkUploadKnowledgeBasesResponse } from "../types/knowledge-base";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 
 
@@ -883,6 +884,163 @@ export async function toggleSkillStatus(
         method: 'POST',
         body: payload,
         token,
+        cookies,
+    });
+}
+// ============================================================================
+// KNOWLEDGE BASE API FUNCTIONS
+// ============================================================================
+
+/**
+ * Get paginated list of knowledge bases
+ */
+export async function getKnowledgeBasesList(
+    token: string,
+    page: number = 1,
+    cookies?: string
+): Promise<GetKnowledgeBasesResponse> {
+    return fetchApi({
+        endpoint: `/api/create/kb/?page=${page}`,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Create a new knowledge base
+ * Supports both link-only (JSON) and file attachment (FormData) modes
+ */
+export async function createKnowledgeBase(
+    token: string,
+    payload: CreateKBPayload,
+    file?: File,
+    cookies?: string
+): Promise<CreateKnowledgeBaseResponse> {
+    // If file is provided, use FormData
+    if (file) {
+        const formData = new FormData();
+        formData.append(file.name, file);
+        formData.append('kb_type', 'true');
+        formData.append('data', JSON.stringify([payload]));
+
+        return fetchApi({
+            endpoint: '/api/create/kb/',
+            method: 'POST',
+            token,
+            body: formData,
+            isFormData: true,
+            cookies,
+        });
+    }
+
+    // For link-only, use FormData with just data field
+    const formData = new FormData();
+    formData.append('data', JSON.stringify([payload]));
+
+    return fetchApi({
+        endpoint: '/api/create/kb/',
+        method: 'POST',
+        token,
+        body: formData,
+        isFormData: true,
+        cookies,
+    });
+}
+
+/**
+ * Update an existing knowledge base
+ */
+export async function updateKnowledgeBase(
+    token: string,
+    kbId: number,
+    payload: UpdateKBPayload,
+    cookies?: string
+): Promise<UpdateKnowledgeBaseResponse> {
+    return fetchApi({
+        endpoint: `/api/kb/links/${kbId}/`,
+        method: 'PUT',
+        token,
+        body: payload,
+        cookies,
+    });
+}
+
+/**
+ * Delete a single knowledge base by ID
+ */
+export async function deleteKnowledgeBase(
+    token: string,
+    kbId: number,
+    cookies?: string
+): Promise<DeleteKnowledgeBaseResponse> {
+    return fetchApi({
+        endpoint: `/api/kb/links/${kbId}/`,
+        method: 'DELETE',
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Delete multiple knowledge bases by IDs
+ */
+export async function bulkDeleteKnowledgeBases(
+    token: string,
+    payload: BulkDeleteKnowledgeBasesPayload,
+    cookies?: string
+): Promise<BulkDeleteKnowledgeBasesResponse> {
+    return fetchApi({
+        endpoint: '/api/kb/bulk/delete/',
+        method: 'POST',
+        token,
+        body: payload,
+        cookies,
+    });
+}
+
+/**
+ * Upload an attachment file (image or PDF)
+ * Returns asset with ID that can be used for KB creation/update
+ */
+export async function uploadAsset(
+    token: string,
+    file: File,
+    assetType: 1 | 4,
+    cookies?: string
+): Promise<AssetUploadResponse> {
+    const formData = new FormData();
+    formData.append('attachment', file);
+    formData.append('asset_type', assetType.toString());
+    formData.append('name', file.name);
+    formData.append('kb_type', 'true');
+
+    return fetchApi({
+        endpoint: '/api/v3/assets/multipart/',
+        method: 'POST',
+        token,
+        body: formData,
+        isFormData: true,
+        cookies,
+    });
+}
+
+/**
+ * Bulk upload knowledge bases from CSV file
+ */
+export async function bulkUploadKnowledgeBases(
+    token: string,
+    file: File,
+    cookies?: string
+): Promise<BulkUploadKnowledgeBasesResponse> {
+    const formData = new FormData();
+    formData.append('kb_bulk_upload', file);
+
+    return fetchApi({
+        endpoint: '/api/kb/bulk/upload/',
+        method: 'POST',
+        token,
+        body: formData,
+        isFormData: true,
         cookies,
     });
 }
