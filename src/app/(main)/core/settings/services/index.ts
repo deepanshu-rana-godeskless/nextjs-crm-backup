@@ -886,3 +886,6 @@ export async function toggleSkillStatus(
         cookies,
     });
 }
+export async function getAllAutoResponses(token: string, pageNo: number, cookies?: string): Promise<any> {
+    return fetchApi({ endpoint: `/api/get/all_communication/autoresponse/?page=${pageNo}`, token, cookies });
+}
