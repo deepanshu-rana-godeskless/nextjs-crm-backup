@@ -271,7 +271,7 @@ export default function NotificationsView() {
                 <Skeleton className="h-12 w-full" />
 
                 {/* Cards Skeleton */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="space-y-6">
                     <Skeleton className="h-80" />
                     <Skeleton className="h-[600px]" />
                 </div>
@@ -300,8 +300,8 @@ export default function NotificationsView() {
             </Alert>
 
             {/* Main Content */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Left Column: Preferred Communication */}
+            <div className="space-y-0">
+                {/* Preferred Communication */}
                 <PreferredChannelSection
                     enabled={preferredEnabled}
                     channels={channels}
@@ -309,7 +309,7 @@ export default function NotificationsView() {
                     onChannelChange={handleChannelChange}
                 />
 
-                {/* Right Column: Notification Configuration */}
+                {/* Notification Configuration */}
                 <NotificationConfigSection
                     mode={notificationMode}
                     partialConfig={partialConfig}

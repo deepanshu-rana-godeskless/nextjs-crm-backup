@@ -1,10 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { AlertCircle, CheckCircle2, XCircle, Settings2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NotificationMode, PartialNotifications, NotificationCategory } from "../../../types/notifications";
@@ -44,129 +42,116 @@ export function NotificationConfigSection({
     }, [searchQuery]);
 
     return (
-        <Card>
-            <CardHeader className="pb-4">
-                <CardTitle className="text-base font-semibold">
-                    Customer Notification Configuration
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {/* Mode Selection */}
-                <div className="space-y-1">
-                    {/* All */}
-                    <div
-                        className={cn(
-                            "flex items-center justify-between gap-4 py-3 px-3 rounded-md transition-colors",
-                            mode === "all" && "bg-green-50 dark:bg-green-950/30"
-                        )}
-                    >
-                        <div className="flex items-center gap-3 flex-1 min-w-0">
-                            <CheckCircle2 className="h-4 w-4 text-green-600 flex-shrink-0" />
-                            <div>
-                                <Label
-                                    htmlFor="mode-all"
-                                    className="text-sm font-medium cursor-pointer"
-                                >
-                                    All
-                                </Label>
-                                <p className="text-xs text-muted-foreground">
-                                    Send all notifications to the customer.
-                                </p>
-                            </div>
-                        </div>
-                        <Switch
-                            id="mode-all"
-                            checked={mode === "all"}
-                            onCheckedChange={(checked) => {
-                                if (checked) onModeChange("all");
-                            }}
-                        />
-                    </div>
+        <div className="py-6 border-b last:border-b-0">
+            <div className="flex flex-col md:flex-row md:items-start gap-6">
+                {/* Left Column: Section Title and Description */}
+                <div className="flex-shrink-0 md:w-1/3">
+                    <h3 className="text-base font-semibold mb-2">
+                        Customer Notification Configuration
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                        Choose how you want to receive notifications.
+                    </p>
 
-                    {/* None */}
-                    <div
-                        className={cn(
-                            "flex items-center justify-between gap-4 py-3 px-3 rounded-md transition-colors",
-                            mode === "none" && "bg-red-50 dark:bg-red-950/30"
-                        )}
-                    >
-                        <div className="flex items-center gap-3 flex-1 min-w-0">
-                            <XCircle className="h-4 w-4 text-red-600 flex-shrink-0" />
-                            <div>
-                                <Label
-                                    htmlFor="mode-none"
-                                    className="text-sm font-medium cursor-pointer"
-                                >
-                                    None
-                                </Label>
-                                <p className="text-xs text-muted-foreground">
-                                    Do not send any notifications to the customer.
-                                </p>
-                            </div>
-                        </div>
-                        <Switch
-                            id="mode-none"
-                            checked={mode === "none"}
-                            onCheckedChange={(checked) => {
-                                if (checked) onModeChange("none");
-                            }}
-                        />
-                    </div>
-
-                    {/* Custom */}
-                    <div
-                        className={cn(
-                            "flex items-center justify-between gap-4 py-3 px-3 rounded-md transition-colors",
-                            mode === "custom" && "bg-blue-50 dark:bg-blue-950/30"
-                        )}
-                    >
-                        <div className="flex items-center gap-3 flex-1 min-w-0">
-                            <Settings2 className="h-4 w-4 text-blue-600 flex-shrink-0" />
-                            <div>
-                                <Label
-                                    htmlFor="mode-custom"
-                                    className="text-sm font-medium cursor-pointer"
-                                >
-                                    Custom
-                                </Label>
-                                <p className="text-xs text-muted-foreground">
-                                    Send only selected notifications to the customer.
-                                </p>
-                            </div>
-                        </div>
-                        <Switch
-                            id="mode-custom"
-                            checked={mode === "custom"}
-                            onCheckedChange={(checked) => {
-                                if (checked) onModeChange("custom");
-                            }}
-                        />
-                    </div>
-                </div>
-
-                <Separator />
-
-                {/* Custom Notifications Panel */}
-                <div className="space-y-4">
                     {/* Disabled Message */}
                     {isCustomDisabled && (
-                        <div className="flex items-start gap-2 p-3 rounded-md bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800">
-                            <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-500 mt-0.5 flex-shrink-0" />
-                            <p className="text-xs text-amber-700 dark:text-amber-400">
+                        <div className="flex items-end gap-2 p-3 rounded-md bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800 mt-4">
+                            <AlertCircle className="h-4 w-4 text-yellow-600 dark:text-yellow-500 mt-0.5 flex-shrink-0" />
+                            <p className="text-xs text-yellow-700 dark:text-yellow-400">
                                 {mode === "all"
                                     ? "All notifications are enabled. Switch to Custom mode to select specific notifications."
                                     : "All notifications are disabled. Switch to Custom mode to select specific notifications."}
                             </p>
                         </div>
                     )}
+                </div>
 
-                    {/* Categories */}
-                    {filteredCategories.length === 0 ? (
-                        <div className="text-center py-8 text-muted-foreground">
-                            <p className="text-sm">No notifications match your search.</p>
+                {/* Right Column: Notification Options */}
+                <div className="flex-1 space-y-4">
+                    {/* Mode Selection */}
+                    <div className="space-y-3">
+                        {/* All */}
+                        <div className="flex items-start justify-between gap-4 py-2">
+                            <div className="flex items-start gap-3 flex-1 min-w-0">
+                                <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                                <div className="flex-1 min-w-0">
+                                    <Label
+                                        htmlFor="mode-all"
+                                        className="text-sm font-medium cursor-pointer block"
+                                    >
+                                        All
+                                    </Label>
+                                    <p className="text-xs text-muted-foreground mt-0.5">
+                                        Send all notifications to the customer.
+                                    </p>
+                                </div>
+                            </div>
+                            <Switch
+                                id="mode-all"
+                                checked={mode === "all"}
+                                onCheckedChange={(checked) => {
+                                    if (checked) onModeChange("all");
+                                }}
+                                className="flex-shrink-0 cursor-pointer"
+                            />
                         </div>
-                    ) : (
-                        <div className="space-y-6">
+
+                        {/* None */}
+                        <div className="flex items-start justify-between gap-4 py-2">
+                            <div className="flex items-start gap-3 flex-1 min-w-0">
+                                <XCircle className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                                <div className="flex-1 min-w-0">
+                                    <Label
+                                        htmlFor="mode-none"
+                                        className="text-sm font-medium cursor-pointer block"
+                                    >
+                                        None
+                                    </Label>
+                                    <p className="text-xs text-muted-foreground mt-0.5">
+                                        Do not send any notifications to the customer.
+                                    </p>
+                                </div>
+                            </div>
+                            <Switch
+                                id="mode-none"
+                                checked={mode === "none"}
+                                onCheckedChange={(checked) => {
+                                    if (checked) onModeChange("none");
+                                }}
+                                className="flex-shrink-0 cursor-pointer"
+                            />
+                        </div>
+
+                        {/* Custom */}
+                        <div className="flex items-start justify-between gap-4 py-2">
+                            <div className="flex items-start gap-3 flex-1 min-w-0">
+                                <Settings2 className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                                <div className="flex-1 min-w-0">
+                                    <Label
+                                        htmlFor="mode-custom"
+                                        className="text-sm font-medium cursor-pointer block"
+                                    >
+                                        Custom
+                                    </Label>
+                                    <p className="text-xs text-muted-foreground mt-0.5">
+                                        Send only selected notifications to the customer.
+                                    </p>
+                                </div>
+                            </div>
+                            <Switch
+                                id="mode-custom"
+                                checked={mode === "custom"}
+                                onCheckedChange={(checked) => {
+                                    if (checked) onModeChange("custom");
+                                }}
+                                className="flex-shrink-0 cursor-pointer"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Categories - Only show when custom mode is enabled and categories exist */}
+                    {!isCustomDisabled && filteredCategories.length > 0 && (
+                        <div className="mt-6 space-y-4 border-t pt-4">
                             {filteredCategories.map((category) => (
                                 <NotificationCategoryBlock
                                     key={category.id}
@@ -178,9 +163,16 @@ export function NotificationConfigSection({
                             ))}
                         </div>
                     )}
+
+                    {/* No results message */}
+                    {!isCustomDisabled && filteredCategories.length === 0 && (
+                        <div className="text-center py-6 text-muted-foreground">
+                            <p className="text-sm">No notifications match your search.</p>
+                        </div>
+                    )}
                 </div>
-            </CardContent>
-        </Card>
+            </div>
+        </div>
     );
 }
 
@@ -214,12 +206,12 @@ function NotificationCategoryBlock({
             </div>
 
             {/* Category Items */}
-            <div className={cn("ml-7 space-y-1 border-l-2 border-muted pl-4", disabled && "opacity-50")}>
+            <div className={cn("ml-7 space-y-2", disabled && "opacity-50")}>
                 {category.items.map((item) => (
                     <div
                         key={item.key}
                         className={cn(
-                            "flex items-center justify-between gap-4 py-2",
+                            "flex items-start justify-between gap-4 py-2",
                             disabled && "cursor-not-allowed"
                         )}
                     >
@@ -227,13 +219,13 @@ function NotificationCategoryBlock({
                             <Label
                                 htmlFor={`partial-${item.key}`}
                                 className={cn(
-                                    "text-sm font-normal",
+                                    "text-sm font-normal cursor-pointer block",
                                     disabled && "cursor-not-allowed"
                                 )}
                             >
                                 {item.label}
                             </Label>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-xs text-muted-foreground mt-0.5">
                                 {item.description}
                             </p>
                         </div>
@@ -242,7 +234,7 @@ function NotificationCategoryBlock({
                             checked={partialConfig[item.key]}
                             onCheckedChange={(checked) => onPartialChange(item.key, checked)}
                             disabled={disabled}
-                            className={cn(disabled && "cursor-not-allowed")}
+                            className={cn(disabled && "cursor-not-allowed", "flex-shrink-0 cursor-pointer")}
                         />
                     </div>
                 ))}
