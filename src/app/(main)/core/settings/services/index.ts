@@ -5,6 +5,7 @@ import type { GroupListResponse, CreateGroupPayload, CreateGroupResponse, Update
 import type { RoleListResponse, SearchRolesPayload, SearchRolesResponse, CreateRolePayload, CreateRoleResponse, UpdateRolePayload, UpdateRoleResponse, DeleteRoleResponse } from "../types/roles";
 import type { UserAccessPermissionsResponse as SkillsUserAccessPermissionsResponse, SkillListResponse, SearchSkillsPayload, SearchSkillsResponse, CreateSkillPayload, CreateSkillResponse, UpdateSkillPayload, UpdateSkillResponse, DeleteSkillResponse, SyncSkillsResponse, ToggleSkillStatusPayload, ToggleSkillStatusResponse } from "../types/skills";
 import type { GetKnowledgeBasesResponse, CreateKBPayload, CreateKnowledgeBaseResponse, UpdateKBPayload, UpdateKnowledgeBaseResponse, DeleteKnowledgeBaseResponse, BulkDeleteKnowledgeBasesPayload, BulkDeleteKnowledgeBasesResponse, AssetUploadPayload, AssetUploadResponse, BulkUploadKnowledgeBasesResponse } from "../types/knowledge-base";
+import type { GetNotificationConfigResponse, UpdateNotificationConfigResponse, ConfigServerParam } from "../types/notifications";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 
 
@@ -1055,4 +1056,40 @@ export async function bulkUploadKnowledgeBases(
  */
 export async function getAllAutoResponses(token: string, pageNo: number, cookies?: string): Promise<any> {
     return fetchApi({ endpoint: `/api/get/all_communication/autoresponse/?page=${pageNo}`, token, cookies });
+}
+
+// ============================================================================
+// NOTIFICATION CONFIG API FUNCTIONS
+// ============================================================================
+
+/**
+ * Get notification configuration settings
+ */
+export async function getNotificationConfig(
+    token: string,
+    cookies?: string
+): Promise<GetNotificationConfigResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/noti_config_param/',
+        method: 'GET',
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Update notification configuration settings
+ */
+export async function updateNotificationConfig(
+    token: string,
+    payload: ConfigServerParam,
+    cookies?: string
+): Promise<UpdateNotificationConfigResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/noti_config_param/',
+        method: 'POST',
+        token,
+        body: payload,
+        cookies,
+    });
 }
