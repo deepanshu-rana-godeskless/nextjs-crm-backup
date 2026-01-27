@@ -1044,3 +1044,15 @@ export async function bulkUploadKnowledgeBases(
         cookies,
     });
 }
+
+
+// ============================================================================
+// AUTO RESPONSES API FUNCTIONS
+// ============================================================================
+
+/**
+ * Get paginated list of auto responses
+ */
+export async function getAllAutoResponses(token: string, pageNo: number, cookies?: string): Promise<any> {
+    return fetchApi({ endpoint: `/api/get/all_communication/autoresponse/?page=${pageNo}`, token, cookies });
+}
