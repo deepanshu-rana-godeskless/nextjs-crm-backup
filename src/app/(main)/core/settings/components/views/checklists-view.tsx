@@ -41,7 +41,7 @@ export default function ChecklistView() {
   const [loading, setLoading] = useState(true);
 
 
-  const pageSize = 10;
+  const pageSize = 20;
   const token = authUtils.getToken() || "";
 
   useEffect(() => {
