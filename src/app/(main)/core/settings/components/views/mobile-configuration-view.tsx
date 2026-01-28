@@ -16,8 +16,8 @@ import ContextualMenu from "../helpers/mobile-config/contextual-menu";
 
 import { authUtils } from "@/lib/auth-utils";
 import PostJobAction from "../helpers/mobile-config/post-job-action";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { toastError, toastSuccess } from "@/components/ui/sonner";
+import { toastSuccess } from "@/components/ui/sonner";
+import { Smartphone } from "lucide-react";
 
 export default function MobileConfigPage() {
   const [config, setConfig] = useState<any>(null);
@@ -55,7 +55,7 @@ export default function MobileConfigPage() {
     setSaving(true);
     try {
       // 🔥 call default reset API or logic
-       await updateMobileConfig(token ?? "", config.default_mobile_config_param);
+      await updateMobileConfig(token ?? "", config.default_mobile_config_param);
       toastSuccess("Default configuration successfully saved");
     } finally {
       setSaving(false);
@@ -75,13 +75,19 @@ export default function MobileConfigPage() {
 
 
   return (
-    <div className="space-y-8">
-      {/* =========================
-        TOP: 3-COLUMN CARD ROW
-       ========================= */}
+    <div className="space y-8">
+      <div className="px-1 sm:px-3 py-1 sm:py-2 flex-shrink-0 mb-4">
+        <div className="flex items-center gap-2 mb-1">
+          <Smartphone className="w-5 h-5 text-primary flex-shrink-0" />
+          <h2 className="text-lg sm:text-xl font-semibold truncate">Mobile Configuration</h2>
+        </div>
+        <p className="text-sm text-muted-foreground mt-1 truncate">
+          Configure mobile application settings and preferences
+        </p>
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 auto-rows-fr">
         {/* Add-ons */}
-        <div className="h-full [&>div]:h-full">
+        <div className="h-full [&>div]:h-full pb-4">
           <TrackingLocationMaps
             value={mobileConfig.location_tracking}
             onChange={(v) =>
@@ -96,7 +102,7 @@ export default function MobileConfigPage() {
           />
         </div>
         {/* Contextual Menu */}
-        <div className="h-full [&>div]:h-full">
+        <div className="h-full [&>div]:h-full pb-4">
           <ContextualMenu
             contextualMenu={mobileConfig.contextual_menu}
             addNoteEnabled={mobileConfig.add_note_enabled}
@@ -125,7 +131,7 @@ export default function MobileConfigPage() {
         </div>
 
         {/* Post Job Action */}
-        <div className="h-full [&>div]:h-full">
+        <div className="h-full [&>div]:h-full pb-4">
           <PostJobAction
             onChange={(job_resolve) =>
               setConfig((prev: any) => ({
@@ -180,68 +186,58 @@ export default function MobileConfigPage() {
             }}
           />
         </div>
-
-
-      </div>
-
-
-
-      {/* =========================
-        BELOW: OTHER CONFIGS
-       ========================= */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-
-
-
-
-        <TeamMember
-          value={mobileConfig.team_member_enabled}
-          onChange={(v) =>
-            setConfig({
-              ...config,
-              config_mobile_param: {
-                ...mobileConfig,
-                team_member_enabled: v,
-              },
-            })
-          }
-        />
-        <AddOns
-          isCalendarEnabled={mobileConfig.is_calender_sync_enabled}
-          calendarSync={mobileConfig.calender_sync}
-          userLicense={mobileConfig.user_license_agreement}
-          onCalendarEnableChange={(v) =>
-            setConfig({
-              ...config,
-              config_mobile_param: {
-                ...mobileConfig,
-                is_calender_sync_enabled: v,
-              },
-            })
-          }
-          onCalendarSyncChange={(v) =>
-            setConfig({
-              ...config,
-              config_mobile_param: {
-                ...mobileConfig,
-                calender_sync: v,
-              },
-            })
-          }
-          onLicenseChange={(v) =>
-            setConfig({
-              ...config,
-              config_mobile_param: {
-                ...mobileConfig,
-                user_license_agreement: v,
-              },
-            })
-          }
-        />
+        <div className="h-full [&>div]:h-full pb-4">
+          <TeamMember
+            value={mobileConfig.team_member_enabled}
+            onChange={(v) =>
+              setConfig({
+                ...config,
+                config_mobile_param: {
+                  ...mobileConfig,
+                  team_member_enabled: v,
+                },
+              })
+            }
+          />
+        </div>
+        <div className="h-full [&>div]:h-full pb-4">
+          <AddOns
+            isCalendarEnabled={mobileConfig.is_calender_sync_enabled}
+            calendarSync={mobileConfig.calender_sync}
+            userLicense={mobileConfig.user_license_agreement}
+            onCalendarEnableChange={(v) =>
+              setConfig({
+                ...config,
+                config_mobile_param: {
+                  ...mobileConfig,
+                  is_calender_sync_enabled: v,
+                },
+              })
+            }
+            onCalendarSyncChange={(v) =>
+              setConfig({
+                ...config,
+                config_mobile_param: {
+                  ...mobileConfig,
+                  calender_sync: v,
+                },
+              })
+            }
+            onLicenseChange={(v) =>
+              setConfig({
+                ...config,
+                config_mobile_param: {
+                  ...mobileConfig,
+                  user_license_agreement: v,
+                },
+              })
+            }
+          />
+        </div>
       </div>
 
       {/* SAVE BUTTON */}
-      <div className="flex justify-center gap-6">
+      <div className="flex flex-1 mt-5 justify-center gap-6">
         <Button
           size="lg"
           variant="outline"

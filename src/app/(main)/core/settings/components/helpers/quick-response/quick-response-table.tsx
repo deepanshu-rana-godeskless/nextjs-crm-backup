@@ -92,18 +92,15 @@ export function QuickResponseTable<TData>({
       </div>
 
       {/* PAGINATION FOOTER */}
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <div>
+      <div className="flex items-center justify-between text-sm">
+        <div className="flex-1 text-sm text-muted-foreground">
           Showing <span className="font-medium">{start}</span>–
           <span className="font-medium">{end}</span> of{" "}
-          <span className="font-medium">{total}</span> tickets
+          <span className="font-medium">{total}</span> Quick response
         </div>
 
         <div className="flex items-center gap-2">
-          <span>
-            Page <span className="font-medium">{page}</span> of{" "}
-            <span className="font-medium">{totalPages}</span>
-          </span>
+
 
           <Button
             variant="outline"
@@ -122,6 +119,10 @@ export function QuickResponseTable<TData>({
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
+
+          <span className="flex items-center justify-center min-w-[80px] text-sm font-medium px-2">
+            Page {page} of {totalPages}
+          </span>
 
           <Button
             variant="outline"

@@ -84,7 +84,7 @@ export function LinkServiceTasksModal({
                             <table className="w-full border-collapse">
                                 <thead className="border-b bg-muted">
                                     <tr>
-                                        <th className="p-3 text-left w-20">No.</th>
+                                        <th className="p-3 text-left w-20">Sr.No</th>
                                         <th className="p-3 text-left">Name</th>
                                         <th className="p-3 text-center w-24">Link</th>
                                     </tr>

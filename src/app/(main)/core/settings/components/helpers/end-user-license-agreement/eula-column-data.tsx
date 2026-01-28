@@ -14,14 +14,14 @@ export const EulaColumns = (
 
 ): ColumnDef<any>[] => [
         {
-            header: "No.",
+            header: "Sr.No",
             cell: ({ row }) => (
                 <span className="font-medium">{row.index + 1}</span>
             ),
         },
         {
             accessorKey: "Version",
-            header: "Catalog",
+            header: "Version",
             cell: ({ row }) => {
                 const MAX_LENGTH = 80;
 
@@ -98,38 +98,29 @@ export const EulaColumns = (
             cell: ({ row }) => (<>
                 {row.original.live_date === null &&
                     <div className="flex gap-2 justify-start">
-                        <button
-                            type="button"
-                            className="
-                        flex items-center justify-center
-                        h-8 w-8 rounded-md
-                        border border-border
-                        text-red-600 dark:text-red-400
-                        hover:bg-red-100 dark:hover:bg-red-900
-                        transition"
-                            onClick={(e) => {
-                                e.stopPropagation(); 
-                                onDelete(row.original);
-                            }}
-                        >
-                            <Trash2 className="h-4 w-4" />
-                        </button>
-                        <button
-                            type="button"
-                            className="
-                        flex items-center justify-center
-                        h-8 w-8 rounded-md
-                        border border-border
-                        text-foreground
-                        hover:bg-accent hover:text-accent-foreground
-                        transition"
+
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
                             onClick={(e) => {
                                 e.stopPropagation(); // ✅ ADD THIS
                                 onEdit(row.original);
                             }}
                         >
                             <Edit className="h-4 w-4" />
-                        </button>
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onDelete(row.original);
+                            }}
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>   
                     </div>
                 }
             </>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus } from 'lucide-react';
+import { MessageSquare, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { authUtils } from "@/lib/auth-utils";
 import { removeSuggestion, getSuggestions, editSuggestion, createSuggestion } from "../../services";
@@ -123,7 +123,6 @@ export default function QuickResponseView() {
       const payload = {
         msg_text: data.name,
       };
-      // ❗ Optional validation
 
 
       const addedRes = await createSuggestion(token, payload);
@@ -133,7 +132,7 @@ export default function QuickResponseView() {
         setData(res.data?.[0]?.results ?? []);
 
         toast.success("Quick response created successfully");
-        return true; // ✅ SUCCESS
+        return true; 
       } else {
         console.log("ELSE")
         const innerData = addedRes.error;
@@ -145,52 +144,63 @@ export default function QuickResponseView() {
       }
     } catch (error) {
       toast.error("Failed to create quick response");
-      return false; // ❌ FAILURE
+      return false; 
     } finally {
       setCreating(false);
     }
   };
   return (
-    <div className="space-y-4 p-4">
-      <div className="flex justify-end">
-        <Button className="gap-2" onClick={() => setAddOpen(true)}>
-          <Plus className="h-4 w-4" />
-          Add New
-        </Button>
+    <div className="h-full flex flex-col overflow-hidden">
+      <div className="px-1 sm:px-3 py-1 sm:py-2 flex-shrink-0">
+        <div className="flex items-center gap-2 mb-1">
+          <MessageSquare className="w-5 h-5 text-primary flex-shrink-0" />
+          <h2 className="text-lg sm:text-xl font-semibold truncate">Quick Responses</h2>
+        </div>
+        <p className="text-sm text-muted-foreground mt-1 truncate">
+          View and manage EULA and legal agreements
+        </p>
+        <div className="flex justify-end">
+          <Button className="gap-2" onClick={() => setAddOpen(true)}>
+            <Plus className="h-4 w-4" />
+            Add New
+          </Button>
+        </div>
       </div>
 
-      <QuickResponseTable
-        columns={QuickResponseColumn(handleDeleteClick, handleEditClick,)}
-        data={data}
-        page={page}
-        pageSize={pageSize}
-        total={total}
-        onPageChange={setPage}
-      />
-      <DeleteQuickResponseConfirmDialog
-        open={deleteOpen}
-        textName={deleteSuggestion?.name}
-        onCancel={() => setDeleteOpen(false)}
-        onConfirm={handleConfirmDelete}
-        loading={deleting}
-      />
-      <UpdateSuggetionDialog
-        open={editOpen}
-        onClose={() => setEditOpen(false)}
-        initialData={{
-          name: editRow?.msg_text,
-        }}
-        loading={updating}
-        onUpdate={handleUpdateTask}
-      />
+      <div className="flex-1 overflow-auto px-1 sm:px-3 py-1 sm:py-2 space-y-4">
+        <QuickResponseTable
+          columns={QuickResponseColumn(handleDeleteClick, handleEditClick,)}
+          data={data}
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          onPageChange={setPage}
+        />
+        <DeleteQuickResponseConfirmDialog
+          open={deleteOpen}
+          textName={deleteSuggestion?.name}
+          onCancel={() => setDeleteOpen(false)}
+          onConfirm={handleConfirmDelete}
+          loading={deleting}
+        />
+        <UpdateSuggetionDialog
+          open={editOpen}
+          onClose={() => setEditOpen(false)}
+          initialData={{
+            name: editRow?.msg_text,
+          }}
+          loading={updating}
+          onUpdate={handleUpdateTask}
+        />
 
-      <AddSuggetionDialog
-        open={addOpen}
-        onClose={() => setAddOpen(false)}
-        onSave={handleCreatTask}
-        loading={creating}
-      />
+        <AddSuggetionDialog
+          open={addOpen}
+          onClose={() => setAddOpen(false)}
+          onSave={handleCreatTask}
+          loading={creating}
+        />
 
+      </div>
     </div>
   );
 }

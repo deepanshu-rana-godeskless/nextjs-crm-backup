@@ -10,7 +10,7 @@ import { encrypt } from "@/lib/utils";
 const token = authUtils.getToken() || "";
 
 export const ChecklistColumns = (
-    onView:(row: any)=> void,
+    onView: (row: any) => void,
     onDelete: (row: any) => void,
     onEdit: (row: any) => void,
 
@@ -18,7 +18,7 @@ export const ChecklistColumns = (
 ): ColumnDef<any>[] => [
 
         {
-            header: "No.",
+            header: "Sr.No",
             cell: ({ row }) => (
                 <span className="font-medium">{row.index + 1}</span>
             ),
@@ -107,32 +107,22 @@ export const ChecklistColumns = (
             header: "Actions",
             cell: ({ row }) => (
                 <div className="flex gap-2 justify-start">
-                    <button
-                        type="button"
-                        className="
-                        flex items-center justify-center
-                        h-8 w-8 rounded-md
-                        border border-border
-                        text-red-600 dark:text-red-400
-                        hover:bg-red-100 dark:hover:bg-red-900
-                        transition"
-                        onClick={() => onDelete(row.original)}
-                    >
-                        <Trash2 className="h-4 w-4" />
-                    </button>
-                    <button
-                        type="button"
-                        className="
-                        flex items-center justify-center
-                        h-8 w-8 rounded-md
-                        border border-border
-                        text-foreground
-                        hover:bg-accent hover:text-accent-foreground
-                        transition"
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                         onClick={() => onEdit(row.original)}
                     >
                         <Edit className="h-4 w-4" />
-                    </button>
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => onDelete(row.original)}
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
                 </div>
             ),
         },
