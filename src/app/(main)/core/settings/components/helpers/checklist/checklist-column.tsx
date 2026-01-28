@@ -7,6 +7,8 @@ import { Edit, Trash2 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { authUtils } from "@/lib/auth-utils";
 import { encrypt } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+
 const token = authUtils.getToken() || "";
 
 export const ChecklistColumns = (
@@ -95,11 +97,13 @@ export const ChecklistColumns = (
                 const Tags = row.original.tags;
 
                 if (!Tags) {
-                    return <span className="text-muted-foreground">—</span>;
+                    return <span className="text-muted-foreground">—</span>
                 }
 
                 return (
-                    <Button>{Tags} </Button>
+                    <Badge variant="outline" className="text-sm capitalize">
+                        {Tags}
+                    </Badge>
                 );
             },
         },

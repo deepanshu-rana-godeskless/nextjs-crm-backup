@@ -1,6 +1,5 @@
 "use client";
 
-import { ServiceCatalogTable } from "../helpers/service-catalog/data-table";
 import { useEffect, useState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { ClipboardList, Plus } from 'lucide-react';
@@ -42,6 +41,7 @@ export default function ServiceTasksView() {
   const [creating, setCreating] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [error, setError] = useState("");
+  const [shimmering, setShimmering] = useState(false);
   const [deleteTask, setDeleteTask] = useState<{
     id: number;
     name: string;
@@ -54,10 +54,12 @@ export default function ServiceTasksView() {
 
   useEffect(() => {
     async function load() {
+      setShimmering(true)
       const res = await getAllServiceTask(token, page);
       const list = res.data?.[0]?.results ?? [];
       setData(list);
       setTotal(list?.length ?? list.length);
+      setShimmering(false)
     }
     load();
   }, [page, token]);
@@ -163,11 +165,11 @@ export default function ServiceTasksView() {
 
 
 
-      // ❗ Optional validation
-      if (payload.cost !== null && isNaN(payload.cost)) {
-        toast.error("Cost must be a valid number");
-        return false;
-      }
+    // ❗ Optional validation
+    if (payload.cost !== null && isNaN(payload.cost)) {
+      toast.error("Cost must be a valid number");
+      return false;
+    }
     try {
       const updateTask = await updateServiceTask(token, editRow.id, payload);
       if (updateTask.status === true) { // Check for explicit success
@@ -247,15 +249,15 @@ export default function ServiceTasksView() {
         return false;
       }
 
-     const addedRes = await createServiceTask(token, payload);
+      const addedRes = await createServiceTask(token, payload);
       console.log(addedRes);
-      if(addedRes.status ===true){
-      const res = await getAllServiceTask(token, page);
-      setData(res.data?.[0]?.results ?? []);
+      if (addedRes.status === true) {
+        const res = await getAllServiceTask(token, page);
+        setData(res.data?.[0]?.results ?? []);
 
-      toast.success("Service catalog created successfully");
-      return true; // ✅ SUCCESS
-      }else{
+        toast.success("Service catalog created successfully");
+        return true; // ✅ SUCCESS
+      } else {
         console.log("ELSE")
         const innerData = addedRes.error;
         const parsedMessage = JSON.parse(innerData.message);
@@ -272,71 +274,83 @@ export default function ServiceTasksView() {
     }
   };
   return (
-    <div className="space-y-4 p-4">
-      <div className="flex justify-end">
-        <Button className="gap-2" onClick={() => setAddOpen(true)}>
-          <Plus className="h-4 w-4" />
-          Add New
-        </Button>
+    <div className="h-full flex flex-col overflow-hidden">
+      <div className="px-1 sm:px-3 py-1 sm:py-2 flex-shrink-0">
+        <div className="flex items-center gap-2 mb-1">
+          <ClipboardList className="w-5 h-5 text-primary flex-shrink-0" />
+          <h2 className="text-lg sm:text-xl font-semibold truncate">Service Task</h2>
+        </div>
+        <p className="text-sm text-muted-foreground mt-1 truncate">
+          Configure service tasks and workflows
+        </p>
+        <div className="flex justify-end">
+          <Button className="gap-2" onClick={() => setAddOpen(true)}>
+            <Plus className="h-4 w-4" />
+            Add New
+          </Button>
+        </div>
       </div>
 
-      <ServiceTaskTable
-        columns={ServiceTaskColumn(handleView, handleDeleteClick, handleEditClick, handleLinkClick)}
-        data={data}
-        page={page}
-        pageSize={pageSize}
-        total={total}
-        onPageChange={setPage}
-      />
+      <div className="flex-1 overflow-auto px-1 sm:px-3 py-1 sm:py-2 space-y-4">
 
-      <LinkedChecklistModal
-        open={open}
-        onClose={() => setOpen(false)}
-        tasks={tasks}
-        onUnlinkClick={handleUnlinkClick}
-      />
+        <ServiceTaskTable
+          columns={ServiceTaskColumn(handleView, handleDeleteClick, handleEditClick, handleLinkClick)}
+          data={data}
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          onPageChange={setPage}
+          loading={shimmering}
+        />
 
-      <UnlinkChecklistConfirmDialog
-        open={confirmOpen}
-        onCancel={() => setConfirmOpen(false)}
-        onConfirm={handleConfirmUnlink}
-        loading={loading}
-        tasks={selectedTask}
+        <LinkedChecklistModal
+          open={open}
+          onClose={() => setOpen(false)}
+          tasks={tasks}
+          onUnlinkClick={handleUnlinkClick}
+        />
 
-      />
-      <DeleteServiceTaskConfirmDialog
-        open={deleteOpen}
-        taskName={deleteTask?.name}
-        onCancel={() => setDeleteOpen(false)}
-        onConfirm={handleConfirmDelete}
-        loading={deleting}
-      />
-      <UpdateServiceTaskDialog
-        open={editOpen}
-        onClose={() => setEditOpen(false)}
-        initialData={{
-          name: editRow?.name,
-          description: editRow?.description,
-          cost: editRow?.cost,
-        }}
-        loading={updating}
-        onUpdate={handleUpdateTask}
-      />
-      <LinkChecklistModal
-        open={linkOpen}
-        onClose={() => setLinkOpen(false)}
-        tasks={excludedTasks}
-        onSave={handleLinkSave}
-        loading={linking}
-      />
+        <UnlinkChecklistConfirmDialog
+          open={confirmOpen}
+          onCancel={() => setConfirmOpen(false)}
+          onConfirm={handleConfirmUnlink}
+          loading={loading}
+          tasks={selectedTask}
 
-      <AddServiceTaskDialog
-        open={addOpen}
-        onClose={() => setAddOpen(false)}
-        onSave={handleCreatTask}
-        loading={creating}
-      />
+        />
+        <DeleteServiceTaskConfirmDialog
+          open={deleteOpen}
+          taskName={deleteTask?.name}
+          onCancel={() => setDeleteOpen(false)}
+          onConfirm={handleConfirmDelete}
+          loading={deleting}
+        />
+        <UpdateServiceTaskDialog
+          open={editOpen}
+          onClose={() => setEditOpen(false)}
+          initialData={{
+            name: editRow?.name,
+            description: editRow?.description,
+            cost: editRow?.cost,
+          }}
+          loading={updating}
+          onUpdate={handleUpdateTask}
+        />
+        <LinkChecklistModal
+          open={linkOpen}
+          onClose={() => setLinkOpen(false)}
+          tasks={excludedTasks}
+          onSave={handleLinkSave}
+          loading={linking}
+        />
 
-    </div>
+        <AddServiceTaskDialog
+          open={addOpen}
+          onClose={() => setAddOpen(false)}
+          onSave={handleCreatTask}
+          loading={creating}
+        />
+      </div>
+    </div >
   );
 }

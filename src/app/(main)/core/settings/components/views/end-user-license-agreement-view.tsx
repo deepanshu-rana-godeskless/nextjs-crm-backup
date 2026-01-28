@@ -43,6 +43,7 @@ export default function EndUserLicenseAgreementView() {
   const [deleting, setDeleting] = useState(false);
 
   const [viewOpen, setViewOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [viewData, setViewData] = useState<any>(null);
 
   const handleRowClick = (row: any) => {
@@ -55,10 +56,12 @@ export default function EndUserLicenseAgreementView() {
 
   useEffect(() => {
     async function load() {
+      setLoading(true)
       const res = await getEulaList(token, page);
       const list = res.data?.[0]?.results ?? [];
       setData(list);
       setTotal(list?.length ?? list.length);
+      setLoading(false)
     }
     load();
   }, [page, token]);
@@ -201,6 +204,7 @@ export default function EndUserLicenseAgreementView() {
           total={total}
           onPageChange={setPage}
           onRowClick={(row) => handleRowClick(row)}
+          loading={loading}
         />
 
 

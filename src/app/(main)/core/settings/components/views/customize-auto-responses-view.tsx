@@ -21,17 +21,23 @@ export default function CustomizeAutoResponsesView() {
   const [editOpen, setEditOpen] = useState(false);
   const [editRow, setEditRow] = useState<any>(null);
   const [updating, setUpdating] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+
   const pageSize = 20;
   const token = authUtils.getToken() || "";
 
   useEffect(() => {
     async function load() {
+      setLoading(true);
       const res = await getAllAutoResponses(token, page);
-
       const pageData = res.data?.[0];
-
+      console.log("Shimmer equired 4", pageData?.results?.[0]?.custom_message)
+      setCustomData(pageData?.results?.[0]?.custom_message);
       setData(pageData?.results ?? []);
-      setTotal(pageData?.count ?? 0); // ✅ FIX
+      setTotal(pageData?.count ?? 0);
+
+      setLoading(false);
 
     }
 
@@ -101,6 +107,8 @@ export default function CustomizeAutoResponsesView() {
       setUpdating(false);
     }
   };
+  const shimmerColumnCount = customData !== undefined ? 4 : 2
+
   return (
     <div className="space-y-4 p-4">
       <div className="px-1 sm:px-3 py-1 sm:py-2 flex-shrink-0">
@@ -145,9 +153,12 @@ export default function CustomizeAutoResponsesView() {
         columns={AutoResponseColumn(messageSort, setMessageSort, customData, editable, showCustomColumns, handleEditClick)}
         data={sortedData}
         page={page}
+        loading={loading}
         pageSize={pageSize}
         total={total}
         onPageChange={setPage}
+        shimmerColumnCount={shimmerColumnCount}
+
       />
 
       <UpdateAutoResponseDialog

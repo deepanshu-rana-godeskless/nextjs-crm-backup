@@ -24,6 +24,7 @@ export default function QuickResponseView() {
   const [addOpen, setAddOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [deleteSuggestion, setDeleteSuggestion] = useState<{
     id: number;
     name: string;
@@ -36,10 +37,12 @@ export default function QuickResponseView() {
 
   useEffect(() => {
     async function load() {
+      setLoading(true);
       const res = await getSuggestions(token, page);
       const list = res.data?.[0]?.results ?? [];
       setData(list);
       setTotal(list?.length ?? list.length);
+      setLoading(false)
     }
     load();
   }, [page, token]);
@@ -132,7 +135,7 @@ export default function QuickResponseView() {
         setData(res.data?.[0]?.results ?? []);
 
         toast.success("Quick response created successfully");
-        return true; 
+        return true;
       } else {
         console.log("ELSE")
         const innerData = addedRes.error;
@@ -144,7 +147,7 @@ export default function QuickResponseView() {
       }
     } catch (error) {
       toast.error("Failed to create quick response");
-      return false; 
+      return false;
     } finally {
       setCreating(false);
     }
@@ -175,6 +178,7 @@ export default function QuickResponseView() {
           pageSize={pageSize}
           total={total}
           onPageChange={setPage}
+          loading={loading}
         />
         <DeleteQuickResponseConfirmDialog
           open={deleteOpen}

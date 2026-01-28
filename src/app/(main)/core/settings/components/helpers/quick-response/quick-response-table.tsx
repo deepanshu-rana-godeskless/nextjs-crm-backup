@@ -33,6 +33,7 @@ interface DataTableProps<TData> {
   pageSize: number;
   total: number;
   onPageChange: (page: number) => void;
+  loading:boolean;
 }
 
 export function QuickResponseTable<TData>({
@@ -42,6 +43,7 @@ export function QuickResponseTable<TData>({
   pageSize,
   total,
   onPageChange,
+  loading,
 }: DataTableProps<TData>) {
   const table = useReactTable({
     data,
@@ -88,10 +90,12 @@ export function QuickResponseTable<TData>({
               </TableRow>
             ))}
           </TableBody>
+
         </Table>
       </div>
 
       {/* PAGINATION FOOTER */}
+      {!loading && (
       <div className="flex items-center justify-between text-sm">
         <div className="flex-1 text-sm text-muted-foreground">
           Showing <span className="font-medium">{start}</span>–
@@ -143,6 +147,7 @@ export function QuickResponseTable<TData>({
           </Button>
         </div>
       </div>
+      )}
     </div>
   );
 }
