@@ -60,7 +60,7 @@ export function LinkedChecklistModal({
                             <table className="w-full border-collapse">
                                 <thead className="border-b bg-muted">
                                     <tr>
-                                        <th className="p-3 text-left font-semibold w-20">No.</th>
+                                        <th className="p-3 text-left font-semibold w-20">Sr.No</th>
                                         <th className="p-3 text-left font-semibold">Name</th>
                                         <th className="p-3 text-left font-semibold">Preview</th>
                                         <th className="p-3 text-center font-semibold w-40">

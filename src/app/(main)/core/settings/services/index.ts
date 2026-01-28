@@ -1058,10 +1058,23 @@ export async function getAllAutoResponses(token: string, pageNo: number, cookies
     return fetchApi({ endpoint: `/api/get/all_communication/autoresponse/?page=${pageNo}`, token, cookies });
 }
 
+// Update the customize message APi 
+export async function editCustomizeResponse(
+    token: string,
+    payload: any,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/communication-auto-response/`,
+        method: "PUT",
+        body: payload,
+        token,
+        cookies,
+    });
 // ============================================================================
 // NOTIFICATION CONFIG API FUNCTIONS
 // ============================================================================
-
+}
 /**
  * Get notification configuration settings
  */

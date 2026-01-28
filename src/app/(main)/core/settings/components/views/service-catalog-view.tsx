@@ -12,7 +12,7 @@ import {
 } from "../../services/index";
 import { authUtils } from "@/lib/auth-utils";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Briefcase, Plus } from "lucide-react";
 import { LinkedServiceTasksModal } from "../helpers/service-catalog/linked-service-tasks-modal";
 import { UnlinkConfirmDialog } from "../helpers/service-catalog/unlink-confirm-dialog";
 import { DeleteConfirmDialog } from "../helpers/service-catalog/delete-confirm-dialog";
@@ -45,6 +45,7 @@ export default function ServiceCatalogPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [shimmering, setShimmering] = useState(false);
   const [deleteCatalog, setDeleteCatalog] = useState<{
     id: number;
     name: string;
@@ -60,15 +61,17 @@ export default function ServiceCatalogPage() {
 
   useEffect(() => {
     async function load() {
+      setShimmering(true)
       const res = await getAllServiceCatalog(token, page);
       const list = res.data?.[0]?.results ?? [];
       setData(list);
       setTotal(list?.length ?? list.length);
+      setShimmering(false)
     }
     load();
   }, [page, token]);
 
-  // ✅ View click → open modal + load tasks
+  //  View click → open modal + load tasks
   const handleView = async (scId: number) => {
     setCatalogId(scId);
     setOpen(true);
@@ -80,39 +83,39 @@ export default function ServiceCatalogPage() {
     setTasks(associatedTasks);
   };
 
-  // ✅ Open confirmation dialog
+  //  Open confirmation dialog
   const handleUnlinkClick = (task: any) => {
     setSelectedTask(task);
     setConfirmOpen(true);
   };
 
-  // ✅ Confirm unlink → API → refresh list
+  //  Confirm unlink → API → refresh list
   const handleConfirmUnlink = async () => {
     if (!catalogId || !selectedTask) return;
 
     setLoading(true);
 
     try {
-      // 1️⃣ Detach task
+      //  Detach task
       await detachCatalogTask(token, {
         sc_id: catalogId,
         st_id: [selectedTask.id],
       });
 
-      // 2️⃣ Re-fetch linked tasks
+      // Re-fetch linked tasks
       const res = await getLinkedServiceTasks(token, catalogId);
 
       const updatedTasks =
         res?.data?.[0]?.Associated_Tasks ?? [];
 
-      // 3️⃣ Update UI
+      // Update UI
       setTasks(updatedTasks);
       setConfirmOpen(false);
 
-      // ✅ 4️⃣ SUCCESS TOAST ONLY AFTER REFRESH
+      // SUCCESS TOAST ONLY AFTER REFRESH
       toast.success("Service task unlinked successfully");
     } catch (error) {
-      // ❌ Any failure (detach or refresh)
+      //  Any failure (detach or refresh)
       toast.error("Failed to unlink service task");
     } finally {
       setLoading(false);
@@ -236,79 +239,91 @@ export default function ServiceCatalogPage() {
       setData(res.data?.[0]?.results ?? []);
 
       toast.success("Service catalog created successfully");
-      return true; // ✅ SUCCESS
+      return true; // SUCCESS
     } catch (error) {
       toast.error("Failed to create service catalog");
-      return false; // ❌ FAILURE
+      return false; // FAILURE
     } finally {
       setCreating(false);
     }
   };
 
   return (
-    <div className="space-y-4 p-4">
-      <div className="flex justify-end">
-        <Button className="gap-2" onClick={() => setAddOpen(true)}>
-          <Plus className="h-4 w-4" />
-          Add New
-        </Button>
+    <div className="h-full flex flex-col overflow-hidden">
+      <div className="px-1 sm:px-3 py-1 sm:py-2 flex-shrink-0">
+        <div className="flex items-center gap-2 mb-1">
+          <Briefcase className="w-5 h-5 text-primary flex-shrink-0" />
+          <h2 className="text-lg sm:text-xl font-semibold truncate">Service Catalog</h2>
+        </div>
+        <p className="text-sm text-muted-foreground mt-1 truncate">
+          Manage service offerings and catalog items
+        </p>
+        <div className="flex justify-end">
+          <Button className="gap-2" onClick={() => setAddOpen(true)}>
+            <Plus className="h-4 w-4" />
+            Add New
+          </Button>
+        </div>
       </div>
 
-      <ServiceCatalogTable
-        columns={columns(handleView, handleDeleteClick, handleEditClick, handleLinkClick)}
-        data={data}
-        page={page}
-        pageSize={pageSize}
-        total={total}
-        onPageChange={setPage}
-      />
+      <div className="flex-1 overflow-auto px-1 sm:px-3 py-1 sm:py-2 space-y-4">
+        <ServiceCatalogTable
+          columns={columns(handleView, handleDeleteClick, handleEditClick, handleLinkClick)}
+          data={data}
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          onPageChange={setPage}
+          loading={shimmering}
+        />
 
-      {/* ✅ View Modal */}
-      <LinkedServiceTasksModal
-        open={open}
-        onClose={() => setOpen(false)}
-        tasks={tasks}
-        onUnlinkClick={handleUnlinkClick}
-      />
+        {/*  View Modal */}
+        <LinkedServiceTasksModal
+          open={open}
+          onClose={() => setOpen(false)}
+          tasks={tasks}
+          onUnlinkClick={handleUnlinkClick}
+        />
 
-      {/* ✅ Confirmation Modal */}
-      <UnlinkConfirmDialog
-        open={confirmOpen}
-        onCancel={() => setConfirmOpen(false)}
-        onConfirm={handleConfirmUnlink}
-        loading={loading}
-      />
-      <DeleteConfirmDialog
-        open={deleteOpen}
-        catalogName={deleteCatalog?.name}
-        onCancel={() => setDeleteOpen(false)}
-        onConfirm={handleConfirmDelete}
-        loading={deleting}
-      />
-      <UpdateServiceCatalogDialog
-        open={editOpen}
-        onClose={() => setEditOpen(false)}
-        initialData={{
-          name: editRow?.name,
-          description: editRow?.description,
-        }}
-        loading={updating}
-        onUpdate={handleUpdateCatalog}
-      />
-      <LinkServiceTasksModal
-        open={linkOpen}
-        onClose={() => setLinkOpen(false)}
-        tasks={excludedTasks}
-        onSave={handleLinkSave}
-        loading={linking}
-      />
+        {/*  Confirmation Modal */}
+        <UnlinkConfirmDialog
+          open={confirmOpen}
+          onCancel={() => setConfirmOpen(false)}
+          onConfirm={handleConfirmUnlink}
+          loading={loading}
+        />
+        <DeleteConfirmDialog
+          open={deleteOpen}
+          catalogName={deleteCatalog?.name}
+          onCancel={() => setDeleteOpen(false)}
+          onConfirm={handleConfirmDelete}
+          loading={deleting}
+        />
+        <UpdateServiceCatalogDialog
+          open={editOpen}
+          onClose={() => setEditOpen(false)}
+          initialData={{
+            name: editRow?.name,
+            description: editRow?.description,
+          }}
+          loading={updating}
+          onUpdate={handleUpdateCatalog}
+        />
+        <LinkServiceTasksModal
+          open={linkOpen}
+          onClose={() => setLinkOpen(false)}
+          tasks={excludedTasks}
+          onSave={handleLinkSave}
+          loading={linking}
+        />
 
-      <AddServiceCatalogDialog
-        open={addOpen}
-        onClose={() => setAddOpen(false)}
-        onSave={handleCreateCatalog}
-        loading={creating}
-      />
+        <AddServiceCatalogDialog
+          open={addOpen}
+          onClose={() => setAddOpen(false)}
+          onSave={handleCreateCatalog}
+          loading={creating}
+        />
+      </div>
 
     </div>
   );

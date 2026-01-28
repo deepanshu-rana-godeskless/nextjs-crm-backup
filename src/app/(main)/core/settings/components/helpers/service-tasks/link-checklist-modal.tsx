@@ -88,7 +88,7 @@ export function LinkChecklistModal({
                             <table className="w-full min-w-[700px] border-collapse">
                                 <thead className=" top-0 z-10 bg-muted border-b">
                                     <tr>
-                                        <th className="p-3 text-left w-16">No.</th>
+                                        <th className="p-3 text-left w-16">Sr.No</th>
                                         <th className="p-3 text-left">Name</th>
                                         <th className="p-3 text-left">Preview</th>
                                         <th className="p-3 text-center w-16">Link</th>
