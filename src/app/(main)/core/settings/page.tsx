@@ -42,7 +42,7 @@ export default function SettingsPage() {
                   >
                     <Card
                       className={cn(
-                        "h-auto cursor-pointer border border-border rounded-sm transition-colors",
+                        "h-full min-h-[105px] cursor-pointer border border-border rounded-sm transition-colors",
                         "hover:border-primary/40 hover:bg-muted/40 py-3",
                         "w-full max-w-xl",
                         (category as any).featured && "bg-primary/5 border-primary/30"
