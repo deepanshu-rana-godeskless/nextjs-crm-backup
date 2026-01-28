@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { AlertCircle, CheckCircle2, XCircle, Settings2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, XCircle, Settings2, Ticket, CalendarClock, Link, Zap, HousePlus, Edit3, Video, Navigation, TicketCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { NotificationMode, PartialNotifications, NotificationCategory } from "../../../types/notifications";
 import { NOTIFICATION_CATEGORIES } from "../../../types/notifications";
@@ -151,16 +151,34 @@ export function NotificationConfigSection({
 
                     {/* Categories - Only show when custom mode is enabled and categories exist */}
                     {!isCustomDisabled && filteredCategories.length > 0 && (
-                        <div className="mt-6 space-y-4 border-t pt-4">
-                            {filteredCategories.map((category) => (
-                                <NotificationCategoryBlock
-                                    key={category.id}
-                                    category={category}
-                                    partialConfig={partialConfig}
-                                    disabled={isCustomDisabled}
-                                    onPartialChange={onPartialChange}
-                                />
-                            ))}
+                        <div className="mt-6 border-t pt-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0 border border-border rounded-lg overflow-hidden">
+                                {filteredCategories.map((category, index) => (
+                                    <div
+                                        key={category.id}
+                                        className={cn(
+                                            "border-r border-b border-border",
+                                            // Remove right border for last column in each row
+                                            "last:border-r-0",
+                                            // Remove bottom border for last row
+                                            "lg:nth-child(3n):border-r-0",
+                                            "md:odd:lg:nth-child(3n+2):border-r",
+                                            // For mobile (1 column)
+                                            "md:nth-child(even):lg:nth-child(3n+1):border-r-0",
+                                            // Last item never has borders
+                                            "last:border-0"
+                                        )}
+                                    >
+                                        <NotificationCategoryBlock
+                                            key={category.id}
+                                            category={category}
+                                            partialConfig={partialConfig}
+                                            disabled={isCustomDisabled}
+                                            onPartialChange={onPartialChange}
+                                        />
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     )}
 
@@ -174,6 +192,27 @@ export function NotificationConfigSection({
             </div>
         </div>
     );
+}
+
+// ============================================================================
+// Icon Mapping Utility
+// ============================================================================
+
+const ICON_MAP: Record<string, React.ComponentType<React.SVGProps<SVGSVGElement>>> = {
+    Ticket,
+    CalendarClock,
+    Link,
+    Zap,
+    HousePlus,
+    CheckCircle2,
+    Edit3,
+    Video,
+    Navigation,
+    TicketCheck,
+};
+
+function getIconComponent(iconName: string) {
+    return ICON_MAP[iconName] || Ticket;
 }
 
 // ============================================================================
@@ -194,12 +233,15 @@ function NotificationCategoryBlock({
     onPartialChange,
 }: NotificationCategoryBlockProps) {
     return (
-        <div className="space-y-2">
+        <div className="p-4 space-y-2">
             {/* Category Title */}
             <div className="flex items-center gap-2">
-                <span className="flex items-center justify-center w-5 h-5 rounded-full bg-primary/10 text-primary text-xs font-medium">
-                    {category.id}
-                </span>
+                {(() => {
+                    const IconComponent = getIconComponent(category.icon);
+                    return (
+                        <IconComponent className="h-5 w-5 text-primary flex-shrink-0" />
+                    );
+                })()}
                 <h4 className="text-sm font-medium text-foreground">
                     {category.title}
                 </h4>

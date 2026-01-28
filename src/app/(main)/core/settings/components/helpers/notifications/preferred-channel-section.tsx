@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { AlertCircle, MessageCircle, Mail, Smartphone } from "lucide-react";
+import { AlertCircle, MessageCircle, Mail, Smartphone, MessageSquareText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { CommunicationChannels } from "../../../types/notifications";
 
@@ -70,7 +70,7 @@ export function PreferredChannelSection({
                         {/* Preferred Communication Channel - Master Switch */}
                         <div className="flex items-start justify-between gap-4 py-2">
                             <div className="flex items-start gap-3 flex-1 min-w-0">
-                                <MessageCircle className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                                <MessageSquareText className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
                                 <div className="flex-1 min-w-0">
                                     <Label
                                         htmlFor="preferred-communication"
@@ -91,88 +91,91 @@ export function PreferredChannelSection({
                             />
                         </div>
 
-                        {/* WhatsApp */}
-                        <div className={cn("flex items-start justify-between gap-2 py-2 transition-opacity", !enabled && "opacity-50")}>
-                            <div className="flex items-start gap-3 flex-1 min-w-0">
-                                <MessageCircle className={cn("h-5 w-5 flex-shrink-0 mt-0.5", enabled ? "text-primary" : "text-muted-foreground")} />
-                                <div className="flex-1 min-w-0">
-                                    <Label
-                                        htmlFor="channel-whatsapp"
-                                        className={cn(
-                                            "text-sm font-medium cursor-pointer block",
-                                            !enabled && "cursor-not-allowed"
-                                        )}
-                                    >
-                                        WhatsApp
-                                    </Label>
-                                    <p className="text-xs text-muted-foreground mt-0.5">
-                                        Send notifications via WhatsApp messaging.
-                                    </p>
+                        {/* Child Channels - Indented */}
+                        <div className="space-y-3 ml-6 pl-3 border-l-2 border-muted-foreground/20">
+                            {/* WhatsApp */}
+                            <div className={cn("flex items-start justify-between gap-2 py-2 transition-opacity", !enabled && "opacity-50")}>
+                                <div className="flex items-start gap-3 flex-1 min-w-0">
+                                    <MessageCircle className={cn("h-5 w-5 flex-shrink-0 mt-0.5", enabled ? "text-primary" : "text-muted-foreground")} />
+                                    <div className="flex-1 min-w-0">
+                                        <Label
+                                            htmlFor="channel-whatsapp"
+                                            className={cn(
+                                                "text-sm font-medium cursor-pointer block",
+                                                !enabled && "cursor-not-allowed"
+                                            )}
+                                        >
+                                            WhatsApp
+                                        </Label>
+                                        <p className="text-xs text-muted-foreground mt-0.5">
+                                            Send notifications via WhatsApp messaging.
+                                        </p>
+                                    </div>
                                 </div>
+                                <Switch
+                                    id="channel-whatsapp"
+                                    checked={channels.whatsapp}
+                                    onCheckedChange={(checked) => onChannelChange("whatsapp", checked)}
+                                    disabled={!enabled}
+                                    className={cn("flex-shrink-0 cursor-pointer", !enabled && "cursor-not-allowed")}
+                                />
                             </div>
-                            <Switch
-                                id="channel-whatsapp"
-                                checked={channels.whatsapp}
-                                onCheckedChange={(checked) => onChannelChange("whatsapp", checked)}
-                                disabled={!enabled}
-                                className={cn("flex-shrink-0 cursor-pointer", !enabled && "cursor-not-allowed")}
-                            />
-                        </div>
 
-                        {/* SMS */}
-                        <div className={cn("flex items-start justify-between gap-2 py-2 transition-opacity", !enabled && "opacity-50")}>
-                            <div className="flex items-start gap-3 flex-1 min-w-0">
-                                <Smartphone className={cn("h-5 w-5 flex-shrink-0 mt-0.5", enabled ? "text-primary" : "text-muted-foreground")} />
-                                <div className="flex-1 min-w-0">
-                                    <Label
-                                        htmlFor="channel-sms"
-                                        className={cn(
-                                            "text-sm font-medium cursor-pointer block",
-                                            !enabled && "cursor-not-allowed"
-                                        )}
-                                    >
-                                        SMS
-                                    </Label>
-                                    <p className="text-xs text-muted-foreground mt-0.5">
-                                        Send notifications via SMS text messages.
-                                    </p>
+                            {/* SMS */}
+                            <div className={cn("flex items-start justify-between gap-2 py-2 transition-opacity", !enabled && "opacity-50")}>
+                                <div className="flex items-start gap-3 flex-1 min-w-0">
+                                    <Smartphone className={cn("h-5 w-5 flex-shrink-0 mt-0.5", enabled ? "text-primary" : "text-muted-foreground")} />
+                                    <div className="flex-1 min-w-0">
+                                        <Label
+                                            htmlFor="channel-sms"
+                                            className={cn(
+                                                "text-sm font-medium cursor-pointer block",
+                                                !enabled && "cursor-not-allowed"
+                                            )}
+                                        >
+                                            SMS
+                                        </Label>
+                                        <p className="text-xs text-muted-foreground mt-0.5">
+                                            Send notifications via SMS text messages.
+                                        </p>
+                                    </div>
                                 </div>
+                                <Switch
+                                    id="channel-sms"
+                                    checked={channels.sms}
+                                    onCheckedChange={(checked) => onChannelChange("sms", checked)}
+                                    disabled={!enabled}
+                                    className={cn("flex-shrink-0 cursor-pointer", !enabled && "cursor-not-allowed")}
+                                />
                             </div>
-                            <Switch
-                                id="channel-sms"
-                                checked={channels.sms}
-                                onCheckedChange={(checked) => onChannelChange("sms", checked)}
-                                disabled={!enabled}
-                                className={cn("flex-shrink-0 cursor-pointer", !enabled && "cursor-not-allowed")}
-                            />
-                        </div>
 
-                        {/* Email */}
-                        <div className={cn("flex items-start justify-between gap-2 py-2 transition-opacity", !enabled && "opacity-50")}>
-                            <div className="flex items-start gap-3 flex-1 min-w-0">
-                                <Mail className={cn("h-5 w-5 flex-shrink-0 mt-0.5", enabled ? "text-primary" : "text-muted-foreground")} />
-                                <div className="flex-1 min-w-0">
-                                    <Label
-                                        htmlFor="channel-email"
-                                        className={cn(
-                                            "text-sm font-medium cursor-pointer block",
-                                            !enabled && "cursor-not-allowed"
-                                        )}
-                                    >
-                                        Email
-                                    </Label>
-                                    <p className="text-xs text-muted-foreground mt-0.5">
-                                        Send notifications via email messages.
-                                    </p>
+                            {/* Email */}
+                            <div className={cn("flex items-start justify-between gap-2 py-2 transition-opacity", !enabled && "opacity-50")}>
+                                <div className="flex items-start gap-3 flex-1 min-w-0">
+                                    <Mail className={cn("h-5 w-5 flex-shrink-0 mt-0.5", enabled ? "text-primary" : "text-muted-foreground")} />
+                                    <div className="flex-1 min-w-0">
+                                        <Label
+                                            htmlFor="channel-email"
+                                            className={cn(
+                                                "text-sm font-medium cursor-pointer block",
+                                                !enabled && "cursor-not-allowed"
+                                            )}
+                                        >
+                                            Email
+                                        </Label>
+                                        <p className="text-xs text-muted-foreground mt-0.5">
+                                            Send notifications via email messages.
+                                        </p>
+                                    </div>
                                 </div>
+                                <Switch
+                                    id="channel-email"
+                                    checked={channels.email}
+                                    onCheckedChange={(checked) => onChannelChange("email", checked)}
+                                    disabled={!enabled}
+                                    className={cn("flex-shrink-0 cursor-pointer", !enabled && "cursor-not-allowed")}
+                                />
                             </div>
-                            <Switch
-                                id="channel-email"
-                                checked={channels.email}
-                                onCheckedChange={(checked) => onChannelChange("email", checked)}
-                                disabled={!enabled}
-                                className={cn("flex-shrink-0 cursor-pointer", !enabled && "cursor-not-allowed")}
-                            />
                         </div>
                     </div>
                 </div>

@@ -170,6 +170,7 @@ export interface NotificationItem {
 export interface NotificationCategory {
     id: number;
     title: string;
+    icon: string;
     items: NotificationItem[];
 }
 
@@ -181,6 +182,7 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
     {
         id: 1,
         title: "Ticket",
+        icon: "Ticket",
         items: [
             { key: "create_ticket", label: "Ticket Creation", description: "Notify when a new ticket is created" }
         ]
@@ -188,6 +190,7 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
     {
         id: 2,
         title: "Schedule Visit",
+        icon: "CalendarClock",
         items: [
             { key: "schedule_visit", label: "Schedule Visit", description: "Notify when a visit is scheduled" },
             { key: "recurring_visit", label: "Recurring Visit", description: "Notify for recurring visit schedules" }
@@ -196,6 +199,7 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
     {
         id: 3,
         title: "SnapHelp Web Schedule",
+        icon: "Link",
         items: [
             { key: "share_link", label: "Share Link", description: "Notify when a scheduling link is shared" },
             { key: "web_schedule", label: "Schedule Visit", description: "Notify for web-based schedule visits" }
@@ -204,6 +208,7 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
     {
         id: 4,
         title: "Auto Schedule",
+        icon: "Zap",
         items: [
             { key: "auto_schedule", label: "Auto Schedule", description: "Notify for auto-scheduled visits" }
         ]
@@ -211,6 +216,7 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
     {
         id: 5,
         title: "Additional Visit",
+        icon: "HousePlus",
         items: [
             { key: "add_visit", label: "Additional Visit", description: "Notify when an additional visit is added" }
         ]
@@ -218,6 +224,7 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
     {
         id: 6,
         title: "Visit Accept",
+        icon: "CheckCircle2",
         items: [
             { key: "visit_accept", label: "Visit Accept", description: "Notify when a visit is accepted" }
         ]
@@ -225,6 +232,7 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
     {
         id: 7,
         title: "Visit Updation",
+        icon: "Edit3",
         items: [
             { key: "reschedule_visit", label: "Reschedule Visit", description: "Notify when a visit is rescheduled" },
             { key: "reassign_visit", label: "Reassign Visit", description: "Notify when a visit is reassigned" },
@@ -235,6 +243,7 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
     {
         id: 8,
         title: "Session Generation",
+        icon: "Video",
         items: [
             { key: "call_request", label: "Video Call Request", description: "Notify for video call session requests" }
         ]
@@ -242,6 +251,7 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
     {
         id: 9,
         title: "Travel Actions",
+        icon: "Navigation",
         items: [
             { key: "start_travel", label: "Start Travel", description: "Notify when technician starts traveling" },
             { key: "end_travel", label: "End Travel", description: "Notify when technician ends travel" },
@@ -252,6 +262,7 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
     {
         id: 10,
         title: "Ticket Closure",
+        icon: "TicketCheck",
         items: [
             { key: "ticket_feedback", label: "Feedback Link", description: "Send feedback link to customer" },
             { key: "ticket_close", label: "Close Ticket", description: "Notify when ticket is closed" }

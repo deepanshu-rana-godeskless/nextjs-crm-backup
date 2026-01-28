@@ -33,6 +33,7 @@ export default function NotificationsView() {
     // Configuration state
     const [configData, setConfigData] = React.useState<ConfigServerParam | null>(null);
     const [originalConfigData, setOriginalConfigData] = React.useState<ConfigServerParam | null>(null);
+    const [defaultConfigData, setDefaultConfigData] = React.useState<ConfigServerParam | null>(null);
 
     // Derived state for UI
     const [preferredEnabled, setPreferredEnabled] = React.useState(false);
@@ -95,10 +96,12 @@ export default function NotificationsView() {
 
             const data = response.data[0];
             const serverConfig = data.config_server_param;
+            const defaultConfig = data.default_server_config_param;
 
-            // Store original for comparison
-            setOriginalConfigData(JSON.parse(JSON.stringify(serverConfig)));
+            // Store configs
             setConfigData(serverConfig);
+            setOriginalConfigData(JSON.parse(JSON.stringify(serverConfig)));
+            setDefaultConfigData(JSON.parse(JSON.stringify(defaultConfig)));
 
             // Populate UI state from server config
             const commConfig = serverConfig.preferred_communication;
@@ -139,6 +142,35 @@ export default function NotificationsView() {
 
     const handleModeChange = (mode: NotificationMode) => {
         setNotificationMode(mode);
+        
+        // If switching to 'all' or 'none', reset all partial notifications to false
+        if (mode === 'all' || mode === 'none') {
+            setPartialConfig({
+                create_ticket: false,
+                schedule_visit: false,
+                recurring_visit: false,
+                share_link: false,
+                web_schedule: false,
+                auto_schedule: false,
+                add_visit: false,
+                visit_accept: false,
+                visit_reject: false,
+                reschedule_visit: false,
+                reassign_visit: false,
+                update_recurring: false,
+                delete_recurring: false,
+                call_request: false,
+                start_travel: false,
+                end_travel: false,
+                start_work: false,
+                end_work: false,
+                ticket_feedback: false,
+                ticket_close: false,
+                update_loc: false,
+                update_sub: false,
+                update_desc: false,
+            });
+        }
     };
 
     const handlePartialChange = (key: keyof PartialNotifications, value: boolean) => {
@@ -213,14 +245,14 @@ export default function NotificationsView() {
     };
 
     // ========================================================================
-    // RESET HANDLER
+    // RESET HANDLER - Reset to Default Server Config
     // ========================================================================
 
     const handleReset = () => {
-        if (!originalConfigData) return;
+        if (!defaultConfigData) return;
 
-        // Reset to original config
-        const commConfig = originalConfigData.preferred_communication;
+        // Reset to default config from server
+        const commConfig = defaultConfigData.preferred_communication;
         setPreferredEnabled(commConfig.preferred_communication_channel);
         setChannels({
             whatsapp: commConfig.channels.whatsapp,
@@ -228,11 +260,11 @@ export default function NotificationsView() {
             email: commConfig.channels.email,
         });
 
-        const notiConfig = originalConfigData.Notification_config;
+        const notiConfig = defaultConfigData.Notification_config;
         setNotificationMode(getNotificationMode(notiConfig));
         setPartialConfig(notiConfig.partial);
 
-        toast.info("Settings reset to last saved state");
+        toast.info("Settings reset to default configuration");
     };
 
     // ========================================================================
@@ -320,21 +352,20 @@ export default function NotificationsView() {
             </div>
 
             {/* Footer Actions */}
-            <Separator />
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex items-center justify-between">
                 <Button
                     variant="outline"
                     onClick={handleReset}
-                    disabled={saving || !hasChanges}
-                    className="gap-2"
+                    disabled={saving || loading}
+                    className="gap-2 cursor-pointer"
                 >
                     <RotateCcw className="h-4 w-4" />
-                    Reset
+                    Reset to default settings
                 </Button>
                 <Button
                     onClick={handleSave}
                     disabled={saving || !hasChanges}
-                    className="gap-2"
+                    className="gap-2 cursor-pointer"
                 >
                     {saving ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
