@@ -19,7 +19,7 @@ import type {
     PartialNotifications,
     CommunicationChannels,
 } from "../../types/notifications";
-import { getNotificationMode } from "../../types/notifications";
+import { getNotificationMode } from "../../lib/notifications-utils";
 
 export default function NotificationsView() {
     // ========================================================================
