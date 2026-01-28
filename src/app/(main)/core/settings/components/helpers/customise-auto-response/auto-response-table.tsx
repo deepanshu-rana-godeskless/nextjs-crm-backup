@@ -48,29 +48,11 @@ export function AutoResponseTable<TData>({
     onPageChange,
     shimmerColumnCount,
 }: DataTableProps<TData>) {
-    console.log("showCustomColumns", shimmerColumnCount)
     const table = useReactTable({
         data,
         columns,
         manualPagination: true,
-        // pageCount: totalPages,
-        // onSortingChange: setSorting,
-        // onColumnFiltersChange: setColumnFilters,
-        // onColumnVisibilityChange: setColumnVisibility,
-        // onRowSelectionChange: setRowSelection,
         getCoreRowModel: getCoreRowModel(),
-        // getSortedRowModel: getSortedRowModel(),
-        // state: {
-        //     sorting,
-        //     columnFilters,
-        //     columnVisibility,
-        //     rowSelection,
-        //     // pagination: {
-        //     //   pageIndex: currentPage - 1,
-        //     //   pageSize: 20,
-        //     // },
-        // },
-        // meta,
     });
 
     const totalPages = Math.ceil(total / pageSize);
@@ -168,5 +150,4 @@ export function AutoResponseTable<TData>({
             )}
         </div>
     );
-
 }

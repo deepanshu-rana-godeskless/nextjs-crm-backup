@@ -71,7 +71,7 @@ export default function ServiceCatalogPage() {
     load();
   }, [page, token]);
 
-  // ✅ View click → open modal + load tasks
+  //  View click → open modal + load tasks
   const handleView = async (scId: number) => {
     setCatalogId(scId);
     setOpen(true);
@@ -83,39 +83,39 @@ export default function ServiceCatalogPage() {
     setTasks(associatedTasks);
   };
 
-  // ✅ Open confirmation dialog
+  //  Open confirmation dialog
   const handleUnlinkClick = (task: any) => {
     setSelectedTask(task);
     setConfirmOpen(true);
   };
 
-  // ✅ Confirm unlink → API → refresh list
+  //  Confirm unlink → API → refresh list
   const handleConfirmUnlink = async () => {
     if (!catalogId || !selectedTask) return;
 
     setLoading(true);
 
     try {
-      // 1️⃣ Detach task
+      //  Detach task
       await detachCatalogTask(token, {
         sc_id: catalogId,
         st_id: [selectedTask.id],
       });
 
-      // 2️⃣ Re-fetch linked tasks
+      // Re-fetch linked tasks
       const res = await getLinkedServiceTasks(token, catalogId);
 
       const updatedTasks =
         res?.data?.[0]?.Associated_Tasks ?? [];
 
-      // 3️⃣ Update UI
+      // Update UI
       setTasks(updatedTasks);
       setConfirmOpen(false);
 
-      // ✅ 4️⃣ SUCCESS TOAST ONLY AFTER REFRESH
+      // SUCCESS TOAST ONLY AFTER REFRESH
       toast.success("Service task unlinked successfully");
     } catch (error) {
-      // ❌ Any failure (detach or refresh)
+      //  Any failure (detach or refresh)
       toast.error("Failed to unlink service task");
     } finally {
       setLoading(false);
@@ -239,10 +239,10 @@ export default function ServiceCatalogPage() {
       setData(res.data?.[0]?.results ?? []);
 
       toast.success("Service catalog created successfully");
-      return true; // ✅ SUCCESS
+      return true; // SUCCESS
     } catch (error) {
       toast.error("Failed to create service catalog");
-      return false; // ❌ FAILURE
+      return false; // FAILURE
     } finally {
       setCreating(false);
     }
@@ -277,7 +277,7 @@ export default function ServiceCatalogPage() {
           loading={shimmering}
         />
 
-        {/* ✅ View Modal */}
+        {/*  View Modal */}
         <LinkedServiceTasksModal
           open={open}
           onClose={() => setOpen(false)}
@@ -285,7 +285,7 @@ export default function ServiceCatalogPage() {
           onUnlinkClick={handleUnlinkClick}
         />
 
-        {/* ✅ Confirmation Modal */}
+        {/*  Confirmation Modal */}
         <UnlinkConfirmDialog
           open={confirmOpen}
           onCancel={() => setConfirmOpen(false)}

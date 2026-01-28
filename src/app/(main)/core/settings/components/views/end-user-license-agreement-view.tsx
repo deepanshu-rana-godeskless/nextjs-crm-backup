@@ -66,7 +66,7 @@ export default function EndUserLicenseAgreementView() {
     load();
   }, [page, token]);
 
-  // ✅ View click → open modal + load tasks
+  // View click → open modal + load tasks
   const handleView = async (scId: number) => {
     setCatalogId(scId);
     setOpen(true);

@@ -52,11 +52,6 @@ export function ChecklistTable<TData>({
   loading,
   onPageChange,
 }: DataTableProps<TData>) {
-  // const table = useReactTable({
-  //   data,
-  //   columns,
-  //   getCoreRowModel: getCoreRowModel(),
-  // });
 
   const totalPages = Math.ceil(total / pageSize);
   const start = (page - 1) * pageSize + 1;
@@ -86,12 +81,7 @@ export function ChecklistTable<TData>({
       columnFilters,
       columnVisibility,
       rowSelection,
-      // pagination: {
-      //   pageIndex: currentPage - 1,
-      //   pageSize: 20,
-      // },
     },
-    // meta,
   });
 
 

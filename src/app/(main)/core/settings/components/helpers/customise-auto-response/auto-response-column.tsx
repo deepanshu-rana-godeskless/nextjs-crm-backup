@@ -19,7 +19,7 @@ export const AutoResponseColumn = (
 ): ColumnDef<any>[] => {
     const columns: ColumnDef<any>[] = [
         {
-            id: "rowNumber", // ✅ REQUIRED
+            id: "rowNumber", 
             header: () => (
                 <div className="px-3 py-2 text-center font-semibold">
                     Sr.No
@@ -89,7 +89,7 @@ export const AutoResponseColumn = (
             ),
         });
 
-        // ✅ Conditionally add Actions column
+        // Conditionally add Actions column
         columns.push({
             id: "actions",
             header: "Actions",

@@ -64,7 +64,7 @@ export default function ServiceTasksView() {
     load();
   }, [page, token]);
 
-  // ✅ View click → open modal + load tasks
+  //  View click → open modal + load tasks
   const handleView = async (checklistId: number) => {
     setCatalogId(checklistId);
     setOpen(true);
@@ -87,26 +87,26 @@ export default function ServiceTasksView() {
     setLoading(true);
 
     try {
-      // 1️⃣ Detach task
+      // Detach task
       await detachChecklist(token, {
         st_id: catalogId,
         checklist_id: [selectedTask.id],
       });
 
-      // 2️⃣ Re-fetch linked tasks
+      //  Re-fetch linked tasks
       const res = await getAssociatedChecklists(token, catalogId);
 
       const updatedTasks =
         res?.data?.[0]?.associated ?? [];
 
-      // 3️⃣ Update UI
+      //  Update UI
       setTasks(updatedTasks);
       setConfirmOpen(false);
 
-      // ✅ 4️⃣ SUCCESS TOAST ONLY AFTER REFRESH
+      //  SUCCESS TOAST ONLY AFTER REFRESH
       toast.success("Service task unlinked successfully");
     } catch (error) {
-      // ❌ Any failure (detach or refresh)
+      //  Any failure (detach or refresh)
       toast.error("Failed to unlink service task");
     } finally {
       setLoading(false);
@@ -165,7 +165,7 @@ export default function ServiceTasksView() {
 
 
 
-    // ❗ Optional validation
+    //  Optional validation
     if (payload.cost !== null && isNaN(payload.cost)) {
       toast.error("Cost must be a valid number");
       return false;
@@ -243,7 +243,7 @@ export default function ServiceTasksView() {
         cost: data.cost === "" ? null : Number(data.cost),
       };
 
-      // ❗ Optional validation
+      //  Optional validation
       if (payload.cost !== null && isNaN(payload.cost)) {
         toast.error("Cost must be a valid number");
         return false;
@@ -256,7 +256,7 @@ export default function ServiceTasksView() {
         setData(res.data?.[0]?.results ?? []);
 
         toast.success("Service catalog created successfully");
-        return true; // ✅ SUCCESS
+        return true; //  SUCCESS
       } else {
         console.log("ELSE")
         const innerData = addedRes.error;
@@ -268,7 +268,7 @@ export default function ServiceTasksView() {
       }
     } catch (error) {
       toast.error("Failed to create service catalog");
-      return false; // ❌ FAILURE
+      return false; // FAILURE
     } finally {
       setCreating(false);
     }
