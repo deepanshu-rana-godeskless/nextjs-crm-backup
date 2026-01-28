@@ -22,7 +22,6 @@ import type {
 import { getNotificationMode } from "../../lib/notifications-utils";
 
 export default function NotificationsView() {
-    // ========================================================================
     // STATE
     // ========================================================================
 
@@ -68,6 +67,8 @@ export default function NotificationsView() {
         update_sub: false,
         update_desc: false,
     });
+
+    const isPreferredInvalid = preferredEnabled && !channels.whatsapp && !channels.sms && !channels.email;
 
     // ========================================================================
     // TOKEN
@@ -334,11 +335,13 @@ export default function NotificationsView() {
             {/* Main Content */}
             <div className="space-y-0">
                 {/* Preferred Communication */}
+
                 <PreferredChannelSection
                     enabled={preferredEnabled}
                     channels={channels}
                     onEnabledChange={handlePreferredEnabledChange}
                     onChannelChange={handleChannelChange}
+                    showPreferredWarning={isPreferredInvalid}
                 />
 
                 {/* Notification Configuration */}
@@ -364,7 +367,7 @@ export default function NotificationsView() {
                 </Button>
                 <Button
                     onClick={handleSave}
-                    disabled={saving || !hasChanges}
+                    disabled={saving || !hasChanges || isPreferredInvalid}
                     className="gap-2 cursor-pointer"
                 >
                     {saving ? (

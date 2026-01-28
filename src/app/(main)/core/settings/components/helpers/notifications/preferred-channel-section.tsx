@@ -12,6 +12,7 @@ interface PreferredChannelSectionProps {
     channels: CommunicationChannels;
     onEnabledChange: (enabled: boolean) => void;
     onChannelChange: (channel: keyof CommunicationChannels, value: boolean) => void;
+    showPreferredWarning?: boolean;
 }
 
 export function PreferredChannelSection({
@@ -19,6 +20,7 @@ export function PreferredChannelSection({
     channels,
     onEnabledChange,
     onChannelChange,
+    showPreferredWarning,
 }: PreferredChannelSectionProps) {
     return (
         <div className="py-6 border-b last:border-b-0">
@@ -47,6 +49,14 @@ export function PreferredChannelSection({
                         <div className="mt-6 p-3 rounded-md bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800">
                             <div className="text-xs text-yellow-700 dark:text-yellow-400 space-y-1">
                                 <p className="font-medium mb-2">Note:</p>
+                                {showPreferredWarning && (
+                                    <div className="mb-2 flex items-start gap-2">
+                                        <AlertCircle className="h-4 w-4 text-yellow-600 dark:text-yellow-500 mt-0.5 flex-shrink-0" />
+                                        <span>
+                                            Please select at least one channel (WhatsApp, SMS, or Email) when Preferred Communication Channel is enabled.
+                                        </span>
+                                    </div>
+                                )}
                                 <ol className="list-decimal list-inside space-y-1 pl-1">
                                     <li>
                                         If the Preferred Communication Channel is not selected, notifications will be sent based on the ticket's origin.
