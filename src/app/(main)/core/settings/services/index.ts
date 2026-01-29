@@ -6,6 +6,7 @@ import type { RoleListResponse, SearchRolesPayload, SearchRolesResponse, CreateR
 import type { UserAccessPermissionsResponse as SkillsUserAccessPermissionsResponse, SkillListResponse, SearchSkillsPayload, SearchSkillsResponse, CreateSkillPayload, CreateSkillResponse, UpdateSkillPayload, UpdateSkillResponse, DeleteSkillResponse, SyncSkillsResponse, ToggleSkillStatusPayload, ToggleSkillStatusResponse } from "../types/skills";
 import type { GetKnowledgeBasesResponse, CreateKBPayload, CreateKnowledgeBaseResponse, UpdateKBPayload, UpdateKnowledgeBaseResponse, DeleteKnowledgeBaseResponse, BulkDeleteKnowledgeBasesPayload, BulkDeleteKnowledgeBasesResponse, AssetUploadPayload, AssetUploadResponse, BulkUploadKnowledgeBasesResponse } from "../types/knowledge-base";
 import type { GetNotificationConfigResponse, UpdateNotificationConfigResponse, ConfigServerParam } from "../types/notifications";
+import type { ListDataResponse, AgentsListResponse, AgentSearchPayload } from "../types/agents";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 
 
@@ -1103,6 +1104,54 @@ export async function updateNotificationConfig(
         method: 'POST',
         token,
         body: payload,
+        cookies,
+    });
+}
+
+// ============================================================================
+// AGENTS APIs
+// ============================================================================
+
+/**
+ * Get roles, groups, and skills data
+ * Used to populate filter dropdowns in agents view
+ */
+export async function getListData(
+    token: string,
+    cookies?: string
+): Promise<ListDataResponse> {
+    return fetchApi({
+        endpoint: '/api/list/data/',
+        method: 'GET',
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Get agents list with optional filters
+ * @param token - Authentication token
+ * @param payload - Search filters (search_text, from_date, to_date, role, group_name, source)
+ * @param page - Page number for pagination
+ * @param status - "active" uses /registered/, "suspended" uses /deactive/
+ * @param cookies - Optional cookies string
+ */
+export async function getAgentsList(
+    token: string,
+    payload: AgentSearchPayload,
+    page: number = 1,
+    status: "active" | "suspended" = "active",
+    cookies?: string
+): Promise<AgentsListResponse> {
+    const endpoint = status === "suspended"
+        ? `/api/admin/deactive/users/list/?page=${page}`
+        : `/api/admin/registered/users/list/?page=${page}`;
+    
+    return fetchApi({
+        endpoint,
+        method: 'POST',
+        body: payload,
+        token,
         cookies,
     });
 }
