@@ -125,185 +125,192 @@ export function AgentsHeader({
     };
 
     return (
-        <div className="space-y-0">
-            {/* Single Row - Filters, Search/Clear Buttons (Left), Upload/Add Buttons (Right) */}
-            <div className="flex flex-wrap gap-3 items-center justify-between">
-                {/* Left Section - Filters and Search/Clear Buttons */}
-                <div className="flex flex-wrap gap-3 items-center flex-1">
-                    {/* Search Input - Reduced width */}
-                    <div className="w-full sm:w-auto sm:min-w-[200px] sm:max-w-[280px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 w-full py-2 px-1">
+            {/* LEFT SIDE: Filters and Actions */}
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                {/* Search Input */}
+                <div className="min-w-[140px] sm:min-w-[160px] max-w-[240px]">
+                    <div className="relative">
+                        <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 text-muted-foreground h-3.5 w-3.5 sm:h-4 sm:w-4" />
                         <Input
-                            placeholder="Search by Name, Email, Phone..."
+                            placeholder="Name, Email or Phone"
                             value={filterState.search}
                             onChange={(e) => onFilterChange({ search: e.target.value })}
                             onKeyDown={handleSearchKeyDown}
-                            className="w-full h-9"
+                            className="pl-8 sm:pl-9 text-xs sm:text-sm h-8 sm:h-9 w-full"
                             disabled={loading}
                         />
                     </div>
-
-                    {/* From Date - Reduced width */}
-                    <div className="w-[calc(50%-6px)] sm:w-auto">
-                        <Popover open={fromDateOpen} onOpenChange={setFromDateOpen}>
-                            <PopoverTrigger asChild>
-                                <Button
-                                    variant="outline"
-                                    className={cn(
-                                        "w-full sm:w-[140px] justify-start text-left font-normal h-9",
-                                        !filterState.fromDate && "text-muted-foreground"
-                                    )}
-                                    disabled={loading}
-                                >
-                                    <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
-                                    <span className="truncate">
-                                        {filterState.fromDate ? (
-                                            format(filterState.fromDate, "MMM dd, yyyy")
-                                        ) : (
-                                            "From Date"
-                                        )}
-                                    </span>
-                                </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar
-                                    mode="single"
-                                    selected={filterState.fromDate}
-                                    onSelect={handleFromDateChange}
-                                    disabled={(date) => date > new Date()}
-                                    initialFocus
-                                />
-                            </PopoverContent>
-                        </Popover>
-                    </div>
-
-                    {/* To Date - Reduced width */}
-                    <div className="w-[calc(50%-6px)] sm:w-auto">
-                        <Popover open={toDateOpen} onOpenChange={setToDateOpen}>
-                            <PopoverTrigger asChild>
-                                <Button
-                                    variant="outline"
-                                    className={cn(
-                                        "w-full sm:w-[140px] justify-start text-left font-normal h-9",
-                                        !filterState.toDate && "text-muted-foreground"
-                                    )}
-                                    disabled={loading}
-                                >
-                                    <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
-                                    <span className="truncate">
-                                        {filterState.toDate ? (
-                                            format(filterState.toDate, "MMM dd, yyyy")
-                                        ) : (
-                                            "To Date"
-                                        )}
-                                    </span>
-                                </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                                <Calendar
-                                    mode="single"
-                                    selected={filterState.toDate}
-                                    onSelect={handleToDateChange}
-                                    disabled={(date) => date > new Date()}
-                                    initialFocus
-                                />
-                            </PopoverContent>
-                        </Popover>
-                    </div>
-
-                    {/* Roles ComboBox */}
-                    <div className="w-[calc(50%-6px)] sm:w-[150px]">
-                        <ComboBox
-                            options={roleOptions}
-                            value={filterState.role || null}
-                            onChange={(value) => onFilterChange({ role: value || "" })}
-                            placeholder="Select Role"
-                            disabled={loading}
-                            className="h-9"
-                        />
-                    </div>
-
-                    {/* Groups ComboBox */}
-                    <div className="w-[calc(50%-6px)] sm:w-[150px]">
-                        <ComboBox
-                            options={groupOptions}
-                            value={filterState.groupName || null}
-                            onChange={(value) => onFilterChange({ groupName: value || "" })}
-                            placeholder="Select Group"
-                            disabled={loading}
-                            className="h-9"
-                        />
-                    </div>
-
-                    {/* Status Switch with Label */}
-                    <div className="flex items-center gap-2 border rounded-md px-3 h-9">
-                        <Label
-                            htmlFor="status-switch"
-                            className="text-sm font-medium cursor-pointer text-muted-foreground"
-                        >
-                            Status
-                        </Label>
-                        <Switch
-                            id="status-switch"
-                            checked={filterState.status === "active"}
-                            onCheckedChange={(checked) => onFilterChange({ status: checked ? "active" : "suspended" })}
-                            disabled={loading}
-                        />
-                        <Label
-                            htmlFor="status-switch"
-                            className="text-sm font-medium cursor-pointer"
-                        >
-                            {filterState.status === "active" ? "Active" : "Suspended"}
-                        </Label>
-                    </div>
-
-                    {/* Search Button */}
-                    <Button
-                        onClick={handleSearch}
-                        disabled={!isSearchEnabled || loading}
-                        size="sm"
-                        className="gap-2 h-9"
-                    >
-                        <Search className="h-4 w-4" />
-                        Search
-                    </Button>
-
-                    {/* Clear Button */}
-                    <Button
-                        variant="outline"
-                        onClick={onClearFilters}
-                        disabled={loading}
-                        size="sm"
-                        className="gap-2 h-9"
-                    >
-                        <X className="h-4 w-4" />
-                        Clear
-                    </Button>
                 </div>
 
-                {/* Right Section - Upload Bulk and Add New Agent Buttons */}
-                <div className="flex items-center gap-2 ml-auto">
-                    <Button
-                        variant="outline"
-                        onClick={onUploadBulk}
-                        disabled={loading}
-                        size="sm"
-                        className="gap-2 h-9"
-                    >
-                        <Upload className="h-4 w-4" />
-                        <span className="hidden md:inline">Upload Bulk Field Agents</span>
-                        <span className="md:hidden">Upload</span>
-                    </Button>
-                    <Button
-                        onClick={onAddNewAgent}
-                        disabled={loading}
-                        size="sm"
-                        className="gap-2 h-9"
-                    >
-                        <UserPlus className="h-4 w-4" />
-                        <span className="hidden md:inline">Add New Agent</span>
-                        <span className="md:hidden">Add</span>
-                    </Button>
+                {/* From Date */}
+                <div className="min-w-[100px] sm:min-w-[120px] max-w-[150px]">
+                    <Popover open={fromDateOpen} onOpenChange={setFromDateOpen}>
+                        <PopoverTrigger asChild>
+                            <Button
+                                variant="outline"
+                                className={cn(
+                                    "w-full justify-start text-left font-normal text-xs sm:text-sm h-8 sm:h-9",
+                                    !filterState.fromDate && "text-muted-foreground"
+                                )}
+                                disabled={loading}
+                            >
+                                <CalendarIcon className="mr-1 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                                <span className="truncate">
+                                    {filterState.fromDate ? (
+                                        format(filterState.fromDate, "MMM dd, yyyy")
+                                    ) : (
+                                        "From"
+                                    )}
+                                </span>
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                                mode="single"
+                                selected={filterState.fromDate}
+                                onSelect={handleFromDateChange}
+                                disabled={(date) => date > new Date()}
+                                initialFocus
+                            />
+                        </PopoverContent>
+                    </Popover>
                 </div>
+
+                {/* To Date */}
+                <div className="min-w-[100px] sm:min-w-[120px] max-w-[150px]">
+                    <Popover open={toDateOpen} onOpenChange={setToDateOpen}>
+                        <PopoverTrigger asChild>
+                            <Button
+                                variant="outline"
+                                className={cn(
+                                    "w-full justify-start text-left font-normal text-xs sm:text-sm h-8 sm:h-9",
+                                    !filterState.toDate && "text-muted-foreground"
+                                )}
+                                disabled={loading}
+                            >
+                                <CalendarIcon className="mr-1 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                                <span className="truncate">
+                                    {filterState.toDate ? (
+                                        format(filterState.toDate, "MMM dd, yyyy")
+                                    ) : (
+                                        "To"
+                                    )}
+                                </span>
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                                mode="single"
+                                selected={filterState.toDate}
+                                onSelect={handleToDateChange}
+                                disabled={(date) => date > new Date()}
+                                initialFocus
+                            />
+                        </PopoverContent>
+                    </Popover>
+                </div>
+
+                {/* Roles ComboBox */}
+                <div className="min-w-[100px] sm:min-w-[130px] max-w-[160px]">
+                    <ComboBox
+                        options={roleOptions}
+                        value={filterState.role || null}
+                        onChange={(value) => onFilterChange({ role: value || "" })}
+                        placeholder="Role"
+                        disabled={loading}
+                        className="text-xs sm:text-sm h-8 sm:h-9"
+                    />
+                </div>
+
+                {/* Groups ComboBox */}
+                <div className="min-w-[100px] sm:min-w-[130px] max-w-[160px]">
+                    <ComboBox
+                        options={groupOptions}
+                        value={filterState.groupName || null}
+                        onChange={(value) => onFilterChange({ groupName: value || "" })}
+                        placeholder="Group"
+                        disabled={loading}
+                        className="text-xs sm:text-sm h-8 sm:h-9"
+                    />
+                </div>
+
+                {/* Status Switch with Label */}
+                <div className="flex items-center gap-1.5 sm:gap-2 border rounded-md px-2 sm:px-3 h-8 sm:h-9">
+                    <Label
+                        htmlFor="status-switch"
+                        className="text-xs sm:text-sm font-medium cursor-pointer text-muted-foreground hidden sm:inline"
+                    >
+                        Status
+                    </Label>
+                    <Switch
+                        id="status-switch"
+                        checked={filterState.status === "active"}
+                        onCheckedChange={(checked) => onFilterChange({ status: checked ? "active" : "suspended" })}
+                        disabled={loading}
+                    />
+                    <Label
+                        htmlFor="status-switch"
+                        className="text-xs sm:text-sm font-medium cursor-pointer"
+                    >
+                        {filterState.status === "active" ? "Active" : "Suspended"}
+                    </Label>
+                </div>
+
+                {/* Search Button */}
+                <Button
+                    onClick={handleSearch}
+                    disabled={!isSearchEnabled || loading}
+                    size="sm"
+                    className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[70px] sm:min-w-[80px] cursor-pointer"
+                >
+                    <Search className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <span className="hidden sm:inline">Search</span>
+                    <span className="sm:hidden">Go</span>
+                </Button>
+
+                {/* Clear Button */}
+                <Button
+                    variant="outline"
+                    onClick={onClearFilters}
+                    disabled={loading}
+                    size="sm"
+                    className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[60px] sm:min-w-[70px] cursor-pointer"
+                >
+                    <X className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                    <span className="hidden sm:inline">Reset</span>
+                    <span className="sm:hidden">Clear</span>
+                </Button>
+            </div>
+
+            {/* RIGHT SIDE: Action Buttons */}
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 ml-auto">
+                {/* Upload Bulk Button */}
+                <Button
+                    variant="outline"
+                    onClick={onUploadBulk}
+                    disabled={loading}
+                    size="sm"
+                    className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[70px] sm:min-w-[90px] cursor-pointer"
+                    title="Upload bulk field agents from CSV"
+                >
+                    <Upload className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
+                    <span className="hidden lg:inline">Upload Bulk Agents</span>
+                    <span className="lg:hidden">Upload</span>
+                </Button>
+
+                {/* Add New Agent Button */}
+                <Button
+                    onClick={onAddNewAgent}
+                    disabled={loading}
+                    size="sm"
+                    className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[60px] sm:min-w-[80px] cursor-pointer"
+                    title="Add a new agent"
+                >
+                    <UserPlus className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
+                    <span className="hidden lg:inline">Add New Agent</span>
+                    <span className="lg:hidden">Add</span>
+                </Button>
             </div>
         </div>
     );

@@ -26,7 +26,7 @@ export function AssignedLocationPopover({ locations }: AssignedLocationPopoverPr
             <PopoverTrigger asChild>
                 <Button
                     variant="link"
-                    className="h-auto p-0 text-blue-600 hover:text-blue-800 underline font-normal"
+                    className="h-auto p-0 text-blue-600 hover:text-blue-800 underline font-normal text-sm max-w-[100px] whitespace-normal break-words leading-tight cursor-pointer"
                     onClick={(e) => {
                         e.stopPropagation();
                         setOpen(true);

@@ -79,14 +79,15 @@ export const agentColumns: ColumnDef<AgentRow>[] = [
         cell: ({ row }) => {
             const fullName = row.original.full_name || "Unknown";
             return (
-                <div className="flex items-center gap-2">
-                    <span className="truncate block font-medium max-w-[150px]">
+                <div className="max-w-[100px] whitespace-normal break-words">
+                    <span className="font-medium text-sm leading-tight">
                         {fullName}
                     </span>
                 </div>
             );
         },
         enableHiding: false,
+        size: 120,
     },
 
     // ============================================================================
@@ -100,11 +101,12 @@ export const agentColumns: ColumnDef<AgentRow>[] = [
         cell: ({ row }) => {
             const roles = formatRoles(row.original.multi_role);
             return (
-                <div className="text-sm max-w-[180px] whitespace-normal break-words">
+                <div className="text-sm max-w-[80px] whitespace-normal break-words leading-tight">
                     {roles}
                 </div>
             );
         },
+        size: 130,
     },
 
     // ============================================================================
@@ -116,10 +118,11 @@ export const agentColumns: ColumnDef<AgentRow>[] = [
             <DataTableColumnHeader column={column} title="Email" />
         ),
         cell: ({ row }) => (
-            <div className="truncate block text-sm font-normal text-foreground max-w-[200px]">
+            <div className="text-sm font-normal text-foreground max-w-[120px] whitespace-normal break-all leading-tight">
                 {row.original.email || "-"}
             </div>
         ),
+        size: 150,
     },
 
     // ============================================================================
@@ -132,15 +135,17 @@ export const agentColumns: ColumnDef<AgentRow>[] = [
         ),
         cell: ({ row }) => {
             const agentType = row.original.agent_type;
+
             return agentType ? (
-                <Badge variant="outline" className="text-sm capitalize">
+                <span className="text-sm text-foreground max-w-[40px] whitespace-normal break-words leading-tight">
                     {agentType}
-                </Badge>
+                </span>
             ) : (
                 <span className="text-muted-foreground text-sm">-</span>
             );
         },
     },
+
 
     // ============================================================================
     // Verified Column (Complex Logic)
@@ -171,31 +176,35 @@ export const agentColumns: ColumnDef<AgentRow>[] = [
         cell: ({ row }) => {
             const locationDisplay = getLocationDisplay(row.original);
             return (
-                <div className="truncate block text-sm max-w-[190px]" title={locationDisplay}>
+                <div className="text-sm max-w-[100px] whitespace-normal break-words leading-tight" title={locationDisplay}>
                     {locationDisplay}
                 </div>
             );
         },
+        size: 140,
     },
 
     // ============================================================================
     // Assigned Location Column (with Popover)
     // ============================================================================
-    {
-        accessorKey: "dedicated_location",
-        header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Assigned Location" />
-        ),
-        cell: ({ row }) => {
-            const dedicatedLocations = row.original.dedicated_location;
-            
-            if (hasDedicatedLocations(row.original)) {
-                return <AssignedLocationPopover locations={dedicatedLocations} />;
-            }
-            
-            return <span className="text-muted-foreground text-sm">-</span>;
-        },
-    },
+    // {
+    //     accessorKey: "dedicated_location",
+    //     header: ({ column }) => (
+    //         <DataTableColumnHeader column={column} title="Assigned Location" />
+    //     ),
+    //     size: 60,
+    //     minSize: 20,
+    //     maxSize: 70,
+    //     cell: ({ row }) => {
+    //         const dedicatedLocations = row.original.dedicated_location;
+
+    //         if (hasDedicatedLocations(row.original)) {
+    //             return <AssignedLocationPopover locations={dedicatedLocations} />;
+    //         }
+
+    //         return <span className="text-muted-foreground text-sm text-sm max-w-[100px] whitespace-normal break-words leading-tight">-</span>;
+    //     },
+    // },
 
     // ============================================================================
     // Source Column

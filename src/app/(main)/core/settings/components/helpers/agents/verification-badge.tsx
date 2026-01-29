@@ -20,7 +20,7 @@ export function VerificationBadge({ isVerified, className }: VerificationBadgePr
             <Badge
                 variant="default"
                 className={cn(
-                    "bg-green-100 text-green-800 border-green-100 font-semibold",
+                    "bg-green-100 text-green-800 border-green-100 font-semibold text-xs max-w-[110px] whitespace-normal break-words leading-tight",
                     className
                 )}
             >
@@ -34,7 +34,7 @@ export function VerificationBadge({ isVerified, className }: VerificationBadgePr
         <Badge
             variant="secondary"
             className={cn(
-                "bg-red-100 text-red-800 border-red-100 font-semibold",
+                "bg-red-100 text-red-800 border-red-100 font-semibold text-xs max-w-[110px] whitespace-normal break-words leading-tight",
                 className
             )}
         >
