@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { Trash2, Edit3 } from "lucide-react";
+import { Trash2, Edit } from "lucide-react";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
@@ -262,20 +262,20 @@ export const agentColumns: ColumnDef<AgentRow>[] = [
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8"
+                        className="h-8 w-8 cursor-pointer hover:bg-primary/10 text-primary"
                         onClick={(e) => {
                             e.stopPropagation();
                             handleEdit();
                         }}
                         title="Edit agent"
                     >
-                        <Edit3 className="h-4 w-4" />
+                        <Edit className="h-4 w-4" />
                         <span className="sr-only">Edit</span>
                     </Button>
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="h-8 w-8 cursor-pointer text-destructive hover:text-destructive hover:bg-destructive/10"
                         onClick={(e) => {
                             e.stopPropagation();
                             handleDelete();

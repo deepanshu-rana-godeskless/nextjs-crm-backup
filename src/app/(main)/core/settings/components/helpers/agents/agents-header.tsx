@@ -1,20 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { Search, X, CalendarIcon, Upload, UserPlus } from "lucide-react";
+import { Search, X, Upload, UserPlus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { Calendar } from "@/components/ui/calendar";
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from "@/components/ui/popover";
+import { PastOnlyCalendar } from "@/components/ui/calendar";
 import { ComboBox, type ComboBoxOption } from "@/components/ui/combobox";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
 import { toast } from "sonner";
 import { validateDateRange, hasActiveFilters } from "../../../lib/agents-utils";
 import type { AgentFilterState, RoleData, GroupData } from "../../../types/agents";
@@ -42,9 +36,6 @@ export function AgentsHeader({
     onUploadBulk,
     onAddNewAgent,
 }: AgentsHeaderProps) {
-    const [fromDateOpen, setFromDateOpen] = React.useState(false);
-    const [toDateOpen, setToDateOpen] = React.useState(false);
-
     // Check if search button should be enabled
     const isSearchEnabled = hasActiveFilters(
         filterState.search,
@@ -69,7 +60,6 @@ export function AgentsHeader({
     const handleFromDateChange = (date: Date | undefined) => {
         if (!date) {
             onFilterChange({ fromDate: undefined });
-            setFromDateOpen(false);
             return;
         }
 
@@ -80,14 +70,12 @@ export function AgentsHeader({
         }
 
         onFilterChange({ fromDate: date });
-        setFromDateOpen(false);
     };
 
     // Handle to date change
     const handleToDateChange = (date: Date | undefined) => {
         if (!date) {
             onFilterChange({ toDate: undefined });
-            setToDateOpen(false);
             return;
         }
 
@@ -98,7 +86,6 @@ export function AgentsHeader({
         }
 
         onFilterChange({ toDate: date });
-        setToDateOpen(false);
     };
 
     // Handle search with validation
@@ -125,8 +112,8 @@ export function AgentsHeader({
     };
 
     return (
-        <div className="flex flex-wrap items-center justify-between gap-2 w-full py-2 px-1">
-            {/* LEFT SIDE: Filters and Actions */}
+        <div className="flex flex-col gap-2 w-full py-2 px-1">
+            {/* ROW 1: Filters */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 {/* Search Input */}
                 <div className="min-w-[140px] sm:min-w-[160px] max-w-[240px]">
@@ -145,70 +132,24 @@ export function AgentsHeader({
 
                 {/* From Date */}
                 <div className="min-w-[100px] sm:min-w-[120px] max-w-[150px]">
-                    <Popover open={fromDateOpen} onOpenChange={setFromDateOpen}>
-                        <PopoverTrigger asChild>
-                            <Button
-                                variant="outline"
-                                className={cn(
-                                    "w-full justify-start text-left font-normal text-xs sm:text-sm h-8 sm:h-9",
-                                    !filterState.fromDate && "text-muted-foreground"
-                                )}
-                                disabled={loading}
-                            >
-                                <CalendarIcon className="mr-1 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-                                <span className="truncate">
-                                    {filterState.fromDate ? (
-                                        format(filterState.fromDate, "MMM dd, yyyy")
-                                    ) : (
-                                        "From"
-                                    )}
-                                </span>
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                                mode="single"
-                                selected={filterState.fromDate}
-                                onSelect={handleFromDateChange}
-                                disabled={(date) => date > new Date()}
-                                initialFocus
-                            />
-                        </PopoverContent>
-                    </Popover>
+                    <PastOnlyCalendar
+                        value={filterState.fromDate}
+                        onChange={handleFromDateChange}
+                        placeholder="From"
+                        disabled={loading}
+                        className="w-full h-8 sm:h-9 text-xs sm:text-sm"
+                    />
                 </div>
 
                 {/* To Date */}
                 <div className="min-w-[100px] sm:min-w-[120px] max-w-[150px]">
-                    <Popover open={toDateOpen} onOpenChange={setToDateOpen}>
-                        <PopoverTrigger asChild>
-                            <Button
-                                variant="outline"
-                                className={cn(
-                                    "w-full justify-start text-left font-normal text-xs sm:text-sm h-8 sm:h-9",
-                                    !filterState.toDate && "text-muted-foreground"
-                                )}
-                                disabled={loading}
-                            >
-                                <CalendarIcon className="mr-1 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
-                                <span className="truncate">
-                                    {filterState.toDate ? (
-                                        format(filterState.toDate, "MMM dd, yyyy")
-                                    ) : (
-                                        "To"
-                                    )}
-                                </span>
-                            </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                                mode="single"
-                                selected={filterState.toDate}
-                                onSelect={handleToDateChange}
-                                disabled={(date) => date > new Date()}
-                                initialFocus
-                            />
-                        </PopoverContent>
-                    </Popover>
+                    <PastOnlyCalendar
+                        value={filterState.toDate}
+                        onChange={handleToDateChange}
+                        placeholder="To"
+                        disabled={loading}
+                        className="w-full h-8 sm:h-9 text-xs sm:text-sm"
+                    />
                 </div>
 
                 {/* Roles ComboBox */}
@@ -283,8 +224,8 @@ export function AgentsHeader({
                 </Button>
             </div>
 
-            {/* RIGHT SIDE: Action Buttons */}
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 ml-auto">
+            {/* ROW 2: Action Buttons (Right aligned) */}
+            <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 w-full">
                 {/* Upload Bulk Button */}
                 <Button
                     variant="outline"

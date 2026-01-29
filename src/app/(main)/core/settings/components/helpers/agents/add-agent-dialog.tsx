@@ -437,8 +437,8 @@ export function AddAgentDialog({
     // ========================================================================
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-2xl lg:max-w-2xl xl:max-w-2xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader className="mb-4">
+            <DialogContent className="max-w-2xl lg:max-w-2xl xl:max-w-2xl max-h-[90vh] flex flex-col p-0">
+                <DialogHeader className="mb-4 px-6 pt-6 flex-shrink-0">
                     <DialogTitle className="flex items-center gap-2">
                         <UserPlus className="h-5 w-5 text-muted-foreground" />
                         Add New Agent
@@ -448,12 +448,13 @@ export function AddAgentDialog({
                     </DialogDescription>
                 </DialogHeader>
 
-                {loadingInitialData ? (
-                    <div className="flex items-center justify-center py-12">
-                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                    </div>
-                ) : (
-                    <div className="space-y-6">
+                <div className="overflow-y-auto flex-1 px-6">
+                    {loadingInitialData ? (
+                        <div className="flex items-center justify-center py-12">
+                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                        </div>
+                    ) : (
+                        <div className="space-y-6">
                         {/* Row 1: Choose User Type - Radio Cards */}
                         <div className="space-y-3">
                             <div className="space-y-1">
@@ -669,8 +670,9 @@ export function AddAgentDialog({
                         </div>
                     </div>
                 )}
+                </div>
 
-                <DialogFooter className="gap-2 sm:gap-0 sm:justify-between mt-8">
+                <DialogFooter className="gap-2 sm:gap-0 sm:justify-between px-6 pb-3 flex-shrink-0 border-t pt-3">
                     <Button
                         variant="outline"
                         onClick={() => onOpenChange(false)}
