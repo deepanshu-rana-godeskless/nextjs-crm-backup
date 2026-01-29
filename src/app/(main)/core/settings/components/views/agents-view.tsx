@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { AgentsHeader } from "../helpers/agents/agents-header";
 import { AgentsDataTable } from "../helpers/agents/agents-data-table";
 import { AddAgentDialog } from "../helpers/agents/add-agent-dialog";
+import { ConfirmAgentDeleteDialog } from "../helpers/agents/confirm-agent-delete-dialog";
+import { BulkUploadAgentDialog } from "../helpers/agents/bulk-upload-agent-dialog";
 import { agentColumns } from "../helpers/agents/columns";
 import { getListData, getAgentsList } from "../../services/index";
 import { formatDateForApi, calculateSerialNumber } from "../../lib/agents-utils";
@@ -32,6 +34,15 @@ export default function AgentsView() {
 
   // Dialog state
   const [addAgentDialogOpen, setAddAgentDialogOpen] = React.useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
+  const [bulkUploadDialogOpen, setBulkUploadDialogOpen] = React.useState(false);
+
+  // Edit mode state
+  const [selectedAgentForEdit, setSelectedAgentForEdit] = React.useState<AgentRow | null>(null);
+  const isEditMode = selectedAgentForEdit !== null;
+
+  // Delete state
+  const [selectedAgentForDelete, setSelectedAgentForDelete] = React.useState<AgentRow | null>(null);
 
   // Filter state
   const [filterState, setFilterState] = React.useState<AgentFilterState>({
@@ -86,10 +97,13 @@ export default function AgentsView() {
       token: string,
       filters: Partial<AgentFilterState>,
       page: number,
-      status: "active" | "suspended"
+      status: "active" | "suspended",
+      showLoading: boolean = true
     ) => {
       try {
-        setLoading(true);
+        if (showLoading) {
+          setLoading(true);
+        }
 
         // Build payload
         const payload = {
@@ -155,7 +169,9 @@ export default function AgentsView() {
         setTotalPages(1);
         setTotalCount(0);
       } finally {
-        setLoading(false);
+        if (showLoading) {
+          setLoading(false);
+        }
       }
     },
     [pageSize]
@@ -164,8 +180,25 @@ export default function AgentsView() {
   // ============================================================================
   // Filter Handlers
   // ============================================================================
-  const handleFilterChange = (filters: Partial<AgentFilterState>) => {
-    setFilterState((prev: AgentFilterState) => ({ ...prev, ...filters }));
+  const handleFilterChange = async (filters: Partial<AgentFilterState>) => {
+    const updatedFilters = { ...filterState, ...filters };
+    setFilterState(updatedFilters);
+
+    // If status changed, trigger immediate API call
+    if (filters.status !== undefined && filters.status !== filterState.status) {
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          toast.error("Authentication required");
+          return;
+        }
+        // Immediately fetch agents with new status
+        await fetchAgents(token, updatedFilters, 1, filters.status, true);
+      } catch (error) {
+        console.error("Status change error:", error);
+        toast.error("Failed to load agents");
+      }
+    }
   };
 
   const handleApplyFilters = async () => {
@@ -230,42 +263,61 @@ export default function AgentsView() {
   };
 
   // ============================================================================
-  // Agent Actions (Edit/Delete) - Placeholders
+  // Agent Actions (Edit/Delete)
   // ============================================================================
   const handleEditAgent = (agent: AgentRow) => {
-    console.log("Edit agent:", agent);
-    toast.info("Edit functionality coming soon");
-    // TODO: Implement edit dialog
+    setSelectedAgentForEdit(agent);
+    setAddAgentDialogOpen(true);
   };
 
   const handleDeleteAgent = (agentId: number) => {
-    console.log("Delete agent:", agentId);
-    toast.error("Delete functionality coming soon");
-    // TODO: Implement delete confirmation dialog
+    // Find the agent from the current list
+    const agentToDelete = agents.find(a => a.id === agentId);
+    if (agentToDelete) {
+      setSelectedAgentForDelete(agentToDelete);
+      setDeleteDialogOpen(true);
+    }
   };
 
   // ============================================================================
   // Upload Bulk Handler
   // ============================================================================
   const handleUploadBulk = () => {
-    toast.info("Upload bulk agents functionality coming soon");
-    // TODO: Implement bulk upload dialog
+    setBulkUploadDialogOpen(true);
   };
 
   // ============================================================================
   // Add New Agent Handler
   // ============================================================================
   const handleAddNewAgent = () => {
+    setSelectedAgentForEdit(null); // Reset edit mode
     setAddAgentDialogOpen(true);
   };
 
+  // Handle dialog close - reset edit mode
+  const handleAddAgentDialogClose = (open: boolean) => {
+    setAddAgentDialogOpen(open);
+    if (!open) {
+      setSelectedAgentForEdit(null);
+    }
+  };
+
+  // Handle delete dialog close
+  const handleDeleteDialogClose = (open: boolean) => {
+    setDeleteDialogOpen(open);
+    if (!open) {
+      setSelectedAgentForDelete(null);
+    }
+  };
+
   // ============================================================================
-  // Refresh After Agent Creation
+  // Refresh After Agent Creation/Update/Delete/Bulk Upload (Silent Refresh)
   // ============================================================================
   const handleAgentCreated = async () => {
     const token = localStorage.getItem("token");
     if (token) {
-      await fetchAgents(token, filterState, 1, filterState.status);
+      // Silent refresh - don't show loading state
+      await fetchAgents(token, filterState, 1, filterState.status, false);
     }
   };
 
@@ -317,12 +369,29 @@ export default function AgentsView() {
         </div>
       </div>
 
-      {/* Add Agent Dialog */}
+      {/* Add/Edit Agent Dialog */}
       <AddAgentDialog
         open={addAgentDialogOpen}
-        onOpenChange={setAddAgentDialogOpen}
+        onOpenChange={handleAddAgentDialogClose}
         maxAdminAllowed={maxAdminAllowed}
         onCreateSuccess={handleAgentCreated}
+        editAgent={selectedAgentForEdit}
+        isEditMode={isEditMode}
+      />
+
+      {/* Confirm Delete Dialog */}
+      <ConfirmAgentDeleteDialog
+        open={deleteDialogOpen}
+        onOpenChange={handleDeleteDialogClose}
+        agent={selectedAgentForDelete}
+        onDeleteSuccess={handleAgentCreated}
+      />
+
+      {/* Bulk Upload Dialog */}
+      <BulkUploadAgentDialog
+        open={bulkUploadDialogOpen}
+        onOpenChange={setBulkUploadDialogOpen}
+        onUploadSuccess={handleAgentCreated}
       />
     </div>
   );

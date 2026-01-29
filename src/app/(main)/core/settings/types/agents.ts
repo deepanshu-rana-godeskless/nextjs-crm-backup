@@ -381,3 +381,204 @@ export interface CreateAgentResponse {
   error: Record<string, unknown>;
 }
 
+// ============================================================================
+// Get Agent Details API Types (Edit Mode)
+// ============================================================================
+
+/**
+ * Agent roles object
+ */
+export interface AgentRoles {
+  fr_role: boolean;
+  fm_role: boolean;
+}
+
+/**
+ * Agent detail data from GET /api/admin/agent/details/:id/
+ */
+export interface AgentDetailData {
+  id: number;
+  agent_id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: string;
+  additional_role: string | null;
+  date_joined: string;
+  role: string;
+  role_id: number;
+  location: string;
+  manager: string;
+  full_name: string;
+  is_delete: boolean;
+  country_code: string;
+  code: string;
+  user_id: number;
+  fw_time_zone: string;
+  is_deactivated: boolean;
+  phone_with_code: string;
+  profile_pic: string;
+  dedicated_location: string[];
+  multi_role: string;
+  group_name: string[];
+  last_activity: Record<string, unknown>;
+  role_list: string[];
+  agent_roles: AgentRoles;
+  agent_type: string;
+  user_source: string;
+}
+
+/**
+ * Group data in agent details response
+ */
+export interface AgentDetailGroupData {
+  id: number;
+  name: string;
+}
+
+/**
+ * Skill data in agent details response
+ */
+export interface AgentDetailSkillData {
+  id: number;
+  name: string;
+  proficiency?: string;
+}
+
+/**
+ * Response from GET /api/admin/agent/details/:id/
+ */
+export interface GetAgentDetailsResponse {
+  agent_data: AgentDetailData;
+  group_data: AgentDetailGroupData[];
+  location: LocationData;
+  skills: AgentDetailSkillData[];
+}
+
+// ============================================================================
+// Update Agent API Types
+// ============================================================================
+
+/**
+ * Payload for POST /api/admin/update/agent/
+ */
+export interface UpdateAgentPayload {
+  id: number;
+  agent_id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: string;
+  country_code: string;
+  code: string;
+  fw_time_zone: string;
+  timezone: string;
+  role: string;
+  role_id: number;
+  role_ids: string[];
+  role_list: string[];
+  group: string;
+  group_id: number;
+  group_name: string[];
+  location: LocationData;
+  skills: SkillWithProficiency[];
+  // Copied from original agent data
+  additional_role: string | null;
+  date_joined: string;
+  full_name: string;
+  is_delete: boolean;
+  user_id: number;
+  is_deactivated: boolean;
+  phone_with_code: string;
+  profile_pic: string;
+  dedicated_location: string[];
+  dedicated_loc_id: number | null;
+  multi_role: string;
+  last_activity: Record<string, unknown>;
+  agent_roles: AgentRoles;
+  agent_type: string;
+  user_source: string;
+  manager: string;
+}
+
+/**
+ * Response from POST /api/admin/update/agent/
+ */
+export interface UpdateAgentResponse {
+  status: boolean;
+  data: Array<{ msg: string }>;
+  error: Record<string, unknown>;
+}
+
+// ============================================================================
+// Delete Agent API Types
+// ============================================================================
+
+/**
+ * Open visit item when agent cannot be deleted
+ */
+export interface AgentOpenVisitItem {
+  id: number;
+  subject: string;
+  ticket: boolean;
+}
+
+/**
+ * Payload for POST /api/admin/delete/agent/
+ */
+export interface DeleteAgentPayload {
+  id: number;
+  email: string;
+  full_name: string;
+  is_staff: boolean;
+  is_active: boolean;
+  is_superuser: boolean;
+  is_email_verified: boolean;
+  is_dispatcher_verified: boolean;
+  is_deactivated: boolean;
+  is_deleted: boolean;
+  is_audetemi_user: boolean;
+  agent_role: string;
+  agent_type: string;
+  componant_name: string;
+  country_code: string;
+  date_joined: string;
+  dedicated_location: string[];
+  first_name: string;
+  last_name: string;
+  fw_time_zone: string;
+  multi_role: string[];
+  phone_number: string;
+  responder_id: string;
+  role: string;
+  source: string;
+  user_location: AgentLocation;
+}
+
+/**
+ * Response from POST /api/admin/delete/agent/
+ * Case 1: Successful deletion - data contains { msg: "Agent Successfully deleted !" }
+ * Case 2: Has open visits - data contains array of visit objects
+ */
+export interface DeleteAgentResponse {
+  status: boolean;
+  data: Array<{ msg: string } | AgentOpenVisitItem>;
+  error: Record<string, unknown>;
+}
+
+// ============================================================================
+// Bulk Upload Agents API Types
+// ============================================================================
+
+/**
+ * Response from POST /api/user/bulk/upload/
+ */
+export interface BulkUploadAgentsResponse {
+  status: boolean;
+  data: Array<{
+    msg: string;
+    success_code?: number;
+  }>;
+  error: Record<string, unknown>;
+}
+

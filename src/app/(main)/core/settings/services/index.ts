@@ -6,7 +6,7 @@ import type { RoleListResponse, SearchRolesPayload, SearchRolesResponse, CreateR
 import type { UserAccessPermissionsResponse as SkillsUserAccessPermissionsResponse, SkillListResponse, SearchSkillsPayload, SearchSkillsResponse, CreateSkillPayload, CreateSkillResponse, UpdateSkillPayload, UpdateSkillResponse, DeleteSkillResponse, SyncSkillsResponse, ToggleSkillStatusPayload, ToggleSkillStatusResponse } from "../types/skills";
 import type { GetKnowledgeBasesResponse, CreateKBPayload, CreateKnowledgeBaseResponse, UpdateKBPayload, UpdateKnowledgeBaseResponse, DeleteKnowledgeBaseResponse, BulkDeleteKnowledgeBasesPayload, BulkDeleteKnowledgeBasesResponse, AssetUploadPayload, AssetUploadResponse, BulkUploadKnowledgeBasesResponse } from "../types/knowledge-base";
 import type { GetNotificationConfigResponse, UpdateNotificationConfigResponse, ConfigServerParam } from "../types/notifications";
-import type { ListDataResponse, AgentsListResponse, AgentSearchPayload, SkillProficiencyResponse, LocationSearchResponse, CreateAgentPayload, CreateAgentResponse } from "../types/agents";
+import type { ListDataResponse, AgentsListResponse, AgentSearchPayload, SkillProficiencyResponse, LocationSearchResponse, CreateAgentPayload, CreateAgentResponse, GetAgentDetailsResponse, UpdateAgentPayload, UpdateAgentResponse, DeleteAgentPayload, DeleteAgentResponse, BulkUploadAgentsResponse } from "../types/agents";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 
 
@@ -1209,5 +1209,76 @@ export async function createAgent(
         body: payload,
         token,
         cookies,
+    });
+}
+
+/**
+ * Get agent details by ID (for edit mode)
+ */
+export async function getAgentDetails(
+    token: string,
+    agentId: number,
+    cookies?: string
+): Promise<GetAgentDetailsResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/agent/details/${agentId}/`,
+        method: 'GET',
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Update an existing agent
+ */
+export async function updateAgent(
+    token: string,
+    payload: UpdateAgentPayload,
+    cookies?: string
+): Promise<UpdateAgentResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/update/agent/',
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Delete an agent
+ */
+export async function deleteAgent(
+    token: string,
+    payload: DeleteAgentPayload,
+    cookies?: string
+): Promise<DeleteAgentResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/delete/agent/',
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Upload bulk agents from CSV file
+ */
+export async function uploadBulkAgents(
+    token: string,
+    file: File,
+    cookies?: string
+): Promise<BulkUploadAgentsResponse> {
+    const formData = new FormData();
+    formData.append('attachment', file);
+
+    return fetchApi({
+        endpoint: '/api/user/bulk/upload/',
+        method: 'POST',
+        body: formData,
+        token,
+        cookies,
+        isFormData: true,
     });
 }
