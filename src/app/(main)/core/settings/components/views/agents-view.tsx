@@ -6,6 +6,7 @@ import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/ca
 import { toast } from "sonner";
 import { AgentsHeader } from "../helpers/agents/agents-header";
 import { AgentsDataTable } from "../helpers/agents/agents-data-table";
+import { AddAgentDialog } from "../helpers/agents/add-agent-dialog";
 import { agentColumns } from "../helpers/agents/columns";
 import { getListData, getAgentsList } from "../../services/index";
 import { formatDateForApi, calculateSerialNumber } from "../../lib/agents-utils";
@@ -27,6 +28,10 @@ export default function AgentsView() {
   const [totalPages, setTotalPages] = React.useState(1);
   const [totalCount, setTotalCount] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(20); // Will be updated from API response
+  const [maxAdminAllowed, setMaxAdminAllowed] = React.useState(10); // From API
+
+  // Dialog state
+  const [addAgentDialogOpen, setAddAgentDialogOpen] = React.useState(false);
 
   // Filter state
   const [filterState, setFilterState] = React.useState<AgentFilterState>({
@@ -100,7 +105,7 @@ export default function AgentsView() {
 
         // Call API
         const response = await getAgentsList(token, payload, page, status);
-        const responseData = response.data[0];
+        const responseData = response.data[0] || {};
         
         // Calculate actual page size from results (API determines page size)
         const results = responseData.results || [];
@@ -110,6 +115,11 @@ export default function AgentsView() {
         // For subsequent pages, we keep the pageSize from page 1
         if (page === 1 && results.length > 0) {
           setPageSize(actualPageSize);
+        }
+
+        // Capture max_admin_user_allowed from API response
+        if (typeof responseData.max_admin_user_allowed === 'number') {
+          setMaxAdminAllowed(responseData.max_admin_user_allowed);
         }
 
         // Transform data to include serial numbers
@@ -124,8 +134,19 @@ export default function AgentsView() {
 
         setAgents(transformedData);
         setCurrentPage(page);
-        setTotalPages(responseData.total_pages || 1);
-        setTotalCount(responseData.count || 0);
+        
+        // CRITICAL: Preserve pagination state when API returns empty/malformed response
+        // This fixes the issue where navigating to the last page shows "Page 1 of 1"
+        // Only update totalPages/totalCount if the API actually returned valid values
+        const apiTotalPages = responseData.total_pages;
+        const apiTotalCount = responseData.count;
+        
+        if (typeof apiTotalPages === 'number' && apiTotalPages > 0) {
+          setTotalPages(apiTotalPages);
+        }
+        if (typeof apiTotalCount === 'number' && apiTotalCount >= 0) {
+          setTotalCount(apiTotalCount);
+        }
       } catch (error) {
         console.error("Failed to fetch agents:", error);
         toast.error("Failed to load agents");
@@ -224,6 +245,31 @@ export default function AgentsView() {
   };
 
   // ============================================================================
+  // Upload Bulk Handler
+  // ============================================================================
+  const handleUploadBulk = () => {
+    toast.info("Upload bulk agents functionality coming soon");
+    // TODO: Implement bulk upload dialog
+  };
+
+  // ============================================================================
+  // Add New Agent Handler
+  // ============================================================================
+  const handleAddNewAgent = () => {
+    setAddAgentDialogOpen(true);
+  };
+
+  // ============================================================================
+  // Refresh After Agent Creation
+  // ============================================================================
+  const handleAgentCreated = async () => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      await fetchAgents(token, filterState, 1, filterState.status);
+    }
+  };
+
+  // ============================================================================
   // Render
   // ============================================================================
   return (
@@ -248,6 +294,8 @@ export default function AgentsView() {
             roles={roles}
             groups={groups}
             loading={loading}
+            onUploadBulk={handleUploadBulk}
+            onAddNewAgent={handleAddNewAgent}
           />
         </div>
 
@@ -268,6 +316,14 @@ export default function AgentsView() {
           />
         </div>
       </div>
+
+      {/* Add Agent Dialog */}
+      <AddAgentDialog
+        open={addAgentDialogOpen}
+        onOpenChange={setAddAgentDialogOpen}
+        maxAdminAllowed={maxAdminAllowed}
+        onCreateSuccess={handleAgentCreated}
+      />
     </div>
-  );   // ← now correctly closed
+  );
 }

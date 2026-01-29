@@ -166,3 +166,218 @@ export interface AgentSearchPayload {
 export interface AgentRow extends AgentItem {
   srNo: number;
 }
+
+// ============================================================================
+// Timezone API Types
+// ============================================================================
+
+/**
+ * Single timezone entry from /api/timezone/
+ */
+export interface TimezoneData {
+  name: string;
+  code: string;
+}
+
+/**
+ * Response from /api/timezone/
+ */
+export interface TimezonesListResponse {
+  status: boolean;
+  data: TimezoneData[];
+  error: Record<string, unknown>;
+}
+
+// ============================================================================
+// Country Dial Code API Types
+// ============================================================================
+
+/**
+ * Single country dial code entry from /api/get/country_dial_code/
+ */
+export interface CountryDialCodeData {
+  name: string;
+  dial_code: string;
+  code: string; // Country code like "IN", "US", "IL"
+}
+
+/**
+ * Response from /api/get/country_dial_code/
+ */
+export interface CountryDialCodesListResponse {
+  status: boolean;
+  data: CountryDialCodeData[];
+  error: Record<string, unknown>;
+}
+
+// ============================================================================
+// Skill Proficiency API Types
+// ============================================================================
+
+/**
+ * Response from /api/get/skills/sublevel/
+ * Returns array of proficiency levels
+ */
+export interface SkillProficiencyResponse {
+  status: boolean;
+  data: string[]; // ["Beginner", "Intermediate", "Professional", "Expert"]
+  error: Record<string, unknown>;
+}
+
+// ============================================================================
+// Location Search API Types
+// ============================================================================
+
+/**
+ * Single location entry from /api/get/locations/
+ */
+export interface LocationData {
+  id: number;
+  name: string;
+  line1?: string;
+  line2?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  zipcode?: string;
+  latitude?: number;
+  longitude?: number;
+  location_type?: string;
+  fw_location_id?: string;
+  source?: string;
+  primary_contact_id?: number;
+  created_at?: string;
+  updated_at?: string;
+  company?: string | null;
+}
+
+/**
+ * Response from POST /api/get/locations/
+ */
+export interface LocationSearchResponse {
+  status: boolean;
+  data: LocationData[];
+  error: Record<string, unknown>;
+}
+
+/**
+ * Payload for POST /api/get/locations/
+ */
+export interface LocationSearchPayload {
+  name: string;
+}
+
+// ============================================================================
+// Create Agent API Types
+// ============================================================================
+
+/**
+ * Skill with proficiency for agent creation
+ */
+export interface SkillWithProficiency {
+  id: number;
+  name: string;
+  is_active: boolean;
+  name_es?: string;
+  name_pt?: string;
+  name_de?: string;
+  name_fr?: string;
+  proficiency: string;
+}
+
+/**
+ * Payload for POST /api/admin/agent/
+ */
+export interface CreateAgentPayload {
+  first_name: string;
+  last_name: string;
+  email: string;
+  country_code: string;
+  code: string; // Country code like "IN", "US"
+  phone_number: string;
+  timezone: string;
+  group_ids: string[];
+  role_ids: string[];
+  location_id: string;
+  agent_type: "Agent" | "Admin";
+  skills?: SkillWithProficiency[];
+  language?: string;
+  occasional?: boolean;
+  assendents?: string;
+  scoreboard_level_id?: number;
+}
+
+/**
+ * Agent info in create agent response
+ */
+export interface CreatedAgentInfo {
+  id: number;
+  agent_id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone_number: string;
+  additional_role: string;
+  date_joined: string;
+  role: string;
+  role_id: string;
+  location: string;
+  manager: string;
+  full_name: string;
+  is_delete: boolean;
+  country_code: string;
+  code: string;
+  user_id: number;
+  fw_time_zone: string;
+  is_deactivated: boolean;
+  phone_with_code: string;
+  profile_pic: string;
+  dedicated_location: string[];
+  multi_role: string;
+  group_name: string[];
+  last_activity: Record<string, unknown>;
+  role_list: string[];
+  agent_roles: {
+    fr_role: boolean;
+    fm_role: boolean;
+  };
+  agent_type: string;
+}
+
+/**
+ * Single created agent data
+ */
+export interface CreatedAgent {
+  id: number;
+  email: string;
+  full_name: string;
+  is_staff: boolean;
+  is_active: boolean;
+  is_email_verified: boolean;
+  date_joined: string;
+  phone_number: string;
+  country_code: string;
+  role: string;
+  responder_id: string;
+  first_name: string;
+  last_name: string;
+  is_superuser: boolean;
+  is_deleted: boolean;
+  is_audetemi_user: boolean;
+  last_login: string | null;
+  source: string;
+  agent_info: CreatedAgentInfo;
+  company_name: string;
+  profile_picture: string;
+  profile_pic_id: number | null;
+}
+
+/**
+ * Response from POST /api/admin/agent/
+ */
+export interface CreateAgentResponse {
+  status: boolean;
+  data: CreatedAgent[];
+  error: Record<string, unknown>;
+}
+

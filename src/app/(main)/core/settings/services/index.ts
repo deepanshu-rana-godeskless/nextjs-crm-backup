@@ -6,7 +6,7 @@ import type { RoleListResponse, SearchRolesPayload, SearchRolesResponse, CreateR
 import type { UserAccessPermissionsResponse as SkillsUserAccessPermissionsResponse, SkillListResponse, SearchSkillsPayload, SearchSkillsResponse, CreateSkillPayload, CreateSkillResponse, UpdateSkillPayload, UpdateSkillResponse, DeleteSkillResponse, SyncSkillsResponse, ToggleSkillStatusPayload, ToggleSkillStatusResponse } from "../types/skills";
 import type { GetKnowledgeBasesResponse, CreateKBPayload, CreateKnowledgeBaseResponse, UpdateKBPayload, UpdateKnowledgeBaseResponse, DeleteKnowledgeBaseResponse, BulkDeleteKnowledgeBasesPayload, BulkDeleteKnowledgeBasesResponse, AssetUploadPayload, AssetUploadResponse, BulkUploadKnowledgeBasesResponse } from "../types/knowledge-base";
 import type { GetNotificationConfigResponse, UpdateNotificationConfigResponse, ConfigServerParam } from "../types/notifications";
-import type { ListDataResponse, AgentsListResponse, AgentSearchPayload } from "../types/agents";
+import type { ListDataResponse, AgentsListResponse, AgentSearchPayload, SkillProficiencyResponse, LocationSearchResponse, CreateAgentPayload, CreateAgentResponse } from "../types/agents";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 
 
@@ -1149,6 +1149,62 @@ export async function getAgentsList(
     
     return fetchApi({
         endpoint,
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Get skill proficiency levels
+ * Returns: ["Beginner", "Intermediate", "Professional", "Expert"]
+ */
+export async function getSkillProficiencyLevels(
+    token: string,
+    cookies?: string
+): Promise<SkillProficiencyResponse> {
+    return fetchApi({
+        endpoint: '/api/get/skills/sublevel/',
+        method: 'GET',
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Search locations by name
+ * @param token - Authentication token
+ * @param searchName - Name to search for (partial match)
+ * @param cookies - Optional cookies string
+ */
+export async function searchLocations(
+    token: string,
+    searchName: string,
+    cookies?: string
+): Promise<LocationSearchResponse> {
+    return fetchApi({
+        endpoint: '/api/get/locations/',
+        method: 'POST',
+        body: { name: searchName },
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Create a new agent
+ * @param token - Authentication token
+ * @param payload - Agent creation data
+ * @param cookies - Optional cookies string
+ */
+export async function createAgent(
+    token: string,
+    payload: CreateAgentPayload,
+    cookies?: string
+): Promise<CreateAgentResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/agent/',
         method: 'POST',
         body: payload,
         token,
