@@ -112,7 +112,7 @@ export function AgentsHeader({
     };
 
     return (
-        <div className="flex flex-col gap-2 w-full py-2 px-1">
+        <div className="flex flex-col gap-2 w-full py-3 px-1">
             {/* ROW 1: Filters */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 {/* Search Input */}
