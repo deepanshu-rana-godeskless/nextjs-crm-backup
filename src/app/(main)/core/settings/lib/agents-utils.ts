@@ -6,12 +6,16 @@ import type { AgentItem } from "../types/agents";
 
 /**
  * Format date for API (YYYY-MM-DD)
+ * Uses local timezone to avoid UTC conversion issues
  * @param date - Date object or undefined
  * @returns Formatted date string or empty string
  */
 export function formatDateForApi(date: Date | undefined): string {
     if (!date) return "";
-    return date.toISOString().split("T")[0];
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
 }
 
 /**
