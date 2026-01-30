@@ -145,7 +145,7 @@ export default function CustomFormDialog({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-h-[75vh] overflow-y-auto px-2">
 
             {/* CUSTOMER */}
-            <Section title="Customer Section" enabled={sectionEnabled.customer} disabled={true}
+            <Section title="Customer Information" enabled={sectionEnabled.customer} disabled={true}
                 onToggle={(v) =>
                     setSectionEnabled((s) => ({ ...s, customer: v }))
                 }>
@@ -168,7 +168,7 @@ export default function CustomFormDialog({
             </Section>
 
             {/* ISSUE INFO */}
-            <Section title="Issue Information" enabled={sectionEnabled.issue} disabled={true}
+            <Section title="Ticket Information" enabled={sectionEnabled.issue} disabled={true}
                 onToggle={(v) =>
                     setSectionEnabled((s) => ({ ...s, issue: v }))
                 }>
@@ -269,19 +269,7 @@ export default function CustomFormDialog({
                 })}
             </Section>
 
-            {/* SUPPORT EMAIL */}
-            <Section title="Support Email">
-                <Input
-                    className="w-80"
-                    value={draftWC.support_email}
-                    onChange={(e) =>
-                        setDraftWC({
-                            ...draftWC,
-                            support_email: e.target.value,
-                        })
-                    }
-                />
-            </Section>
+
             {/* CUSTOMER LOGO */}
             <Section title="Logo">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 col-span-full">
@@ -362,8 +350,21 @@ export default function CustomFormDialog({
 
                 </div>
             </Section>
+            {/* SUPPORT EMAIL */}
+            <Section title="Support Email">
+                <Input
+                    className="w-80"
+                    value={draftWC.support_email}
+                    onChange={(e) =>
+                        setDraftWC({
+                            ...draftWC,
+                            support_email: e.target.value,
+                        })
+                    }
+                />
+            </Section>
             {/* FOOTER */}
-            <div className="flex justify-end gap-4  col-span-full">
+            <div className="flex justify-end gap-4  col-span-full border-t  pt-3">
                 <Button variant="outline" onClick={() => {
                     onClose(),
                         setLogoFile(null);
