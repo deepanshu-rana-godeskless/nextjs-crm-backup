@@ -503,5 +503,62 @@ function TimeDropdown({
   );
 }
 
+// Popover calendar for past and present dates only (no future)
+function PastOnlyCalendar({
+  value,
+  onChange,
+  className,
+  disabled = false,
+  placeholder = "Select date",
+}: {
+  value?: Date;
+  onChange?: (date: Date | undefined) => void;
+  className?: string;
+  disabled?: boolean;
+  placeholder?: string;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
-export { Calendar, CalendarDayButton, Calendar24 }
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          className={cn(
+            "min-w-[120px] flex-1 justify-between font-normal h-10",
+            value ? "text-foreground" : "text-muted-foreground",
+            className
+          )}
+          disabled={disabled}
+        >
+          {value
+            ? `${String(value.getDate()).padStart(2, "0")} ${value.toLocaleString("default", { month: "short" })}, ${value.getFullYear()}`
+            : placeholder}
+          <ChevronDownIcon />
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="p-0 relative" align="start">
+        <Calendar
+          mode="single"
+          selected={value}
+          onSelect={(date) => {
+            if (disabled) return;
+            onChange?.(date);
+            setOpen(false);
+          }}
+          disabled={(date) => {
+            const d = new Date(date);
+            d.setHours(0, 0, 0, 0);
+            return d > today;
+          }}
+          captionLayout="dropdown"
+          showOutsideDays
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+export { Calendar, CalendarDayButton, Calendar24, PastOnlyCalendar }

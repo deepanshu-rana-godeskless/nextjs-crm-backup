@@ -135,7 +135,7 @@ export default function FileUpload({ files, setFiles, className, disabled = fals
         </div>
 
         {/* Selected File Preview */}
-        {files.length > 0 && (
+        {files && files.length > 0 && (
           <>
             <TooltipProvider>
               <Tooltip>
