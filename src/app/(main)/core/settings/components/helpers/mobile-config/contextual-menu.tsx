@@ -4,7 +4,8 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import React from "react";
-import { Camera, ClipboardCheck, File, FileText, Flag, GalleryThumbnails, Image, LucideIcon, MapPin, MessageSquare, NotebookText, Paperclip, Video, VideoIcon } from "lucide-react";
+import { AlertCircle, Camera, ClipboardCheck, File, FileText, Flag, GalleryThumbnails, Image, LucideIcon, MapPin, MessageSquare, NotebookText, Paperclip, Video, VideoIcon } from "lucide-react";
+import { SECTION_NOTES } from "../../../lib/note";
 
 type Props = {
   contextualMenu: {
@@ -29,6 +30,13 @@ type Props = {
   onContextualChange: (v: Props["contextualMenu"]) => void;
   onAddNoteChange: (v: Props["addNoteEnabled"]) => void;
 };
+type SectionNote = {
+  title?: string;
+  points: string[];
+};
+
+
+
 
 export default function ContextualMenu({
   contextualMenu,
@@ -52,176 +60,6 @@ export default function ContextualMenu({
 
 
   return (
-    // <div className="py-6 border-b last:border-b-0">
-    //   <div className="flex flex-col md:flex-row md:items-start gap-6">
-    //     {/* ================= LEFT COLUMN ================= */}
-    //     <div className="flex-shrink-0 md:w-1/3">
-    //       <h3 className="text-base font-semibold mb-2">Contextual Menu</h3>
-    //       <p className="text-sm text-muted-foreground">
-    //         Configure actions and tools available to technicians while working on a job.
-    //       </p>
-    //     </div>
-
-    //     {/* ================= RIGHT COLUMN ================= */}
-    //     <div className="flex-1 md:border-l md:pl-6 space-y-8">
-    //       {/* ================= CHAT RELATED ================= */}
-    //       <Section
-    //         title="Chat Related"
-    //         description="Communication options available during the job."
-    //       >
-    //         <SwitchRow
-    //           label="Text Chat"
-    //           checked={contextualMenu.is_text_chat_enabled}
-    //           onChange={(v) =>
-    //             onContextualChange({
-    //               ...contextualMenu,
-    //               is_text_chat_enabled: v,
-    //             })
-    //           }
-    //         />
-
-    //         <SwitchRow
-    //           label="Video Chat"
-    //           checked={contextualMenu.is_video_chat_enabled}
-    //           onChange={(v) =>
-    //             onContextualChange({
-    //               ...contextualMenu,
-    //               is_video_chat_enabled: v,
-    //             })
-    //           }
-    //         />
-    //       </Section>
-
-    //       <Separator />
-
-    //       {/* ================= WORK ORDER ACTIONS ================= */}
-    //       <Section
-    //         title="Work Order Actions"
-    //         description="Actions technicians can perform while working on a job."
-    //       >
-    //         <SwitchRow
-    //           label="Start Travel"
-    //           checked={contextualMenu.is_start_end_travel}
-    //           onChange={(v) =>
-    //             onContextualChange({
-    //               ...contextualMenu,
-    //               is_start_end_travel: v,
-    //             })
-    //           }
-    //         />
-
-    //         <SwitchRow
-    //           label="End Travel"
-    //           checked={contextualMenu.is_start_end_work}
-    //           onChange={(v) =>
-    //             onContextualChange({
-    //               ...contextualMenu,
-    //               is_start_end_work: v,
-    //             })
-    //           }
-    //         />
-    //       </Section>
-
-    //       <Separator />
-
-    //       {/* ================= ADD NOTES ================= */}
-    //       <Section
-    //         title="Add Notes"
-    //         description="Configure how technicians can attach notes to a job."
-    //       >
-    //         <SwitchRow
-    //           label="Add Notes By"
-    //           checked={isAddNoteEnabled}
-    //           onChange={(enabled) => {
-    //             if (!enabled) {
-    //               onAddNoteChange({
-    //                 note_by_text: false,
-    //                 note_by_video: false,
-    //                 note_by_document: false,
-    //                 note_by_photo: false,
-    //                 note_by_image: {
-    //                   note_by_camera: false,
-    //                   note_by_attachment: false,
-    //                 },
-    //               });
-    //             } else {
-    //               onAddNoteChange(cachedAddNoteValues);
-    //             }
-    //           }}
-    //         />
-
-    //         {isAddNoteEnabled && (
-    //           <div className="space-y-4 pt-2">
-    //             <SwitchRow
-    //               label="Text"
-    //               checked={addNoteEnabled.note_by_text}
-    //               onChange={(v) =>
-    //                 onAddNoteChange({ ...addNoteEnabled, note_by_text: v })
-    //               }
-    //             />
-
-    //             <SwitchRow
-    //               label="Video"
-    //               checked={addNoteEnabled.note_by_video}
-    //               onChange={(v) =>
-    //                 onAddNoteChange({ ...addNoteEnabled, note_by_video: v })
-    //               }
-    //             />
-
-    //             <SwitchRow
-    //               label="Document"
-    //               checked={addNoteEnabled.note_by_document}
-    //               onChange={(v) =>
-    //                 onAddNoteChange({ ...addNoteEnabled, note_by_document: v })
-    //               }
-    //             />
-
-    //             <SwitchRow
-    //               label="Image"
-    //               checked={addNoteEnabled.note_by_photo}
-    //               onChange={(v) =>
-    //                 onAddNoteChange({ ...addNoteEnabled, note_by_photo: v })
-    //               }
-    //             />
-
-    //             {addNoteEnabled.note_by_photo && (
-    //               <div className="ml-6 pl-4 border-l space-y-4">
-    //                 <SwitchRow
-    //                   label="Camera"
-    //                   checked={addNoteEnabled.note_by_image.note_by_camera}
-    //                   onChange={(v) =>
-    //                     onAddNoteChange({
-    //                       ...addNoteEnabled,
-    //                       note_by_image: {
-    //                         ...addNoteEnabled.note_by_image,
-    //                         note_by_camera: v,
-    //                       },
-    //                     })
-    //                   }
-    //                 />
-
-    //                 <SwitchRow
-    //                   label="Attachment"
-    //                   checked={addNoteEnabled.note_by_image.note_by_attachment}
-    //                   onChange={(v) =>
-    //                     onAddNoteChange({
-    //                       ...addNoteEnabled,
-    //                       note_by_image: {
-    //                         ...addNoteEnabled.note_by_image,
-    //                         note_by_attachment: v,
-    //                       },
-    //                     })
-    //                   }
-    //                 />
-    //               </div>
-    //             )}
-    //           </div>
-    //         )}
-    //       </Section>
-    //     </div>
-
-    //   </div>
-    // </div>
     <div className="py-6 border-b last:border-b-1 space-y-10">
       {/* ================= CHAT RELATED ================= */}
       <SectionLayout
@@ -295,6 +133,8 @@ export default function ContextualMenu({
       <SectionLayout
         title="Notes"
         description="Configure how technicians can add notes and attachments."
+        sectionKey="notes"
+
       >
         <SwitchRow
           label="Add Notes By"
@@ -434,11 +274,16 @@ function SectionLayout({
   title,
   description,
   children,
+  sectionKey,
+
 }: {
   title: string;
   description: string;
   children: React.ReactNode;
+  sectionKey?: keyof typeof SECTION_NOTES;
+
 }) {
+  const note = SECTION_NOTES[sectionKey ?? 0];
   return (
     <div className="grid md:grid-cols-[1fr_1px_2fr] gap-10">
       {/* LEFT */}
@@ -447,7 +292,25 @@ function SectionLayout({
         <p className="text-sm text-muted-foreground mt-1">
           {description}
         </p>
+        {/* Here in want dynamic description like for Notes different and for Post Job Diffent and For Travel scne different */}
+
+        {note && (
+          <div className="mt-6 p-3 rounded-md bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800">
+            <div className="text-xs text-yellow-700 dark:text-yellow-400 space-y-1">
+              <p className="font-medium mb-2">Note:</p>
+
+              <ol className="list-decimal list-inside space-y-1 pl-1">
+                {note.points.map((point, idx) => (
+                  <li key={idx}>{point}</li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        )}
+
+
       </div>
+
 
       {/* DIVIDER */}
       <div className="hidden md:block translate-x-2" />

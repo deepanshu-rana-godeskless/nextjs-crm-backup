@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import CustomFormDialog from "./post-job-custom-form";
+import { SECTION_NOTES } from "../../../lib/note";
 
 type Props = {
     job_resolve: any;
@@ -87,7 +88,7 @@ export default function PostJobAction({
             },
         };
     }
-
+    const note = SECTION_NOTES.postJob;
     return (
         <div className="py-6 border-b last:border-b-0">
             <div className="flex flex-col md:flex-row md:items-start gap-6">
@@ -97,6 +98,18 @@ export default function PostJobAction({
                     <p className="text-sm text-muted-foreground">
                         Define how a job should be resolved once work is completed.
                     </p>
+                    {note && (
+                        <div className="mt-6 p-3 rounded-md bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800">
+                            <div className="text-xs text-yellow-700 dark:text-yellow-400 space-y-1">
+                                <p className="font-medium mb-2">Note:</p>
+                                <ol className="list-decimal list-inside space-y-1 pl-1">
+                                    {note.points.map((point, idx) => (
+                                        <li key={idx}>{point}</li>
+                                    ))}
+                                </ol>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* ================= RIGHT COLUMN ================= */}
@@ -202,10 +215,10 @@ export default function PostJobAction({
             {/* ================= PREVIEW DIALOG ================= */}
             < Dialog open={openPreview} onOpenChange={setOpenPreview} >
                 <DialogContent className="
-                        w-[60vw]
-                        max-w-[75vw]
-                        sm:w-[70vw]
-                        sm:max-w-[65vw]
+                        w-[55vw]
+                        max-w-[55vw]
+                        sm:w-[55vw]
+                        sm:max-w-[50vw]
                         h-[80vh]
                         max-h-[80vh]
                         p-4
@@ -213,9 +226,9 @@ export default function PostJobAction({
                     <div className="border-b px-4 py-3">
                         <DialogTitle>SCR Form Preview</DialogTitle>
                     </div>
-                    <div className="flex-1 h-full overflow-auto">
+                    <div className="flex-1 h-full w-[50vw] overflow-auto">
                         <iframe
-                            className="w-full h-[80vh] border-0"
+                            className="w-[50vw] h-[80vh] border-0"
                             srcDoc={pdfPreview}
                             sandbox=""
                         />

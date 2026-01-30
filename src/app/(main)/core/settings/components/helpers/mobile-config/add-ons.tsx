@@ -4,6 +4,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Calendar, CalendarClock, CalendarDays, ShieldCheck } from "lucide-react";
+import { SECTION_NOTES } from "../../../lib/note";
 
 type Props = {
   isCalendarEnabled: boolean;
@@ -26,6 +27,8 @@ export default function AddOns({
   onCalendarSyncChange,
   onLicenseChange,
 }: Props) {
+  const note = SECTION_NOTES.addOn;
+
   return (
     <div className="py-6 border-b last:border-b-0">
       <div className="flex flex-col md:flex-row md:items-start gap-6">
@@ -36,6 +39,19 @@ export default function AddOns({
             Manage optional integrations and legal agreements for the mobile
             application.
           </p>
+
+          {note && (
+            <div className="mt-6 p-3 rounded-md bg-yellow-50 dark:bg-yellow-950/30 border border-yellow-200 dark:border-yellow-800">
+              <div className="text-xs text-yellow-700 dark:text-yellow-400 space-y-1">
+                <p className="font-medium mb-2">Note:</p>
+                <ol className="list-decimal list-inside space-y-1 pl-1">
+                  {note.points.map((point, idx) => (
+                    <li key={idx}>{point}</li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* ================= RIGHT COLUMN ================= */}
