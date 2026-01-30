@@ -109,6 +109,7 @@ export default function TrackingLocationMaps({ value, onChange }: Props) {
                 <Input
                   type="number"
                   className="w-24"
+                  min="0"
                   value={value.geofence_enabled.geofence_radius}
                   onChange={(e) =>
                     onChange({

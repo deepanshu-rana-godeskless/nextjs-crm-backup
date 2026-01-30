@@ -341,7 +341,7 @@ export default function ContextualMenu({
               }
             />
             {addNoteEnabled.note_by_photo && (
-              <div className="ml-6 pl-4 border-l space-y-4">
+              <div className="ml-6 pl-4 border-l-2 space-y-4">
                 <SwitchRow
                   label="Camera"
                   icon={Camera}

@@ -100,7 +100,7 @@ export default function PostJobAction({
                 </div>
 
                 {/* ================= RIGHT COLUMN ================= */}
-                <div className="flex-1 space-y-6 md:border-l md:pl-6">
+                <div className="flex-1 space-y-6 md:pl-10">
                     {/* ================= RESOLVE OPTIONS ================= */}
                     <RadioGroup
                         className="space-y-3"
@@ -137,7 +137,7 @@ export default function PostJobAction({
                         <div className="flex items-center gap-3" >
                             <RadioGroupItem value="custom_form" id="custom_form" className="border-2 border-muted-foreground data-[state=checked]:border-primary"
                             />
-                            <div className="flex flex-col gap-1 items-start" onClick={() => setOpen(true)}> 
+                            <div className="flex flex-col gap-1 items-start" onClick={() => setOpen(true)}>
                                 <Label htmlFor="custom_form">SCR Form</Label>
                                 <p className="text-xs text-muted-foreground">
                                     Submit a SCR or custom form with additional job data.
@@ -201,13 +201,25 @@ export default function PostJobAction({
 
             {/* ================= PREVIEW DIALOG ================= */}
             < Dialog open={openPreview} onOpenChange={setOpenPreview} >
-                <DialogContent className="w-300 h-150 p-5">
-                    <DialogTitle>SCR Form Preview</DialogTitle>
-                    <iframe
-                        className="w-115 h-135 border-0"
-                        srcDoc={pdfPreview}
-                        sandbox=""
-                    />
+                <DialogContent className="
+                        w-[60vw]
+                        max-w-[75vw]
+                        sm:w-[70vw]
+                        sm:max-w-[65vw]
+                        h-[80vh]
+                        max-h-[80vh]
+                        p-4
+                        ">
+                    <div className="border-b px-4 py-3">
+                        <DialogTitle>SCR Form Preview</DialogTitle>
+                    </div>
+                    <div className="flex-1 h-full overflow-auto">
+                        <iframe
+                            className="w-full h-[80vh] border-0"
+                            srcDoc={pdfPreview}
+                            sandbox=""
+                        />
+                    </div>
                 </DialogContent>
             </Dialog >
 

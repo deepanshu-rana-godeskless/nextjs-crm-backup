@@ -39,7 +39,7 @@ export default function AddOns({
         </div>
 
         {/* ================= RIGHT COLUMN ================= */}
-        <div className="flex-1 space-y-6 md:border-l md:pl-6">
+        <div className="flex-1 space-y-6 md:pl-10">
           {/* ================= CALENDAR SYNC ================= */}
           <div className="flex items-center justify-between gap-6">
             {/* Text Container: Stacks Title and Description */}
@@ -67,7 +67,7 @@ export default function AddOns({
 
           {/* Child options */}
           {isCalendarEnabled && (
-            <div className="ml-4 pl-4 border-l space-y-4">
+            <div className="ml-4 pl-4 border-l-2 space-y-4">
               <div className="flex items-center justify-between gap-4">
                 {/* <div className="flex flex-col gap-1 flex-1">
                     <Label className="font-medium text-sm">

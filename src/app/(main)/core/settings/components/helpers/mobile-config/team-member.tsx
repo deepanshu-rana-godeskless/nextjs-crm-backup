@@ -56,7 +56,7 @@ export default function TeamMember({ value, onChange }: Props) {
         </div>
 
         {/* ================= RIGHT COLUMN ================= */}
-        <div className="flex-1 space-y-6 md:border-l md:pl-6">
+        <div className="flex-1 space-y-6 md:pl-10">
           {(Object.keys(OPTION_META) as Array<keyof TeamMemberValue>).map(
             (key) => {
               const Icon = OPTION_META[key].icon;
