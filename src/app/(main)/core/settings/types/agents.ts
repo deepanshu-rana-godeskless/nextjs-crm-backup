@@ -582,3 +582,68 @@ export interface BulkUploadAgentsResponse {
   error: Record<string, unknown>;
 }
 
+// ============================================================================
+// Bulk Deactivate Agents API Types
+// ============================================================================
+
+/**
+ * Payload for POST /api/agent/bulk/deactivation/
+ */
+export interface BulkDeactivateAgentPayload {
+  user_ids: number[];
+  check_data: boolean;
+}
+
+/**
+ * Agent data for deactivation response
+ */
+export interface DeactivatableAgent {
+  id: number;
+  full_name: string;
+}
+
+/**
+ * Response from POST /api/agent/bulk/deactivation/
+ */
+export interface BulkDeactivateAgentResponse {
+  status: boolean;
+  data: Array<{
+    user_list: DeactivatableAgent[];
+    deactivate_user: DeactivatableAgent[];
+  }>;
+  error: Record<string, unknown>;
+}
+
+// ============================================================================
+// Bulk Delete Agents API Types
+// ============================================================================
+
+/**
+ * Payload for POST /api/agent/bulk/delete/
+ */
+export interface BulkDeleteAgentPayload {
+  user_ids: number[];
+  check_data: boolean;
+}
+
+/**
+ * Agent data for deletion response
+ */
+export interface DeletableAgent {
+  id: number;
+  full_name: string;
+}
+
+/**
+ * Response from POST /api/agent/bulk/delete/
+ */
+export interface BulkDeleteAgentResponse {
+  status: boolean;
+  data: Array<{
+    delete_user?: DeletableAgent[];
+    user_list?: DeletableAgent[];
+    msg?: string;
+  }>;
+  error: Record<string, unknown>;
+}
+

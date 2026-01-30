@@ -9,6 +9,8 @@ import { AgentsDataTable } from "../helpers/agents/agents-data-table";
 import { AddAgentDialog } from "../helpers/agents/add-agent-dialog";
 import { ConfirmAgentDeleteDialog } from "../helpers/agents/confirm-agent-delete-dialog";
 import { BulkUploadAgentDialog } from "../helpers/agents/bulk-upload-agent-dialog";
+import { BulkDeactivateDialog } from "../helpers/agents/bulk-deactivate-dialog";
+import { BulkDeleteAgentDialog } from "../helpers/agents/bulk-delete-agent-dialog";
 import { agentColumns } from "../helpers/agents/columns";
 import { getListData, getAgentsList } from "../../services/index";
 import { formatDateForApi, calculateSerialNumber } from "../../lib/agents-utils";
@@ -36,6 +38,8 @@ export default function AgentsView() {
   const [addAgentDialogOpen, setAddAgentDialogOpen] = React.useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
   const [bulkUploadDialogOpen, setBulkUploadDialogOpen] = React.useState(false);
+  const [bulkDeactivateDialogOpen, setBulkDeactivateDialogOpen] = React.useState(false);
+  const [bulkDeleteDialogOpen, setBulkDeleteDialogOpen] = React.useState(false);
 
   // Edit mode state
   const [selectedAgentForEdit, setSelectedAgentForEdit] = React.useState<AgentRow | null>(null);
@@ -43,6 +47,9 @@ export default function AgentsView() {
 
   // Delete state
   const [selectedAgentForDelete, setSelectedAgentForDelete] = React.useState<AgentRow | null>(null);
+
+  // Bulk selection state
+  const [selectedIds, setSelectedIds] = React.useState<number[]>([]);
 
   // Filter state
   const [filterState, setFilterState] = React.useState<AgentFilterState>({
@@ -287,6 +294,28 @@ export default function AgentsView() {
   };
 
   // ============================================================================
+  // Bulk Operations Handlers
+  // ============================================================================
+  const handleBulkDeactivate = () => {
+    setBulkDeactivateDialogOpen(true);
+  };
+
+  const handleBulkDelete = () => {
+    setBulkDeleteDialogOpen(true);
+  };
+
+  const handleBulkOperationSuccess = async () => {
+    // Reset selection
+    setSelectedIds([]);
+    
+    // Silent refresh
+    const token = localStorage.getItem("token");
+    if (token) {
+      await fetchAgents(token, filterState, currentPage, filterState.status, false);
+    }
+  };
+
+  // ============================================================================
   // Add New Agent Handler
   // ============================================================================
   const handleAddNewAgent = () => {
@@ -348,6 +377,9 @@ export default function AgentsView() {
             loading={loading}
             onUploadBulk={handleUploadBulk}
             onAddNewAgent={handleAddNewAgent}
+            selectedCount={selectedIds.length}
+            onBulkDeactivate={handleBulkDeactivate}
+            onBulkDelete={handleBulkDelete}
           />
         </div>
 
@@ -361,6 +393,7 @@ export default function AgentsView() {
             totalCount={totalCount}
             pageSize={pageSize}
             onPageChange={handlePageChange}
+            onSelectedIdsChange={setSelectedIds}
             meta={{
               onEditAgent: handleEditAgent,
               onDeleteAgent: handleDeleteAgent,
@@ -392,6 +425,22 @@ export default function AgentsView() {
         open={bulkUploadDialogOpen}
         onOpenChange={setBulkUploadDialogOpen}
         onUploadSuccess={handleAgentCreated}
+      />
+
+      {/* Bulk Deactivate Dialog */}
+      <BulkDeactivateDialog
+        open={bulkDeactivateDialogOpen}
+        onOpenChange={setBulkDeactivateDialogOpen}
+        selectedIds={selectedIds}
+        onDeactivateSuccess={handleBulkOperationSuccess}
+      />
+
+      {/* Bulk Delete Dialog */}
+      <BulkDeleteAgentDialog
+        open={bulkDeleteDialogOpen}
+        onOpenChange={setBulkDeleteDialogOpen}
+        selectedIds={selectedIds}
+        onDeleteSuccess={handleBulkOperationSuccess}
       />
     </div>
   );

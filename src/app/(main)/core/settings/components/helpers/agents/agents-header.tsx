@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Search, X, Upload, UserPlus } from "lucide-react";
+import { Search, X, Upload, UserPlus, Ban, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -23,6 +23,9 @@ interface AgentsHeaderProps {
     loading?: boolean;
     onUploadBulk?: () => void;
     onAddNewAgent?: () => void;
+    selectedCount?: number;
+    onBulkDeactivate?: () => void;
+    onBulkDelete?: () => void;
 }
 
 export function AgentsHeader({
@@ -35,6 +38,9 @@ export function AgentsHeader({
     loading = false,
     onUploadBulk,
     onAddNewAgent,
+    selectedCount = 0,
+    onBulkDeactivate,
+    onBulkDelete,
 }: AgentsHeaderProps) {
     // Check if search button should be enabled
     const isSearchEnabled = hasActiveFilters(
@@ -112,7 +118,7 @@ export function AgentsHeader({
     };
 
     return (
-        <div className="flex flex-col gap-2 w-full py-3 px-1">
+        <div className="flex flex-col gap-6 w-full py-4 px-1">
             {/* ROW 1: Filters */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                 {/* Search Input */}
@@ -226,6 +232,37 @@ export function AgentsHeader({
 
             {/* ROW 2: Action Buttons (Right aligned) */}
             <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 w-full">
+                
+                {/* Bulk Deactivate Button */}
+                <Button
+                    variant="outline"
+                    onClick={onBulkDeactivate}
+                    disabled={loading || selectedCount === 0}
+                    size="sm"
+                    className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[70px] sm:min-w-[90px] bg-yellow-50 hover:bg-yellow-100 border-yellow-200 text-yellow-700 hover:text-yellow-800 disabled:bg-gray-50 disabled:text-gray-400 disabled:border-gray-200 dark:bg-yellow-950/30 dark:border-yellow-800 dark:text-yellow-400 dark:hover:bg-yellow-950/50 dark:disabled:bg-gray-900/30 dark:disabled:text-gray-600 dark:disabled:border-gray-700 cursor-pointer"
+                    title="Deactivate selected agents"
+                >
+                    <Ban className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
+                    <span className="hidden lg:inline">Bulk Deactivate</span>
+                    <span className="lg:hidden">Deactivate</span>
+                    {selectedCount > 0 && <span className="ml-1 text-sm">({selectedCount})</span>}
+                </Button>
+
+                {/* Bulk Delete Button */}
+                <Button
+                    variant="destructive"
+                    onClick={onBulkDelete}
+                    disabled={loading || selectedCount === 0}
+                    size="sm"
+                    className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[60px] sm:min-w-[80px] disabled:opacity-50 cursor-pointer hover:bg-red-600 bg-red-500 text-white"
+                    title="Delete selected agents"
+                >
+                    <Trash2 className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
+                    <span className="hidden lg:inline">Bulk Delete</span>
+                    <span className="lg:hidden">Delete</span>
+                    {selectedCount > 0 && <span className="ml-1 text-sm">({selectedCount})</span>}
+                </Button>
+
                 {/* Upload Bulk Button */}
                 <Button
                     variant="outline"

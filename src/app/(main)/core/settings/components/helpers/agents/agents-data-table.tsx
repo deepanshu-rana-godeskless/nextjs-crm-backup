@@ -140,6 +140,7 @@ interface AgentsDataTableProps {
     totalCount: number;
     pageSize: number;
     onPageChange: (page: number) => void;
+    onSelectedIdsChange?: (selectedIds: number[]) => void;
     meta?: {
         onEditAgent?: (agent: AgentRow) => void;
         onDeleteAgent?: (agentId: number) => void;
@@ -155,6 +156,7 @@ export function AgentsDataTable({
     totalCount,
     pageSize,
     onPageChange,
+    onSelectedIdsChange,
     meta,
 }: AgentsDataTableProps) {
     const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -171,7 +173,17 @@ export function AgentsDataTable({
         },
         onSortingChange: setSorting,
         onColumnVisibilityChange: setColumnVisibility,
-        onRowSelectionChange: setRowSelection,
+        onRowSelectionChange: (updater) => {
+            const newSelection = typeof updater === "function" ? updater(rowSelection) : updater;
+            setRowSelection(newSelection);
+            
+            // Calculate selected IDs from row selection state
+            const selectedIds = data
+                .filter((_, index) => newSelection[index])
+                .map((agent) => agent.id);
+            
+            onSelectedIdsChange?.(selectedIds);
+        },
         getCoreRowModel: getCoreRowModel(),
         getSortedRowModel: getSortedRowModel(),
         manualPagination: true,
