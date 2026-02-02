@@ -32,6 +32,7 @@ interface Agent {
   rating: number;
   visits: AgentVisit[];
   group_colour?: string;
+  status?: string;
 }
 
 interface AgentAvailabilityCalendarProps {
@@ -101,8 +102,12 @@ function MobileAgentList({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div
-                className="w-3 h-3 rounded-full"
-                style={{ backgroundColor: agent.group_colour || generateRandomColor(agent.agent_id) }}
+                className={
+                  cn(
+                    "w-2 h-2 rounded-full",
+                    agent.status === "away" ? "bg-red-500" : "bg-green-500"
+                  )
+                }
               />
               <span className="text-sm font-medium">{agent.field_rep_name}</span>
               <span className="text-xs text-muted-foreground">({agent.rating}★)</span>
@@ -277,7 +282,7 @@ export default function AgentAvailabilityCalendar({
       title: agent.field_rep_name,
       rating: agent.rating,
       extendedProps: {
-        color: agent.group_colour || generateRandomColor(agent.agent_id),
+        color: agent.status === "away" ? "#f20000" : "#00ea00", // Tailwind red-500/green-500
         displayTitle: `${agent.field_rep_name} (${agent.rating}★)`,
       },
     }));
@@ -292,7 +297,7 @@ export default function AgentAvailabilityCalendar({
         // Strip Z suffix from converted times - they're already in local timezone
         const startTime = visit.expected_start_time_converted?.replace('Z', '') || '';
         const endTime = visit.expected_end_time_converted?.replace('Z', '') || '';
-        
+
         return {
           id: String(visit.id),
           title: visit.name,

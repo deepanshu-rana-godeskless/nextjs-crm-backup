@@ -1140,7 +1140,7 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
           <aside className={cn("relative transition-all duration-300 flex-shrink-0", "w-full",sidebarCollapsed ? "lg:w-18" : "lg:w-[300px] xl:w-[320px] lg:min-w-[260px]")}>
             <button
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-              className="hidden lg:flex absolute -left-3 top-2 z-20 rounded-full bg-primary text-primary-foreground p-1 
+              className="hidden lg:flex absolute -left-3 z-20 rounded-full bg-primary text-primary-foreground p-1 
                          hover:opacity-90 shadow-lg transition-all duration-200 items-center justify-center cursor-pointer"
               aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
