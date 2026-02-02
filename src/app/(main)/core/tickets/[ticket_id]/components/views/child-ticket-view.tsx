@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CalendarCheck,Clock,ArrowRight} from "lucide-react";
+import { getCrmType } from "../../../lib/ticket-utils";
+import { Info, List } from "lucide-react";
 
 interface ChildTicketViewProps {
   ticket: TicketDetails;
@@ -42,7 +44,24 @@ export default function ChildTicketView({
     }
   };
 
+  const crmType = typeof window !== "undefined" ? getCrmType() : undefined;
   if (visitDetails.length === 0) {
+    if (crmType !== "GoDeskless") {
+      return (
+        <div className="h-full flex items-center justify-center p-6 lg:p-8">
+          <div className="w-full max-w-4xl">
+            <div className="text-center space-y-4">
+              <div className="flex items-center justify-center">
+                <Info className="w-6 h-6 mr-2" aria-label="Note" />
+              </div>
+              <p className="text-base text-muted-foreground flex items-center justify-center gap-2">
+                All child tickets created will be visible in this tab. You can easily track and manage them here!
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="h-full flex items-center justify-center p-6 lg:p-8">
         <div className="w-full max-w-4xl">
@@ -56,7 +75,6 @@ export default function ChildTicketView({
               Create Work Order
               <ArrowRight className="w-5 h-5 ml-2" />
             </Button>
-            
             <p className="text-sm text-muted-foreground">
               <Clock className="w-4 h-4 inline mr-1" />
               Takes less than 2 minutes to schedule

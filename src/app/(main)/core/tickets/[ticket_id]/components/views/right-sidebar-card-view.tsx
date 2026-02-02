@@ -439,7 +439,7 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
           }
         />
 
-        <DetailRow label="Reported On" value={formatToIST(details.reported_date)} />
+        <DetailRow label="Reported On" value={formatToIST(details.reported_date,{ second: undefined })} />
 
         <Label className="mt-2 text-lg font-semibold text-foreground">Dispatcher Info</Label>
         {/* Dispatcher Name as ComboBox in edit mode, Email/Phone always disabled */}
