@@ -58,12 +58,14 @@ function DateFilterPicker({
     onDateChange,
     minDate,
     maxDate,
+    disableFuture = false,
 }: {
     label: string;
     date?: Date;
     onDateChange: (date: Date | undefined) => void;
     minDate?: Date;
     maxDate?: Date;
+    disableFuture?: boolean;
 }) {
     const [open, setOpen] = React.useState(false);
 
@@ -75,6 +77,16 @@ function DateFilterPicker({
                 year: "numeric",
             })
             : "";
+
+    // Calculate the effective maxDate if disableFuture is true
+    let effectiveMaxDate = maxDate;
+    if (disableFuture) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        if (!maxDate || maxDate > today) {
+            effectiveMaxDate = today;
+        }
+    }
 
     return (
         <Popover open={open} onOpenChange={setOpen}>
@@ -100,7 +112,7 @@ function DateFilterPicker({
                         setOpen(false);
                     }}
                     captionLayout="dropdown"
-                    disabled={d => (!!minDate && d < minDate) || (!!maxDate && d > maxDate)}
+                    disabled={d => (!!minDate && d < minDate) || (!!effectiveMaxDate && d > effectiveMaxDate)}
                 />
             </PopoverContent>
         </Popover>
@@ -131,7 +143,7 @@ export function FromDateFilter({ date, toDate, onDateChange }: { date?: Date; to
     return (
         <div className="grid gap-4">
             <Label>From Date</Label>
-            <DateFilterPicker label="From Date" date={date} onDateChange={onDateChange} maxDate={toDate} />
+            <DateFilterPicker label="From Date" date={date} onDateChange={onDateChange} maxDate={toDate} disableFuture />
         </div>
     );
 }
@@ -140,7 +152,7 @@ export function ToDateFilter({ date, fromDate, onDateChange }: { date?: Date; fr
     return (
         <div className="grid gap-4">
             <Label>To Date</Label>
-            <DateFilterPicker label="To Date" date={date} onDateChange={onDateChange} minDate={fromDate} />
+            <DateFilterPicker label="To Date" date={date} onDateChange={onDateChange} minDate={fromDate} disableFuture />
         </div>
     );
 }

@@ -9,7 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useEffect, useMemo, useRef, useState } from "react";
-import JoditEditor from "jodit-react"; // Import integrated
+// import JoditEditor from "jodit-react"; // COMMENTED OUT
 import { DefaultEula } from "../../../services";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -35,26 +35,24 @@ export function UpdateEulaDialog({
     onSavePublish,
     token
 }: Props) {
-    const editorRef = useRef(null);
+    // const editorRef = useRef(null); // COMMENTED OUT
     const [version, setVersion] = useState("");
     const [description, setDescription] = useState<string>("");
-    const [isRawMode, setIsRawMode] = useState(false); 
+    // const [isRawMode, setIsRawMode] = useState(false); // COMMENTED OUT
 
+    /* COMMENTED OUT 
     const config = useMemo(() => ({
         readonly: false,
         placeholder: 'Enter license data here...',
         height: 425,
         zIndex: 9999,      
         useBoundary: 'window', 
-
         inline: false,         
         minHeight: 425,       
         maxHeight: 425,       
         toolbarSticky: true,
         theme: "default",
-
         showStatusbar: false,
-
         showCharsCounter: false,
         showWordsCounter: false,
         showXPathInStatusbar: false,
@@ -68,10 +66,10 @@ export function UpdateEulaDialog({
             'link', 'source', 'quote',
         ],
         removeButtons: ['image', 'video', 'file', 'table'],
-
         askBeforePasteHTML: false,
         askBeforePasteFromWord: false,
     }), []);
+    */
 
     const handleDefault = async () => {
         try {
@@ -126,16 +124,15 @@ export function UpdateEulaDialog({
                     <div>
                         <label className="text-sm font-medium mb-2 block">License Text<span className="text-red-500"> *</span></label>
 
-                        {isRawMode ? (
-                            /* 🔹 Raw HTML Editor */
+                        {/* COMMENTED OUT Jodit functionality */}
+                        {/* {isRawMode ? ( */}
                             <Textarea
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
                                 className="min-h-[400px] font-mono text-xs leading-normal"
                                 placeholder="Paste your HTML here..."
                             />
-                        ) : (
-                            /* 🔹 Visual Rich Text Editor */
+                        {/* ) : (
                             <div className="border rounded-md overflow-hidden">
                                 <JoditEditor
                                     ref={editorRef}
@@ -144,7 +141,7 @@ export function UpdateEulaDialog({
                                     onChange={(newContent) => setDescription(newContent)}
                                 />
                             </div>
-                        )}
+                        )} */}
                     </div>
                 </div>
 
