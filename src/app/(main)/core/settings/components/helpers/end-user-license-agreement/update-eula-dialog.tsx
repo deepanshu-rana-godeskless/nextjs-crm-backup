@@ -8,10 +8,9 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useEffect, useMemo, useRef, useState } from "react";
-import JoditEditor from "jodit-react"; // Import integrated
+import { useEffect, useState } from "react";
+import { SlateEditor } from "@/components/editors";
 import { DefaultEula } from "../../../services";
-import { Textarea } from "@/components/ui/textarea";
 
 interface Props {
     open: boolean;
@@ -35,43 +34,8 @@ export function UpdateEulaDialog({
     onSavePublish,
     token
 }: Props) {
-    const editorRef = useRef(null);
     const [version, setVersion] = useState("");
     const [description, setDescription] = useState<string>("");
-    const [isRawMode, setIsRawMode] = useState(false); 
-
-    const config = useMemo(() => ({
-        readonly: false,
-        placeholder: 'Enter license data here...',
-        height: 425,
-        zIndex: 9999,      
-        useBoundary: 'window', 
-
-        inline: false,         
-        minHeight: 425,       
-        maxHeight: 425,       
-        toolbarSticky: true,
-        theme: "default",
-
-        showStatusbar: false,
-
-        showCharsCounter: false,
-        showWordsCounter: false,
-        showXPathInStatusbar: false,
-        toolbarAdaptive: false, 
-        buttons: [
-            'bold', 'italic', 'underline', 'strikethrough',
-            'superscript', 'subscript', '|',
-            'font', 'fontsize', 'brush', '|',
-            'eraser', 'ul', 'ol', '|',
-            'align', '|',
-            'link', 'source', 'quote',
-        ],
-        removeButtons: ['image', 'video', 'file', 'table'],
-
-        askBeforePasteHTML: false,
-        askBeforePasteFromWord: false,
-    }), []);
 
     const handleDefault = async () => {
         try {
@@ -125,26 +89,12 @@ export function UpdateEulaDialog({
 
                     <div>
                         <label className="text-sm font-medium mb-2 block">License Text<span className="text-red-500"> *</span></label>
-
-                        {isRawMode ? (
-                            /* 🔹 Raw HTML Editor */
-                            <Textarea
-                                value={description}
-                                onChange={(e) => setDescription(e.target.value)}
-                                className="min-h-[400px] font-mono text-xs leading-normal"
-                                placeholder="Paste your HTML here..."
-                            />
-                        ) : (
-                            /* 🔹 Visual Rich Text Editor */
-                            <div className="border rounded-md overflow-hidden">
-                                <JoditEditor
-                                    ref={editorRef}
-                                    value={description}
-                                    config={config}
-                                    onChange={(newContent) => setDescription(newContent)}
-                                />
-                            </div>
-                        )}
+                        <SlateEditor
+                            value={description}
+                            onChange={setDescription}
+                            placeholder="Enter license data here..."
+                            height="425px"
+                        />
                     </div>
                 </div>
 
