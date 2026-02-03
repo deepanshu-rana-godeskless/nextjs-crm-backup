@@ -84,7 +84,7 @@ export const ChecklistColumns = (
                         href={url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-blue-600 underline italic hover:text-blue-800 whitespace-nowrap"
+                        className="text-blue-600 underline italic hover:text-blue-800 whitespace-nowrap cursor-pointer"
                     >
                         Click Here
                     </a>

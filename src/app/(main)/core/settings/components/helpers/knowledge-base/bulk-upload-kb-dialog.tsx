@@ -155,7 +155,7 @@ export function BulkUploadKnowledgeBaseDialog({
                                             Please use the sample file for reference to upload data, the header of your CSV file should be the same as the sample file.{" "}
                                             <button
                                                 onClick={handleDownloadSample}
-                                                className="text-blue-600 hover:text-blue-800 underline font-medium"
+                                                className="text-blue-600 hover:text-blue-800 underline font-medium cursror-pointer"
                                                 disabled={isUploading}
                                             >
                                                 Click here to download the sample file.
