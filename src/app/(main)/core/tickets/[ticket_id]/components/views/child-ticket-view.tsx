@@ -46,6 +46,29 @@ export default function ChildTicketView({
 
   const crmType = typeof window !== "undefined" ? getCrmType() : undefined;
   if (visitDetails.length === 0) {
+    // Check if location has valid coordinates
+    const hasValidCoordinates = 
+      ticket?.location_address?.latitude?.toString().trim() && 
+      ticket?.location_address?.longitude?.toString().trim();
+
+    // If no valid coordinates, show location required message
+    if (!hasValidCoordinates) {
+      return (
+        <div className="h-full flex items-center justify-center p-6 lg:p-8">
+          <div className="w-full max-w-4xl">
+            <div className="text-center space-y-4">
+              <div className="flex items-center justify-center">
+                <Info className="w-6 h-6 mr-2" aria-label="Note" />
+              </div>
+              <p className="text-base text-muted-foreground flex items-center justify-center gap-2">
+                There are no child tickets! To create a new child ticket, you need to add a location to the ticket in order to enable the schedule visit tab.
+              </p>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     if (crmType !== "GoDeskless") {
       return (
         <div className="h-full flex items-center justify-center p-6 lg:p-8">
