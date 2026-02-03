@@ -191,6 +191,11 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
 
     // Check if form is valid (all required fields filled) - same validation for both create and edit modes
     const isFormValid = subject.trim() && description.trim() && selectedRequester && selectedAgent && selectedPriority;
+    
+    // Extended validation for edit mode - location is mandatory
+    const isEditFormValid = isEditMode 
+        ? (isFormValid && location !== null && !!location.address?.trim())
+        : isFormValid;
     // Fetch priorities and agents on mount
     React.useEffect(() => {
         if (!token || !open) return;
@@ -431,7 +436,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
     }, [selectedRequester]);
 
     const handleSubmit = async () => {
-        if (!isFormValid) return;
+        if (!isEditFormValid) return;
 
         if (!token) {
             toastError("Authentication token not found. Please log in again.");
@@ -1411,7 +1416,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                                 }
                                             }}
                                             label="Select Location"
-                                            required={false}
+                                            required={isEditMode}
                                         />
                                     </div>
                                 </div>
@@ -1433,7 +1438,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                 variant="default"
                                 className="flex-1 sm:flex-initial rounded-lg"
                                 onClick={handleSubmit}
-                                disabled={!isFormValid || loadingSubmit}
+                                disabled={!isEditFormValid || loadingSubmit}
                             >
                                 {loadingSubmit ? (
                                     <span className="flex items-center justify-center h-6 gap-2">
