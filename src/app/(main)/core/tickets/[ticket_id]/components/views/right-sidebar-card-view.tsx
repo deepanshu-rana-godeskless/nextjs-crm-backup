@@ -50,23 +50,23 @@ const DetailRow = ({
   onInputChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
 }) => (
-  <div className={cn("flex items-center gap-2", className)}>
-    <span className="text-sm font-medium text-muted-foreground min-w-[90px]">
-      {label}
-    </span>
+ <div className={cn("flex items-start justify-between w-full", className)}>
+  <span className="text-sm font-medium text-muted-foreground">
+    {label}
+  </span>
 
-    {isEditing ? (
-      <input
-        type={inputType}
-        value={inputValue}
-        onChange={onInputChange}
-        className="text-sm font-semibold flex-1 truncate border rounded px-2 py-1 bg-background"
-        {...inputProps}
-      />
-    ) : (
-      <span className="text-sm font-semibold flex-1 min-w-0 truncate">{value}</span>
-    )}
-  </div>
+  {isEditing ? (
+    <input
+      type={inputType}
+      value={inputValue}
+      onChange={onInputChange}
+      className="text-sm font-semibold max-w-[60%] text-right border rounded px-2 py-1 bg-background"
+      {...inputProps}
+    />
+  ) : (
+    <span className="text-sm font-semibold max-w-[60%] text-right break-words whitespace-normal">{value}</span>
+  )}
+</div>
 );
 
 /* ---------- Description Display Component ---------- */
@@ -80,19 +80,19 @@ const DescriptionDisplay = ({ description, crmType }: { description: string; crm
           </button>
         </PopoverTrigger>
         <PopoverContent side="left" align="start" sideOffset={12} className="w-[400px] max-h-[300px] overflow-y-auto text-sm">
-          <div 
-            dangerouslySetInnerHTML={{ __html: description }} 
+          <div
+            dangerouslySetInnerHTML={{ __html: description }}
             className="prose prose-sm max-w-none"
           />
         </PopoverContent>
       </Popover>
     );
   }
-  
+
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-          <span className="block max-w-[200px] truncate cursor-pointer text-sm font-semibold">
+        <span className="block max-w-[200px] truncate cursor-pointer text-sm font-semibold">
           {description}
         </span>
       </TooltipTrigger>
@@ -373,8 +373,8 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
           inputValue={details.description || ''}
           onInputChange={e => handleInputChange('description', e.target.value)}
           value={
-            <DescriptionDisplay 
-              description={details.description || '—'} 
+            <DescriptionDisplay
+              description={details.description || '—'}
               crmType={crmType || 'GoDeskless'}
             />
           }
@@ -439,7 +439,7 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
           }
         />
 
-        <DetailRow label="Reported On" value={formatToIST(details.reported_date,{ second: undefined })} />
+        <DetailRow label="Reported On" value={formatToIST(details.reported_date, { second: undefined })} />
 
         <Label className="mt-2 text-lg font-semibold text-foreground">Dispatcher Info</Label>
         {/* Dispatcher Name as ComboBox in edit mode, Email/Phone always disabled */}
@@ -468,7 +468,16 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
         <DetailRow
           label="Email"
           isEditing={false}
-          value={details.assign_dispatcher?.email || '—'}
+          value={
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="truncate block cursor-pointer">{details.assign_dispatcher?.email || '—'}</span>
+              </TooltipTrigger>
+              <TooltipContent side="left" className="max-w-xs">
+                <span className="break-words whitespace-normal">{details.assign_dispatcher?.email || '—'}</span>
+              </TooltipContent>
+            </Tooltip>
+          }
         />
         <DetailRow
           label="Phone"
@@ -480,15 +489,37 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
         <DetailRow
           label="Location"
           isEditing={false}
-          value={details.location_address?.location_name || '—'}
+          value={
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="truncate block cursor-pointer">{details.location_address?.location_name || '—'}</span>
+              </TooltipTrigger>
+              <TooltipContent side="left" className="max-w-xs">
+                <span className="break-words whitespace-normal">{details.location_address?.location_name || '—'}</span>
+              </TooltipContent>
+            </Tooltip>
+          }
         />
         <DetailRow
           label="Address"
           isEditing={false}
           value={
-            (details.location_address?.street1
-              ? `${details.location_address.street1}${details.location_address.city ? ', ' + details.location_address.city : ''}`
-              : '—')
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="truncate block cursor-pointer">
+                  {details.location_address?.street1
+                    ? `${details.location_address.street1}${details.location_address.city ? ', ' + details.location_address.city : ''}`
+                    : '—'}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="left" className="max-w-xs">
+                <span className="break-words whitespace-normal">
+                  {details.location_address?.street1
+                    ? `${details.location_address.street1}${details.location_address.city ? ', ' + details.location_address.city : ''}`
+                    : '—'}
+                </span>
+              </TooltipContent>
+            </Tooltip>
           }
         />
         <DetailRow
@@ -504,22 +535,32 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
 
         <Label className="mt-2 text-lg font-semibold text-foreground">Additional Properties</Label>
         <DetailRow
-          label="Tags"
-          className="items-start"
+          label="Service Catalog"
           isEditing={false}
+          value={details.sc_name || '—'}
+        />
+
+        <DetailRow
+          label="Associated Assets"
           value={
-            isEditing ? (
-              <TagInput
-                tags={tagObjects}
-                setTags={setTagObjects}
-                placeholder="Add tags"
-              />
+            details.associated_assets?.length ? (
+              <div className="flex flex-col items-end gap-1">
+                {details.associated_assets.map((asset: any) => (
+                  <span key={asset.id} className="truncate">
+                    {asset.name}
+                  </span>
+                ))}
+              </div>
             ) : (
-              <span className="text-xs font-semibold tracking-tight text-foreground whitespace-normal break-words">
-                {details.tags || "—"}
-              </span>
+              "—"
             )
           }
+        />
+
+        <DetailRow
+          label="Source"
+          isEditing={false}
+          value={details.source || '—'}
         />
         {/* Skill as ComboBox in edit mode */}
         <DetailRow
@@ -540,9 +581,22 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
           }
         />
         <DetailRow
-          label="Source"
+          label="Tags"
+          className="items-start"
           isEditing={false}
-          value={details.source || '—'}
+          value={
+            isEditing ? (
+              <TagInput
+                tags={tagObjects}
+                setTags={setTagObjects}
+                placeholder="Add tags"
+              />
+            ) : (
+              <span className="text-sm font-semibold tracking-tight text-foreground whitespace-normal break-words">
+                {details.tags || "—"}
+              </span>
+            )
+          }
         />
         {/* Preferred Channel */}
         <DetailRow
@@ -575,17 +629,17 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
             ) : (
               details.preferred_channel_selected
                 ? Object.entries(details.preferred_channel_selected)
-                    .filter(([_, v]) => v)
-                    .map(([k]) => k.charAt(0).toUpperCase() + k.slice(1))
-                    .join(', ') || '—'
+                  .filter(([_, v]) => v)
+                  .map(([k]) => k.charAt(0).toUpperCase() + k.slice(1))
+                  .join(', ') || '—'
                 : '—'
             )
           }
         />
       </div>
-      
+
       {/* Detailed Edit Sheet */}
-      <CreateTicketSheet 
+      <CreateTicketSheet
         open={detailEditSheetOpen}
         onOpenChange={setDetailEditSheetOpen}
         mode="edit"
