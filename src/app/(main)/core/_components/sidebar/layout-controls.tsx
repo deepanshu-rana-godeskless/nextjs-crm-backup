@@ -108,7 +108,7 @@ export function LayoutControls(props: LayoutControlsProps) {
     <div className="flex items-center gap-2">
       <Button
         variant="outline"
-        className="flex items-center gap-2 px-3 py-2"
+        className="flex items-center gap-2 px-3 py-2 cursor-pointer"
         onClick={() => setIsraSheetOpen(true)}
       >
         <Image
@@ -122,14 +122,14 @@ export function LayoutControls(props: LayoutControlsProps) {
       </Button>
       <Button
         variant="outline"
-        className="flex items-center gap-2 px-3 py-2"
+        className="flex items-center gap-2 px-3 py-2 cursor-pointer"
         onClick={() => setBroadcastOpen(true)}
       >
         <MessagesSquare className="!w-5 !h-5" />
       </Button>
       <Popover>
         <PopoverTrigger asChild>
-          <Button size="icon">
+          <Button size="icon" className="cursor-pointer">
             <Settings />
           </Button>
         </PopoverTrigger>
