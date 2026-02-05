@@ -6,7 +6,7 @@ import type { RoleListResponse, SearchRolesPayload, SearchRolesResponse, CreateR
 import type { UserAccessPermissionsResponse as SkillsUserAccessPermissionsResponse, SkillListResponse, SearchSkillsPayload, SearchSkillsResponse, CreateSkillPayload, CreateSkillResponse, UpdateSkillPayload, UpdateSkillResponse, DeleteSkillResponse, SyncSkillsResponse, ToggleSkillStatusPayload, ToggleSkillStatusResponse } from "../types/skills";
 import type { GetKnowledgeBasesResponse, CreateKBPayload, CreateKnowledgeBaseResponse, UpdateKBPayload, UpdateKnowledgeBaseResponse, DeleteKnowledgeBaseResponse, BulkDeleteKnowledgeBasesPayload, BulkDeleteKnowledgeBasesResponse, AssetUploadPayload, AssetUploadResponse, BulkUploadKnowledgeBasesResponse } from "../types/knowledge-base";
 import type { GetNotificationConfigResponse, UpdateNotificationConfigResponse, ConfigServerParam } from "../types/notifications";
-import type { ListDataResponse, AgentsListResponse, AgentSearchPayload, SkillProficiencyResponse, LocationSearchResponse, CreateAgentPayload, CreateAgentResponse, GetAgentDetailsResponse, UpdateAgentPayload, UpdateAgentResponse, DeleteAgentPayload, DeleteAgentResponse, BulkUploadAgentsResponse, BulkDeactivateAgentPayload, BulkDeactivateAgentResponse, BulkDeleteAgentPayload, BulkDeleteAgentResponse } from "../types/agents";
+import type { ListDataResponse, AgentsListResponse, AgentSearchPayload, SkillProficiencyResponse, LocationSearchResponse, CreateAgentPayload, CreateAgentResponse, GetAgentDetailsResponse, UpdateAgentPayload, UpdateAgentResponse, DeleteAgentPayload, DeleteAgentResponse, BulkUploadAgentsResponse, BulkDeactivateAgentPayload, BulkDeactivateAgentResponse, BulkDeleteAgentPayload, BulkDeleteAgentResponse, ManagerListResponse } from "../types/agents";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 
 
@@ -1312,6 +1312,22 @@ export async function bulkDeleteAgents(
         endpoint: '/api/agent/bulk/delete/',
         method: 'POST',
         body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Get list of managers
+ * Used when assigning managers to field agents or troubleshooters
+ */
+export async function getManagersList(
+    token: string,
+    cookies?: string
+): Promise<ManagerListResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/manager/list/',
+        method: 'GET',
         token,
         cookies,
     });

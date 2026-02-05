@@ -47,6 +47,7 @@ import { AssetTable, Asset } from '../helpers/asset-table';
 import { LocationPicker, LocationValue } from "@/components/ui/location-picker";
 import { geocodeAddress } from "../../lib/geocode-utils";
 import { set } from "date-fns";
+import { StructuredLocationAddress } from "../../lib/geocode-utils";
 
 interface CreateTicketSheetProps {
     open: boolean;
@@ -272,27 +273,41 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                 setTags(tagsArray);
             }
             
-            // Set location if available - format as: location_name, street1, city, pincode, state, country
+            // Set location if available - convert API format (street1/street2) to submission format (line1/line2)
             if (ticketData.location_address) {
                 const addr = ticketData.location_address;
+                
+                // Convert API response format to StructuredLocationAddress format
+                const normalizedLocation: StructuredLocationAddress = {
+                    location_name: addr.location_name || '',
+                    line1: addr.street1 || '', // Map street1 → line1
+                    line2: addr.street2 || '', // Map street2 → line2
+                    city: addr.city || '',
+                    state: addr.state || '',
+                    country: addr.country || '',
+                    pincode: addr.pincode || '',
+                    latitude: typeof addr.latitude === 'string' ? parseFloat(addr.latitude) : addr.latitude || 0,
+                    longitude: typeof addr.longitude === 'string' ? parseFloat(addr.longitude) : addr.longitude || 0
+                };
+                
                 const addressParts = [
-                    addr.location_name,
-                    addr.street1,
-                    addr.city,
-                    addr.pincode,
-                    addr.state,
-                    addr.country
-                ].filter(part => part && part.trim()); // Filter out empty parts
+                    normalizedLocation.location_name,
+                    normalizedLocation.line1,
+                    normalizedLocation.city,
+                    normalizedLocation.pincode,
+                    normalizedLocation.state,
+                    normalizedLocation.country
+                ].filter(part => part && part.toString().trim()); // Filter out empty parts
                 
                 const formattedAddress = addressParts.join(', ');
                 setStructuredLocation({
-                    ...addr,
+                    ...normalizedLocation,
                     formatted_address: formattedAddress
                 });
                 // Set location value for LocationPicker display
                 setLocation({
-                    lat: parseFloat(addr.latitude || '0'),
-                    lng: parseFloat(addr.longitude || '0'),
+                    lat: normalizedLocation.latitude,
+                    lng: normalizedLocation.longitude,
                     address: formattedAddress
                 } as LocationValue);
             }

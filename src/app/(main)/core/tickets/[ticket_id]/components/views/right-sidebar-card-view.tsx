@@ -501,14 +501,14 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
           }
         />
         <DetailRow
-          label="Address"
+          label="Street"
           isEditing={false}
           value={
             <Tooltip>
               <TooltipTrigger asChild>
                 <span className="truncate block cursor-pointer">
                   {details.location_address?.street1
-                    ? `${details.location_address.street1}${details.location_address.city ? ', ' + details.location_address.city : ''}`
+                    ? `${details.location_address.street1}`
                     : '—'}
                 </span>
               </TooltipTrigger>
@@ -516,6 +516,28 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
                 <span className="break-words whitespace-normal">
                   {details.location_address?.street1
                     ? `${details.location_address.street1}${details.location_address.city ? ', ' + details.location_address.city : ''}`
+                    : '—'}
+                </span>
+              </TooltipContent>
+            </Tooltip>
+          }
+        />
+        <DetailRow
+          label="City"
+          isEditing={false}
+          value={
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="truncate block cursor-pointer">
+                  {details.location_address?.city
+                    ? `${details.location_address.city}`
+                    : '—'}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent side="left" className="max-w-xs">
+                <span className="break-words whitespace-normal">
+                  {details.location_address?.city
+                    ? `${details.location_address.city}`
                     : '—'}
                 </span>
               </TooltipContent>
