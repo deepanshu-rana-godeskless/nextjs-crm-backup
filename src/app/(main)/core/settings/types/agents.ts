@@ -299,12 +299,13 @@ export interface CreateAgentPayload {
   group_ids: string[];
   role_ids: string[];
   location_id: string;
-  agent_type: "Agent" | "Admin";
+  agent_type: string;
   skills?: SkillWithProficiency[];
   language?: string;
   occasional?: boolean;
   assendents?: string;
   scoreboard_level_id?: number;
+  manager?: string; // Manager email (optional, only for Field Agent or Troubleshooter)
 }
 
 /**
@@ -644,6 +645,38 @@ export interface BulkDeleteAgentResponse {
     user_list?: DeletableAgent[];
     msg?: string;
   }>;
+  error: Record<string, unknown>;
+}
+
+// ============================================================================
+// Manager List API Types
+// ============================================================================
+
+/**
+ * Manager data from GET /api/admin/manager/list/
+ */
+export interface ManagerData {
+  id: number;
+  email: string;
+  full_name: string;
+  profile_picture: string;
+  agent_type: string; // e.g., "Field Manager"
+  additional_role: string | null;
+  assendents: string | null;
+  is_active: boolean;
+  manager_name: string | null;
+  manager_id: number | null;
+  location_service_active: boolean;
+  is_eula_signed: boolean;
+  eula_signed_version: string | null;
+  eula_latest_version: string;
+  agent_id: number;
+}
+
+//manager list API response contains array of manager data arrays
+export interface ManagerListResponse {
+  status: boolean;
+  data: ManagerData[][];
   error: Record<string, unknown>;
 }
 

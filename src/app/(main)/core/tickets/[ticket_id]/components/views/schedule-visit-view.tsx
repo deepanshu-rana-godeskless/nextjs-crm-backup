@@ -1363,7 +1363,7 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
                                     >
                                       <span className="truncate">
                                         {mapAgentInfo.allRoutes[mapAgentInfo.selectedRouteIndex ?? 0]
-                                          ?.summary || "Select route"}
+                                          ?.summary || "See Alternative Routes"}
                                       </span>
                                       <ChevronDown className="h-3 w-3 ml-2 text-muted-foreground" />
                                     </Button>
@@ -1386,15 +1386,15 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
                                       >
                                         {/* Route Summary */}
                                         <div className="flex w-full justify-between items-center">
-                                          <span className="text-sm font-medium truncate max-w-[180px]">
+                                          <span className="text-sm font-medium truncate max-w-[380px]">
                                             {route.summary || `Route ${idx + 1}`}
                                           </span>
 
-                                          {mapAgentInfo.selectedRouteIndex === idx && (
+                                          {/* {mapAgentInfo.selectedRouteIndex === idx && (
                                             <span className="text-xs text-primary font-medium">
                                               Selected
                                             </span>
-                                          )}
+                                          )} */}
                                         </div>
 
                                         {/* Meta info */}

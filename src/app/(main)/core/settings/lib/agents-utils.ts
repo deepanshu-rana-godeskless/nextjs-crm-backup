@@ -3,6 +3,7 @@
 // ============================================================================
 
 import type { AgentItem } from "../types/agents";
+import { getPreferenceCookie } from "@/lib/preference-cookies";
 
 /**
  * Format date for API (YYYY-MM-DD)
@@ -55,12 +56,12 @@ export function getVerificationStatus(agent: AgentItem): boolean {
     if (agent.is_superuser) {
         return agent.is_active;
     }
-    
+
     // Logic 2: if agent_role == 'Dispatcher' AND !is_superuser
     if (agent.agent_role === "Dispatcher") {
         return agent.is_dispatcher_verified;
     }
-    
+
     // Logic 3: else (agent_role != 'Dispatcher' AND !is_superuser)
     return agent.is_active;
 }
@@ -73,12 +74,12 @@ export function getVerificationStatus(agent: AgentItem): boolean {
  */
 export function getLocationDisplay(agent: AgentItem): string {
     const loc = agent.user_location;
-    
+
     // Check if location exists and has valid latitude
     if (!loc || !loc.latitude || loc.latitude === 0) {
         return "-";
     }
-    
+
     // Return name or line1, whichever is available
     return loc.name || loc.line1 || "-";
 }
@@ -112,19 +113,19 @@ export function validateDateRange(
 ): string | null {
     const today = new Date();
     today.setHours(23, 59, 59, 999); // End of today
-    
+
     if (fromDate && toDate && fromDate > toDate) {
         return "From Date cannot be after To Date";
     }
-    
+
     if (fromDate && fromDate > today) {
         return "From Date cannot be in the future";
     }
-    
+
     if (toDate && toDate > today) {
         return "To Date cannot be in the future";
     }
-    
+
     return null;
 }
 
@@ -162,3 +163,24 @@ export function hasActiveFilters(
         groupName
     );
 }
+
+/**
+ * Capitalizes first letter of a string and normalizes to lowercase
+ */
+export function capitalizeFirstLetter(str: string | null | undefined): string {
+    if (!str || typeof str !== "string") return "";
+    const trimmed = str.trim();
+    return trimmed.length === 0 ? "" : trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
+}
+
+
+
+ //Get fieldAgentLabel from cookies
+ //returns fieldAgentLabel value from cookies, or undefined if not found
+export const getFieldAgentLabel = (): string | undefined => {
+    try {
+        return getPreferenceCookie("fieldAgentLabel");
+    } catch {
+        return undefined;
+    }
+};

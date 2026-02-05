@@ -240,7 +240,15 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({
           >
             <Input
               value={input}
-              onChange={e => setInput(e.target.value)}
+              onChange={e => {
+                const newValue = e.target.value;
+                setInput(newValue);
+                // If input is manually cleared, update parent location state
+                if (!newValue.trim() && value) {
+                  onChange(null);
+                  setError(null);
+                }
+              }}
               onBlur={handleBlur}
               placeholder={placeholder}
               className={error ? "border-destructive" : "h-10"}
