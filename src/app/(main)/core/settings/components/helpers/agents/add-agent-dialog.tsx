@@ -1,14 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,27 +11,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, UserPlus, Users, Shield, AlertTriangle, Edit, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import {
-    getCountryDialCodes,
-    getTimezones,
-    getListData,
-    getSkillProficiencyLevels,
-    searchLocations,
-    createAgent,
-    getAgentDetails,
-    updateAgent,
-} from "../../../services/index";
-import type {
-    RoleData,
-    GroupData,
-    SkillData,
-    LocationData,
-    SkillWithProficiency,
-    CreateAgentPayload,
-    AgentRow,
-    AgentDetailData,
-    UpdateAgentPayload,
-} from "../../../types/agents";
+import { getCountryDialCodes, getTimezones, getListData, getSkillProficiencyLevels, searchLocations, createAgent, getAgentDetails, updateAgent, getManagersList, } from "../../../services/index";
+import { capitalizeFirstLetter, getFieldAgentLabel } from "../../../lib/agents-utils";
+import type { RoleData, GroupData, SkillData, LocationData, SkillWithProficiency, CreateAgentPayload, AgentRow, AgentDetailData, UpdateAgentPayload, ManagerData, } from "../../../types/agents";
 import type { CountryDialCode, Timezone } from "../../../types/requestor";
 
 interface AddAgentDialogProps {
@@ -97,6 +72,7 @@ export function AddAgentDialog({
     const [loadingInitialData, setLoadingInitialData] = React.useState(true);
     const [loadingProficiency, setLoadingProficiency] = React.useState(false);
     const [loadingLocations, setLoadingLocations] = React.useState(false);
+    const [loadingManagers, setLoadingManagers] = React.useState(false);
     const [isCreating, setIsCreating] = React.useState(false);
 
     // ========================================================================
@@ -109,6 +85,8 @@ export function AddAgentDialog({
     const [roles, setRoles] = React.useState<RoleData[]>([]);
     const [proficiencyLevels, setProficiencyLevels] = React.useState<string[]>([]);
     const [locations, setLocations] = React.useState<LocationData[]>([]);
+    const [managers, setManagers] = React.useState<ManagerData[]>([]);
+    const [selectedManager, setSelectedManager] = React.useState<string | null>(null);
 
     // ========================================================================
     // FETCH INITIAL DATA ON DIALOG OPEN
@@ -123,10 +101,11 @@ export function AddAgentDialog({
                 if (!token) throw new Error("No access token found");
 
                 // Parallel requests for better performance
-                const [countriesRes, timezonesRes, listDataRes] = await Promise.all([
+                const [countriesRes, timezonesRes, listDataRes, managersRes] = await Promise.all([
                     getCountryDialCodes(token),
                     getTimezones(token),
                     getListData(token),
+                    getManagersList(token),
                 ]);
 
                 // Set country codes
@@ -146,6 +125,11 @@ export function AddAgentDialog({
                     setRoles(listDataRes.data[0].role_data || []);
                 }
 
+                // Set managers from managers list API
+                if (managersRes.status && managersRes.data?.[0]) {
+                    setManagers(managersRes.data[0]);
+                }
+
                 // If edit mode, fetch agent details
                 if (isEditMode && editAgent) {
                     setLoadingAgentDetails(true);
@@ -155,7 +139,7 @@ export function AddAgentDialog({
                             const agentData = agentDetailsRes.agent_data;
                             setOriginalAgentData(agentData);
                             setGoDesklessError(null);
-                            
+
                             // Populate form fields
                             setFirstName(agentData.first_name || "");
                             setLastName(agentData.last_name || "");
@@ -175,7 +159,7 @@ export function AddAgentDialog({
                             if (agentData.fw_time_zone && timezonesRes.data) {
                                 const matchingTimezone = timezonesRes.data.find(
                                     (t: Timezone) => t.name.toLowerCase().includes(agentData.fw_time_zone.toLowerCase()) ||
-                                                    agentData.fw_time_zone.toLowerCase().includes(t.name.split('/').pop()?.toLowerCase() || '')
+                                        agentData.fw_time_zone.toLowerCase().includes(t.name.split('/').pop()?.toLowerCase() || '')
                                 );
                                 if (matchingTimezone) {
                                     setSelectedTimezone(matchingTimezone.name);
@@ -320,14 +304,18 @@ export function AddAgentDialog({
         }
     }, [open]);
 
-    // ========================================================================
-    // HELPER: Should disable all fields when GoDeskless error
-    // ========================================================================
+    // clear manager when role nolonger rquires it
+    React.useEffect(() => {
+        if (!shouldShowManagerComboBox() && selectedManager) {
+            setSelectedManager(null);
+        }
+    }, [selectedRole, roles]);
+
+
+    // should disable all fields when GoDeskless error
     const isDisabled = goDesklessError !== null || isCreating;
 
-    // ========================================================================
-    // HANDLE PROFICIENCY CLOSE (Default to Beginner if not selected)
-    // ========================================================================
+    // handle proficiency close (default to beginner if not selected)
     const handleProficiencyChange = (value: string | null) => {
         if (value) {
             setSelectedProficiency(value);
@@ -337,9 +325,8 @@ export function AddAgentDialog({
         }
     };
 
-    // ========================================================================
-    // HANDLE COUNTRY CODE SELECTION
-    // ========================================================================
+
+    // handle country code change
     const handleCountryCodeChange = (value: string | null) => {
         setSelectedCountryCode(value);
         // Find the country code object to get the ISO code
@@ -353,9 +340,7 @@ export function AddAgentDialog({
         }
     };
 
-    // ========================================================================
-    // HANDLE LOCATION SELECTION
-    // ========================================================================
+    // handle location change
     const handleLocationChange = (value: string | null) => {
         setSelectedLocation(value);
         // Store the label for display and get full location data
@@ -375,25 +360,23 @@ export function AddAgentDialog({
         setLocationSearch("");
     };
 
-    // ========================================================================
     // VALIDATION & FORM HELPERS
-    // ========================================================================
     const isFormValid = isEditMode
         ? firstName.trim() !== "" &&
-          lastName.trim() !== "" &&
-          selectedTimezone !== null &&
-          selectedGroup !== null &&
-          selectedRole !== null &&
-          selectedLocation !== null
+        lastName.trim() !== "" &&
+        selectedTimezone !== null &&
+        selectedGroup !== null &&
+        selectedRole !== null &&
+        selectedLocation !== null
         : firstName.trim() !== "" &&
-          lastName.trim() !== "" &&
-          email.trim() !== "" &&
-          selectedCountryCode !== null &&
-          phoneNumber.trim() !== "" &&
-          selectedTimezone !== null &&
-          selectedGroup !== null &&
-          selectedRole !== null &&
-          selectedLocation !== null;
+        lastName.trim() !== "" &&
+        email.trim() !== "" &&
+        selectedCountryCode !== null &&
+        phoneNumber.trim() !== "" &&
+        selectedTimezone !== null &&
+        selectedGroup !== null &&
+        selectedRole !== null &&
+        selectedLocation !== null;
 
     const resetForm = () => {
         setUserType("Agent");
@@ -414,6 +397,7 @@ export function AddAgentDialog({
         setLocationSearch("");
         setLocations([]);
         setProficiencyLevels([]);
+        setSelectedManager(null);
         // Reset edit mode state
         setOriginalAgentData(null);
         setOriginalLocation(null);
@@ -459,6 +443,29 @@ export function AddAgentDialog({
     // ========================================================================
     const handleRemoveSkill = (skillId: string) => {
         setAgentSkills(agentSkills.filter((s) => s.skillId !== skillId));
+    };
+
+
+    //Check if selected role should show manager combobox
+    //Shows if: role name matches fieldAgentLabel OR role name is "Troubleshooter"
+
+    const shouldShowManagerComboBox = (): boolean => {
+        if (!selectedRole || roles.length === 0) return false;
+
+        const selectedRoleObj = roles.find((r) => String(r.id) === selectedRole);
+        if (!selectedRoleObj) return false;
+
+        const fieldAgentLabel = getFieldAgentLabel();
+        return selectedRoleObj.name === fieldAgentLabel || selectedRoleObj.name === "Troubleshooter";
+    };
+
+    /**
+     * Get selected manager's email for payload
+     */
+    const getSelectedManagerEmail = (): string | undefined => {
+        if (!selectedManager || managers.length === 0) return undefined;
+        const manager = managers.find((m) => String(m.id) === selectedManager);
+        return manager?.email;
     };
 
     // ========================================================================
@@ -516,8 +523,8 @@ export function AddAgentDialog({
                     id: originalAgentData.user_id,
                     agent_id: originalAgentData.agent_id,
                     // Editable fields
-                    first_name: firstName,
-                    last_name: lastName,
+                    first_name: capitalizeFirstLetter(firstName),
+                    last_name: capitalizeFirstLetter(lastName),
                     email: originalAgentData.email, // Keep original email
                     phone_number: phoneNumber,
                     country_code: selectedCountryCode || originalAgentData.country_code,
@@ -551,9 +558,9 @@ export function AddAgentDialog({
                     multi_role: originalAgentData.multi_role,
                     last_activity: originalAgentData.last_activity,
                     agent_roles: originalAgentData.agent_roles,
-                    agent_type: originalAgentData.agent_type,
+                    agent_type: selectedRoleObj?.name || originalAgentData.agent_type,
                     user_source: originalAgentData.user_source,
-                    manager: originalAgentData.manager,
+                    manager: getSelectedManagerEmail() || originalAgentData.manager,
                 };
 
                 const response = await updateAgent(token, updatePayload);
@@ -567,8 +574,8 @@ export function AddAgentDialog({
             } else {
                 // CREATE MODE
                 const payload: CreateAgentPayload = {
-                    first_name: firstName,
-                    last_name: lastName,
+                    first_name: capitalizeFirstLetter(firstName),
+                    last_name: capitalizeFirstLetter(lastName),
                     email: email,
                     country_code: selectedCountryCode!,
                     code: selectedCountryCodeId,
@@ -577,11 +584,11 @@ export function AddAgentDialog({
                     group_ids: groupIds,
                     role_ids: roleIds,
                     location_id: selectedLocation!,
-                    agent_type: userType,
-                    skills: skillsPayload.length > 0 ? skillsPayload : undefined,
+                    agent_type: selectedRoleObj?.name || "Agent",
+                    skills: skillsPayload,
                     language: "en",
                     occasional: true,
-                    assendents: "",
+                    assendents: getSelectedManagerEmail() || "",
                     scoreboard_level_id: 1,
                 };
 
@@ -652,6 +659,14 @@ export function AddAgentDialog({
             label: r.name,
         }));
 
+    // Build manager options
+    const managerOptions: ComboBoxOption[] = managers
+        .filter((m) => m?.id && m?.full_name && m?.email)
+        .map((m) => ({
+            value: String(m.id),
+            label: m.full_name,
+        }));
+
     // Build location options - include selected location even if not in search results
     const locationOptionsFromSearch: ComboBoxOption[] = locations
         .filter((l) => l?.id && l?.name)
@@ -659,7 +674,7 @@ export function AddAgentDialog({
             value: String(l.id),
             label: `${l.name}${l.city ? `, ${l.city}` : ""}${l.state ? `, ${l.state}` : ""}`,
         }));
-    
+
     // If we have a selected location that's not in the current search results, add it
     const locationOptions: ComboBoxOption[] = React.useMemo(() => {
         if (selectedLocation && selectedLocationLabel) {
@@ -856,8 +871,9 @@ export function AddAgentDialog({
                             </div>
                         </div>
 
-                        {/* Row 5: Group & Role */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {/* Row 5: Group, Role & Manager */}
+                        <div className={`grid gap-4 grid-cols-1 sm:grid-cols-2 ${shouldShowManagerComboBox() ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
+                            {/* Group */}
                             <div className="space-y-2">
                                 <Label htmlFor="group">Group *</Label>
                                 <ComboBox
@@ -869,6 +885,7 @@ export function AddAgentDialog({
                                 />
                             </div>
 
+                            {/* Role */}
                             <div className="space-y-2">
                                 <Label htmlFor="role">Role *</Label>
                                 <ComboBox
@@ -879,6 +896,22 @@ export function AddAgentDialog({
                                     disabled={isDisabled}
                                 />
                             </div>
+
+                            {/* Manager */}
+                            {shouldShowManagerComboBox() && (
+                                <div className="space-y-2">
+                                    <Label htmlFor="manager">
+                                        Manager <span className="text-xs text-muted-foreground">(Optional)</span>
+                                    </Label>
+                                    <ComboBox
+                                        options={managerOptions}
+                                        value={selectedManager}
+                                        onChange={setSelectedManager}
+                                        placeholder={loadingManagers ? "Loading managers..." : "Select manager"}
+                                        disabled={isDisabled || loadingManagers}
+                                    />
+                                </div>
+                            )}
                         </div>
 
                         {/* Row 6: Skills, Proficiency & Add Button */}
@@ -976,6 +1009,7 @@ export function AddAgentDialog({
                                 disabled={isDisabled || loadingLocations}
                                 search={locationSearch}
                                 onSearchChange={setLocationSearch}
+                                className="mt-4 mb-2"
                             />
                             {locationSearch && locations.length === 0 && !loadingLocations && (
                                 <p className="text-xs text-muted-foreground">
