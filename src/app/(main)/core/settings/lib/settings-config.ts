@@ -526,16 +526,16 @@ export const SETTINGS_SECTIONS: Record<string, SettingsSection> = {
       'skills',
     ],
   },
-  'service-catalog': {
-    id: 'service-catalog',
-    title: 'Service Catalog',
-    description: 'Configure service offerings, tasks, and operational workflows',
-    items: [
-      'service-catalog',
-      'service-tasks',
-      'checklists',
-    ],
-  },
+  // 'service-catalog': {
+  //   id: 'service-catalog',
+  //   title: 'Service Catalog',
+  //   description: 'Configure service offerings, tasks, and operational workflows',
+  //   items: [
+  //     'service-catalog',
+  //     'service-tasks',
+  //     'checklists',
+  //   ],
+  // },
   'inventory-management': {
     id: 'inventory-management',
     title: 'Inventory Management',

@@ -194,16 +194,24 @@ export function AddAgentDialog({
                                 }
                             }
 
-                            // Set skills from skills response
+                            // Set all skills from skills response
                             if (agentDetailsRes.skills && agentDetailsRes.skills.length > 0) {
-                                const firstSkill = agentDetailsRes.skills[0];
                                 const skillData = listDataRes.data?.[0]?.skill_data || [];
-                                const matchingSkill = skillData.find((s: SkillData) => s.id === firstSkill.id || s.name === firstSkill.name);
-                                if (matchingSkill) {
-                                    setSelectedSkill(String(matchingSkill.id));
-                                    if (firstSkill.proficiency) {
-                                        setSelectedProficiency(firstSkill.proficiency);
+                                const skillsArray: Array<{ skillId: string; skillName: string; proficiency: string }> = [];
+                                
+                                agentDetailsRes.skills.forEach((apiSkill: any) => {
+                                    const matchingSkill = skillData.find((s: SkillData) => s.id === apiSkill.id || s.name === apiSkill.name);
+                                    if (matchingSkill && apiSkill.proficiency) {
+                                        skillsArray.push({
+                                            skillId: String(matchingSkill.id),
+                                            skillName: matchingSkill.name,
+                                            proficiency: apiSkill.proficiency,
+                                        });
                                     }
+                                });
+                                
+                                if (skillsArray.length > 0) {
+                                    setAgentSkills(skillsArray);
                                 }
                             }
 
