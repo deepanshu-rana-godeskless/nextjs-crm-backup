@@ -3,6 +3,7 @@
  * All API calls for the default dashboard page
  */
 import { fetchApi } from '@/lib/api-utils';
+import type { TicketVisitCountResponse, GetTicketVisitCountRequest } from '../types/dashboard';
 
 export const defaultDashboardServices = {
   // 1. Get Timezones
@@ -53,4 +54,13 @@ export const defaultDashboardServices = {
       body: { category },
     });
   },
+
+  // 10. Get Tickets & Visits Count (POST)
+  getTicketsVisitsCount: (token: string, payload: GetTicketVisitCountRequest) =>
+    fetchApi<TicketVisitCountResponse>({
+      endpoint: '/api/get/tickets/visits/count/',
+      token,
+      method: 'POST',
+      body: payload,
+    }),
 };
