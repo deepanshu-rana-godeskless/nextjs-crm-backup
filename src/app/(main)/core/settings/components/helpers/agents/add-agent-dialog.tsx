@@ -167,9 +167,18 @@ export function AddAgentDialog({
                             }
 
                             // Set role from role_list or role_id
-                            if (listDataRes.data?.[0]?.role_data && agentData.role_id) {
+                            // Special case: if role === "Other", use additional_role instead
+                            if (listDataRes.data?.[0]?.role_data) {
                                 const roleData = listDataRes.data[0].role_data;
-                                const matchingRole = roleData.find((r: RoleData) => r.id === agentData.role_id);
+                                let matchingRole = null;
+
+                                if (agentData.role === "Other" && agentData.additional_role) {
+                                    // When role is "Other", match by additional_role name
+                                    matchingRole = roleData.find((r: RoleData) => r.name === agentData.additional_role);
+                                } else if (agentData.role_id) {
+                                    // Standard case: match by role_id
+                                    matchingRole = roleData.find((r: RoleData) => r.id === agentData.role_id);
+                                }
                                 if (matchingRole) {
                                     setSelectedRole(String(matchingRole.id));
                                 }
@@ -207,6 +216,16 @@ export function AddAgentDialog({
                                 setSelectedLocationLabel(label);
                                 // Add to locations array so it appears in dropdown
                                 setLocations([loc]);
+                            }
+
+                            // Set manager if available
+                            // Match manager by email from the agent's manager field
+                            if (agentData.manager && managersRes.status && managersRes.data?.[0]) {
+                                const managersList = managersRes.data[0];
+                                const matchingManager = managersList.find((m: ManagerData) => m.email === agentData.manager);
+                                if (matchingManager) {
+                                    setSelectedManager(String(matchingManager.id));
+                                }
                             }
                         }
                     } catch (err: any) {
