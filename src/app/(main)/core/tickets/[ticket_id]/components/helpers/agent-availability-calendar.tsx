@@ -47,9 +47,11 @@ interface AgentAvailabilityCalendarProps {
   className?: string;
   /** When true, calendar expands to fill available height */
   expanded?: boolean;
+  /** Called when the user changes view mode or navigates the calendar */
+  onViewRangeChange?: (viewMode: ViewMode, anchorDate: Date) => void;
 }
 
-type ViewMode = "day" | "3days" | "week" | "month";
+export type ViewMode = "day" | "3days" | "week" | "month";
 type ActiveSortField = "title" | "rating";
 
 // ============ UTILITY FUNCTIONS ============
@@ -200,6 +202,7 @@ export default function AgentAvailabilityCalendar({
   timezone,
   className,
   expanded = false,
+  onViewRangeChange,
 }: AgentAvailabilityCalendarProps) {
   const calendarRef = useRef<FullCalendar>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("day");
@@ -422,21 +425,27 @@ export default function AgentAvailabilityCalendar({
   const handlePrev = () => {
     if (calendarRef.current) {
       calendarRef.current.getApi().prev();
-      setCurrentDate(calendarRef.current.getApi().getDate());
+      const newDate = calendarRef.current.getApi().getDate();
+      setCurrentDate(newDate);
+      onViewRangeChange?.(viewMode, newDate);
     }
   };
 
   const handleNext = () => {
     if (calendarRef.current) {
       calendarRef.current.getApi().next();
-      setCurrentDate(calendarRef.current.getApi().getDate());
+      const newDate = calendarRef.current.getApi().getDate();
+      setCurrentDate(newDate);
+      onViewRangeChange?.(viewMode, newDate);
     }
   };
 
   const handleToday = () => {
     if (calendarRef.current) {
       calendarRef.current.getApi().today();
-      setCurrentDate(calendarRef.current.getApi().getDate());
+      const newDate = calendarRef.current.getApi().getDate();
+      setCurrentDate(newDate);
+      onViewRangeChange?.(viewMode, newDate);
     }
   };
 
@@ -506,9 +515,9 @@ export default function AgentAvailabilityCalendar({
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Left: Navigation */}
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" onClick={handlePrev} className="h-7 w-7">
+          {/* <Button variant="ghost" size="icon" onClick={handlePrev} className="h-7 w-7">
             <ChevronLeft className="h-4 w-4" />
-          </Button>
+          </Button> */}
           <Button variant="outline" size="sm" onClick={handleToday} className="h-7 text-xs">
             Today
           </Button>
@@ -525,7 +534,10 @@ export default function AgentAvailabilityCalendar({
               key={mode}
               variant={viewMode === mode ? "default" : "ghost"}
               size="sm"
-              onClick={() => setViewMode(mode)}
+              onClick={() => {
+                setViewMode(mode);
+                onViewRangeChange?.(mode, currentDate);
+              }}
               className="h-7 text-xs capitalize"
             >
               {mode === "3days" ? "3 Days" : mode}
@@ -662,16 +674,8 @@ export default function AgentAvailabilityCalendar({
           <span>New Visit (Draggable)</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded bg-muted opacity-70" />
+          <div className="w-3 h-3 rounded bg-muted-foreground opacity-100" />
           <span>Existing Visit (Locked)</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <Check className="h-3 w-3 text-green-500" />
-          <span>Accepted</span>
-        </div>
-        <div className="flex items-center gap-1">
-          <div className="w-0.5 h-3 bg-red-500" />
-          <span>Current Time</span>
         </div>
       </div>
     </div>
