@@ -1056,3 +1056,40 @@ export async function bulkUploadKnowledgeBases(
 export async function getAllAutoResponses(token: string, pageNo: number, cookies?: string): Promise<any> {
     return fetchApi({ endpoint: `/api/get/all_communication/autoresponse/?page=${pageNo}`, token, cookies });
 }
+
+export async function getLanguageList(token: string): Promise<any> {
+    return fetchApi({
+        endpoint: '/api/language_list/',
+        token,
+    });
+}
+
+// Update user profile
+export async function updateProfile(
+    token: string,
+    payload: any,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/admin/update/profile/`,
+        method: "POST",
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+// Change user password
+export async function changePassword(
+    token: string,
+    payload: any,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/admin/change_password/`,
+        method: "POST",
+        body: payload,
+        token,
+        cookies,
+    });
+}
