@@ -5,42 +5,55 @@ import { Camera, Loader2, User } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getClientInfo, getPersonalInfo } from '../../lib/profile-utils';
+import { getClientInfo, getPersonalInfo, getTimezoneFromCookie, setLanguageCodeToCookie, setTimezoneToCookie } from '../../lib/profile-utils';
 import * as z from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { authUtils } from "@/lib/auth-utils";
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getLanguageList, getTimezones, updateProfile } from '../../services';
 import { timezone } from '../../types/profile';
 import { Label } from "@/components/ui/label";
 import { ComboBox, type ComboBoxOption } from "@/components/ui/combobox";
 import { toastSuccess } from "@/components/ui/sonner";
 import { ChangePasswordDialog } from '../helpers/profile/change-password';
+import { formatToIST } from '@/lib/utils';
+import { getPreferenceCookie, setPreferenceCookie } from '@/lib/preference-cookies';
 type ProfileFormValues = z.infer<typeof profileSchema>
 
 export const profileSchema = z.object({
-  firstName: z.string().trim().min(2, "First name is required"),
-  lastName: z.string().trim().min(2, "Last name is required"),
-  phoneNumber: z.string().trim()
+  first_name: z.string().trim().min(2, "First name is required"),
+  last_name: z.string().trim().min(2, "Last name is required"),
+  phone_number: z.string().trim()
     .min(1, "Work number is required")
     .regex(/^[0-9]{5,50}$/, "Work number must be 5 to 50 digits"),
+  timezone_name: z.string().min(1, "Timezone is required"),
+  language: z.string().min(1, "Language is required")
 })
 
 export default function ProfileSettingsView() {
   const personalInfo: any = getPersonalInfo();
   const clientInfo: any = getClientInfo();
   const token = authUtils.getToken() || '';
+  const selectedTz = getTimezoneFromCookie();
+  const languageCode = getPreferenceCookie('language_code');
   const [timezoneList, setTimezones] = useState<any>([]);
   const [languageList, setLanguages] = useState<any>([]);
-  const [loadingLanguage, setLoadingCountryCodes] = useState(true);
-  const [selectedLangCode, setSelectedLangCode] = useState<string | null>(null);
-  const [selectedTimezone, setSelectedTimezone] = useState<string | null>(null);
-  const match = typeof document !== "undefined" ? document.cookie.match(/(?:^|; )language_code=([^;]*)/) : null;
-  const languageCode = match ? decodeURIComponent(match[1]) : '';
+  const [loadingDropdownData, setLoadingDropdownData] = useState(true);
   const [saving, setSaving] = useState(false);
   const [changePwdOpen, setChangePwdOpen] = useState(false);
-  // setSelectedLangCode(languageCode);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      first_name: personalInfo.first_name,
+      last_name: personalInfo.last_name,
+      phone_number: personalInfo.phone_number,
+      timezone_name: selectedTz.name,
+      language: languageCode
+    },
+  })
 
   useEffect(() => {
     async function fetchDropdownList() {
@@ -55,24 +68,15 @@ export default function ProfileSettingsView() {
         if (langResp.status && langResp.data) {
           setLanguages(langResp.data);
         }
-        setLoadingCountryCodes(false);
+        setLoadingDropdownData(false);
       } catch (e) {
         console.error(e);
-        setLoadingCountryCodes(false);
+        setLoadingDropdownData(false);
       }
     }
 
     fetchDropdownList();
   }, [token]);
-
-  const form = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileSchema),
-    defaultValues: {
-      firstName: personalInfo.first_name,
-      lastName: personalInfo.last_name,
-      phoneNumber: personalInfo.phone_number,
-    },
-  })
 
   const {
     register,
@@ -83,15 +87,24 @@ export default function ProfileSettingsView() {
   const onSubmit = async (data: ProfileFormValues) => {
     setSaving(true);
     try {
-      const payload = {
-        first_name: data.firstName,
-        last_name: data.lastName,
+      const payload: any = {
+        ...data,
         business_email: clientInfo.business_email,
-        user_email: personalInfo.email,
-        phone_number: personalInfo.phoneNumber
+        user_email: personalInfo.email
       }
+      payload.timezone = timezoneList.find((o: any) => o.name === data.timezone_name).code;
+      console.log('payload: ', payload);
       await updateProfile(token ?? "", payload);
-      toastSuccess("Configuration successfully saved");
+      Object.assign(personalInfo, {
+        first_name: data.first_name,
+        last_name: data.last_name,
+        full_name: `${data.first_name} ${data.last_name}`.trim(),
+        phone_number: data.phone_number
+      });
+      setPreferenceCookie('personal_info', personalInfo);
+      setLanguageCodeToCookie(payload.language);
+      setTimezoneToCookie(payload.timezone_name, payload.timezone);
+      toastSuccess("Profile updated successfully.");
     } finally {
       setSaving(false);
     }
@@ -105,9 +118,9 @@ export default function ProfileSettingsView() {
     }));
 
   const timezoneListOptions: ComboBoxOption[] = timezoneList
-    .filter((c: any) => c?.code && c?.name)
+    .filter((c: any) => c?.name)
     .map((c: any) => ({
-      value: c.code,
+      value: c.name,
       label: `${c.name}`
     }));
 
@@ -137,7 +150,7 @@ export default function ProfileSettingsView() {
               <div className="-mt-10 relative">
                 <Avatar className="h-20 w-20 border-4 border-background">
                   <AvatarImage src="/avatar.jpg" />
-                  <AvatarFallback>SR</AvatarFallback>
+                  <AvatarFallback>VB</AvatarFallback>
                 </Avatar>
 
                 {/* Upload Profile Picture */}
@@ -145,22 +158,24 @@ export default function ProfileSettingsView() {
                   size="icon"
                   variant="secondary"
                   className="absolute -bottom-1 -right-1 h-7 w-7 rounded-full shadow"
-                  onClick={() => document.getElementById("profile-upload")?.click()}
+                  onClick={() => fileInputRef.current?.click()}
                 >
                   <Camera className="h-4 w-4" />
                 </Button>
                 <input
+                  ref={fileInputRef}
                   type="file"
                   accept="image/*"
                   className="hidden"
                   id="profile-upload"
+                // onChange={handleFileChange}
                 />
               </div>
 
               <div>
-                <h2 className="text-lg font-semibold">Sam Rivera</h2>
+                <h2 className="text-lg font-semibold">{personalInfo.full_name}</h2>
                 <p className="text-sm text-muted-foreground">
-                  sam.rivera@email.com
+                  {personalInfo.email}
                 </p>
               </div>
             </CardContent>
@@ -179,20 +194,20 @@ export default function ProfileSettingsView() {
               <CardContent className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <label className="text-sm font-medium">First Name</label>
-                  <Input {...register("firstName")} />
-                  {errors.firstName && (
+                  <Input {...register("first_name")} />
+                  {errors.first_name && (
                     <p className="text-sm text-destructive">
-                      {errors.firstName.message}
+                      {errors.first_name.message}
                     </p>
                   )}
                 </div>
 
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Last Name</label>
-                  <Input {...register("lastName")} />
-                  {errors.lastName && (
+                  <Input {...register("last_name")} />
+                  {errors.last_name && (
                     <p className="text-sm text-destructive">
-                      {errors.lastName.message}
+                      {errors.last_name.message}
                     </p>
                   )}
                 </div>
@@ -204,14 +219,14 @@ export default function ProfileSettingsView() {
 
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Work Number</label>
-                  <Input {...register("phoneNumber")} inputMode="numeric"
+                  <Input {...register("phone_number")} inputMode="numeric"
                     onChange={(e) => {
                       e.target.value = e.target.value.replace(/\D/g, "")
                     }}
                   />
-                  {errors.phoneNumber && (
+                  {errors.phone_number && (
                     <p className="text-sm text-destructive">
-                      {errors.phoneNumber.message}
+                      {errors.phone_number.message}
                     </p>
                   )}
                 </div>
@@ -223,7 +238,7 @@ export default function ProfileSettingsView() {
 
                 <div className="space-y-2">
                   <label className="text-sm font-medium">User Account Created On</label>
-                  <div className="rounded-md border bg-muted px-3 py-2 text-sm">{personalInfo.date_joined}</div>
+                  <div className="rounded-md border bg-muted px-3 py-2 text-sm">{formatToIST(personalInfo.date_joined)}</div>
                 </div>
 
                 <div className="space-y-2">
@@ -243,12 +258,12 @@ export default function ProfileSettingsView() {
 
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Company Account Created On</label>
-                  <div className="rounded-md border bg-muted px-3 py-2 text-sm">{clientInfo.created_on}</div>
+                  <div className="rounded-md border bg-muted px-3 py-2 text-sm">{formatToIST(clientInfo.created_on)}</div>
                 </div>
 
                 <div className="space-y-2">
                   <label className="text-sm font-medium">Subscription valid till</label>
-                  <div className="rounded-md border bg-muted px-3 py-2 text-sm">{clientInfo.paid_until}</div>
+                  <div className="rounded-md border bg-muted px-3 py-2 text-sm">{formatToIST(clientInfo.paid_until)}</div>
                 </div>
               </CardContent>
             </Card>
@@ -265,7 +280,7 @@ export default function ProfileSettingsView() {
               <CardContent className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="language">Language</Label>
-                  {loadingLanguage ? (
+                  {loadingDropdownData ? (
                     <div className="h-10 bg-muted rounded-md flex items-center justify-center">
                       <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                     </div>
@@ -276,16 +291,27 @@ export default function ProfileSettingsView() {
                   ) : (
                     <ComboBox
                       options={languageListOptions}
-                      value={selectedLangCode}
-                      onChange={setSelectedLangCode}
+                      value={form.watch("language")}
+                      onChange={(value) => {
+                        form.setValue("language", value ?? '', {
+                          shouldDirty: true,
+                          shouldTouch: true,
+                          shouldValidate: true,
+                        })
+                      }}
                       placeholder="Select language"
                     />
+                  )}
+                  {form.formState.errors.language && (
+                    <p className="text-sm text-destructive">
+                      {form.formState.errors.language.message}
+                    </p>
                   )}
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="timezone">Timezone</Label>
-                  {loadingLanguage ? (
+                  {loadingDropdownData ? (
                     <div className="h-10 bg-muted rounded-md flex items-center justify-center">
                       <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                     </div>
@@ -296,10 +322,21 @@ export default function ProfileSettingsView() {
                   ) : (
                     <ComboBox
                       options={timezoneListOptions}
-                      value={selectedTimezone}
-                      onChange={setSelectedTimezone}
+                      value={form.watch("timezone_name")}
+                      onChange={(value) => {
+                        form.setValue("timezone_name", value ?? '', {
+                          shouldDirty: true,
+                          shouldTouch: true,
+                          shouldValidate: true,
+                        })
+                      }}
                       placeholder="Select timezone"
                     />
+                  )}
+                  {form.formState.errors.timezone_name && (
+                    <p className="text-sm text-destructive">
+                      {form.formState.errors.timezone_name.message}
+                    </p>
                   )}
                 </div>
               </CardContent>
