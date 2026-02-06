@@ -165,6 +165,10 @@ export function LoginForm() {
           document.cookie = `cust_using_snaphelp_app=${encodeURIComponent(JSON.stringify(loginData.cust_using_snaphelp_app))}; path=/; secure; samesite=strict`;
         }
 
+        if(loginData.css_crm){
+          document.cookie = `cssCrm=${encodeURIComponent(JSON.stringify(loginData.css_crm))}; path=/; secure; samesite=strict`;
+        }
+
         // Fetch user access permissions to get additional fields for cookies (Screenshot 2)
         try {
           const permissionsResponse = await getUserAccessPermissions(accessToken);

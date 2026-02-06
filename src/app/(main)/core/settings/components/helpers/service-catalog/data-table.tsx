@@ -23,11 +23,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Skeleton } from "@/components/ui/skeleton";
 
 
 interface DataTableProps<TData> {
@@ -37,6 +33,7 @@ interface DataTableProps<TData> {
   pageSize: number;
   total: number;
   onPageChange: (page: number) => void;
+  loading: boolean;
 }
 
 export function ServiceCatalogTable<TData>({
@@ -46,6 +43,7 @@ export function ServiceCatalogTable<TData>({
   pageSize,
   total,
   onPageChange,
+  loading,
 }: DataTableProps<TData>) {
   const table = useReactTable({
     data,
@@ -82,73 +80,86 @@ export function ServiceCatalogTable<TData>({
           </TableHeader>
 
           <TableBody>
-            {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    {flexRender(
-                      cell.column.columnDef.cell,
-                      cell.getContext()
-                    )}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
+            {loading ? (
+              [...Array(10)].map((_, rowIndex) => (
+                <TableRow key={`skeleton-${rowIndex}`}>
+                  {table.getHeaderGroups()[0]?.headers.map((header) => (
+                    <TableCell key={header.id} className="py-3">
+                      <Skeleton className="h-6 w-full animate-pulse" />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              table.getRowModel().rows.map((row) => (
+                <TableRow key={row.id}>
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            )}
           </TableBody>
+
         </Table>
-      </div>
+      </div>  
 
       {/* PAGINATION FOOTER */}
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        <div>
-          Showing <span className="font-medium">{start}</span>–
-          <span className="font-medium">{end}</span> of{" "}
-          <span className="font-medium">{total}</span> tickets
+      {!loading && (
+        <div className="flex items-center justify-between text-sm ">
+          <div className="text-muted-foreground">
+            Showing <span className="font-medium">{start}</span>–
+            <span className="font-medium">{end}</span> of{" "}
+            <span className="font-medium">{total}</span> Service catalog
+          </div>
+
+          <div className="flex items-center gap-2">
+
+            <Button
+              variant="outline"
+              size="icon"
+              disabled={page === 1}
+              onClick={() => onPageChange(1)}
+            >
+              <ChevronsLeft className="h-4 w-4" />
+            </Button>
+
+            <Button
+              variant="outline"
+              size="icon"
+              disabled={page === 1}
+              onClick={() => onPageChange(page - 1)}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <span className="flex items-center justify-center min-w-[80px] text-sm font-medium px-2">
+              Page {page} of {totalPages}
+            </span>
+            <Button
+              variant="outline"
+              size="icon"
+              disabled={page === totalPages}
+              onClick={() => onPageChange(page + 1)}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+
+            <Button
+              variant="outline"
+              size="icon"
+              disabled={page === totalPages}
+              onClick={() => onPageChange(totalPages)}
+            >
+              <ChevronsRight className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
-
-        <div className="flex items-center gap-2">
-          <span>
-            Page <span className="font-medium">{page}</span> of{" "}
-            <span className="font-medium">{totalPages}</span>
-          </span>
-
-          <Button
-            variant="outline"
-            size="icon"
-            disabled={page === 1}
-            onClick={() => onPageChange(1)}
-          >
-            <ChevronsLeft className="h-4 w-4" />
-          </Button>
-
-          <Button
-            variant="outline"
-            size="icon"
-            disabled={page === 1}
-            onClick={() => onPageChange(page - 1)}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-
-          <Button
-            variant="outline"
-            size="icon"
-            disabled={page === totalPages}
-            onClick={() => onPageChange(page + 1)}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-
-          <Button
-            variant="outline"
-            size="icon"
-            disabled={page === totalPages}
-            onClick={() => onPageChange(totalPages)}
-          >
-            <ChevronsRight className="h-4 w-4" />
-          </Button>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -60,7 +60,7 @@ export function LinkedChecklistModal({
                             <table className="w-full border-collapse">
                                 <thead className="border-b bg-muted">
                                     <tr>
-                                        <th className="p-3 text-left font-semibold w-20">No.</th>
+                                        <th className="p-3 text-left font-semibold w-20">Sr.No</th>
                                         <th className="p-3 text-left font-semibold">Name</th>
                                         <th className="p-3 text-left font-semibold">Preview</th>
                                         <th className="p-3 text-center font-semibold w-40">
@@ -79,7 +79,7 @@ export function LinkedChecklistModal({
                                             <td className="p-3">{task.form_name}</td>
                                             <td className="p-3">
                                                 <span className="text-sm">
-                                                    <a href={task.form_link} className="text-blue-600 underline italic hover:text-blue-800">
+                                                    <a href={task.form_link} className="text-blue-600 underline italic hover:text-blue-800 cursor-pointer" target="_blank" rel="noopener noreferrer">
                                                         Click here
                                                     </a>
                                                 </span>

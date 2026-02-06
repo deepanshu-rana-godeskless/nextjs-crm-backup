@@ -88,7 +88,7 @@ export function LinkChecklistModal({
                             <table className="w-full min-w-[700px] border-collapse">
                                 <thead className=" top-0 z-10 bg-muted border-b">
                                     <tr>
-                                        <th className="p-3 text-left w-16">No.</th>
+                                        <th className="p-3 text-left w-16">Sr.No</th>
                                         <th className="p-3 text-left">Name</th>
                                         <th className="p-3 text-left">Preview</th>
                                         <th className="p-3 text-center w-16">Link</th>
@@ -107,7 +107,7 @@ export function LinkChecklistModal({
                                                         href={task.form_link}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="text-blue-600 underline italic hover:text-blue-800 whitespace-nowrap"
+                                                        className="text-blue-600 underline italic hover:text-blue-800 whitespace-nowrap cursor-pointer"
                                                     >
                                                         Click here
                                                     </a>

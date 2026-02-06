@@ -5,6 +5,8 @@ import type { GroupListResponse, CreateGroupPayload, CreateGroupResponse, Update
 import type { RoleListResponse, SearchRolesPayload, SearchRolesResponse, CreateRolePayload, CreateRoleResponse, UpdateRolePayload, UpdateRoleResponse, DeleteRoleResponse } from "../types/roles";
 import type { UserAccessPermissionsResponse as SkillsUserAccessPermissionsResponse, SkillListResponse, SearchSkillsPayload, SearchSkillsResponse, CreateSkillPayload, CreateSkillResponse, UpdateSkillPayload, UpdateSkillResponse, DeleteSkillResponse, SyncSkillsResponse, ToggleSkillStatusPayload, ToggleSkillStatusResponse } from "../types/skills";
 import type { GetKnowledgeBasesResponse, CreateKBPayload, CreateKnowledgeBaseResponse, UpdateKBPayload, UpdateKnowledgeBaseResponse, DeleteKnowledgeBaseResponse, BulkDeleteKnowledgeBasesPayload, BulkDeleteKnowledgeBasesResponse, AssetUploadPayload, AssetUploadResponse, BulkUploadKnowledgeBasesResponse } from "../types/knowledge-base";
+import type { GetNotificationConfigResponse, UpdateNotificationConfigResponse, ConfigServerParam } from "../types/notifications";
+import type { ListDataResponse, AgentsListResponse, AgentSearchPayload, SkillProficiencyResponse, LocationSearchResponse, CreateAgentPayload, CreateAgentResponse, GetAgentDetailsResponse, UpdateAgentPayload, UpdateAgentResponse, DeleteAgentPayload, DeleteAgentResponse, BulkUploadAgentsResponse, BulkDeactivateAgentPayload, BulkDeactivateAgentResponse, BulkDeleteAgentPayload, BulkDeleteAgentResponse, ManagerListResponse } from "../types/agents";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 
 
@@ -1089,6 +1091,280 @@ export async function changePassword(
         endpoint: `/api/admin/change_password/`,
         method: "POST",
         body: payload,
+        token,
+        cookies,
+    });
+}
+
+// Update the customize message APi 
+export async function editCustomizeResponse(
+    token: string,
+    payload: any,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/communication-auto-response/`,
+        method: "PUT",
+        body: payload,
+        token,
+        cookies,
+    });
+// ============================================================================
+// NOTIFICATION CONFIG API FUNCTIONS
+// ============================================================================
+}
+/**
+ * Get notification configuration settings
+ */
+export async function getNotificationConfig(
+    token: string,
+    cookies?: string
+): Promise<GetNotificationConfigResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/noti_config_param/',
+        method: 'GET',
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Update notification configuration settings
+ */
+export async function updateNotificationConfig(
+    token: string,
+    payload: ConfigServerParam,
+    cookies?: string
+): Promise<UpdateNotificationConfigResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/noti_config_param/',
+        method: 'POST',
+        token,
+        body: payload,
+        cookies,
+    });
+}
+
+// ============================================================================
+// AGENTS APIs
+// ============================================================================
+
+/**
+ * Get roles, groups, and skills data
+ * Used to populate filter dropdowns in agents view
+ */
+export async function getListData(
+    token: string,
+    cookies?: string
+): Promise<ListDataResponse> {
+    return fetchApi({
+        endpoint: '/api/list/data/',
+        method: 'GET',
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Get agents list with optional filters
+ * @param token - Authentication token
+ * @param payload - Search filters (search_text, from_date, to_date, role, group_name, source)
+ * @param page - Page number for pagination
+ * @param status - "active" uses /registered/, "suspended" uses /deactive/
+ * @param cookies - Optional cookies string
+ */
+export async function getAgentsList(
+    token: string,
+    payload: AgentSearchPayload,
+    page: number = 1,
+    status: "active" | "suspended" = "active",
+    cookies?: string
+): Promise<AgentsListResponse> {
+    const endpoint = status === "suspended"
+        ? `/api/admin/deactive/users/list/?page=${page}`
+        : `/api/admin/registered/users/list/?page=${page}`;
+    
+    return fetchApi({
+        endpoint,
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Get skill proficiency levels
+ * Returns: ["Beginner", "Intermediate", "Professional", "Expert"]
+ */
+export async function getSkillProficiencyLevels(
+    token: string,
+    cookies?: string
+): Promise<SkillProficiencyResponse> {
+    return fetchApi({
+        endpoint: '/api/get/skills/sublevel/',
+        method: 'GET',
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Search locations by name
+ * @param token - Authentication token
+ * @param searchName - Name to search for (partial match)
+ * @param cookies - Optional cookies string
+ */
+export async function searchLocations(
+    token: string,
+    searchName: string,
+    cookies?: string
+): Promise<LocationSearchResponse> {
+    return fetchApi({
+        endpoint: '/api/get/locations/',
+        method: 'POST',
+        body: { name: searchName },
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Create a new agent
+ * @param token - Authentication token
+ * @param payload - Agent creation data
+ * @param cookies - Optional cookies string
+ */
+export async function createAgent(
+    token: string,
+    payload: CreateAgentPayload,
+    cookies?: string
+): Promise<CreateAgentResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/agent/',
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Get agent details by ID (for edit mode)
+ */
+export async function getAgentDetails(
+    token: string,
+    agentId: number,
+    cookies?: string
+): Promise<GetAgentDetailsResponse> {
+    return fetchApi({
+        endpoint: `/api/admin/agent/details/${agentId}/`,
+        method: 'GET',
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Update an existing agent
+ */
+export async function updateAgent(
+    token: string,
+    payload: UpdateAgentPayload,
+    cookies?: string
+): Promise<UpdateAgentResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/update/agent/',
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Delete an agent
+ */
+export async function deleteAgent(
+    token: string,
+    payload: DeleteAgentPayload,
+    cookies?: string
+): Promise<DeleteAgentResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/delete/agent/',
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Upload bulk agents from CSV file
+ */
+export async function uploadBulkAgents(
+    token: string,
+    file: File,
+    cookies?: string
+): Promise<BulkUploadAgentsResponse> {
+    const formData = new FormData();
+    formData.append('attachment', file);
+
+    return fetchApi({
+        endpoint: '/api/user/bulk/upload/',
+        method: 'POST',
+        body: formData,
+        token,
+        cookies,
+        isFormData: true,
+    });
+}
+
+/**
+ * Bulk deactivate agents
+ */
+export async function bulkDeactivateAgents(
+    token: string,
+    payload: BulkDeactivateAgentPayload,
+    cookies?: string
+): Promise<BulkDeactivateAgentResponse> {
+    return fetchApi({
+        endpoint: '/api/agent/bulk/deactivation/',
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Bulk delete agents
+ */
+export async function bulkDeleteAgents(
+    token: string,
+    payload: BulkDeleteAgentPayload,
+    cookies?: string
+): Promise<BulkDeleteAgentResponse> {
+    return fetchApi({
+        endpoint: '/api/agent/bulk/delete/',
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Get list of managers
+ * Used when assigning managers to field agents or troubleshooters
+ */
+export async function getManagersList(
+    token: string,
+    cookies?: string
+): Promise<ManagerListResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/manager/list/',
+        method: 'GET',
         token,
         cookies,
     });
