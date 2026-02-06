@@ -26,8 +26,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { authUtils } from "@/lib/auth-utils";
 import { Calendar24 } from "@/components/ui/calendar";
 import type { ScheduleState } from "../../types/ticket-details";
-import { MAX_DURATION_HOURS, isDurationExceeded, formatDateWithOffset, getInitialStartDate, getTimezoneFromCookie, now, yyyy, mm, dd, formattedDate } from "../../lib/ticket-details-utils";
-import type { TravelModeType } from "../../lib/ticket-details-utils";
+import { MAX_DURATION_HOURS, isDurationExceeded, formatDateWithOffset, getInitialStartDate, getTimezoneFromCookie, now, yyyy, mm, dd, formattedDate, getDateFieldsForView } from "../../lib/ticket-details-utils";
+import type { TravelModeType, CalendarViewMode } from "../../lib/ticket-details-utils";
 import { formatToISTDateOnly, formatToISTTimeOnly, cn } from "@/lib/utils";
 import RecurringVisitDialog from "../helpers/recurring-visit-dialog";
 import ServiceCatalogDialog from "../helpers/service-catalog-dialog";
@@ -71,6 +71,9 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
   // Expanded calendar dialog state
   const [expandedCalendar, setExpandedCalendar] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  // Calendar view mode tracking (synced from AgentAvailabilityCalendar)
+  const [calendarViewMode, setCalendarViewMode] = useState<CalendarViewMode>("day");
+  const [calendarAnchorDate, setCalendarAnchorDate] = useState<Date>(new Date());
   
   // Map agent info state
   const [mapAgentInfo, setMapAgentInfo] = useState<{
@@ -260,25 +263,43 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
   }, [bestMatchLoading, bestMatchAgents, filteredBestMatchAgents, includeAllIfNotFound]);
 
 
+  // Resolve group name from group_id for API payload
+  const resolvedGroupName = useMemo(() => {
+    if (!group || !dropdownData?.group_data) return "";
+    const found = dropdownData.group_data.find((g: any) => String(g.group_id) === group);
+    return found?.name || "";
+  }, [group, dropdownData?.group_data]);
+
   // Centralized payload builder for frListLocation
-  function buildFrListPayload({ locationType, group, ticket, formattedDate, selectedTz, nearTicket, radius, skill, proficiency, from_date, to_date, }:
-    { locationType: string; group: string; ticket: TicketDetails; formattedDate: string; selectedTz: string; nearTicket: boolean; radius: number; skill?: string; proficiency?: string; from_date?: string; to_date?: string }) {
+  function buildFrListPayload({ locationType, groupName, ticket, formattedDate, selectedTz, nearTicket, radius, skill, proficiency, from_date, to_date, time_availability, }:
+    { locationType: string; groupName: string; ticket: TicketDetails; formattedDate: string; selectedTz: string; nearTicket: boolean; radius: number; skill?: string; proficiency?: string; from_date?: string; to_date?: string; time_availability?: boolean }) {
     const payload: any = {
       fr_location: getFrLocationFromSelection(locationType),
       gd_schedular: true,
-      group_name: group,
+      group_name: groupName,
       latitude: ticket.location_address?.latitude,
       longitude: ticket.location_address?.longitude,
       reported_by: ticket.requestor_info?.id,
-      scheduled_date: formattedDate,
-      time_availability: false,
+      time_availability: time_availability ?? false,
       timezone: selectedTz,
       ...(nearTicket ? { radius } : {}),
     };
+    // Date fields logic:
+    // - If time_availability is true (Check Availability ON): include scheduled_date + from_date + to_date
+    // - If from_date/to_date provided without time_availability: multi-day calendar view (no scheduled_date)
+    // - Otherwise: single day view with scheduled_date only
+    if (from_date && to_date) {
+      payload.from_date = from_date;
+      payload.to_date = to_date;
+      if (time_availability) {
+        // Extract YYYY-MM-DD from from_date (handles both "2026-02-06" and "2026-02-06T13:00:00+0530")
+        payload.scheduled_date = from_date.split('T')[0];
+      }
+    } else {
+      payload.scheduled_date = formattedDate;
+    }
     if (skill) payload.skills = Number(skill);
     if (proficiency) payload.proficiency = proficiency;
-    if (from_date) payload.from_date = from_date;
-    if (to_date) payload.to_date = to_date;
     return payload;
   }
 
@@ -331,7 +352,9 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
       toast.loading("Searching for field agents…", { id: "fr-loading" });
       try {
         if (!token) throw new Error("Missing auth token");
-        const payload = buildFrListPayload({ locationType, group, ticket, formattedDate, selectedTz, nearTicket, radius, skill, proficiency, });
+        // Compute date fields based on current calendar view mode
+        const viewDateFields = getDateFieldsForView(calendarViewMode, calendarAnchorDate);
+        const payload = buildFrListPayload({ locationType, groupName: resolvedGroupName, ticket, formattedDate: viewDateFields.scheduled_date || formattedDate, selectedTz, nearTicket, radius, skill, proficiency, from_date: viewDateFields.from_date, to_date: viewDateFields.to_date, });
         const [frResponse, dropdownResponse, assetsResponse, userAccessResponse] = await Promise.all([
           frListLocation(token, payload),
           getTicketDropdownV2(token),
@@ -365,22 +388,31 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
     };
 
     fetchData();
-  }, [ticket, locationType, group, skill, proficiency, manualSearch]);
+  }, [ticket, locationType, group, skill, proficiency, manualSearch, calendarViewMode, calendarAnchorDate]);
 
   // Handler for the toggle switch
   const handleCheckAvailabilityToggle = async (checked: boolean) => {
     setCheckAvailability(checked);
     setFrError(null);
+
+    // Guard: bail early before any loading state if start/end are missing
+    if (checked && (!start || !end)) {
+      toast.error("Please select both Expected Start and End before checking availability.", { id: "fr-loading" });
+      setCheckAvailability(false);
+      return;
+    }
+
     setFrLoading(true);
     toast.loading("Searching for field agents…", { id: "fr-loading" });
     try {
       let payload;
       if (checked) {
-        if (!start || !end) return;
-        payload = buildFrListPayload({ locationType, group, ticket: ticket!, formattedDate, selectedTz, nearTicket, radius, skill, proficiency, from_date: formatDateWithOffset(start), to_date: formatDateWithOffset(end), });
+        // Availability ON: use explicit start/end date inputs with time_availability: true
+        payload = buildFrListPayload({ locationType, groupName: resolvedGroupName, ticket: ticket!, formattedDate, selectedTz, nearTicket, radius, skill, proficiency, from_date: formatDateWithOffset(start!), to_date: formatDateWithOffset(end!), time_availability: true, });
       } else {
-        // toggled off: call without from_date/to_date
-        payload = buildFrListPayload({ locationType, group, ticket: ticket!, formattedDate, selectedTz, nearTicket, radius, skill, proficiency, });
+        // Availability OFF: fall back to calendar-view-derived dates (YYYY-MM-DD format)
+        const viewDateFields = getDateFieldsForView(calendarViewMode, calendarAnchorDate);
+        payload = buildFrListPayload({ locationType, groupName: resolvedGroupName, ticket: ticket!, formattedDate: viewDateFields.scheduled_date || formattedDate, selectedTz, nearTicket, radius, skill, proficiency, from_date: viewDateFields.from_date, to_date: viewDateFields.to_date, });
       }
       if (token) {
         const frResponse = await frListLocation(token, payload);
@@ -400,6 +432,20 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
       setFrLoading(false);
     }
   };
+
+  // Handler for calendar view/navigation changes
+  // Auto-disables the availability toggle since the date context has changed
+  const handleViewRangeChange = React.useCallback((mode: CalendarViewMode, anchorDate: Date) => {
+    setCalendarViewMode(mode);
+    setCalendarAnchorDate(anchorDate);
+
+    // Auto-disable availability switch — signals that the date source
+    // is now the calendar view, not the explicit start/end inputs
+    if (checkAvailability) {
+      setCheckAvailability(false);
+      toast.info("Availability check disabled — using calendar view dates", { id: "view-change" });
+    }
+  }, [checkAvailability]);
 
   const handleNearTicketToggle = (checked: boolean) => {
     setNearTicket(checked);
@@ -473,6 +519,9 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
     setStart(undefined);
     setEnd(undefined);
     setAssignedAgent("");
+    setCheckAvailability(false);
+    setCalendarViewMode("day");
+    setCalendarAnchorDate(new Date());
     // Force Calendar24 components to remount by changing key
     setResetKey(prev => prev + 1);
   }
@@ -584,7 +633,9 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
   async function refreshFrList() {
     if (!ticket || !token) return;
     try {
-      const payload = buildFrListPayload({ locationType, group, ticket, formattedDate, selectedTz, nearTicket, radius, skill, proficiency });
+      // Respect current calendar view mode when refreshing
+      const viewDateFields = getDateFieldsForView(calendarViewMode, calendarAnchorDate);
+      const payload = buildFrListPayload({ locationType, groupName: resolvedGroupName, ticket, formattedDate: viewDateFields.scheduled_date || formattedDate, selectedTz, nearTicket, radius, skill, proficiency, from_date: viewDateFields.from_date, to_date: viewDateFields.to_date, });
       const frResponse = await frListLocation(token, payload);
       setFrList(frResponse);
     } catch (err) {
@@ -1098,6 +1149,7 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
                   }}
                   resetKey={resetKey}
                   timezone={selectedTz}
+                  onViewRangeChange={handleViewRangeChange}
                 />
               </div>
             </Card>
@@ -1130,6 +1182,7 @@ export default function ScheduleVisitView({ ticket, onVisitCreated }: ScheduleVi
                     timezone={selectedTz}
                     className="h-full"
                     expanded
+                    onViewRangeChange={handleViewRangeChange}
                   />
                 </div>
               </DialogContent>

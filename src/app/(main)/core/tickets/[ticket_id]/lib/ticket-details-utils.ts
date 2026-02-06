@@ -267,6 +267,72 @@ export const mm = String(now.getMonth() + 1).padStart(2, '0');
 export const dd = String(now.getDate()).padStart(2, '0');
 export const formattedDate = `${yyyy}-${mm}-${dd}`;
 
+// ============ Calendar View Date Utilities ============
+
+/** ViewMode type matching AgentAvailabilityCalendar */
+export type CalendarViewMode = "day" | "3days" | "week" | "month";
+/*
+ * Rules:
+ *  - "day"    → { scheduled_date: "YYYY-MM-DD" }  (today's date)
+ *  - "3days"  → { from_date, to_date } covering 3 consecutive days starting tomorrow
+ *  - "week"   → { from_date, to_date } covering the calendar week of anchorDate
+ *  - "month"  → { from_date, to_date } covering the full month of anchorDate
+ */
+export function getDateFieldsForView(
+  viewMode: CalendarViewMode,
+  anchorDate: Date = new Date(),
+): { scheduled_date?: string; from_date?: string; to_date?: string } {
+  if (viewMode === "day") {
+    // Use a fresh "today" string so it's never stale
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return { scheduled_date: `${y}-${m}-${day}` };
+  }
+
+  if (viewMode === "3days") {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const from = new Date(today);
+    from.setDate(from.getDate() + 1); // tomorrow
+
+    const to = new Date(from);
+    to.setDate(to.getDate() + 2); // day-after-tomorrow + 1 (3 days total)
+
+    return {
+      from_date: formatDateToYMD(from),
+      to_date: formatDateToYMD(to),
+    };
+  }
+
+  if (viewMode === "week") {
+    const anchor = new Date(anchorDate);
+    // Start of week (Sunday = 0)
+    const dayOfWeek = anchor.getDay();
+    const weekStart = new Date(anchor);
+    weekStart.setDate(anchor.getDate() - dayOfWeek);
+
+    const weekEnd = new Date(weekStart);
+    weekEnd.setDate(weekStart.getDate() + 6);
+
+    return {
+      from_date: formatDateToYMD(weekStart),
+      to_date: formatDateToYMD(weekEnd),
+    };
+  }
+
+  // "month"
+  const anchor = new Date(anchorDate);
+  const monthStart = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+  const monthEnd = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0);
+
+  return {
+    from_date: formatDateToYMD(monthStart),
+    to_date: formatDateToYMD(monthEnd),
+  };
+}
 
 // ============ Recurring Visit Utilities ============
 
