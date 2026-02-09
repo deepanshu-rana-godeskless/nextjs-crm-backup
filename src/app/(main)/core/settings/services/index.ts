@@ -259,7 +259,7 @@ export async function updateMobileConfig(
     });
 }
 
-export async function uploadLogo(token: string, file: any): Promise<any> {
+export async function uploadAttachment(token: string, file: any): Promise<any> {
     console.log("uploadAttachment", file)
     const formData = new FormData();
     formData.append("attachment", file);           // (binary)

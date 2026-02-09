@@ -106,16 +106,6 @@ export function ChangePasswordDialog({
         onClose();
     };
 
-    // useEffect(() => {
-    //     if (open) {
-    //         setName(initialData?.name ?? "");
-    //         setTags(initialData?.tags ?? "");
-    //         setCost(initialData?.cost ?? "")
-    //         setFormLink(initialData?.form_link ?? "")
-    //         setId(initialData?.id ?? "")
-    //     }
-    // }, [open, initialData]);
-
     return (
         <Dialog open={open} onOpenChange={handleClose}>
             <DialogContent className="max-w-2xl p-0 overflow-hidden [&>button]:hidden">

@@ -15,10 +15,11 @@ import { getLanguageList, getTimezones, updateProfile } from '../../services';
 import { timezone } from '../../types/profile';
 import { Label } from "@/components/ui/label";
 import { ComboBox, type ComboBoxOption } from "@/components/ui/combobox";
-import { toastSuccess } from "@/components/ui/sonner";
+import { toastError, toastSuccess } from "@/components/ui/sonner";
 import { ChangePasswordDialog } from '../helpers/profile/change-password';
 import { formatToIST } from '@/lib/utils';
-import { getPreferenceCookie, setPreferenceCookie } from '@/lib/preference-cookies';
+import { getPreferenceCookie, setObjectDataToCookie } from '@/lib/preference-cookies';
+import { PreviewProfileDialog } from '../helpers/profile/preview-profile';
 type ProfileFormValues = z.infer<typeof profileSchema>
 
 export const profileSchema = z.object({
@@ -43,6 +44,11 @@ export default function ProfileSettingsView() {
   const [saving, setSaving] = useState(false);
   const [changePwdOpen, setChangePwdOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 MB
+  const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -93,7 +99,6 @@ export default function ProfileSettingsView() {
         user_email: personalInfo.email
       }
       payload.timezone = timezoneList.find((o: any) => o.name === data.timezone_name).code;
-      console.log('payload: ', payload);
       await updateProfile(token ?? "", payload);
       Object.assign(personalInfo, {
         first_name: data.first_name,
@@ -101,7 +106,8 @@ export default function ProfileSettingsView() {
         full_name: `${data.first_name} ${data.last_name}`.trim(),
         phone_number: data.phone_number
       });
-      setPreferenceCookie('personal_info', personalInfo);
+      console.log('personalInfo: ', personalInfo);
+      setObjectDataToCookie('personal_info', personalInfo);
       setLanguageCodeToCookie(payload.language);
       setTimezoneToCookie(payload.timezone_name, payload.timezone);
       toastSuccess("Profile updated successfully.");
@@ -123,6 +129,60 @@ export default function ProfileSettingsView() {
       value: c.name,
       label: `${c.name}`
     }));
+
+  const resetFileInput = () => {
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // ❌ Type validation (NO GIF)
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      toastError('Please select a valid image file.');
+      resetFileInput();
+      return;
+    }
+
+    // ❌ Size validation
+    if (file.size > MAX_FILE_SIZE) {
+      toastError('Image size must be less than 2 MB.');
+      resetFileInput();
+      return;
+    }
+
+    const url = URL.createObjectURL(file);
+    setSelectedFile(file);
+    setPreviewUrl(url);
+    setPreviewOpen(true);
+  };
+
+  const resetUploadState = () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setPreviewUrl(null);
+    setSelectedFile(null);
+    resetFileInput();
+  };
+
+  const handleProfileUploadSuccess = (imageUrl: string) => {
+    personalInfo.profile_picture = imageUrl;
+    console.log('personalInfo: ', personalInfo);
+    setObjectDataToCookie('personal_info', personalInfo);
+
+    // Close modal & cleanup
+    setPreviewOpen(false);
+    resetUploadState();
+  };
+
+  const getInitials = (name?: string) => {
+    if (!name) return "U";
+
+    const words = name.trim().split(" ");
+    if (words.length === 1) return words[0][0].toUpperCase();
+
+    return (words[0][0] + words[words.length - 1][0]).toUpperCase();
+  };
 
   return (
     <Card>
@@ -149,8 +209,8 @@ export default function ProfileSettingsView() {
             <CardContent className="relative flex items-center gap-4 pt-0">
               <div className="-mt-10 relative">
                 <Avatar className="h-20 w-20 border-4 border-background">
-                  <AvatarImage src="/avatar.jpg" />
-                  <AvatarFallback>VB</AvatarFallback>
+                  <AvatarImage src={personalInfo.profile_picture} alt={personalInfo.full_name} />
+                  <AvatarFallback>{getInitials(personalInfo.full_name)}</AvatarFallback>
                 </Avatar>
 
                 {/* Upload Profile Picture */}
@@ -168,7 +228,7 @@ export default function ProfileSettingsView() {
                   accept="image/*"
                   className="hidden"
                   id="profile-upload"
-                // onChange={handleFileChange}
+                  onChange={handleFileChange}
                 />
               </div>
 
@@ -302,9 +362,9 @@ export default function ProfileSettingsView() {
                       placeholder="Select language"
                     />
                   )}
-                  {form.formState.errors.language && (
+                  {errors.language && (
                     <p className="text-sm text-destructive">
-                      {form.formState.errors.language.message}
+                      {errors.language.message}
                     </p>
                   )}
                 </div>
@@ -333,9 +393,9 @@ export default function ProfileSettingsView() {
                       placeholder="Select timezone"
                     />
                   )}
-                  {form.formState.errors.timezone_name && (
+                  {errors.timezone_name && (
                     <p className="text-sm text-destructive">
-                      {form.formState.errors.timezone_name.message}
+                      {errors.timezone_name.message}
                     </p>
                   )}
                 </div>
@@ -355,6 +415,18 @@ export default function ProfileSettingsView() {
         token={token}
         open={changePwdOpen}
         onClose={() => setChangePwdOpen(false)}
+      />
+
+      <PreviewProfileDialog
+        token={token}
+        open={previewOpen}
+        previewUrl={previewUrl}
+        selectedFile={selectedFile}
+        onUploadSuccess={handleProfileUploadSuccess}
+        onClose={() => {
+          setPreviewOpen(false)
+          resetUploadState()
+        }}
       />
     </Card>
   );

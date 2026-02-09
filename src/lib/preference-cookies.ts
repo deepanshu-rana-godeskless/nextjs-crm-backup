@@ -5,6 +5,10 @@ export function setPreferenceCookie(key: string, value: string) {
     document.cookie = `${key}=${encodeURIComponent(value)}; path=/; SameSite=Strict; Secure`;
 }
 
+export function setObjectDataToCookie(key: string, value: Object): void {
+    document.cookie = `${key}=${encodeURIComponent(JSON.stringify(value))}; path=/; secure; samesite=strict`;
+}
+
 export function getPreferenceCookie(key: string): string | undefined {
     const cookies = document.cookie.split('; ');
     for (const cookie of cookies) {
