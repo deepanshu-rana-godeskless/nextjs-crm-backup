@@ -32,6 +32,8 @@ export function AddEulaDialog({
 }: Props) {
     const [version, setVersion] = useState("");
     const [description, setDescription] = useState("");
+    // const editorRef = useRef(null); // COMMENTED OUT
+    // const [isRawMode, setIsRawMode] = useState(false); // COMMENTED OUT
 
     useEffect(() => {
         if (!open) {

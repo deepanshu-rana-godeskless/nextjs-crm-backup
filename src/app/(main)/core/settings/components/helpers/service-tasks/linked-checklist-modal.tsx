@@ -79,7 +79,7 @@ export function LinkedChecklistModal({
                                             <td className="p-3">{task.form_name}</td>
                                             <td className="p-3">
                                                 <span className="text-sm">
-                                                    <a href={task.form_link} className="text-blue-600 underline italic hover:text-blue-800">
+                                                    <a href={task.form_link} className="text-blue-600 underline italic hover:text-blue-800 cursor-pointer" target="_blank" rel="noopener noreferrer">
                                                         Click here
                                                     </a>
                                                 </span>

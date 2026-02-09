@@ -103,16 +103,28 @@ export function AccountSwitcher({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Avatar className="size-9 rounded-lg">
-            <AvatarImage src={profilepic || undefined} alt={userFullName} />
-            <AvatarFallback className="rounded-lg">{getInitials(userFullName)}</AvatarFallback>
+          <Avatar className="h-10 w-10 rounded-full border border-muted bg-transparent cursor-pointer">
+              <AvatarImage
+                src={profilepic || undefined}
+                alt={userFullName}
+                className="object-cover object-center"
+              />
+              <AvatarFallback className="rounded-full">
+                {getInitials(userFullName)}
+              </AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent className="min-w-56 space-y-1 rounded-lg" side="bottom" align="end" sideOffset={4}>
           <div className="flex w-full items-center gap-2 px-1 py-2">
-            <Avatar className="size-9 rounded-lg">
-              <AvatarImage src={profilepic || undefined} alt={userFullName} />
-              <AvatarFallback className="rounded-lg">{getInitials(userFullName)}</AvatarFallback>
+            <Avatar className="h-10 w-10 rounded-full border border-muted bg-transparent">
+              <AvatarImage
+                src={profilepic || undefined}
+                alt={userFullName}
+                className="object-cover object-center"
+              />
+              <AvatarFallback className="rounded-full">
+                {getInitials(userFullName)}
+              </AvatarFallback>
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-semibold">{userFullName}</span>

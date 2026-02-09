@@ -660,7 +660,7 @@ export default function VisitStackView({
                         {isLong && (
                             <Popover>
                                 <PopoverTrigger asChild>
-                                    <button className="text-primary underline ml-1">
+                                    <button className="text-primary underline ml-1 cursor-pointer hover:text-primary/80">
                                         show more
                                     </button>
                                 </PopoverTrigger>
@@ -695,7 +695,7 @@ export default function VisitStackView({
 
                     <Dialog>
                         <DialogTrigger asChild>
-                            <button className="ml-1 text-primary underline hover:no-underline">
+                            <button className="ml-1 text-primary underline cursor-pointer hover:text-primary/80">
                                 click here
                             </button>
                         </DialogTrigger>
@@ -776,7 +776,7 @@ export default function VisitStackView({
 
                     <Dialog>
                         <DialogTrigger asChild>
-                            <button className="ml-1 text-primary underline hover:no-underline"
+                            <button className="ml-1 text-primary underline cursor-pointer hover:text-primary/80"
                                 onClick={() => handleViewPreferredUsers(visitId)}>
                                 click here
                             </button>
@@ -868,7 +868,7 @@ export default function VisitStackView({
 
                     <Dialog>
                         <DialogTrigger asChild>
-                            <button className="ml-1 text-primary underline hover:no-underline" onClick={() => handleViewActivities(visitID)}>
+                            <button className="ml-1 text-primary underline cursor-pointer hover:text-primary/80" onClick={() => handleViewActivities(visitID)}>
                                 click here
                             </button>
                         </DialogTrigger>
