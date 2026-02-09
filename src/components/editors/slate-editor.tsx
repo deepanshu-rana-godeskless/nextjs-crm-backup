@@ -43,7 +43,18 @@ const SlateLeaf: React.FC<{ attributes: any; children: any; leaf: any }> = ({
     el = <sub>{el}</sub>;
   }
 
-  return <span {...attributes}>{el}</span>;
+  return (
+    <span
+      {...attributes}
+      style={{
+        fontFamily: leaf.fontFamily,
+        fontSize: leaf.fontSize,
+        color: leaf.color,
+      }}
+    >
+      {el}
+    </span>
+  );
 };
 
 const SlateElement: React.FC<{ attributes: any; children: any; element: any }> = ({
@@ -78,20 +89,20 @@ const SlateElement: React.FC<{ attributes: any; children: any; element: any }> =
       );
     case 'ul':
       return (
-        <ul {...attributes} style={style} className="list-disc list-inside">
+        <ul {...attributes} className="list-disc list-outside pl-6">
           {children}
         </ul>
       );
     case 'ol':
       return (
-        <ol {...attributes} style={style} className="list-decimal list-inside">
+        <ol {...attributes} className="list-decimal list-outside pl-6">
           {children}
         </ol>
       );
     case 'li':
       return (
-        <li {...attributes} style={style}>
-          {children}
+        <li {...attributes}>
+          <div>{children}</div>
         </li>
       );
     case 'blockquote':

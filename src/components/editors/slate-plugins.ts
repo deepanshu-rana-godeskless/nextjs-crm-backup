@@ -132,3 +132,16 @@ export const getLink = (editor: Editor) => {
   });
   return link ? ((link[0] as any).url as string) : '';
 };
+
+
+export const setFontFamily = (editor: Editor, font: string) => {
+  Editor.addMark(editor, 'fontFamily', font);
+};
+
+export const setFontSize = (editor: Editor, size: string) => {
+  Editor.addMark(editor, 'fontSize', size);
+};
+
+export const setTextColor = (editor: Editor, color: string) => {
+  Editor.addMark(editor, 'color', color);
+};

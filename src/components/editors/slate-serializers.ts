@@ -234,17 +234,28 @@ const extractTextWithMarks = (element: Element, marks: Partial<CustomText>): Cus
 const parseStyleMarks = (style: string): Partial<CustomText> => {
   const marks: Partial<CustomText> = {};
 
-  if (style.includes('font-weight: bold') || style.includes('font-weight:bold')) {
-    marks.bold = true;
+  // formatting
+  if (style.includes('font-weight:bold')) marks.bold = true;
+  if (style.includes('font-style: italic')) marks.italic = true;
+  if (style.includes('text-decoration: underline')) marks.underline = true;
+  if (style.includes('line-through')) marks.strikethrough = true;
+
+  // ✅ font family
+  const fontFamilyMatch = style.match(/font-family:\s*([^;]+)/i);
+  if (fontFamilyMatch) {
+    marks.fontFamily = fontFamilyMatch[1].replace(/['"]/g, '');
   }
-  if (style.includes('font-style: italic') || style.includes('font-style:italic')) {
-    marks.italic = true;
+
+  // ✅ font size
+  const fontSizeMatch = style.match(/font-size:\s*([^;]+)/i);
+  if (fontSizeMatch) {
+    marks.fontSize = fontSizeMatch[1];
   }
-  if (style.includes('text-decoration: underline') || style.includes('text-decoration:underline')) {
-    marks.underline = true;
-  }
-  if (style.includes('text-decoration: line-through') || style.includes('text-decoration:line-through')) {
-    marks.strikethrough = true;
+
+  // ✅ color
+  const colorMatch = style.match(/color:\s*([^;]+)/i);
+  if (colorMatch) {
+    marks.color = colorMatch[1];
   }
 
   return marks;
@@ -320,6 +331,16 @@ const textToHtml = (text: CustomText): string => {
   if (text.strikethrough) html = `<s>${html}</s>`;
   if (text.superscript) html = `<sup>${html}</sup>`;
   if (text.subscript) html = `<sub>${html}</sub>`;
+
+  const styles: string[] = [];
+
+  if (text.fontFamily) styles.push(`font-family:${text.fontFamily}`);
+  if (text.fontSize) styles.push(`font-size:${text.fontSize}`);
+  if (text.color) styles.push(`color:${text.color}`);
+
+  if (styles.length > 0) {
+    html = `<span style="${styles.join(';')}">${html}</span>`;
+  }
 
   return html;
 };

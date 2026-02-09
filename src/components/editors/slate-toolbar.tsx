@@ -10,6 +10,9 @@ import {
   setTextAlignment,
   insertLink,
   getLink,
+  setFontFamily,
+  setTextColor,
+  setFontSize,
 } from './slate-plugins';
 import {
   Bold,
@@ -26,6 +29,7 @@ import {
   Link2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { toggleList } from '../../helper/slate-lists';
 
 interface SlateToolbarProps {
   editor: Editor;
@@ -45,9 +49,6 @@ export const SlateToolbar: React.FC<SlateToolbarProps> = ({
     toggleMark(editor, mark as any);
   };
 
-  const handleBlockClick = (block: string) => {
-    toggleBlock(editor, block);
-  };
 
   const handleAlignment = (align: 'left' | 'center' | 'right' | 'justify') => {
     setTextAlignment(editor, align);
@@ -138,7 +139,10 @@ export const SlateToolbar: React.FC<SlateToolbarProps> = ({
       <Button
         size="sm"
         variant={isBlockActive(editor, 'ul') ? 'default' : 'outline'}
-        onClick={() => handleBlockClick('ul')}
+        onMouseDown={(e) => {
+          e.preventDefault();
+          toggleList(editor, 'ul');
+        }}
         className="h-8 w-8 p-0"
         title="Bullet List"
       >
@@ -148,15 +152,57 @@ export const SlateToolbar: React.FC<SlateToolbarProps> = ({
       <Button
         size="sm"
         variant={isBlockActive(editor, 'ol') ? 'default' : 'outline'}
-        onClick={() => handleBlockClick('ol')}
+        onMouseDown={(e) => {
+          e.preventDefault();
+          toggleList(editor, 'ol');
+        }}
         className="h-8 w-8 p-0"
         title="Numbered List"
       >
         <ListOrdered size={16} />
       </Button>
 
+      <select
+        onChange={(e) => setFontFamily(editor, e.target.value)}
+        className="h-8 px-2 border border-gray-300 rounded text-sm bg-white"
+      >
+        <option value="Arial">Arial</option>
+        <option value="Arial Black">Arial Black</option>
+        <option value="Comic Sans MS">Comic Sans MS</option>
+        <option value="Courier New">Courier New</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Helvetica">Helvetica</option>
+        <option value="Helvetica Neue">Helvetica Neue</option>
+        <option value="Impact">Impact</option>
+        <option value="Lucida Console">Lucida Console</option>
+        <option value="Lucida Sans Unicode">Lucida Sans Unicode</option>
+        <option value="Palatino Linotype">Palatino Linotype</option>
+        <option value="Tahoma">Tahoma</option>
+        <option value="Times New Roman">Times New Roman</option>
+        <option value="Trebuchet MS">Trebuchet MS</option>
+        <option value="Verdana">Verdana</option>
+      </select>
+
+      <select
+        onChange={(e) => setFontSize(editor, e.target.value)}
+        className="h-8 px-2 border border-gray-300 rounded text-sm bg-white"
+      >
+        <option value="12px">12</option>
+        <option value="13px">13</option>
+        <option value="14px">14</option>
+        <option value="16px">16</option>
+        <option value="18px">18</option>
+        <option value="24px">24</option>
+        <option value="32px">32</option>
+        <option value="48px">48</option>
+      </select>
+
       <div className="border-l border-gray-300 mx-1" />
 
+      <input
+        type="color"
+        onChange={(e) => setTextColor(editor, e.target.value)}
+      />
       {/* Alignment */}
       <Button
         size="sm"

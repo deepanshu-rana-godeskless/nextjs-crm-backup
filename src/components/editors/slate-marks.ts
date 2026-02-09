@@ -16,6 +16,10 @@ export interface CustomText {
   strikethrough?: boolean;
   superscript?: boolean;
   subscript?: boolean;
+  fontFamily?: string;
+  fontSize?: string;
+  color?: string;
+  code?: boolean;
 }
 
 declare global {
