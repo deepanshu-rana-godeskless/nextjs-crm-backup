@@ -85,8 +85,6 @@ export function AgentsDetailsSheet({
         fetchDetails();
     }, [open, agentId]);
 
-    if (!agentId) return null;
-
     const userDetails = agentData?.agent_data;
     const groupData = agentData?.group_data || [];
     const locationData = agentData?.location;
@@ -116,6 +114,8 @@ export function AgentsDetailsSheet({
             return dateString;
         }
     };
+
+    if (!agentId) return null;
 
     // Format complete address
     const formatAddress = () => {
