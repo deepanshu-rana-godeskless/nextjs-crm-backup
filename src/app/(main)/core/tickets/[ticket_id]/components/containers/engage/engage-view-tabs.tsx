@@ -441,6 +441,7 @@ export default function EngageViewTabs({ ticket }: { ticket: TicketDetails | nul
                         setUploading={setUploading}
                         uploading={uploading}
                         token={token}
+                        isClosedOrResolved={true}
                     />
                 </div>
             </TabsContent>

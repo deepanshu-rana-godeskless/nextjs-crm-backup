@@ -68,7 +68,7 @@ export default function TeamMember({ value, onChange }: Props) {
                 >
                   {/* LEFT: icon + text */}
                   <div className="flex items-start gap-3">
-                    <Icon className="h-4 w-4 mt-1 text-muted-foreground shrink-0" />
+                    <Icon className="h-4 w-4 mt-1 text-primary  shrink-0" />
 
                     <div>
                       <Label className="text-sm font-medium">
