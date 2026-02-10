@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, useEffect } from "react";
+import { useCallback, useState, useEffect, useRef } from "react";
 import {
     AlertDialog,
     AlertDialogContent,
@@ -39,6 +39,7 @@ export function DeactivateAgentDialog({
     const [references, setReferences] = useState<WorkOrderItem[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [isProcessing, setIsProcessing] = useState(false);
+    const loadingToastIdRef = useRef<string | number | null>(null);
 
     // Reset state when dialog opens
     useEffect(() => {
@@ -46,30 +47,45 @@ export function DeactivateAgentDialog({
             setState("confirming");
             setReferences([]);
             setError(null);
+            setIsProcessing(false);
         }
     }, [open]);
 
     const handleConfirmDeactivate = useCallback(async () => {
-        if (!agentId) return;
+        // Defensive check: ensure we have agentId before proceeding
+        if (!agentId || agentId <= 0) {
+            console.error("[DeactivateAgentDialog] Invalid agentId:", agentId);
+            console.error("[DeactivateAgentDialog] agentName:", agentName);
+            console.error("[DeactivateAgentDialog] userSource:", userSource);
+            toast.error("Unable to identify agent for deactivation. Please close the dialog and try again.");
+            return;
+        }
 
         setIsProcessing(true);
-        const loadingToastId = toast.loading("Deactivating agent...");
+        
+        // Show loading toast and store the ID
+        loadingToastIdRef.current = toast.loading("Deactivating agent...");
 
         try {
             const token = localStorage.getItem("token");
             if (!token) {
                 throw new Error("Authentication token not found");
             }
-
+            
             const response = await deactivateAgent(token, agentId);
-
-            if (!response.status) {
-                throw new Error("Failed to deactivate agent");
+            
+            // Check if the response indicates an error
+            if (response.status === false) {
+                throw new Error(
+                    (response.data?.[0]?.msg as string) || "Failed to deactivate agent"
+                );
             }
 
             // Check if response has work orders (has open references)
+            // If data is an array with objects containing 'id' but no 'success_code', it's a work order list
             if (
                 response.data &&
+                Array.isArray(response.data) &&
                 response.data.length > 0 &&
                 response.data[0].id &&
                 !response.data[0].success_code
@@ -78,12 +94,18 @@ export function DeactivateAgentDialog({
                 const workOrders = response.data as unknown as WorkOrderItem[];
                 setReferences(workOrders);
                 setState("has-references");
-                toast.dismiss(loadingToastId);
+                if (loadingToastIdRef.current) {
+                    toast.dismiss(loadingToastIdRef.current);
+                    loadingToastIdRef.current = null;
+                }
                 return;
             }
 
             // Success response
-            toast.dismiss(loadingToastId);
+            if (loadingToastIdRef.current) {
+                toast.dismiss(loadingToastIdRef.current);
+                loadingToastIdRef.current = null;
+            }
             toast.success(`${agentName} has been deactivated successfully.`, {
                 duration: 4000,
             });
@@ -96,7 +118,11 @@ export function DeactivateAgentDialog({
                 onDeactivateSuccess?.();
             }, 1500);
         } catch (err) {
-            toast.dismiss(loadingToastId);
+            console.error("[DeactivateAgentDialog] Error during deactivation:", err);
+            if (loadingToastIdRef.current) {
+                toast.dismiss(loadingToastIdRef.current);
+                loadingToastIdRef.current = null;
+            }
             const errorMsg =
                 err instanceof Error ? err.message : "An error occurred during deactivation";
             setError(errorMsg);
@@ -116,7 +142,7 @@ export function DeactivateAgentDialog({
     // CONFIRMING STATE - Initial confirmation dialog
     if (state === "confirming") {
         return (
-            <AlertDialog open={open} onOpenChange={handleCancel}>
+            <AlertDialog open={open} onOpenChange={onOpenChange}>
                 <AlertDialogContent className="max-w-md">
                     <AlertDialogHeader>
                         <div className="flex items-center gap-3">
@@ -147,7 +173,11 @@ export function DeactivateAgentDialog({
                         </Button>
                         <Button
                             variant="destructive"
-                            onClick={handleConfirmDeactivate}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                handleConfirmDeactivate();
+                            }}
                             disabled={isProcessing}
                             className="bg-red-600 hover:bg-red-700"
                         >
@@ -162,7 +192,7 @@ export function DeactivateAgentDialog({
     // HAS REFERENCES STATE - Agent has open work orders
     if (state === "has-references") {
         return (
-            <AlertDialog open={open} onOpenChange={handleCancel}>
+            <AlertDialog open={open} onOpenChange={onOpenChange}>
                 <AlertDialogContent className="max-w-lg">
                     <AlertDialogHeader>
                         <div className="flex items-center gap-3">
@@ -214,7 +244,7 @@ export function DeactivateAgentDialog({
     // ERROR STATE - General error occurred
     if (state === "error") {
         return (
-            <AlertDialog open={open} onOpenChange={handleCancel}>
+            <AlertDialog open={open} onOpenChange={onOpenChange}>
                 <AlertDialogContent className="max-w-md">
                     <AlertDialogHeader>
                         <div className="flex items-center gap-3">
@@ -228,19 +258,20 @@ export function DeactivateAgentDialog({
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <Button
-                            variant="outline"
-                            onClick={handleCancel}
-                            disabled={isProcessing}
-                        >
+                        <Button variant="outline" onClick={handleCancel} disabled={isProcessing}>
                             Close
                         </Button>
                         <Button
                             variant="default"
-                            onClick={handleConfirmDeactivate}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setState("confirming");
+                                setError(null);
+                            }}
                             disabled={isProcessing}
                         >
-                            {isProcessing ? "Retrying..." : "Retry"}
+                            Try Again
                         </Button>
                     </AlertDialogFooter>
                 </AlertDialogContent>
@@ -251,7 +282,7 @@ export function DeactivateAgentDialog({
     // SUCCESS STATE - Agent deactivated successfully
     if (state === "success") {
         return (
-            <AlertDialog open={open} onOpenChange={handleCancel}>
+            <AlertDialog open={open} onOpenChange={onOpenChange}>
                 <AlertDialogContent className="max-w-md">
                     <AlertDialogHeader>
                         <div className="flex items-center gap-3">

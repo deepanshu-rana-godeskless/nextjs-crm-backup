@@ -487,7 +487,7 @@ export default function AgentsView() {
       <DeactivateAgentDialog
         open={deactivateDialogOpen}
         onOpenChange={setDeactivateDialogOpen}
-        agentId={selectedAgentForDetails?.user_id ?? null}
+        agentId={selectedAgentForDetails?.id ?? null}
         agentName={selectedAgentForDetails?.full_name ?? ""}
         userSource={selectedAgentForDetails?.source ?? ""}
         onDeactivateSuccess={handleDeactivateSuccess}

@@ -134,24 +134,12 @@ export function AgentsDetailsSheet({
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
             <SheetContent className="w-full sm:max-w-md h-full overflow-y-auto p-0">
-                <SheetHeader className="px-2 pt-2 pb-2 text-xl sticky top-0 bg-background z-10">
-                    <div className="flex items-center justify-between">
+                <SheetHeader className="px-2 pt-2 pb-2 text-xl">
+                    <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 flex-1">
                             <User className="h-6 w-6 text-primary" />
                             <SheetTitle className="flex-1">Agent Details</SheetTitle>
                         </div>
-                        {shouldShowDeactivateButton && (
-                            <Button
-                                variant="destructive"
-                                size="sm"
-                                onClick={() => {
-                                    onDeactivateClick?.();
-                                }}
-                                className="shrink-0"
-                            >
-                                Deactivate
-                            </Button>
-                        )}
                     </div>
                     <SheetDescription>
                         View complete information about this agent
@@ -219,10 +207,22 @@ export function AgentsDetailsSheet({
                             {/* USER INFORMATION SECTION */}
                             {/* =================================================================== */}
                             <div className="space-y-2">
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center justify-between gap-2">
                                     <h3 className="font-semibold text-md text-foreground">
                                         User Information
                                     </h3>
+                                    {shouldShowDeactivateButton && (
+                                        <Button
+                                            variant="destructive"
+                                            size="sm"
+                                            onClick={() => {
+                                                onDeactivateClick?.();
+                                            }}
+                                            className="shrink-0 cursor-pointer dark:bg-red-700 dark:hover:bg-red-600 dark:focus:ring-red-500 hover:bg-red-700 focus:ring-red-500"
+                                        >
+                                            Deactivate
+                                        </Button>
+                                    )}
                                 </div>
 
                                 {/* Full Name */}
@@ -404,12 +404,12 @@ export function AgentsDetailsSheet({
                                 </div>
 
                                 {/* Skills */}
-                                <div className="flex gap-4 py-1.5 px-1 rounded-md items-start">
+                                <div className="flex gap-4 py-1.5 px-1 rounded-md items-start justify-between">
                                     <span className="text-sm font-medium text-muted-foreground flex items-start gap-1.5 flex-shrink-0 pt-0.5">
                                         <Wrench className="h-3.5 w-3.5 mt-0.5" />
                                         Skills
                                     </span>
-                                    <div className="text-right">
+                                    <div className="text-right ml-auto">
                                         {skillsData && skillsData.length > 0 ? (
                                             <div className="flex flex-wrap gap-2 justify-end">
                                                 {skillsData.map((skill, idx) => (
@@ -433,12 +433,12 @@ export function AgentsDetailsSheet({
                                 </div>
 
                                 {/* Groups */}
-                                <div className="flex gap-4 py-1.5 px-1 rounded-md items-start">
+                                <div className="flex gap-4 py-1.5 px-1 rounded-md items-start justify-between">
                                     <span className="text-sm font-medium text-muted-foreground flex items-start gap-1.5 flex-shrink-0 pt-0.5">
                                         <Layers className="h-3.5 w-3.5 mt-0.5" />
                                         Groups
                                     </span>
-                                    <div className="text-right">
+                                    <div className="text-right ml-auto">
                                         {groupData && groupData.length > 0 ? (
                                             <div className="flex flex-wrap gap-2 justify-end">
                                                 {groupData.map((group, idx) => (
