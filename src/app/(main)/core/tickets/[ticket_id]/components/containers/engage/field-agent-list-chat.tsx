@@ -138,7 +138,7 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
             id: String(visit.id),
             title: visit.name,
             agent: visit.assigned_user?.full_name || "Unassigned",
-            type: (visit.status.toLowerCase().includes("closed") || visit.status.toLowerCase().includes("resolved")) ? "closed" : "open",
+            type: (visit.status.toLowerCase().includes("closed") || visit.status.toLowerCase().includes("resolved") || visit.status.toLowerCase().includes("cancelled") || visit.status.toLowerCase().includes("rejected by technician")) ? "closed" : "open",
             allType: visit.status,
             agetType: visit.assigned_user?.role,
             recieverID: visit.assigned_user?.id,
@@ -149,6 +149,38 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
         if (filterType === "all") return true;
         return wo.type === filterType;
     });
+    const isChatEnabled = useMemo(() => {
+        if (!selectedWorkOrder) return false;
+
+        const visit = ticket?.visit_details?.find(
+            (v) => String(v.id) === selectedWorkOrder.id
+        );
+
+        if (!visit?.assigned_user) return false;
+
+        const status = visit.status;
+
+        return !(
+            status === "Open" ||
+            status === "Rejected by Technician"
+        );
+    }, [selectedWorkOrder, ticket]);
+
+
+    const isChatEnabledClosednResolved = useMemo(() => {
+        if (!selectedWorkOrder) return false;
+
+        const visit = ticket?.visit_details?.find(
+            (v) => String(v.id) === selectedWorkOrder.id
+        );
+
+        if (!visit?.assigned_user) return false;
+
+        const status = visit.status;
+
+        // ❌ disable ONLY for Closed & Resolved
+        return !(status === "Closed" || status === "Resolved");
+    }, [selectedWorkOrder, ticket]);
 
     const combinedMessages = useMemo(() => {
         const vid = Number(selectedWorkOrder?.id);
@@ -176,7 +208,7 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
 
     return (
 
-        <div className="flex h-150 bg-background">
+        <div className="flex h-150 bg-background border-b border-border">
 
             {/* SIDEBAR */}
             <div className="w-50 border-r border-border bg-muted/30 flex flex-col">
@@ -252,7 +284,7 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
                             {<button
                                 onClick={(e) => {
                                     e.stopPropagation(); // 🔥 prevent row click
-                                    if (wo.allType !== "Closed" && wo.allType !== "Resolved" && wo.allType !== "Open" &&
+                                    if (wo.allType !== "Closed" && wo.allType !== "Resolved" && wo.allType !== "Open" && wo.assigned_user !== null && wo.allType !== 'Rejected by Technician' &&
                                         wo.agetType) {
                                         console.log("wo.assigned_user?.id", wo);
                                         videoCallToFA(wo.agetType, Number(wo.id), (wo as any).receiverID);
@@ -261,7 +293,7 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
                                 className="p-0 rounded-full hover:bg-muted-foreground/10 transition"
                             >
                                 <Video
-                                    className={`w-6 h-6 transition-colors ${(wo.allType !== "Closed" && wo.allType !== "Resolved" && wo.allType !== "Open")
+                                    className={`w-6 h-6 transition-colors ${(wo.allType !== "Closed" && wo.allType !== "Resolved" && wo.assigned_user !== null && wo.allType !== 'Rejected by Technician' && wo.allType !== "Open")
                                         ? "text-black-600"
                                         : "text-gray-300"
                                         }`}
@@ -304,54 +336,60 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
                     {/* Chat Input */}
                     {selectedWorkOrder && (
                         <div className="flex p-0 bg-card flex-1 h-full overflow-hidden">
+                            {isChatEnabled ? (
+                                <CustomerChatView
+                                    messages={combinedMessages}
+                                    loading={loadingMessages}
+                                    error={null}
+                                    hasMore={hasMore}
+                                    ticket={ticket}
+                                    token={token}
+                                    onLoadMore={loadMore}
+                                    isLoadingMore={loadingMessages}
+                                    onSendMessage={async (text, file) => {
+                                        if (!selectedWorkOrder || !ticket) return;
 
-                            <CustomerChatView
-                                messages={combinedMessages}
-                                loading={loadingMessages}
-                                error={null}
-                                hasMore={hasMore}
-                                ticket={ticket}
-                                token={token}
-                                onLoadMore={loadMore}
-                                isLoadingMore={loadingMessages}
-                                onSendMessage={async (text, file) => {
-                                    if (!selectedWorkOrder || !ticket) return;
+                                        let attachmentId: number | undefined;
 
-                                    let attachmentId: number | undefined;
+                                        if (file) {
+                                            const uploadResp = await uploadAttachment(token, file);
+                                            attachmentId = uploadResp?.data?.[0]?.id;
+                                        }
 
-                                    if (file) {
-                                        const uploadResp = await uploadAttachment(token, file);
-                                        attachmentId = uploadResp?.data?.[0]?.id;
-                                    }
+                                        const visit = ticket?.visit_details?.find(
+                                            (v) => String(v.id) === selectedWorkOrder.id
+                                        );
 
-                                    const visit = ticket?.visit_details?.find(
-                                        (v) => String(v.id) === selectedWorkOrder.id
-                                    );
+                                        const receiverId = visit?.assigned_user?.id;
 
-                                    const receiverId = visit?.assigned_user?.id;
+                                        if (!receiverId) {
+                                            console.error("No assigned field agent for visit", visit);
+                                            return;
+                                        }
 
-                                    if (!receiverId) {
-                                        console.error("No assigned field agent for visit", visit);
-                                        return;
-                                    }
+                                        const payload = buildSocketPayload(
+                                            "visit_chat",
+                                            text,
+                                            ticket.id,
+                                            receiverId,                     // REQUIRED
+                                            attachmentId,
+                                            undefined,
+                                            undefined,
+                                            undefined,
+                                            Number(selectedWorkOrder.id)
+                                        );
 
-                                    const payload = buildSocketPayload(
-                                        "visit_chat",
-                                        text,
-                                        ticket.id,
-                                        receiverId,                     // ✅ REQUIRED
-                                        attachmentId,
-                                        undefined,
-                                        undefined,
-                                        undefined,
-                                        Number(selectedWorkOrder.id)
-                                    );
+                                        if (payload) send(payload);
 
-                                    if (payload) send(payload);
-
-                                }}
-
-                            />
+                                    }}
+                                    isClosedOrResolved={isChatEnabledClosednResolved}
+                                />) : (
+                                <div className="flex h-full w-full items-center justify-center">
+                                    <p className="text-center text-muted-foreground">
+                                        Chat is disabled for this work order
+                                    </p>
+                                </div>
+                            )}
                         </div>
                     )}
                 </div>
