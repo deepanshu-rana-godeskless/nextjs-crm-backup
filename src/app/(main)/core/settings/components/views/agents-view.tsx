@@ -11,6 +11,8 @@ import { ConfirmAgentDeleteDialog } from "../helpers/agents/confirm-agent-delete
 import { BulkUploadAgentDialog } from "../helpers/agents/bulk-upload-agent-dialog";
 import { BulkDeactivateDialog } from "../helpers/agents/bulk-deactivate-dialog";
 import { BulkDeleteAgentDialog } from "../helpers/agents/bulk-delete-agent-dialog";
+import { AgentsDetailsSheet } from "../helpers/agents/agents-details-sheet";
+import { DeactivateAgentDialog } from "../helpers/agents/deactivate-agent-dialog";
 import { agentColumns } from "../helpers/agents/columns";
 import { getListData, getAgentsList } from "../../services/index";
 import { formatDateForApi, calculateSerialNumber } from "../../lib/agents-utils";
@@ -47,6 +49,11 @@ export default function AgentsView() {
 
   // Delete state
   const [selectedAgentForDelete, setSelectedAgentForDelete] = React.useState<AgentRow | null>(null);
+
+  // Agent Details Sheet state
+  const [agentDetailsSheetOpen, setAgentDetailsSheetOpen] = React.useState(false);
+  const [selectedAgentForDetails, setSelectedAgentForDetails] = React.useState<AgentRow | null>(null);
+  const [deactivateDialogOpen, setDeactivateDialogOpen] = React.useState(false);
 
   // Bulk selection state
   const [selectedIds, setSelectedIds] = React.useState<number[]>([]);
@@ -351,6 +358,30 @@ export default function AgentsView() {
   };
 
   // ============================================================================
+  // Agent Details Sheet Handlers
+  // ============================================================================
+  const handleSelectAgent = (agent: AgentRow) => {
+    setSelectedAgentForDetails(agent);
+    setAgentDetailsSheetOpen(true);
+  };
+
+  const handleDeactivateClick = () => {
+    setDeactivateDialogOpen(true);
+  };
+
+  const handleDeactivateSuccess = async () => {
+    // Close all dialogs
+    setDeactivateDialogOpen(false);
+    setAgentDetailsSheetOpen(false);
+
+    // Refresh agents list (silent refresh)
+    const token = localStorage.getItem("token");
+    if (token) {
+      await fetchAgents(token, filterState, currentPage, filterState.status, false);
+    }
+  };
+
+  // ============================================================================
   // Render
   // ============================================================================
   return (
@@ -394,6 +425,7 @@ export default function AgentsView() {
             pageSize={pageSize}
             onPageChange={handlePageChange}
             onSelectedIdsChange={setSelectedIds}
+            onRowClick={handleSelectAgent}
             meta={{
               onEditAgent: handleEditAgent,
               onDeleteAgent: handleDeleteAgent,
@@ -441,6 +473,24 @@ export default function AgentsView() {
         onOpenChange={setBulkDeleteDialogOpen}
         selectedIds={selectedIds}
         onDeleteSuccess={handleBulkOperationSuccess}
+      />
+
+      {/* Agent Details Sheet */}
+      <AgentsDetailsSheet
+        open={agentDetailsSheetOpen}
+        onOpenChange={setAgentDetailsSheetOpen}
+        agentId={selectedAgentForDetails?.id ?? null}
+        onDeactivateClick={handleDeactivateClick}
+      />
+
+      {/* Deactivate Agent Dialog */}
+      <DeactivateAgentDialog
+        open={deactivateDialogOpen}
+        onOpenChange={setDeactivateDialogOpen}
+        agentId={selectedAgentForDetails?.user_id ?? null}
+        agentName={selectedAgentForDetails?.full_name ?? ""}
+        userSource={selectedAgentForDetails?.source ?? ""}
+        onDeactivateSuccess={handleDeactivateSuccess}
       />
     </div>
   );

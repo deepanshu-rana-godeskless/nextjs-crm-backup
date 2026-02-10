@@ -649,6 +649,44 @@ export interface BulkDeleteAgentResponse {
 }
 
 // ============================================================================
+// Single Agent Deactivation API Types
+// ============================================================================
+
+/**
+ * Payload for POST /api/user/deactvation/ (single agent)
+ */
+export interface DeactivateAgentPayload {
+  user_id: number;
+}
+
+/**
+ * Work order/visit item in deactivation error response
+ */
+export interface WorkOrderItem {
+  id: string;
+  subject: string;
+  ticket: boolean;
+}
+
+/**
+ * Response from POST /api/user/deactvation/
+ * Can be:
+ * 1. Success: { status: true, data: [{ msg: "...", success_code: 1066 }] }
+ * 2. Has open references: { status: true, data: [...WorkOrderItem[]] }
+ */
+export interface DeactivateAgentResponse {
+  status: boolean;
+  data?: Array<{
+    msg?: string;
+    success_code?: number;
+    id?: string;
+    subject?: string;
+    ticket?: boolean;
+  }>;
+  error: Record<string, unknown>;
+}
+
+// ============================================================================
 // Manager List API Types
 // ============================================================================
 
