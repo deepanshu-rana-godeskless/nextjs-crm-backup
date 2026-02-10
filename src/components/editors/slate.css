@@ -1,0 +1,94 @@
+/* Slate Editor Styles */
+
+.slate-editor-editable {
+  outline: none;
+}
+
+.slate-editor-editable:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px #3b82f6;
+}
+
+.slate-editor-editable strong {
+  font-weight: bold;
+}
+
+.slate-editor-editable em {
+  font-style: italic;
+}
+
+.slate-editor-editable u {
+  text-decoration: underline;
+}
+
+.slate-editor-editable s {
+  text-decoration: line-through;
+}
+
+.slate-editor-editable sup {
+  vertical-align: super;
+  font-size: 0.85em;
+}
+
+.slate-editor-editable sub {
+  vertical-align: sub;
+  font-size: 0.85em;
+}
+
+.slate-editor-editable a {
+  color: #3b82f6;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.slate-editor-editable a:hover {
+  color: #2563eb;
+}
+
+.slate-editor-editable ul,
+.slate-editor-editable ol {
+  margin-left: 20px;
+  margin-bottom: 10px;
+}
+
+.slate-editor-editable li {
+  margin-bottom: 5px;
+}
+
+.slate-editor-editable blockquote {
+  border-left: 4px solid #d1d5db;
+  padding-left: 16px;
+  margin: 10px 0;
+  font-style: italic;
+  color: #6b7280;
+}
+
+.slate-editor-editable h1 {
+  font-size: 2em;
+  font-weight: bold;
+  margin: 15px 0 10px 0;
+}
+
+.slate-editor-editable h2 {
+  font-size: 1.5em;
+  font-weight: bold;
+  margin: 12px 0 8px 0;
+}
+
+.slate-editor-editable h3 {
+  font-size: 1.25em;
+  font-weight: bold;
+  margin: 10px 0 6px 0;
+}
+
+.slate-editor-editable h4,
+.slate-editor-editable h5,
+.slate-editor-editable h6 {
+  font-size: 1.1em;
+  font-weight: bold;
+  margin: 8px 0 5px 0;
+}
+
+.slate-editor-editable p {
+  margin-bottom: 10px;
+}

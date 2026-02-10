@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useEffect, useState } from "react";
-// import JoditEditor from "jodit-react"; // COMMENTED OUT 
+import { SlateEditor } from "@/components/editors";
 import { DefaultEula } from "../../../services";
 
 interface Props {
@@ -30,49 +30,17 @@ export function AddEulaDialog({
     loading,
     token
 }: Props) {
-    // const editorRef = useRef(null); // COMMENTED OUT
     const [version, setVersion] = useState("");
     const [description, setDescription] = useState("");
+    // const editorRef = useRef(null); // COMMENTED OUT
     // const [isRawMode, setIsRawMode] = useState(false); // COMMENTED OUT
 
     useEffect(() => {
         if (!open) {
             setVersion("");
             setDescription("");
-            // setIsRawMode(false); // COMMENTED OUT
         }
     }, [open]);
-    /* COMMENTED OUT - Using SlateEditor instead
-    const config = useMemo(() => ({
-        readonly: false,
-        placeholder: 'Enter license data here...',
-        height: 425,
-        zIndex: 9999,
-        useBoundary: 'body',
-        inline: false,
-        minHeight: 425,
-        maxHeight: 425,
-        toolbarSticky: false,
-        theme: "default",
-        popupPlaceholder: "body",
-        showStatusbar: false,
-        showCharsCounter: false,
-        showWordsCounter: false,
-        showXPathInStatusbar: false,
-        toolbarAdaptive: false,
-        buttons: [
-            'bold', 'italic', 'underline', 'strikethrough',
-            'superscript', 'subscript', '|',
-            'font', 'fontsize', 'brush', '|',
-            'eraser', 'ul', 'ol', '|',
-            'align', '|',
-            'link', 'source', 'quote',
-        ],
-        removeButtons: ['image', 'video', 'file', 'table'],
-        askBeforePasteHTML: false,
-        askBeforePasteFromWord: false,
-    }), []);
-    */
 
     const handleDefault = async () => {
         try {
@@ -132,28 +100,11 @@ export function AddEulaDialog({
                     {/* License Text Editor */}
                     <div className="space-y-2">
                         <label className="text-sm font-semibold text-slate-600">License Text <span className="text-red-500">*</span></label>
-                        {/* {isRawMode ? (
-                            <Textarea
-                                value={description}
-                                onChange={(e) => setDescription(e.target.value)}
-                                className="min-h-[400px] font-mono text-xs leading-normal border-slate-200"
-                                placeholder="Enter raw HTML data..."
-                            />
-                        ) : (
-                            <div className="rounded-md border border-slate-200 custom-jodit-container">
-                                <JoditEditor
-                                    ref={editorRef}
-                                    value={description}
-                                    config={config}
-                                    onChange={(newContent) => setDescription(newContent)}
-                                />
-                            </div>
-                        )} */}
-                        <Textarea
+                        <SlateEditor
                             value={description}
-                            onChange={(e) => setDescription(e.target.value)}
-                            className="min-h-[400px] font-mono text-xs leading-normal border-slate-200"
-                            placeholder="Enter raw HTML data..."
+                            onChange={setDescription}
+                            placeholder="Enter license data here..."
+                            height="425px"
                         />
                     </div>
                 </div>
