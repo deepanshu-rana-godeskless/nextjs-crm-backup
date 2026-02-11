@@ -346,17 +346,17 @@ export default function KanbanView({
     }, [tickets]);
 
     // Load from session
-    React.useEffect(() => {
-        const saved = sessionStorage.getItem("kanban-board");
-        if (!saved) return;
+    // React.useEffect(() => {
+    //     const saved = sessionStorage.getItem("kanban-board");
+    //     if (!saved) return;
 
-        try {
-            const parsed = JSON.parse(saved);
-            setBoardData(parsed);
-        } catch {
-            console.error("Invalid session storage data for kanban-board");
-        }
-    }, []);
+    //     try {
+    //         const parsed = JSON.parse(saved);
+    //         setBoardData(parsed);
+    //     } catch {
+    //         console.error("Invalid session storage data for kanban-board");
+    //     }
+    // }, []);
 
     // Save to session
     React.useEffect(() => {
