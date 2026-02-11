@@ -2,9 +2,6 @@
 
 import { notFound } from 'next/navigation';
 import { useRouter, useParams } from 'next/navigation';
-import { ChevronLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 
 // Import view components
 import MobileConfigurationView from '../components/views/mobile-configuration-view';
@@ -38,8 +35,8 @@ import LocationsView from '../components/views/locations-view';
 import InventoryDistributionView from '../components/views/inventory-distribution-view';
 import ProductCatalogView from '../components/views/product-catalog-view';
 import InventoryMapViewView from '../components/views/inventory-map-view-view';
-
 import { SETTINGS_CATEGORIES, type SettingsCategory } from '../lib/settings-config';
+import { SettingsBreadcrumb } from '../components/settings-breadcrumb';
 
 export default function SettingsPage() {
   const params = useParams();
@@ -125,6 +122,7 @@ export default function SettingsPage() {
 
   return (
     <div className="flex flex-col gap-6 p-2">
+      <SettingsBreadcrumb categoryId={category} />
       {/* Settings Content */}
       <div className="flex-1">
         {renderSettingsView()}

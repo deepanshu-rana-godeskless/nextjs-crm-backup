@@ -163,11 +163,12 @@ export function DeactivateAgentDialog({
                             .
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter className="gap-2">
+                    <AlertDialogFooter className="gap-2 sm:justify-between">
                         <Button
                             variant="outline"
                             onClick={handleCancel}
                             disabled={isProcessing}
+                            className="cursor-pointer"
                         >
                             Cancel
                         </Button>
@@ -179,7 +180,7 @@ export function DeactivateAgentDialog({
                                 handleConfirmDeactivate();
                             }}
                             disabled={isProcessing}
-                            className="bg-red-600 hover:bg-red-700"
+                            className="bg-red-600 hover:bg-red-700 cursor-pointer"
                         >
                             {isProcessing ? "Deactivating..." : "Deactivate Agent"}
                         </Button>
