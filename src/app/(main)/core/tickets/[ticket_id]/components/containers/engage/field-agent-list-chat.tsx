@@ -178,16 +178,52 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
 
         const status = visit.status;
 
-        // ❌ disable ONLY for Closed & Resolved
+        // disable ONLY for Closed & Resolved
         return !(status === "Closed" || status === "Resolved");
     }, [selectedWorkOrder, ticket]);
 
+    // const combinedMessages = useMemo(() => {
+    //     const vid = Number(selectedWorkOrder?.id);
+    //     const map = new Map<string, any>();
+
+    //     [...messages, ...socketMessages]
+    //         .filter((m) => Number(m.visit_id ?? m.visit) === vid)
+    //         .forEach((m) => {
+    //             const key =
+    //                 m.id ??
+    //                 m.message_id ??
+    //                 m.uuid ??
+    //                 m._cid ??
+    //                 `${m.created_at}-${m.message_text}`;
+    //             map.set(String(key), m);
+    //         });
+
+    //     return Array.from(map.values()).sort(
+    //         (a, b) =>
+    //             new Date(a.created_at).getTime() -
+    //             new Date(b.created_at).getTime()
+    //     );
+    // }, [messages, socketMessages, selectedWorkOrder]);
+
     const combinedMessages = useMemo(() => {
         const vid = Number(selectedWorkOrder?.id);
+
+        const currentVisit = ticket?.visit_details?.find(
+            (v) => Number(v.id) === vid
+        );
+
+        const currentAgentId = currentVisit?.assigned_user?.id;
+
         const map = new Map<string, any>();
 
         [...messages, ...socketMessages]
-            .filter((m) => Number(m.visit_id ?? m.visit) === vid)
+            .filter((m) =>
+                Number(m.visit_id ?? m.visit) === vid &&
+                (
+                    m.sender?.id === currentAgentId ||
+                    m.receiver?.id === currentAgentId
+                )
+            )
             .forEach((m) => {
                 const key =
                     m.id ??
@@ -203,8 +239,7 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
                 new Date(a.created_at).getTime() -
                 new Date(b.created_at).getTime()
         );
-    }, [messages, socketMessages, selectedWorkOrder]);
-
+    }, [messages, socketMessages, selectedWorkOrder, ticket]);
 
     return (
 
@@ -383,6 +418,7 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
 
                                     }}
                                     isClosedOrResolved={isChatEnabledClosednResolved}
+                                    isFAChat={true}
                                 />) : (
                                 <div className="flex h-full w-full items-center justify-center">
                                     <p className="text-center text-muted-foreground">
