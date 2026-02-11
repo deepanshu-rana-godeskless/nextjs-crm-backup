@@ -345,19 +345,6 @@ export default function KanbanView({
         setBoardData(grouped);
     }, [tickets]);
 
-    // Load from session
-    // React.useEffect(() => {
-    //     const saved = sessionStorage.getItem("kanban-board");
-    //     if (!saved) return;
-
-    //     try {
-    //         const parsed = JSON.parse(saved);
-    //         setBoardData(parsed);
-    //     } catch {
-    //         console.error("Invalid session storage data for kanban-board");
-    //     }
-    // }, []);
-
     // Save to session
     React.useEffect(() => {
         if (Object.values(boardData).some((col) => col.length > 0)) {

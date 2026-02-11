@@ -178,7 +178,7 @@ export default function FieldAgentListChat({ ticket }: { ticket: TicketDetails |
 
         const status = visit.status;
 
-        // ❌ disable ONLY for Closed & Resolved
+        // disable ONLY for Closed & Resolved
         return !(status === "Closed" || status === "Resolved");
     }, [selectedWorkOrder, ticket]);
 
