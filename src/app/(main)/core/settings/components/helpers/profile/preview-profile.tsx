@@ -9,16 +9,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import Image from "next/image";
-import { toastSuccess } from "@/components/ui/sonner";
-import { updateProfile, uploadAttachment } from "../../../services";
-import { getClientInfo, getPersonalInfo } from "../../../lib/profile-utils";
+import { toastError, toastSuccess } from "@/components/ui/sonner";
+import { patchUserProfile, uploadAttachment } from "../../../services";
 
 interface Props {
     token: string;
     open: boolean;
     previewUrl: string | null;
     selectedFile: File | null;
-    onUploadSuccess: (imageUrl: string) => void;
+    onUploadSuccess: (imageDetails: Object) => void;
     onClose: () => void;
 }
 
@@ -31,27 +30,27 @@ export function PreviewProfileDialog({
     onUploadSuccess,
     onClose
 }: Props) {
-    const personalInfo: any = getPersonalInfo();
-    const clientInfo: any = getClientInfo();
     const [uploading, setUploading] = useState(false);
 
     const handleUpload = async () => {
         setUploading(true);
         try {
             const uploadRes = await uploadAttachment(token ?? "", selectedFile);
-            const profilePic = uploadRes.data?.[0];
-            const payload: any = {
-                first_name: personalInfo.first_name,
-                last_name: personalInfo.last_name,
-                business_email: clientInfo.business_email,
-                user_email: personalInfo.email,
-                profile_id: profilePic.id
+            if(uploadRes.status && uploadRes.data) {
+                const profilePic = uploadRes.data?.[0];
+                const payload: any = {
+                    profile_id: profilePic.id
+                }
+                const updateResp = await patchUserProfile(token ?? "", payload);
+                if(updateResp.status && updateResp.data) {
+                    onUploadSuccess(profilePic);
+                    toastSuccess("Profile picture changed successfully");
+                } else {
+                    toastError('Failed to change profile picture.');
+                }
+            } else {
+                toastError('Failed to change profile picture.');
             }
-            await updateProfile(token ?? "", payload);
-            if (profilePic.attachment) {
-                onUploadSuccess(profilePic.attachment);
-            }
-            toastSuccess("Profile picture changed successfully");
         } finally {
             setUploading(false);
         }

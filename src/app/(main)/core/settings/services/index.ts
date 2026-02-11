@@ -1066,33 +1066,32 @@ export async function getLanguageList(token: string): Promise<any> {
     });
 }
 
-// Update user profile
-export async function updateProfile(
-    token: string,
-    payload: any,
-    cookies?: string
-) {
+export async function getUserProfileInfo(token: string): Promise<any> {
     return fetchApi({
-        endpoint: `/api/admin/update/profile/`,
-        method: "POST",
+        endpoint: '/api/admin/profile/info/',
+        token
+    });
+}
+
+export async function patchUserProfile(token: string, payload: Partial<any>) {
+    return fetchApi({
+        endpoint: '/api/admin/profile/info/',
+        method: "PATCH",
         body: payload,
-        token,
-        cookies,
+        token
     });
 }
 
 // Change user password
 export async function changePassword(
     token: string,
-    payload: any,
-    cookies?: string
+    payload: any
 ) {
     return fetchApi({
         endpoint: `/api/admin/change_password/`,
         method: "POST",
         body: payload,
-        token,
-        cookies,
+        token
     });
 }
 

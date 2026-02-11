@@ -3,15 +3,16 @@
 import {
     Dialog,
     DialogContent,
+    DialogFooter,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
-import { Eye, EyeOff } from 'lucide-react';
+import { Edit, Eye, EyeOff } from 'lucide-react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toastSuccess } from "@/components/ui/sonner";
@@ -80,6 +81,25 @@ export function ChangePasswordDialog({
         formState: { errors },
     } = form;
 
+    useEffect(() => {
+        if (open) {
+            form.reset(
+                {
+                    current_password: "",
+                    new_password: "",
+                    confirm_new_password: "",
+                },
+                {
+                    keepErrors: false,
+                    keepDirty: false,
+                    keepTouched: false,
+                }
+            )
+        } else {
+            form.reset();
+        }
+    }, [open]);
+
     const updatePassword = async (data: ChangePasswordValues) => {
         setUpdating(true);
         try {
@@ -91,126 +111,110 @@ export function ChangePasswordDialog({
     }
 
     const handleClose = () => {
-        form.reset(
-            {
-                current_password: "",
-                new_password: "",
-                confirm_new_password: "",
-            },
-            {
-                keepErrors: false,
-                keepDirty: false,
-                keepTouched: false,
-            }
-        )
         onClose();
     };
 
     return (
         <Dialog open={open} onOpenChange={handleClose}>
-            <DialogContent className="max-w-2xl p-0 overflow-hidden [&>button]:hidden">
+            <DialogContent className="max-w-2xl p-0 overflow-hidden">
                 {/* HEADER */}
-                <DialogHeader className="flex items justify-between px-4 py-3 sm:px-6 sm:py-4 border-b from-primary/5 bg-gradient-to-t">
-                    <DialogTitle className="text">
-                        <div className="flex items-center gap-3 ">
-                            <span className="text-base sm:text-lg font-semibold">
-                                Change Password
-                            </span>
-                        </div>
+                <DialogHeader className="mb-4 px-6 pt-6 flex-shrink-0">
+                    <DialogTitle className="flex items-center gap-2">
+                        <>
+                            <Edit className="h-5 w-5 text-muted-foreground" />
+                            Change Password
+                        </>
                     </DialogTitle>
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-4 top-4"
-                        onClick={handleClose}
-                    >
-                        ✕
-                    </Button>
                 </DialogHeader>
                 {/* BODY */}
-                <form onSubmit={handleSubmit(updatePassword)} className="flex flex-col gap-6 px-6">
-                    <div className="space-y-2">
-                        <Label>Current Password</Label>
-                        <div className="relative">
-                            <Input
-                                type={showCurrent ? "text" : "password"}
-                                placeholder="Enter current password"
-                                {...register("current_password")}
-                            />
+                <form onSubmit={handleSubmit(updatePassword)} className="flex flex-col gap-6">
+                    <div className="flex flex-col gap-6 px-6">
+                        <div className="space-y-2">
+                            <Label>Current Password</Label>
+                            <div className="relative">
+                                <Input
+                                    type={showCurrent ? "text" : "password"}
+                                    placeholder="Enter current password"
+                                    {...register("current_password")}
+                                />
 
-                            <button
-                                type="button"
-                                onClick={() => setShowCurrent(!showCurrent)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-                            >
-                                {showCurrent ? <EyeOff size={18} /> : <Eye size={18} />}
-                            </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowCurrent(!showCurrent)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                                >
+                                    {showCurrent ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
+                            </div>
+
+                            {errors.current_password && (
+                                <p className="text-sm text-destructive">
+                                    {errors.current_password.message}
+                                </p>
+                            )}
                         </div>
 
-                        {errors.current_password && (
-                            <p className="text-sm text-destructive">
-                                {errors.current_password.message}
-                            </p>
-                        )}
-                    </div>
+                        {/* New Password */}
+                        <div className="space-y-2">
+                            <Label>New Password</Label>
 
-                    {/* New Password */}
-                    <div className="space-y-2">
-                        <Label>New Password</Label>
+                            <div className="relative">
+                                <Input
+                                    type={showNew ? "text" : "password"}
+                                    placeholder="Enter new password"
+                                    {...register("new_password")}
+                                />
 
-                        <div className="relative">
-                            <Input
-                                type={showNew ? "text" : "password"}
-                                placeholder="Enter new password"
-                                {...register("new_password")}
-                            />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowNew(!showNew)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                                >
+                                    {showNew ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
+                            </div>
 
-                            <button
-                                type="button"
-                                onClick={() => setShowNew(!showNew)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-                            >
-                                {showNew ? <EyeOff size={18} /> : <Eye size={18} />}
-                            </button>
+                            {errors.new_password && (
+                                <p className="text-sm text-destructive">
+                                    {errors.new_password.message}
+                                </p>
+                            )}
                         </div>
 
-                        {errors.new_password && (
-                            <p className="text-sm text-destructive">
-                                {errors.new_password.message}
-                            </p>
-                        )}
-                    </div>
 
+                        {/* Confirm Password */}
+                        <div className="space-y-2">
+                            <Label>Confirm New Password</Label>
 
-                    {/* Confirm Password */}
-                    <div className="space-y-2">
-                        <Label>Confirm New Password</Label>
+                            <div className="relative">
+                                <Input
+                                    type={showConfirm ? "text" : "password"}
+                                    placeholder="Confirm new password"
+                                    {...register("confirm_new_password")}
+                                />
 
-                        <div className="relative">
-                            <Input
-                                type={showConfirm ? "text" : "password"}
-                                placeholder="Confirm new password"
-                                {...register("confirm_new_password")}
-                            />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowConfirm(!showConfirm)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                                >
+                                    {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
+                            </div>
 
-                            <button
-                                type="button"
-                                onClick={() => setShowConfirm(!showConfirm)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-                            >
-                                {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
-                            </button>
+                            {errors.confirm_new_password && (
+                                <p className="text-sm text-destructive">
+                                    {errors.confirm_new_password.message}
+                                </p>
+                            )}
                         </div>
-
-                        {errors.confirm_new_password && (
-                            <p className="text-sm text-destructive">
-                                {errors.confirm_new_password.message}
-                            </p>
-                        )}
                     </div>
                     {/* FOOTER */}
-                    <div className="flex justify-end gap-3 px-6 py-4 border-t">
-                        <Button variant="outline" onClick={handleClose}>
+                    <DialogFooter className="gap-2 sm:gap-0 sm:justify-between px-6 pb-3 flex-shrink-0 border-t pt-3">
+                        <Button
+                            variant="outline"
+                            onClick={handleClose}
+                        >
                             Cancel
                         </Button>
                         <Button
@@ -219,9 +223,8 @@ export function ChangePasswordDialog({
                         >
                             {updating ? 'Updating...' : 'Update Password'}
                         </Button>
-                    </div>
+                    </DialogFooter>
                 </form>
-
             </DialogContent>
         </Dialog>
     );
