@@ -304,7 +304,7 @@ export default function EngageViewTabs({ ticket }: { ticket: TicketDetails | nul
         let attachmentId = null;
         let fileSize = null;
  
-        // 1️⃣ If file exists → upload first
+        // If file exists → upload first
         if (file) {
             setUploading(true);
             const uploadResp = await uploadAttachment(token, file);
@@ -323,9 +323,7 @@ export default function EngageViewTabs({ ticket }: { ticket: TicketDetails | nul
             receiverId, attachmentId
         );
  
-        // console.log("[SEND PAYLOAD]", payload);
- 
-        // 🔥 CHAT → send via socket
+        // CHAT → send via socket
         if (selectedChannel === "chat") {
             send(payload);
             setUploading(false);
@@ -442,6 +440,7 @@ export default function EngageViewTabs({ ticket }: { ticket: TicketDetails | nul
                         uploading={uploading}
                         token={token}
                         isClosedOrResolved={true}
+                        isFAChat={false}
                     />
                 </div>
             </TabsContent>
