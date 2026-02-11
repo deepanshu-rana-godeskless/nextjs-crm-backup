@@ -347,7 +347,7 @@ function SwitchRow({
       <div className="flex gap-3 items-start">
         {/* ICON */}
         {Icon && (
-          <Icon className="h-4 w-4 mt-1 text-muted-foreground shrink-0" />
+          <Icon className="h-4 w-4 mt-1 text-primary  shrink-0" />
         )}
 
         {/* LABEL + DESCRIPTION */}

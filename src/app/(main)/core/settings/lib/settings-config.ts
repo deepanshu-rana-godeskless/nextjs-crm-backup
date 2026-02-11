@@ -201,6 +201,7 @@ export interface SettingsSection {
   id: string;
   title: string;
   description: string;
+  icon: LucideIcon;
   items: string[];
 }
 
@@ -501,6 +502,7 @@ export const SETTINGS_SECTIONS: Record<string, SettingsSection> = {
     id: 'general-settings',
     title: 'General Settings',
     description: 'Configure the basic settings that are necessary for your service desk',
+    icon: Settings,
     items: [
       'mobile-configuration',
       'server-configuration',
@@ -518,6 +520,7 @@ export const SETTINGS_SECTIONS: Record<string, SettingsSection> = {
     id: 'user-management',
     title: 'User Management',
     description: 'Manage users, roles, and permissions across your organization',
+    icon: Users,
     items: [
       'requestors',
       'agents',
@@ -526,20 +529,22 @@ export const SETTINGS_SECTIONS: Record<string, SettingsSection> = {
       'skills',
     ],
   },
-  // 'service-catalog': {
-  //   id: 'service-catalog',
-  //   title: 'Service Catalog',
-  //   description: 'Configure service offerings, tasks, and operational workflows',
-  //   items: [
-  //     'service-catalog',
-  //     'service-tasks',
-  //     'checklists',
-  //   ],
-  // },
+  'service-catalog': {
+    id: 'service-catalog',
+    title: 'Service Catalog',
+    description: 'Configure service offerings, tasks, and operational workflows',
+    icon: Briefcase,
+    items: [
+      'service-catalog',
+      'service-tasks',
+      'checklists',
+    ],
+  },
   'inventory-management': {
     id: 'inventory-management',
     title: 'Inventory Management',
     description: 'Manage inventory, assets, resources, and warehouse operations',
+    icon: Package,
     items: [
       'inventory-type',
       'inventory',
@@ -637,4 +642,21 @@ export function getCrmType(): string | undefined {
     } catch {
         return undefined;
     }
+}
+
+/**
+ * Find which section a category belongs to
+ * Returns the section key and section config, or null if not found
+ */
+export function getSectionForCategory(
+  categoryId: string
+): { sectionKey: SettingsSectionKey; section: SettingsSection } | null {
+  const sectionKeys = Object.keys(SETTINGS_SECTIONS) as SettingsSectionKey[];
+  for (const sectionKey of sectionKeys) {
+    const section = SETTINGS_SECTIONS[sectionKey];
+    if (section.items.includes(categoryId)) {
+      return { sectionKey, section };
+    }
+  }
+  return null;
 }
