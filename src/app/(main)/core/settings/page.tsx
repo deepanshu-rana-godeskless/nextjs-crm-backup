@@ -1,11 +1,28 @@
 "use client"
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { SETTINGS_SECTIONS, SETTINGS_CATEGORIES } from './lib/settings-config';
 import { cn } from '@/lib/utils';
 
 export default function SettingsPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const scrollTo = searchParams.get('scrollTo');
+
+  // handling scroll to section when scrollTo query param exists
+  useEffect(() => {
+    if (scrollTo) {
+      // small delay to ensure DOM is fully rendered
+      const timer = setTimeout(() => {
+        const element = document.getElementById(scrollTo);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [scrollTo]);
 
   const handleCardClick = (categoryKey: string) => {
     router.push(`/core/settings/${categoryKey}`);
@@ -14,9 +31,9 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-6 p-0">
       {/* Settings Sections */}
-      <div className="space-y-8">
+      <div className="space-y-8 scroll-smooth">
         {Object.entries(SETTINGS_SECTIONS).map(([sectionKey, section]) => (
-          <div key={sectionKey} className="space-y-4">
+          <div key={sectionKey} id={sectionKey} className="space-y-4 scroll-mt-12">
             {/* Section Header */}
             <div className="space-y-2">
               <h2 className="text-lg font-semibold text-foreground">
