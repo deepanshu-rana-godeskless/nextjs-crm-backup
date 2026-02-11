@@ -51,6 +51,7 @@ export default function CustomerChatView({
   selectedChannel,
   token,
   isClosedOrResolved,
+  isFAChat,
 }: {
   messages: any[];
   loading: boolean;
@@ -66,6 +67,7 @@ export default function CustomerChatView({
   isOpen?: boolean;
   token: string | null;
   isClosedOrResolved?: boolean;
+  isFAChat?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [showScrollDown, setShowDownScroll] = useState(false);
@@ -251,7 +253,7 @@ export default function CustomerChatView({
 
               {grouped[dateKey].map((msg: any) => {
                 const text = msg.message_text ?? "";
-                const isMe = (msg.sender_role === "Dispatcher") || (msg?.receiver === ticket?.requester_id) || (msg.receiver_name === "Desktop Agent");
+                const isMe = (msg.sender_role === "Dispatcher") || (msg?.receiver === ticket?.requester_id) || (msg.receiver_name === "Desktop Agent") || (msg.sender.role === "Admin Staff") || (msg.sender.role === "Dispatcher") || (msg.sender.role === "Admin");
 
                 return (
                   <div
@@ -261,8 +263,8 @@ export default function CustomerChatView({
                     <div className={`flex flex-col ${isMe ? "items-end" : "items-start"} gap-1`}>
                       <p className={`text-xs ${isMe ? "text-right" : "text-left"}`}>
                         {isMe
-                          ? ticket?.assign_dispatcher?.full_name ?? msg.sender?.full_name
-                          : ticket?.requester_name ?? msg.receiver?.full_name}
+                          ? ticket?.assign_dispatcher?.full_name ?? msg.reciever?.full_name
+                          : isFAChat ? msg?.sender.full_name ?? msg.receiver_name : ticket?.requester_name ?? msg.receiver?.full_name}
                       </p>
 
                       <div
