@@ -166,6 +166,8 @@ export function UpdateProfile() {
             } else {
                 toastError('Failed to update data');
             }
+        } catch (error) {
+            toastError('Failed to update data');
         } finally {
             setSaving(false);
         }
@@ -193,14 +195,14 @@ export function UpdateProfile() {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        // ❌ Type validation (NO GIF)
+        // Type validation (NO GIF)
         if (!ALLOWED_TYPES.includes(file.type)) {
             toastError('Please select a valid image file.');
             resetFileInput();
             return;
         }
 
-        // ❌ Size validation
+        // Size validation
         if (file.size > MAX_FILE_SIZE) {
             toastError('Image size must be less than 2 MB.');
             resetFileInput();
@@ -268,7 +270,7 @@ export function UpdateProfile() {
                             <Button
                                 size="icon"
                                 variant="secondary"
-                                className="absolute -bottom-1 -right-1 h-7 w-7 rounded-full shadow"
+                                className="absolute -bottom-1 -right-1 h-7 w-7 rounded-full shadow cursor-pointer"
                                 onClick={() => fileInputRef.current?.click()}
                             >
                                 <Camera className="h-4 w-4" />
@@ -455,8 +457,8 @@ export function UpdateProfile() {
 
                     {/* Actions */}
                     <div className="flex justify-end gap-3">
-                        <Button variant="outline">Cancel</Button>
-                        <Button type="submit" disabled={!isDirty || saving} >{saving ? 'Saving...' : 'Save'}</Button>
+                        <Button className='cursor-pointer' variant="outline">Cancel</Button>
+                        <Button className='cursor-pointer' type="submit" disabled={!isDirty || saving} >{saving ? 'Saving...' : 'Save'}</Button>
                     </div>
                 </form>
             </div>

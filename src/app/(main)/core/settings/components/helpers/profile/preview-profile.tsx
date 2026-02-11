@@ -36,13 +36,13 @@ export function PreviewProfileDialog({
         setUploading(true);
         try {
             const uploadRes = await uploadAttachment(token ?? "", selectedFile);
-            if(uploadRes.status && uploadRes.data) {
+            if (uploadRes.status && uploadRes.data) {
                 const profilePic = uploadRes.data?.[0];
                 const payload: any = {
                     profile_id: profilePic.id
                 }
                 const updateResp = await patchUserProfile(token ?? "", payload);
-                if(updateResp.status && updateResp.data) {
+                if (updateResp.status && updateResp.data) {
                     onUploadSuccess(profilePic);
                     toastSuccess("Profile picture changed successfully");
                 } else {
@@ -51,6 +51,8 @@ export function PreviewProfileDialog({
             } else {
                 toastError('Failed to change profile picture.');
             }
+        } catch (error) {
+            toastError('Failed to change profile picture.');
         } finally {
             setUploading(false);
         }
@@ -75,7 +77,7 @@ export function PreviewProfileDialog({
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="absolute right-4 top-4"
+                        className="absolute right-4 top-4 cursor-pointer"
                         onClick={handleClose}
                     >✕</Button>
                 </DialogHeader>
@@ -94,10 +96,10 @@ export function PreviewProfileDialog({
 
                 {/* FOOTER */}
                 <div className="flex justify-end gap-3 px-6 py-4 border-t">
-                    <Button variant="outline" onClick={handleClose}>
+                    <Button className="cursor-pointer" variant="outline" onClick={handleClose}>
                         Cancel
                     </Button>
-                    <Button disabled={uploading} onClick={handleUpload}>
+                    <Button className="cursor-pointer" disabled={uploading} onClick={handleUpload}>
                         {uploading ? 'Uploading...' : 'Upload'}
                     </Button>
                 </div>

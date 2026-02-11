@@ -24,7 +24,7 @@ export function ProfileHeader() {
                         Manage user profile and account settings
                     </CardDescription>
                 </div>
-                <Button onClick={() => setChangePwdOpen(true)}>Change Password?</Button>
+                <Button className='cursor-pointer' onClick={() => setChangePwdOpen(true)}>Change Password?</Button>
             </div>
 
             <ChangePasswordDialog

@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Edit, Eye, EyeOff } from 'lucide-react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toastSuccess } from "@/components/ui/sonner";
+import { toastError, toastSuccess } from "@/components/ui/sonner";
 import { changePassword } from "../../../services";
 type ChangePasswordValues = z.infer<typeof changePasswordSchema>
 
@@ -98,13 +98,19 @@ export function ChangePasswordDialog({
         } else {
             form.reset();
         }
-    }, [open]);
+    }, [open, form]);
 
     const updatePassword = async (data: ChangePasswordValues) => {
         setUpdating(true);
         try {
-            await changePassword(token ?? "", data);
-            toastSuccess("Password changed successfully");
+            const resp = await changePassword(token ?? "", data);
+            if (resp.status && resp.data) {
+                toastSuccess("Password changed successfully");
+            } else {
+                toastError("Failed to change password");
+            }
+        } catch (error) {
+            toastError("Failed to change password");
         } finally {
             setUpdating(false);
         }
@@ -141,7 +147,7 @@ export function ChangePasswordDialog({
                                 <button
                                     type="button"
                                     onClick={() => setShowCurrent(!showCurrent)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground cursor-pointer"
                                 >
                                     {showCurrent ? <EyeOff size={18} /> : <Eye size={18} />}
                                 </button>
@@ -168,7 +174,7 @@ export function ChangePasswordDialog({
                                 <button
                                     type="button"
                                     onClick={() => setShowNew(!showNew)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground cursor-pointer"
                                 >
                                     {showNew ? <EyeOff size={18} /> : <Eye size={18} />}
                                 </button>
@@ -196,7 +202,7 @@ export function ChangePasswordDialog({
                                 <button
                                     type="button"
                                     onClick={() => setShowConfirm(!showConfirm)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground cursor-pointer"
                                 >
                                     {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
                                 </button>
@@ -212,12 +218,14 @@ export function ChangePasswordDialog({
                     {/* FOOTER */}
                     <DialogFooter className="gap-2 sm:gap-0 sm:justify-between px-6 pb-3 flex-shrink-0 border-t pt-3">
                         <Button
+                        className="cursor-pointer"
                             variant="outline"
                             onClick={handleClose}
                         >
                             Cancel
                         </Button>
                         <Button
+                        className="cursor-pointer"
                             disabled={updating || !form.formState.isValid}
                             type="submit"
                         >
