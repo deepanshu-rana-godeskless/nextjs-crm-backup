@@ -72,7 +72,7 @@ export function SettingsBreadcrumb({ categoryId }: SettingsBreadcrumbProps) {
                   {allSections.map(([key, section]) => (
                     <DropdownMenuItem key={key} asChild>
                       <Link
-                        href="/core/settings"
+                        href={`/core/settings?scrollTo=${key}`}
                         className="flex items-start gap-3 p-2 cursor-pointer"
                       >
                         <div className="shrink-0 mt-0.5 flex size-7 items-center justify-center rounded-md bg-muted text-muted-foreground">
