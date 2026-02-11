@@ -62,7 +62,7 @@ export function SettingsBreadcrumb({ categoryId }: SettingsBreadcrumbProps) {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <DropdownMenu>
-                <DropdownMenuTrigger className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors outline-none cursor-pointer">
+                <DropdownMenuTrigger className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors outline-none cursor-pointer">
                   <sectionData.section.icon className="size-3.5" />
                   {sectionData.section.title}
                   <Ellipsis className="size-3 cursor-pointer" />
@@ -101,7 +101,7 @@ export function SettingsBreadcrumb({ categoryId }: SettingsBreadcrumbProps) {
             <BreadcrumbSeparator />
             <BreadcrumbItem>
               <DropdownMenu>
-                <DropdownMenuTrigger className="flex items-center gap-1 text-sm text-foreground font-normal outline-none hover:text-foreground/80 transition-colors cursor-pointer">
+                <DropdownMenuTrigger className="flex items-center gap-2 text-sm text-foreground font-normal outline-none hover:text-foreground/80 transition-colors cursor-pointer">
                   <categoryConfig.icon className="size-3.5" />
                   {categoryConfig.title}
                   <Ellipsis className="size-3 cursor-pointer" />
