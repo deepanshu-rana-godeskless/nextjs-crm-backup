@@ -33,11 +33,12 @@ export function ConfirmRemoveProfileDialog({
                 </p>
 
                 <div className="flex justify-end gap-2 mt-4">
-                    <Button variant="outline" onClick={onCancel}>
+                    <Button variant="outline" className="cursor-pointer" onClick={onCancel}>
                         Cancel
                     </Button>
                     <Button
                         variant="destructive"
+                        className="cursor-pointer"
                         onClick={onConfirm}
                         disabled={loading}
                     >

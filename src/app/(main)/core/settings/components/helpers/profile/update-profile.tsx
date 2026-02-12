@@ -346,7 +346,7 @@ export function UpdateProfile() {
                             {personalInfo?.profile_picture && (
                                 <button
                                     onClick={() => setOpenRemoveConfirm(true)}
-                                    className="absolute -top-0 -right-1 h-5 w-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-black transition cursor-pointer"
+                                    className="absolute -top-0 right-0 h-5 w-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-black transition cursor-pointer"
                                 >
                                     ✕
                                 </button>
