@@ -9,6 +9,11 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  RadioGroup,
+  RadioGroupItem,
+} from "@/components/ui/radio-group";
+
 import type { PaymentOn } from "@/app/(main)/core/settings/types/payment-settings";
 
 interface PaymentCollectionMethodProps {
@@ -48,29 +53,37 @@ const PaymentCollectionMethod = ({
 
       <CardContent>
         <TooltipProvider delayDuration={150}>
-          <div role="radiogroup" className="flex flex-wrap gap-7">
+          <RadioGroup
+            value={selected}
+            onValueChange={(value) => !disabled && onSelect(value as PaymentOn)}
+            className="flex flex-wrap gap-7"
+          >
             {PAYMENT_OPTIONS.map(({ value, label, icon: Icon, description }) => {
               const active = selected === value;
 
               return (
                 <Tooltip key={value}>
-                  {/* ENTIRE RADIO IS THE TRIGGER */}
                   <TooltipTrigger asChild>
-                    <button
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => !disabled && onSelect(value)}
-                      disabled={disabled}
+                    <label
+                      htmlFor={value}
                       className={cn(
-                        "group flex items-center gap-3 rounded-full px-3 py-2 text-base font-medium transition-all",
-                        "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
+                        "group flex cursor-pointer items-center gap-3 rounded-full px-3 py-2 text-base font-medium transition-all",
+                        "focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2",
                         disabled && "cursor-not-allowed opacity-50",
                         active
                           ? "bg-primary text-primary-foreground shadow-sm"
                           : "border border-dashed border-muted-foreground/40 text-muted-foreground hover:border-primary hover:text-foreground"
                       )}
                     >
-                      {/* Radio Indicator */}
+                      {/* Hidden Radio */}
+                      <RadioGroupItem
+                        id={value}
+                        value={value}
+                        disabled={disabled}
+                        className="sr-only"
+                      />
+
+                      {/* Custom Indicator */}
                       <span
                         className={cn(
                           "flex h-5 w-5 items-center justify-center rounded-full border-2 transition-colors",
@@ -87,7 +100,6 @@ const PaymentCollectionMethod = ({
                       <Icon className="h-5 w-5" />
                       {label}
 
-                      {/* Info icon stays visual only */}
                       <span
                         className={cn(
                           "ml-2 flex h-6 w-6 items-center justify-center rounded-full",
@@ -98,20 +110,20 @@ const PaymentCollectionMethod = ({
                       >
                         <Info className="h-4 w-4" />
                       </span>
-                    </button>
+                    </label>
                   </TooltipTrigger>
 
                   <TooltipContent
                     side="bottom"
                     align="center"
-                    className="max-w-s text-xs leading-relaxed"
+                    className="max-w-xs text-xs leading-relaxed"
                   >
                     {description}
                   </TooltipContent>
                 </Tooltip>
               );
             })}
-          </div>
+          </RadioGroup>
         </TooltipProvider>
       </CardContent>
     </Card>
