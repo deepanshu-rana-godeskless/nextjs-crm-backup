@@ -18,7 +18,9 @@ import { ComboBox, type ComboBoxOption } from "@/components/ui/combobox";
 import { toastError, toastSuccess } from "@/components/ui/sonner";
 import { formatToIST } from '@/lib/utils';
 import { getPreferenceCookie, setObjectDataToCookie } from '@/lib/preference-cookies';
-import { PreviewProfileDialog } from './preview-profile';
+import { PreviewProfileDialog } from './preview-profile-dialog';
+import { toast } from 'sonner';
+import { ConfirmRemoveProfileDialog } from './confirm-remove-profile-dialog';
 type ProfileFormValues = z.infer<typeof profileSchema>
 
 interface PersonalInfo {
@@ -57,7 +59,8 @@ export const profileSchema = z.object({
 
 export function UpdateProfile() {
     const token = authUtils.getToken() || '';
-    const personalInfoCookieData: any = JSON.parse(getPreferenceCookie('personal_info') ?? '');
+    const [bannerImg, setBannerImg] = useState<any>(null);
+    const personalInfoCookieData: any = getPreferenceCookie('personal_info') ? JSON.parse(getPreferenceCookie('personal_info') ?? '') : null;
     const [personalInfo, setPersonalInfo] = useState<PersonalInfo | null>(null);
     const [clientInfo, setClientInfo] = useState<ClientInfo | null>(null);
     const [timezoneList, setTimezones] = useState<any>([]);
@@ -70,6 +73,8 @@ export function UpdateProfile() {
     const [previewOpen, setPreviewOpen] = useState(false);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [openRemoveConfirm, setOpenRemoveConfirm] = useState(false);
+    const [removing, setRemoving] = useState(false);
 
     const form = useForm<ProfileFormValues>({
         resolver: zodResolver(profileSchema),
@@ -92,17 +97,15 @@ export function UpdateProfile() {
                 ]);
                 if (userInfoResp.status && userInfoResp.data) {
                     const result = userInfoResp.data[0];
-                    const personal = result.personal_info;
+                    let personal = result.personal_info;
+                    personal = {
+                        ...personal,
+                        timezone_name: result.timezone_name,
+                        language: result.language_code
+                    };
                     setPersonalInfo(personal);
                     setClientInfo(result.client_info);
-                    form.reset({
-                        first_name: personal.first_name,
-                        last_name: personal.last_name,
-                        phone_number: personal.phone_number,
-                        timezone_name: result.timezone_name,
-                        language: result.language_code,
-                        profile_id: personal.profile_id
-                    });
+                    resetFormFields(personal);
                 }
                 if (tzResp.status && tzResp.data) {
                     setTimezones(tzResp.data);
@@ -118,6 +121,16 @@ export function UpdateProfile() {
         }
 
         fetchDropdownList();
+        const stored = sessionStorage.getItem('whitelabel');
+        if (stored) {
+            const whileLabelData = JSON.parse(stored);
+            if (whileLabelData.admin_white_label) {
+                const bgImg = whileLabelData.admin_files.find((o: any) => o.type === 'login_main_image').link;
+                setBannerImg(bgImg);
+            } else {
+                setBannerImg('');
+            }
+        }
     }, [token]);
 
     const {
@@ -125,6 +138,17 @@ export function UpdateProfile() {
         handleSubmit,
         formState: { errors, dirtyFields, isDirty },
     } = form;
+
+    const resetFormFields = (personal: any) => {
+        form.reset({
+            first_name: personal.first_name,
+            last_name: personal.last_name,
+            phone_number: personal.phone_number,
+            timezone_name: personal.timezone_name,
+            language: personal.language,
+            profile_id: personal.profile_id
+        });
+    }
 
     const onSubmit = async (data: ProfileFormValues) => {
         setSaving(true);
@@ -151,7 +175,9 @@ export function UpdateProfile() {
                     first_name: data.first_name,
                     last_name: data.last_name,
                     full_name: `${data.first_name} ${data.last_name}`.trim(),
-                    phone_number: data.phone_number
+                    phone_number: data.phone_number,
+                    timezone_name: data.timezone_name,
+                    language: data.language
                 }));
                 Object.assign(personalInfoCookieData, {
                     first_name: data.first_name,
@@ -252,17 +278,58 @@ export function UpdateProfile() {
         return (words[0][0] + words[words.length - 1][0]).toUpperCase();
     };
 
+    const handleRemoveProfile = async () => {
+        setOpenRemoveConfirm(false);
+        const toastId = toast.loading('Removing profile picture...');
+        setRemoving(true);
+        try {
+            const payload = {
+                profile_id: ''
+            }
+            const updateResp = await patchUserProfile(token ?? "", payload);
+            toast.dismiss(toastId);
+            setRemoving(false);
+            if (updateResp.status && updateResp.data) {
+                setPersonalInfo((prev: any) => ({
+                    ...(prev ?? {}),
+                    profile_picture: '',
+                    profile_id: null
+                }));
+                form.setValue("profile_id", 0, {
+                    shouldValidate: true,
+                    shouldDirty: true
+                });
+                Object.assign(personalInfoCookieData, {
+                    profile_picture: '',
+                    profile_pic_id: null
+                });
+                setObjectDataToCookie('personal_info', personalInfoCookieData);
+                toastSuccess("Profile picture removed successfully");
+            } else {
+                toastError('Failed to remove profile picture.');
+            }
+        } catch (error) {
+            toast.dismiss(toastId);
+            setRemoving(false);
+            toastError('Failed to remove profile picture.');
+        } finally {
+            toast.dismiss(toastId);
+            setRemoving(false);
+        }
+    }
+
     return (
         <CardContent>
             <div className="mx-auto max-w-4xl space-y-6 p-6">
+                <p className="text-sm font-medium text-right mb-2">Support Number: {clientInfo?.support_number? String(clientInfo.support_number).replace(/^(.{2})/, '$1 '): ''}</p>
                 {/* Profile Header */}
                 <Card className="overflow-hidden">
-                    <div className="relative h-36 bg-gradient-to-br from-neutral-200 to-neutral-400"></div>
+                    <div className="relative h-36 bg-gradient-to-br from-neutral-200 to-neutral-400 bg-cover bg-center" style={{ backgroundImage: `url('${bannerImg}')` }}></div>
 
                     <CardContent className="relative flex items-center gap-4 pt-0">
                         <div className="-mt-10 relative">
                             <Avatar className="h-20 w-20 border-4 border-background">
-                                <AvatarImage src={personalInfo?.profile_picture} alt={personalInfo?.full_name} />
+                                <AvatarImage src={personalInfo?.profile_picture || undefined} alt={personalInfo?.full_name} />
                                 <AvatarFallback>{getInitials(personalInfo?.full_name)}</AvatarFallback>
                             </Avatar>
 
@@ -275,6 +342,15 @@ export function UpdateProfile() {
                             >
                                 <Camera className="h-4 w-4" />
                             </Button>
+                            {/* Remove Profile Picture */}
+                            {personalInfo?.profile_picture && (
+                                <button
+                                    onClick={() => setOpenRemoveConfirm(true)}
+                                    className="absolute -top-0 -right-1 h-5 w-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-black transition cursor-pointer"
+                                >
+                                    ✕
+                                </button>
+                            )}
                             <input
                                 ref={fileInputRef}
                                 type="file"
@@ -457,7 +533,7 @@ export function UpdateProfile() {
 
                     {/* Actions */}
                     <div className="flex justify-end gap-3">
-                        <Button className='cursor-pointer' variant="outline">Cancel</Button>
+                        <Button className='cursor-pointer' variant="outline" disabled={!isDirty} onClick={() => resetFormFields(personalInfo)}>Cancel</Button>
                         <Button className='cursor-pointer' type="submit" disabled={!isDirty || saving} >{saving ? 'Saving...' : 'Save'}</Button>
                     </div>
                 </form>
@@ -473,6 +549,13 @@ export function UpdateProfile() {
                     setPreviewOpen(false)
                     resetUploadState()
                 }}
+            />
+
+            <ConfirmRemoveProfileDialog
+                open={openRemoveConfirm}
+                onCancel={() => setOpenRemoveConfirm(false)}
+                onConfirm={handleRemoveProfile}
+                loading={removing}
             />
         </CardContent>
     );
