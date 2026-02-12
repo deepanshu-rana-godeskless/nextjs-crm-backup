@@ -8,6 +8,7 @@ import type { GetKnowledgeBasesResponse, CreateKBPayload, CreateKnowledgeBaseRes
 import type { GetNotificationConfigResponse, UpdateNotificationConfigResponse, ConfigServerParam } from "../types/notifications";
 import type { ListDataResponse, AgentsListResponse, AgentSearchPayload, SkillProficiencyResponse, LocationSearchResponse, CreateAgentPayload, CreateAgentResponse, GetAgentDetailsResponse, UpdateAgentPayload, UpdateAgentResponse, DeleteAgentPayload, DeleteAgentResponse, BulkUploadAgentsResponse, BulkDeactivateAgentPayload, BulkDeactivateAgentResponse, BulkDeleteAgentPayload, BulkDeleteAgentResponse, ManagerListResponse, DeactivateAgentPayload, DeactivateAgentResponse } from "../types/agents";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
+import type { ConfigServerParams, GetPaymentConfigResponse, UpdatePaymentConfigResponse } from '../types/payment-settings';
 
 
 export async function getAllServiceCatalog(token: string, pageNo: number, cookies?: string): Promise<AllServiceCatalogResponse> {
@@ -1389,4 +1390,65 @@ export async function deactivateAgent(
         token,
         cookies,
     });
+}
+
+
+// ============================================================================
+// PAYMENT CONFIG API FUNCTIONS
+// ============================================================================
+
+/**
+ * Get payment configuration settings
+ */
+export async function getPaymentConfig(
+  token: string,
+  cookies?: string
+): Promise<GetPaymentConfigResponse> {
+  return fetchApi({
+    endpoint: '/api/admin/noti_config_param/',
+    token,
+    cookies,
+  });
+}
+
+/**
+ * Update payment configuration settings
+ */
+export async function updatePaymentConfig(
+  token: string,
+  payload: ConfigServerParams,
+  cookies?: string
+): Promise<UpdatePaymentConfigResponse> {
+  return fetchApi({
+    endpoint: '/api/admin/noti_config_param/',
+    method: 'POST',
+    body: payload,
+    token,
+    cookies,
+  });
+}
+
+/**
+ * Validate payment gateway API key
+ */
+export async function validateGatewayKey(
+  token: string,
+  payload: {
+    encrypted_api_key: string;
+    gateway: string;
+    currency: string;
+  },
+  cookies?: string
+): Promise<{
+  status: boolean;
+  data?: { msg: string }[];
+  error?: { msg: string };
+}> {
+  return fetchApi({
+    endpoint: '/api/validate/gateway/key/',
+    method: 'POST',
+    body: payload,
+    token,
+    cookies,
+  });
 }
