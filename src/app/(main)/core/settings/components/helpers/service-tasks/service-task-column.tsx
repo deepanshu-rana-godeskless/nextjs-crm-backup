@@ -5,6 +5,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { Edit, Trash2 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { formatToISTDateShort } from "@/lib/utils";
 
 export const ServiceTaskColumn = (
     onView: (id: number) => void,
@@ -24,13 +25,13 @@ export const ServiceTaskColumn = (
             accessorKey: "name",
             header: "Name",
             cell: ({ row }) => {
-                const MAX_LENGTH = 80;
+                const MAX_LENGTH = 20;
 
                 const truncateText = (text: string, length = MAX_LENGTH) =>
                     text.length > length ? text.slice(0, length) + "…" : text;
                 const name: string = row.original.name;
 
-                if (name.length <= 80) {
+                if (name.length <= 20) {
                     return <span>{name}</span>;
                 }
 
@@ -63,7 +64,14 @@ export const ServiceTaskColumn = (
 
             },
         },
-
+        {
+            header: "Created Date",
+            cell: ({ row }) => (
+                <div className="">
+                    <span> {formatToISTDateShort(row.original.created_at)}</span>
+                </div>
+            ),
+        },
         {
             header: "View Checklists",
             cell: ({ row }) => (
@@ -89,13 +97,21 @@ export const ServiceTaskColumn = (
             ),
         },
         {
+            header: "Updated Date",
+            cell: ({ row }) => (
+                <div className="">
+                    <span> {formatToISTDateShort(row.original.updated_at)}</span>
+                </div>
+            ),
+        },
+        {
             header: "Actions",
             cell: ({ row }) => (
                 <div className="flex gap-2 justify-start">
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="h-8 w-8"
                         onClick={() => onEdit(row.original)}
                     >
                         <Edit className="h-4 w-4" />
@@ -103,7 +119,7 @@ export const ServiceTaskColumn = (
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8"
+                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                         onClick={() => onDelete(row.original)}
                     >
                         <Trash2 className="h-4 w-4" />

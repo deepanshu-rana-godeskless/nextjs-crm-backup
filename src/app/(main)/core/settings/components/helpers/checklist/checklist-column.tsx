@@ -114,7 +114,7 @@ export const ChecklistColumns = (
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="h-8 w-8"
                         onClick={() => onEdit(row.original)}
                     >
                         <Edit className="h-4 w-4" />
@@ -122,7 +122,7 @@ export const ChecklistColumns = (
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8"
+                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                         onClick={() => onDelete(row.original)}
                     >
                         <Trash2 className="h-4 w-4" />
