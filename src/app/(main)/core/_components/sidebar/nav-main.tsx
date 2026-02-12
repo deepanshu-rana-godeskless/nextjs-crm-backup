@@ -45,7 +45,7 @@ const NavItemExpanded = ({
   isSubmenuOpen: (subItems?: NavMainItem["subItems"]) => boolean;
 }) => {
   // Settings item should be open by default
-  const defaultOpenState = item.title === "Admin Settings" ? true : isSubmenuOpen(item.subItems);
+  const defaultOpenState = item.title === "Settings" ? true : isSubmenuOpen(item.subItems);
   
   return (
     <Collapsible key={item.title} asChild defaultOpen={defaultOpenState} className="group/collapsible">
@@ -120,22 +120,18 @@ const NavItemCollapsed = ({
             <ChevronRight />
           </SidebarMenuButton>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-50 space-y-1" side="right" align="start">
+        <DropdownMenuContent className="w-56 space-y-1" side="right" align="start">
           {item.subItems?.map((subItem) => (
-            <DropdownMenuItem key={subItem.title} asChild>
-              <SidebarMenuSubButton
-                key={subItem.title}
-                asChild
-                className="focus-visible:ring-0"
-                aria-disabled={subItem.comingSoon}
-                isActive={isActive(subItem.url)}
+            <DropdownMenuItem key={subItem.title} asChild className="cursor-pointer">
+              <Link 
+                href={subItem.url} 
+                target={subItem.newTab ? "_blank" : undefined}
+                className="flex items-center gap-2 w-full px-2 py-1.5 text-foreground hover:bg-sidebar-accent rounded-sm transition-colors"
               >
-                <Link href={subItem.url} target={subItem.newTab ? "_blank" : undefined}>
-                  {subItem.icon && <subItem.icon className="[&>svg]:text-sidebar-foreground" />}
-                  <span>{subItem.title}</span>
-                  {subItem.comingSoon && <IsComingSoon />}
-                </Link>
-              </SidebarMenuSubButton>
+                {subItem.icon && <subItem.icon className="w-4 h-4 shrink-0 text-sidebar-foreground" />}
+                <span className="truncate text-sm flex-1">{subItem.title}</span>
+                {subItem.comingSoon && <IsComingSoon />}
+              </Link>
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>

@@ -132,7 +132,7 @@ export const sidebarItems: NavGroup[] = [
         comingSoon: true,
       },
       {
-        title: "Admin Settings",
+        title: "Settings",
         url: "/core/settings",
         icon: Cog,
         subItems: [
