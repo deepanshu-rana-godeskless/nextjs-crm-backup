@@ -22,6 +22,7 @@ import { LinkServiceTasksModal } from "../helpers/service-catalog/link-service-t
 import { AddServiceCatalogDialog } from "../helpers/service-catalog/add-service-catalog-dialog";
 import { createServiceCatalog } from "../../services/index";
 import { toast } from "sonner";
+import { ConfirmDeleteDialog } from "../helpers/common/confirm-delete-dialog";
 
 export default function ServiceCatalogPage() {
   const [page, setPage] = useState(1);
@@ -51,6 +52,8 @@ export default function ServiceCatalogPage() {
     name: string;
   } | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDeleteData, setConfirmDeleteData] = useState<any[]>([]);
 
 
 
@@ -136,12 +139,19 @@ export default function ServiceCatalogPage() {
     setDeleting(true);
 
     try {
-      await deleteServiceCatalog(token, deleteCatalog.id);
+      const deletedData = await deleteServiceCatalog(token, deleteCatalog.id);
 
       const res = await getAllServiceCatalog(token, page);
       setData(res.data?.[0]?.results ?? []);
+      console.log("Deleted Data:", deletedData);
+      if (deletedData.data?.[0]?.success_code == 1094) {
+        toast.success("Service catalog deleted successfully");
+        // condition matched
+      } else {
+        setConfirmDelete(true);
+        setConfirmDeleteData(deletedData.data);
+      }
 
-      toast.success("Service catalog deleted successfully");
       setDeleteOpen(false);
       setDeleteCatalog(null);
     } catch (err) {
@@ -291,6 +301,14 @@ export default function ServiceCatalogPage() {
           onCancel={() => setConfirmOpen(false)}
           onConfirm={handleConfirmUnlink}
           loading={loading}
+        />
+        <ConfirmDeleteDialog
+          open={confirmDelete}
+          onOpenChange={setConfirmDelete}
+          data={confirmDeleteData}
+          title="Service Catalog"
+          shortTitle="catalog"
+          type="ticket"
         />
         <DeleteConfirmDialog
           open={deleteOpen}
