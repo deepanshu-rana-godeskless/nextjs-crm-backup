@@ -45,13 +45,13 @@ export function SettingsBreadcrumb({ categoryId }: SettingsBreadcrumbProps) {
                 className="flex items-center gap-1.5"
               >
                 <Settings className="size-3.5" />
-                Admin Settings
+                Settings
               </Link>
             </BreadcrumbLink>
           ) : (
             <BreadcrumbPage className="flex items-center gap-1.5">
               <Settings className="size-3.5" />
-              Admin Settings
+              Settings
             </BreadcrumbPage>
           )}
         </BreadcrumbItem>
