@@ -17,7 +17,11 @@ import {
   GraduationCap,
   Ticket,
   type LucideIcon,
+  Cog,
   Settings,
+  SlidersHorizontal,
+  Briefcase,
+  Package,
 } from "lucide-react";
 
 export interface NavSubItem {
@@ -91,36 +95,36 @@ export const sidebarItems: NavGroup[] = [
     id: 2,
     label: "Pages",
     items: [
-      {
-        title: "Email",
-        url: "/core/coming-soon",
-        icon: Mail,
-        comingSoon: true,
-      },
-      {
-        title: "Chat",
-        url: "/core/coming-soon",
-        icon: MessageSquare,
-        comingSoon: true,
-      },
+      // {
+      //   title: "Email",
+      //   url: "/core/coming-soon",
+      //   icon: Mail,
+      //   comingSoon: true,
+      // },
+      // {
+      //   title: "Chat",
+      //   url: "/core/coming-soon",
+      //   icon: MessageSquare,
+      //   comingSoon: true,
+      // },
       {
         title: "Calendar",
         url: "/core/coming-soon",
         icon: Calendar,
         comingSoon: true,
       },
-      {
-        title: "Kanban",
-        url: "/core/coming-soon",
-        icon: Kanban,
-        comingSoon: true,
-      },
-      {
-        title: "Invoice",
-        url: "/core/coming-soon",
-        icon: ReceiptText,
-        comingSoon: true,
-      },
+      // {
+      //   title: "Kanban",
+      //   url: "/core/coming-soon",
+      //   icon: Kanban,
+      //   comingSoon: true,
+      // },
+      // {
+      //   title: "Invoice",
+      //   url: "/core/coming-soon",
+      //   icon: ReceiptText,
+      //   comingSoon: true,
+      // },
       {
         title: "Users",
         url: "/core/coming-soon",
@@ -128,9 +132,31 @@ export const sidebarItems: NavGroup[] = [
         comingSoon: true,
       },
       {
-        title: "Settings",
+        title: "Admin Settings",
         url: "/core/settings",
-        icon: Settings,
+        icon: Cog,
+        subItems: [
+          {
+            title: "General Settings",
+            url: "/core/settings?scrollTo=general-settings",
+            icon: SlidersHorizontal,
+          },
+          {
+            title: "User Management",
+            url: "/core/settings?scrollTo=user-management",
+            icon: Users,
+          },
+          {
+            title: "Service Catalog",
+            url: "/core/settings?scrollTo=service-catalog",
+            icon: Briefcase,
+          },
+          {
+            title: "Asset Management",
+            url: "/core/settings?scrollTo=inventory-management",
+            icon: Package,
+          },
+        ],
       },
       {
         title: "Roles",

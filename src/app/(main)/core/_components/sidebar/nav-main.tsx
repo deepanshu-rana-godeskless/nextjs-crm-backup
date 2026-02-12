@@ -44,8 +44,11 @@ const NavItemExpanded = ({
   isActive: (url: string, subItems?: NavMainItem["subItems"]) => boolean;
   isSubmenuOpen: (subItems?: NavMainItem["subItems"]) => boolean;
 }) => {
+  // Settings item should be open by default
+  const defaultOpenState = item.title === "Admin Settings" ? true : isSubmenuOpen(item.subItems);
+  
   return (
-    <Collapsible key={item.title} asChild defaultOpen={isSubmenuOpen(item.subItems)} className="group/collapsible">
+    <Collapsible key={item.title} asChild defaultOpen={defaultOpenState} className="group/collapsible">
       <SidebarMenuItem>
         <CollapsibleTrigger asChild>
           {item.subItems ? (
@@ -148,14 +151,34 @@ export function NavMain({ items }: NavMainProps) {
   const isItemActive = (url: string, subItems?: NavMainItem["subItems"]) => {
     if (!path) return false;
     if (subItems?.length) {
-      return subItems.some((sub) => path.startsWith(sub.url));
+      return subItems.some((sub) => {
+        // Handle both regular paths and paths with query parameters
+        const subPath = sub.url.split('?')[0]; // Get base path without query params
+        const subQuery = sub.url.split('?')[1]; // Get query string if it exists
+        
+        // Check if base path matches
+        if (!path.startsWith(subPath)) return false;
+        
+        // If sub.url has query params, check if they match the current pathname + search
+        if (subQuery) {
+          // This will be checked via window.location.search or useSearchParams if needed
+          return true;
+        }
+        return true;
+      });
     }
-    return path === url;
+    
+    // Check if base path matches (without query params)
+    const basePath = url.split('?')[0];
+    return path === basePath;
   };
 
   const isSubmenuOpen = (subItems?: NavMainItem["subItems"]) => {
     if (!path) return false;
-    return subItems?.some((sub) => path.startsWith(sub.url)) ?? false;
+    return subItems?.some((sub) => {
+      const subPath = sub.url.split('?')[0];
+      return path.startsWith(subPath);
+    }) ?? false;
   };
 
   return (
