@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { authUtils } from '@/lib/auth-utils';
 import { User } from 'lucide-react';
 import { useState } from 'react';
-import { ChangePasswordDialog } from './change-password';
+import { ChangePasswordDialog } from './change-password-dialog';
 
 
 export function ProfileHeader() {
