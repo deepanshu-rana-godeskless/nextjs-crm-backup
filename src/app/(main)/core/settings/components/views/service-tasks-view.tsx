@@ -17,6 +17,7 @@ import { UpdateServiceTaskDialog } from "../helpers/service-tasks/update-service
 import { toastError } from "@/components/ui/sonner";
 import { LinkChecklistModal } from "../helpers/service-tasks/link-checklist-modal";
 import { AddServiceTaskDialog } from "../helpers/service-tasks/add-service-task-dialog";
+import { ConfirmDeleteDialog } from "../helpers/common/confirm-delete-dialog";
 
 export default function ServiceTasksView() {
   const [page, setPage] = useState(1);
@@ -47,7 +48,8 @@ export default function ServiceTasksView() {
     name: string;
   } | null>(null);
   const [deleting, setDeleting] = useState(false);
-
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDeleteData, setConfirmDeleteData] = useState<any[]>([]);
 
   const pageSize = 10;
   const token = authUtils.getToken() || "";
@@ -125,12 +127,18 @@ export default function ServiceTasksView() {
     setDeleting(true);
 
     try {
-      await deleteServiceTask(token, deleteTask.id);
+      const deletedData = await deleteServiceTask(token, deleteTask.id);
 
       const res = await getAllServiceTask(token, page);
       setData(res.data?.[0]?.results ?? []);
 
-      toast.success("Service Task deleted successfully");
+       if (deletedData.data?.[0]?.success_code == 1090) {
+        toast.success("Service task deleted successfully");
+        // condition matched
+      } else {
+        setConfirmDelete(true);
+        setConfirmDeleteData(deletedData.data);
+      }
       setDeleteOpen(false);
       setDeleteTask(null);
     } catch (err) {
@@ -302,7 +310,14 @@ export default function ServiceTasksView() {
           onPageChange={setPage}
           loading={shimmering}
         />
-
+        <ConfirmDeleteDialog
+          open={confirmDelete}
+          onOpenChange={setConfirmDelete}
+          data={confirmDeleteData}
+          title="Service Task"
+          shortTitle="task"
+          type="visit"
+        />
         <LinkedChecklistModal
           open={open}
           onClose={() => setOpen(false)}

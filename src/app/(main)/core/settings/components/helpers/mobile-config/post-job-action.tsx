@@ -226,7 +226,7 @@ export default function PostJobAction({
                     <div className="border-b px-4 py-3">
                         <DialogTitle>SCR Form Preview</DialogTitle>
                     </div>
-                    <div className="flex-1 h-full w-[50vw] overflow-auto">
+                    <div className="flex-1 h-full w-[48vw] overflow-auto">
                         <iframe
                             className="w-[50vw] h-[80vh] border-0"
                             srcDoc={pdfPreview}

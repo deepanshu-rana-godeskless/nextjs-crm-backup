@@ -39,7 +39,7 @@ export function IsraSettingsPopover() {
                                 <Globe className="w-4 h-4 text-muted-foreground" />
                             </div>
                             <div>
-                                <div className="text-sm font-medium">Include web results</div>
+                                <div className="text-sm font-medium">Agentic Search</div>
                             </div>
                         </div>
                         <Switch checked={includeWeb} onCheckedChange={setIncludeWeb} />
