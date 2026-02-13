@@ -2,7 +2,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { SETTINGS_SECTIONS, SETTINGS_CATEGORIES } from './lib/settings-config';
+import { SETTINGS_SECTIONS, getVisibleCategoriesForSection } from './lib/settings-config';
 import { cn } from '@/lib/utils';
 
 export default function SettingsPage() {
@@ -32,29 +32,27 @@ export default function SettingsPage() {
     <div className="flex flex-col gap-6 p-0">
       {/* Settings Sections */}
       <div className="space-y-8 scroll-smooth">
-        {Object.entries(SETTINGS_SECTIONS).map(([sectionKey, section]) => (
-          <div key={sectionKey} id={sectionKey} className="space-y-4 scroll-mt-12">
+        {Object.entries(SETTINGS_SECTIONS).map(([sectionKey, section]) => {
+          const visibleCategories = getVisibleCategoriesForSection(sectionKey as any);
+          if (visibleCategories.length === 0) return null;
+          return (
+            <div key={sectionKey} id={sectionKey} className="space-y-4 scroll-mt-12">
             {/* Section Header */}
-            <div className="space-y-2">
-              <h2 className="text-lg font-semibold text-foreground">
-                {section.title}
-              </h2>
-              <p className="text-muted-foreground text-sm">
-                {section.description}
-              </p>
-            </div>
+              <div className="space-y-2">
+                <h2 className="text-lg font-semibold text-foreground">
+                  {section.title}
+                </h2>
+                <p className="text-muted-foreground text-sm">
+                  {section.description}
+                </p>
+              </div>
 
             {/* Settings Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {section.items.map((categoryKey) => {
-                const category = SETTINGS_CATEGORIES[categoryKey as keyof typeof SETTINGS_CATEGORIES];
-
-                if (!category) return null;
-
-                return (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {visibleCategories.map((category) => (
                   <div
-                    key={categoryKey}
-                    onClick={() => handleCardClick(categoryKey)}
+                    key={category.id}
+                    onClick={() => handleCardClick(category.id)}
                     className="block group cursor-pointer"
                   >
                     <Card
@@ -99,11 +97,11 @@ export default function SettingsPage() {
                       </CardHeader>
                     </Card>
                   </div>
-                );
-              })}
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
