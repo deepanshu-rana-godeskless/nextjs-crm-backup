@@ -43,7 +43,9 @@ interface ClientInfo {
 
 interface PlansFeatures {
   quick_response?: number;
-  service_catalog?: number;
+  service_catalog?: {
+    service_catalog?: number;
+  };
   asset_mgmt?: {
     inventory_management?: number;
   };
@@ -347,7 +349,7 @@ export const SETTINGS_CATEGORIES = {
     icon: Briefcase,
     isVisible: () => {
       const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.service_catalog);
+       return isFeatureEnabled(plansFeatures.service_catalog?.service_catalog);
     },
   },
   'service-tasks': {
@@ -357,7 +359,7 @@ export const SETTINGS_CATEGORIES = {
     icon: ClipboardList,
     isVisible: () => {
       const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.service_catalog);
+       return isFeatureEnabled(plansFeatures.service_catalog?.service_catalog);
     },
   },
   'checklists': {
@@ -367,7 +369,7 @@ export const SETTINGS_CATEGORIES = {
     icon: CheckSquare,
     isVisible: () => {
       const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.service_catalog);
+       return isFeatureEnabled(plansFeatures.service_catalog?.service_catalog);
     },
   },
 
