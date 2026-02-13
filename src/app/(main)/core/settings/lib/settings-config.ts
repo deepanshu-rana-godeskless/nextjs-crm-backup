@@ -94,7 +94,7 @@ function getClientInfo(): ClientInfo {
  * Get plans features from cookies
  */
 function getPlansFeatures(): PlansFeatures {
-  return parseCookieJSON("plansFeatures", {});
+  return parseCookieJSON("plansFeature", {});
 }
 
 /**
@@ -291,7 +291,15 @@ export const SETTINGS_CATEGORIES = {
     title: 'Payment Settings',
     description: 'Configure payment methods and billing settings',
     icon: CreditCard,
-    isVisible: () => isSuperUser() && isPaymentFlowConfigEnabled(),
+    isVisible: () => {
+      const crmType = getCrmType();
+      const isGoDeskless = crmType === "GoDeskless";
+      return (
+        isSuperUser() &&
+        isPaymentFlowConfigEnabled() &&
+        isGoDeskless
+        );
+    },
   },
 
   // User Management
