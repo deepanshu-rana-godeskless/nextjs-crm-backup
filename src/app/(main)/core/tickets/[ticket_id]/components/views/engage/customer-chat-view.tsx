@@ -253,7 +253,7 @@ export default function CustomerChatView({
 
               {grouped[dateKey].map((msg: any) => {
                 const text = msg.message_text ?? "";
-                const isMe = (msg.sender_role === "Dispatcher") || (msg?.receiver === ticket?.requester_id) || (msg.receiver_name === "Desktop Agent") || (msg.sender.role === "Admin Staff") || (msg.sender.role === "Dispatcher") || (msg.sender.role === "Admin");
+                const isMe = (msg.sender_role === "Dispatcher") || (msg?.receiver === ticket?.requester_id) || (msg.receiver_name === "Desktop Agent") || (msg.sender?.role === "Admin Staff") || (msg.sender?.role === "Dispatcher") || (msg.sender?.role === "Admin") || (msg?.sender_name === "Normal User") || (msg?.sender_name === "Mobile Agent");
 
                 return (
                   <div
