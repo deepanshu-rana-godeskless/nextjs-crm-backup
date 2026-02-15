@@ -1,23 +1,24 @@
 // src/app/(main)/core/isra/services/index.ts
 import type { AskIsraResponse } from "../types/isra-response";
-import { fetchApi } from "@/lib/api-utils";
-
+import { fetchApi, getApiBaseUrl } from "@/lib/api-utils";
+const baseUrl =getApiBaseUrl();
 /**
  * Ask ISRA AI a question and get a response.
  * @param token Bearer token for authentication
  * @param prompt The user's question or prompt
  * @param cookies Optional cookies string
  */
-export async function askIsra(
+export async function askIsraStream(
   token: string,
   prompt: string,
-  cookies?: string
-): Promise<AskIsraResponse> {
-  return fetchApi<AskIsraResponse>({
-    endpoint: "/isra/ask/",
-    token,
+  mode?: string[]
+): Promise<Response> {
+  return fetch(`${baseUrl}/isra/ask/`, {
     method: "POST",
-    body: { prompt },
-    cookies,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ prompt, mode }),
   });
 }

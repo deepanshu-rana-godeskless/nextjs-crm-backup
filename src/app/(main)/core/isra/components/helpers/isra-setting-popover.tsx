@@ -4,11 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
 
-export function IsraSettingsPopover() {
+export function IsraSettingsPopover({
+    mode,
+    setMode,
+}: {
+    mode: "ai" | "rag" | "tools";
+    setMode: (mode: "ai" | "rag" | "tools") => void;
+}) {
     const [isOpen, setIsOpen] = useState(false);
-    const [deepResearch, setDeepResearch] = useState(false);
-    const [includeWeb, setIncludeWeb] = useState(false);
-    const [searchCompany, setSearchCompany] = useState(true);
 
     return (
         <Popover open={isOpen} onOpenChange={setIsOpen}>
@@ -29,7 +32,10 @@ export function IsraSettingsPopover() {
                                 <div className="text-sm font-medium">Deep research</div>
                             </div>
                         </div>
-                        <Switch checked={deepResearch} onCheckedChange={setDeepResearch} />
+                        <Switch
+                            checked={mode === "ai"}
+                            onCheckedChange={() => setMode("ai")}
+                        />
                     </div>
 
                     {/* Include web results */}
@@ -42,7 +48,11 @@ export function IsraSettingsPopover() {
                                 <div className="text-sm font-medium">Agentic Search</div>
                             </div>
                         </div>
-                        <Switch checked={includeWeb} onCheckedChange={setIncludeWeb} />
+                        <Switch
+                            checked={mode === "rag"}
+                            onCheckedChange={() => setMode("rag")}
+                        />
+
                     </div>
 
                     {/* Search company knowledge */}
@@ -55,7 +65,10 @@ export function IsraSettingsPopover() {
                                 <div className="text-sm font-medium">Search company knowledge</div>
                             </div>
                         </div>
-                        <Switch checked={searchCompany} onCheckedChange={setSearchCompany} />
+                        <Switch
+                            checked={mode === "tools"}
+                            onCheckedChange={() => setMode("tools")}
+                        />
                     </div>
                 </div>
             </PopoverContent>
