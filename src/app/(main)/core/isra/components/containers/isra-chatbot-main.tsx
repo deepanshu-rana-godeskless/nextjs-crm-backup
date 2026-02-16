@@ -23,7 +23,7 @@ export function IsraChatbotMain({
   const [messages, setMessages] = useState<
     Array<{ role: "user" | "ai"; text: string }>
   >([]);
-  const [mode, setMode] = useState<"ai" | "rag" | "tools">("tools");
+  const [mode, setMode] = useState<"ai" | "rag" | "tools">("rag");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {

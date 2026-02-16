@@ -49,8 +49,8 @@ export function IsraSettingsPopover({
                             </div>
                         </div>
                         <Switch
-                            checked={mode === "rag"}
-                            onCheckedChange={() => setMode("rag")}
+                            checked={mode === "tools"}
+                            onCheckedChange={() => setMode("tools")}
                         />
 
                     </div>
@@ -66,8 +66,8 @@ export function IsraSettingsPopover({
                             </div>
                         </div>
                         <Switch
-                            checked={mode === "tools"}
-                            onCheckedChange={() => setMode("tools")}
+                            checked={mode === "rag"}
+                            onCheckedChange={() => setMode("rag")}
                         />
                     </div>
                 </div>
