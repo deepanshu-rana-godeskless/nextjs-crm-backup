@@ -176,10 +176,31 @@ export default function ContextualMenu({
               icon={Image}
               description="Attach images to visually document job details."
               checked={addNoteEnabled.note_by_photo}
-              onChange={(v) =>
-                onAddNoteChange({ ...addNoteEnabled, note_by_photo: v })
-              }
+              onChange={(enabled) => {
+                if (!enabled) {
+                  // Turning OFF Photo → everything OFF
+                  onAddNoteChange({
+                    ...addNoteEnabled,
+                    note_by_photo: false,
+                    note_by_image: {
+                      note_by_camera: false,
+                      note_by_attachment: false,
+                    },
+                  });
+                } else {
+                  // Turning ON Photo → Camera ON by default, Gallery OFF
+                  onAddNoteChange({
+                    ...addNoteEnabled,
+                    note_by_photo: true,
+                    note_by_image: {
+                      note_by_camera: true,
+                      note_by_attachment: false,
+                    },
+                  });
+                }
+              }}
             />
+
             {addNoteEnabled.note_by_photo && (
               <div className="ml-6 pl-4 border-l-2 space-y-4">
                 <SwitchRow
@@ -187,15 +208,23 @@ export default function ContextualMenu({
                   icon={Camera}
                   description="Capture photos directly using the device camera."
                   checked={addNoteEnabled.note_by_image.note_by_camera}
-                  onChange={(v) =>
+                  onChange={(v) => {
+                    const newCamera = v;
+                    const gallery = addNoteEnabled.note_by_image.note_by_attachment;
+
+                    // If both OFF → Photo OFF
+                    const shouldPhotoBeOn = newCamera || gallery;
+
                     onAddNoteChange({
                       ...addNoteEnabled,
+                      note_by_photo: shouldPhotoBeOn,
                       note_by_image: {
                         ...addNoteEnabled.note_by_image,
-                        note_by_camera: v,
+                        note_by_camera: newCamera,
                       },
-                    })
-                  }
+                    });
+                  }}
+
                 />
 
                 <SwitchRow
@@ -203,15 +232,23 @@ export default function ContextualMenu({
                   icon={GalleryThumbnails}
                   description="Select and upload images from your device's Photo gallery"
                   checked={addNoteEnabled.note_by_image.note_by_attachment}
-                  onChange={(v) =>
+                  onChange={(v) => {
+                    const newGallery = v;
+                    const camera = addNoteEnabled.note_by_image.note_by_camera;
+
+                    // If both OFF → Photo OFF
+                    const shouldPhotoBeOn = camera || newGallery;
+
                     onAddNoteChange({
                       ...addNoteEnabled,
+                      note_by_photo: shouldPhotoBeOn,
                       note_by_image: {
                         ...addNoteEnabled.note_by_image,
-                        note_by_attachment: v,
+                        note_by_attachment: newGallery,
                       },
-                    })
-                  }
+                    });
+                  }}
+
                 />
               </div>
             )}
