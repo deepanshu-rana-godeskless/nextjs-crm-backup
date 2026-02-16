@@ -25,7 +25,8 @@ import {
   CalendarDays,
   FileChartColumnIncreasing,
   Navigation,
-  ChartSpline
+  ChartSpline,
+  PanelsTopLeft
 } from "lucide-react";
 
 export interface NavSubItem {
@@ -87,12 +88,12 @@ export const sidebarItems: NavGroup[] = [
         icon: FileChartColumnIncreasing,
         comingSoon: true,
       },
-      {
-        title: "Analytics Center",
-        url: "/core/analytics-center",
-        icon: ChartSpline,
-        comingSoon: true,
-      },
+      // {
+      //   title: "Analytics Center",
+      //   url: "/core/analytics-center",
+      //   icon: ChartSpline,
+      //   comingSoon: true,
+      // },
     ],
   },
   {
@@ -132,6 +133,11 @@ export const sidebarItems: NavGroup[] = [
     id: 3,
     label: "Asset Management",
     items: [
+      {
+        title: "Assets Overview",
+        url: "/core/assets",
+        icon: PanelsTopLeft,
+      },
     ]
   },
 ];
