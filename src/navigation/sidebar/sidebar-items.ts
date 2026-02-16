@@ -26,13 +26,19 @@ import {
   FileChartColumnIncreasing,
   Navigation,
   ChartSpline,
-  PanelsTopLeft
+  PanelsTopLeft,
+  WandSparkles,
+  BaggageClaim,
+  Truck,
+  Store,
+  Boxes
 } from "lucide-react";
 
 export interface NavSubItem {
   title: string;
-  url: string;
+  url?: string;
   icon?: LucideIcon;
+  children?: NavSubItem[];
   comingSoon?: boolean;
   newTab?: boolean;
   isNew?: boolean;
@@ -40,7 +46,7 @@ export interface NavSubItem {
 
 export interface NavMainItem {
   title: string;
-  url: string;
+  url?: string;
   icon?: LucideIcon;
   subItems?: NavSubItem[];
   comingSoon?: boolean;
@@ -135,9 +141,44 @@ export const sidebarItems: NavGroup[] = [
     items: [
       {
         title: "Assets Overview",
-        url: "/core/assets",
-        icon: PanelsTopLeft,
+        url: "/core/assets-overview",
+        icon: Package,
       },
-    ]
+      {
+        title: "Guided Setup",
+        url: "/core/guided-setup",
+        icon: WandSparkles,
+      },
+      {
+        title: "Inventory",
+        icon: Boxes,
+        subItems: [
+          { title: "Inventory Type", url: "/core/inventory/type" },
+          { title: "Product Catalog", url: "/core/inventory/catalog" },
+          { title: "Inventory", url: "/core/inventory/inventory" },
+          { title: "Assets", url: "/core/inventory/assets" },
+          { title: "Stock", url: "/core/inventory/stock" },
+        ],
+      },
+      {
+        title: "Resource",
+        icon: Store,
+        subItems: [
+          { title: "Resource Type", url: "/core/resources/type" },
+          { title: "Resources", url: "/core/resources/resources" },
+          { title: "Field Resources", url: "/core/resources/field" },
+          { title: "Warehouse Mapping", url: "/core/resources/warehouse" },
+          { title: "Resource Inventory", url: "/core/resources/inventory" },
+        ],
+      },
+      {
+        title: "Distribution",
+        icon: Truck,
+        subItems: [
+          { title: "Inventory Distribution", url: "/core/distribution/inventory" },
+          { title: "Inventory Map View", url: "/core/distribution/map" },
+        ],
+      },
+    ],
   },
 ];
