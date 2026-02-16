@@ -14,6 +14,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { loginAPI, fetchWhitelabelConfig, getUserAccessPermissions, getStepsData } from "../services";
 import { defaultDashboardServices } from "../../core/dashboard/services";
 import { toastError, toastSuccess } from "@/components/ui/sonner";
+import { storeUserRole, extractRoleFromLoginData, getDefaultDashboardRoute } from "@/lib/role-utils";
 
 function isCustomEmailValid(val: string) {
   // Must contain exactly one '@'
@@ -62,6 +63,10 @@ export function LoginForm() {
 
         localStorage.setItem("token", accessToken);
         localStorage.setItem("user", JSON.stringify(loginData.personal_info));
+
+        // Store user role for role-based navigation
+        const userRole = extractRoleFromLoginData(loginData);
+        storeUserRole(userRole);
 
         // Store all fields from Primary Login API Response (Screenshot 1)
         document.cookie = `access_token=${accessToken}; path=/; secure; samesite=strict`;
@@ -309,7 +314,7 @@ export function LoginForm() {
         toastSuccess(`Welcome, ${response.data[0].personal_info.full_name || data.email}!`, <span className="text-foreground">
               You have successfully logged in. Redirecting to your dashboard...
             </span>);
-        router.push("/core/dashboard");
+        router.push(getDefaultDashboardRoute());
       } else {
         let errorMsg = "Invalid credentials or server error.";
         if (result.status === 200 && response.error?.msg) {
