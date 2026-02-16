@@ -2,6 +2,16 @@
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Spinner } from "@/components/ui/spinner";
+import { isWarehouseManager } from "@/lib/role-utils";
+
+// Routes that are restricted from Warehouse Manager access
+const WAREHOUSE_MANAGER_RESTRICTED_ROUTES = [
+    "/core/dashboard",
+    "/core/tickets",
+    "/core/settings",
+    "/core/tracking",
+    "/core/reports",
+];
 
 interface AuthGuardProps {
     children: React.ReactNode;
@@ -23,10 +33,23 @@ export function AuthGuard({ children, fallback }: AuthGuardProps) {
                 console.log("❌ AuthGuard: No access token found, redirecting to login");
                 router.push("/auth/v2/login");
                 setIsAuthenticated(false);
-            } else {
-                console.log("✅ AuthGuard: Access token found, allowing access");
-                setIsAuthenticated(true);
+                return;
             }
+
+            // Role-based route protection for Warehouse Manager
+            if (isWarehouseManager()) {
+                const isRestricted = WAREHOUSE_MANAGER_RESTRICTED_ROUTES.some(
+                    (route) => pathname === route || pathname.startsWith(route + "/") || pathname.startsWith(route + "?")
+                );
+                if (isRestricted) {
+                    console.log("🔒 AuthGuard: Warehouse Manager accessing restricted route, redirecting to WM dashboard");
+                    router.push("/core/warehousemanager-dashboard");
+                    setIsAuthenticated(true);
+                    return;
+                }
+            }
+            console.log("✅ AuthGuard: Access token found, allowing access");
+            setIsAuthenticated(true);
         };
 
         checkAuth();
