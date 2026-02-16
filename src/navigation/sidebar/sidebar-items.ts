@@ -22,6 +22,10 @@ import {
   SlidersHorizontal,
   Briefcase,
   Package,
+  CalendarDays,
+  FileChartColumnIncreasing,
+  Navigation,
+  ChartSpline
 } from "lucide-react";
 
 export interface NavSubItem {
@@ -65,129 +69,69 @@ export const sidebarItems: NavGroup[] = [
         icon: Ticket,
       },
       {
-        title: "CRM",
-        url: "/core/crm",
-        icon: ChartBar,
+        title: "Calendar",
+        url: "/core/coming-soon",
+        icon: CalendarDays,
         comingSoon: true,
       },
       {
-        title: "Finance",
-        url: "/core/finance",
-        icon: Banknote,
+        title: "Tracking",
+        url: "/core/tracking",
+        icon: Navigation,
         comingSoon: true,
 
       },
       {
-        title: "Analytics",
-        url: "/core/coming-soon",
-        icon: Gauge,
+        title: "Reports",
+        url: "/core/reports",
+        icon: FileChartColumnIncreasing,
         comingSoon: true,
       },
       {
-        title: "E-commerce",
-        url: "/core/coming-soon",
-        icon: ShoppingBag,
+        title: "Analytics Center",
+        url: "/core/analytics-center",
+        icon: ChartSpline,
         comingSoon: true,
       },
     ],
   },
   {
     id: 2,
-    label: "Pages",
+    label: "Admin Settings",
     items: [
-      // {
-      //   title: "Email",
-      //   url: "/core/coming-soon",
-      //   icon: Mail,
-      //   comingSoon: true,
-      // },
-      // {
-      //   title: "Chat",
-      //   url: "/core/coming-soon",
-      //   icon: MessageSquare,
-      //   comingSoon: true,
-      // },
       {
-        title: "Calendar",
-        url: "/core/coming-soon",
-        icon: Calendar,
-        comingSoon: true,
+        title: "General Settings",
+        url: "/core/settings?scrollTo=general-settings",
+        icon: SlidersHorizontal,
       },
-      // {
-      //   title: "Kanban",
-      //   url: "/core/coming-soon",
-      //   icon: Kanban,
-      //   comingSoon: true,
-      // },
-      // {
-      //   title: "Invoice",
-      //   url: "/core/coming-soon",
-      //   icon: ReceiptText,
-      //   comingSoon: true,
-      // },
       {
-        title: "Users",
-        url: "/core/coming-soon",
+        title: "User Management",
+        url: "/core/settings?scrollTo=user-management",
         icon: Users,
-        comingSoon: true,
       },
       {
-        title: "Settings",
-        url: "/core/settings",
-        icon: Cog,
-        subItems: [
-          {
-            title: "General Settings",
-            url: "/core/settings?scrollTo=general-settings",
-            icon: SlidersHorizontal,
-          },
-          {
-            title: "User Management",
-            url: "/core/settings?scrollTo=user-management",
-            icon: Users,
-          },
-          {
-            title: "Service Catalog",
-            url: "/core/settings?scrollTo=service-catalog",
-            icon: Briefcase,
-          },
-          {
-            title: "Asset Management",
-            url: "/core/settings?scrollTo=inventory-management",
-            icon: Package,
-          },
-        ],
+        title: "Service Catalog",
+        url: "/core/settings?scrollTo=service-catalog",
+        icon: Briefcase,
       },
-      {
-        title: "Roles",
-        url: "/core/coming-soon",
-        icon: Lock,
-        comingSoon: true,
-      },
-      {
-        title: "Authentication",
-        url: "/auth",
-        icon: Fingerprint,
-        subItems: [
-          { title: "Login v1", url: "/auth/v1/login", newTab: true },
-          { title: "Login v2", url: "/auth/v2/login", newTab: true },
-          { title: "Register v1", url: "/auth/v1/register", newTab: true },
-          { title: "Register v2", url: "/auth/v2/register", newTab: true },
-        ],
-        comingSoon: true,
-      },
+      // {
+      //   title: "Authentication",
+      //   url: "/auth",
+      //   icon: Fingerprint,
+      //   subItems: [
+      //     { title: "Login v1", url: "/auth/v1/login", newTab: true },
+      //     { title: "Login v2", url: "/auth/v2/login", newTab: true },
+      //     { title: "Register v1", url: "/auth/v1/register", newTab: true },
+      //     { title: "Register v2", url: "/auth/v2/register", newTab: true },
+      //   ],
+      //   comingSoon: true,
+      // },
     ],
   },
   {
     id: 3,
-    label: "Misc",
+    label: "Asset Management",
     items: [
-      {
-        title: "Others",
-        url: "/core/coming-soon",
-        icon: SquareArrowUpRight,
-        comingSoon: true,
-      },
-    ],
+    ]
   },
 ];
