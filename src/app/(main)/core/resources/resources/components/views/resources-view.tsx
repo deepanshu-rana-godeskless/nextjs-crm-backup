@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { TableView } from "../../helper/resource-data-table.tsx";
+import { TableView } from "../../helper/resource-data-table";
 import { resourceColumns } from "../../helper/resources-columns";
 import { Resource } from "../../types/resources";
 import { createNewResource, getAllInvLocation, getAllInvResourceType, getAllResources, searchResource, updateResource } from "../../services";
