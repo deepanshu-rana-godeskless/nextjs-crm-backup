@@ -1,27 +1,12 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { TrendingUp, Plus, Search, AlertCircle } from "lucide-react";
+import { TrendingUp, Search, AlertCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 
 export function StockView() {
     return (
-        <div className="flex flex-col gap-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Stock Levels</h1>
-                    <p className="text-muted-foreground">
-                        Monitor and manage stock levels across all locations.
-                    </p>
-                </div>
-                <Button>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Adjust Stock
-                </Button>
-            </div>
-
+        <>
             {/* Stock Overview Cards */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card>
@@ -64,6 +49,6 @@ export function StockView() {
                     </p>
                 </CardContent>
             </Card>
-        </div>
+        </>
     );
 }

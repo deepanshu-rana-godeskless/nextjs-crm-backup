@@ -175,15 +175,7 @@ export function ResourcesView() {
     };
 
     return (
-        <div className="flex flex-col p-6 space-y-6">
-
-            {/* Header */}
-            <div>
-                <h1 className="text-2xl font-bold">Resources</h1>
-                <p className="text-muted-foreground">
-                    Manage all your resources, equipment, and assets allocation.
-                </p>
-            </div>
+        <div className="flex flex-col space-y-6">
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 w-full">
 
                 {/* LEFT SIDE → stays left */}
@@ -211,19 +203,19 @@ export function ResourcesView() {
 
 
                     <div className="flex gap-2">
-                        <Button onClick={handleSearch} className="min-w-[120px]">
+                        <Button onClick={handleSearch} className="min-w-[120px] cursor-pointer">
                             <Search className="mr-2 h-4 w-4" />
                             Search
                         </Button>
 
-                        <Button variant="secondary" onClick={handleClear} className="min-w-[100px]">
+                        <Button variant="secondary" onClick={handleClear} className="min-w-[100px] cursor-pointer">
                             Clear
                         </Button>
 
                     </div>
                 </div>
 
-                <Button onClick={() => setCreateOpen(true)}>
+                <Button onClick={() => setCreateOpen(true)} className="cursor-pointer ">
                     <Plus className="mr-2 h-4 w-4" />
                     Add New Resource
                 </Button>

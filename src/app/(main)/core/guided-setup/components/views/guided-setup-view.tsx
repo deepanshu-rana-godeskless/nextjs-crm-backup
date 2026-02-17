@@ -7,13 +7,6 @@ import { Button } from "@/components/ui/button";
 export function GuidedSetupView() {
     return (
         <div className="flex flex-col gap-6">
-            <div>
-                <h1 className="text-2xl font-bold tracking-tight">Guided Setup</h1>
-                <p className="text-muted-foreground">
-                    Follow these steps to get your asset management system configured properly.
-                </p>
-            </div>
-
             {/* Progress Card */}
             <Card>
                 <CardHeader>

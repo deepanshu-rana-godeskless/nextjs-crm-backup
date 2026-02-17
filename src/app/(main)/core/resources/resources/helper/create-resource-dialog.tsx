@@ -156,11 +156,11 @@ export function CreateResourceDialog({
 
                 {/* FOOTER */}
                 <div className="flex justify-end gap-3 px-6 py-4 border-t">
-                    <Button variant="outline" onClick={onClose}>
+                    <Button variant="outline" onClick={onClose} className="cursor-pointer">
                         Cancel
                     </Button>
 
-                    <Button disabled={!isValid || loading} onClick={handleSubmit}>
+                    <Button disabled={!isValid || loading} onClick={handleSubmit} className="cursor-pointer">
                         {loading ? "Creating..." : "Create"}
                     </Button>
                 </div>

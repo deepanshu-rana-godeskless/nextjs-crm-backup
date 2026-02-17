@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { authUtils } from "@/lib/auth-utils";
+import { PageLayout } from "@/components/asset-management-page-layout/page-layout";
 import { ProductCatalogView } from "./components/views/product-catalog-view";
 
 export default function ProductCatalogPage() {
@@ -11,5 +12,9 @@ export default function ProductCatalogPage() {
         // Future: Call product catalog APIs here
     }, []);
 
-    return <ProductCatalogView />;
+    return (
+        <PageLayout section="inventory" page="catalog" onAction={() => {}}>
+            <ProductCatalogView />
+        </PageLayout>
+    );
 }

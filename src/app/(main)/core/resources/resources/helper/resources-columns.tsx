@@ -18,7 +18,8 @@ export const resourceColumns = (
       accessorKey: "name",
       header: "Name",
       cell: ({ row }) => (
-        <div className="font-medium">{row.original.name}</div>
+        <div className="font-medium whitespace-normal break-words max-w-[200px] leading-snug">
+          {row.original.name}</div>
       ),
     },
     {
@@ -27,26 +28,46 @@ export const resourceColumns = (
         <div className="text-start w-full">Description</div>
       ),
       cell: ({ row }) => (
-        <div className={` w-full text-muted-foreground ${!row.original.description ? "text-center" : "text-start"}`}>
+        <div
+          className={`whitespace-normal break-words max-w-[220px] leading-snug text-muted-foreground ${!row.original.description ? "text-center" : "text-start"
+            }`}
+        >
           {row.original.description || "-"}
         </div>
       ),
     },
+
     {
       header: "Resource Id",
-      cell: ({ row }) => row.original.resource_id
+      cell: ({ row }) => (
+        <div className="whitespace-normal break-all max-w-[220px]">
+          {row.original.resource_id}
+        </div>
+      )
     },
     {
       header: "Type",
-      cell: ({ row }) => row.original.res_type_detail.name
+      cell: ({ row }) => (
+        <div className="whitespace-normal break-words max-w-[180px]">
+          {row.original.res_type_detail.name}
+        </div>
+      )
     },
     {
       header: "Location",
-      cell: ({ row }) => row.original.location_detail.name
+      cell: ({ row }) => (
+        <div className="whitespace-normal break-words max-w-[200px]">
+          {row.original.location_detail.name}
+        </div>
+      )
     },
     {
       header: "Source",
-      cell: ({ row }) => row.original.source
+      cell: ({ row }) => (
+        <div className="whitespace-normal break-words max-w-[200px]">
+          {row.original.source}
+        </div>
+      )
     },
     {
       header: "Actions",
@@ -55,7 +76,7 @@ export const resourceColumns = (
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8"
+            className="h-8 w-8 cursor-pointer"
             onClick={() => onEdit(row.original)}
           >
             <Edit className="h-4 w-4" />
@@ -63,7 +84,7 @@ export const resourceColumns = (
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8"
+            className="h-8 w-8 cursor-pointer"
             onClick={() => onQuantityClick(row.original)}
           >
             <Eye className="h-4 w-4" />
