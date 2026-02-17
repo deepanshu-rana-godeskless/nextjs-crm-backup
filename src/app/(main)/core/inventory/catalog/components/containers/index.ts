@@ -1,0 +1,3 @@
+/**
+ * Product Catalog - Container components
+ */

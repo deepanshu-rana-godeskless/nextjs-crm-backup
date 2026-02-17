@@ -1,0 +1,3 @@
+/**
+ * Inventory Type - Container components
+ */

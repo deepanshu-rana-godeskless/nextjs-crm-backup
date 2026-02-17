@@ -1,0 +1,15 @@
+"use client";
+
+import { useEffect } from "react";
+import { authUtils } from "@/lib/auth-utils";
+import { ResourceTypeView } from "./components/views/resource-type-view";
+
+export default function ResourceTypePage() {
+    useEffect(() => {
+        const token = authUtils.getToken();
+        if (!token) return;
+        // Future: Call resource type APIs here
+    }, []);
+
+    return <ResourceTypeView />;
+}
