@@ -1,26 +1,12 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Package, Plus, Search } from "lucide-react";
+import { Package, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
 export function AssetsView() {
     return (
-        <div className="flex flex-col gap-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Assets</h1>
-                    <p className="text-muted-foreground">
-                        Manage and track your company assets, equipment, and property.
-                    </p>
-                </div>
-                <Button>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add Asset
-                </Button>
-            </div>
-
+        <>
             {/* Search and Filters */}
             <div className="flex items-center gap-4">
                 <div className="relative flex-1 max-w-sm">
@@ -45,6 +31,6 @@ export function AssetsView() {
                     </p>
                 </CardContent>
             </Card>
-        </div>
+        </>
     );
 }

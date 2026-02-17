@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { authUtils } from "@/lib/auth-utils";
+import { PageLayout } from "@/components/asset-management-page-layout/page-layout";
 import { GuidedSetupView } from "./components/views/guided-setup-view";
 
 export default function GuidedSetupPage() {
@@ -11,5 +12,9 @@ export default function GuidedSetupPage() {
         // Future: Call guided setup APIs here
     }, []);
 
-    return <GuidedSetupView />;
+    return (
+        <PageLayout section="guided-setup" onAction={() => {}}>
+            <GuidedSetupView />
+        </PageLayout>
+    );
 }

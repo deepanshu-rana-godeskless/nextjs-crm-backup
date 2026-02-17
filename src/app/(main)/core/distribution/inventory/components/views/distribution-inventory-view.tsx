@@ -8,19 +8,6 @@ import { Input } from "@/components/ui/input";
 export function DistributionInventoryView() {
     return (
         <div className="flex flex-col gap-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Distribution Inventory</h1>
-                    <p className="text-muted-foreground">
-                        Manage inventory distribution workflows and order fulfillment.
-                    </p>
-                </div>
-                <Button>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Create Order
-                </Button>
-            </div>
-
             {/* Search and Filters */}
             <div className="flex items-center gap-4">
                 <div className="relative flex-1 max-w-sm">

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { authUtils } from "@/lib/auth-utils";
+import { PageLayout } from "@/components/asset-management-page-layout/page-layout";
 import { DistributionMapView } from "./components/views/distribution-map-view";
 
 export default function DistributionMapPage() {
@@ -11,5 +12,9 @@ export default function DistributionMapPage() {
         // Future: Call distribution map APIs here
     }, []);
 
-    return <DistributionMapView />;
+    return (
+        <PageLayout section="distribution" page="inventory-map-view" onAction={() => {}}>
+            <DistributionMapView />
+        </PageLayout>
+    );
 }

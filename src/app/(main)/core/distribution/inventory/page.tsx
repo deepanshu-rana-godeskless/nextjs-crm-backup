@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { authUtils } from "@/lib/auth-utils";
+import { PageLayout } from "@/components/asset-management-page-layout/page-layout";
 import { DistributionInventoryView } from "./components/views/distribution-inventory-view";
 
 export default function DistributionInventoryPage() {
@@ -11,5 +12,9 @@ export default function DistributionInventoryPage() {
         // Future: Call distribution inventory APIs here
     }, []);
 
-    return <DistributionInventoryView />;
+    return (
+        <PageLayout section="distribution" page="inventory-distribution" onAction={() => {}}>
+            <DistributionInventoryView />
+        </PageLayout>
+    );
 }

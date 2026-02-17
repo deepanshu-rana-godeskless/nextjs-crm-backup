@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { authUtils } from "@/lib/auth-utils";
+import { PageLayout } from "@/components/asset-management-page-layout/page-layout";
 import { ResourceInventoryView } from "./components/views/resource-inventory-view";
 
 export default function ResourceInventoryPage() {
@@ -11,5 +12,9 @@ export default function ResourceInventoryPage() {
         // Future: Call resource inventory APIs here
     }, []);
 
-    return <ResourceInventoryView />;
+    return (
+        <PageLayout section="resources" page="inventory" onAction={() => {}}>
+            <ResourceInventoryView />
+        </PageLayout>
+    );
 }
