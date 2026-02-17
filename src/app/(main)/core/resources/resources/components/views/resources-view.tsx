@@ -5,15 +5,15 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { TableView } from "../../helper/table-view";
+import { TableView } from "../../helper/resource-data-table.tsx";
 import { resourceColumns } from "../../helper/resources-columns";
 import { Resource } from "../../types/resources";
 import { createNewResource, getAllInvLocation, getAllInvResourceType, getAllResources, searchResource, updateResource } from "../../services";
 import { authUtils } from "@/lib/auth-utils";
 import { ResourceQuantityDrawer } from "../../helper/resource-quantity-drawer";
-import { UpdateResourcesDialog } from "../../helper/update-resources-popup";
+import { UpdateResourcesDialog } from "../../helper/update-resources-dialog";
 import { ComboBox, ComboBoxOption } from "@/components/ui/combobox";
-import { CreateResourceDialog } from "../../helper/create-resource-popup";
+import { CreateResourceDialog } from "../../helper/create-resource-dialog";
 import { toast } from "sonner";
 
 
