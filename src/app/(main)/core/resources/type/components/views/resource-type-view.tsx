@@ -8,19 +8,6 @@ import { Input } from "@/components/ui/input";
 export function ResourceTypeView() {
     return (
         <div className="flex flex-col gap-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Resource Types</h1>
-                    <p className="text-muted-foreground">
-                        Define and configure different types of resources in your system.
-                    </p>
-                </div>
-                <Button>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add Type
-                </Button>
-            </div>
-
             {/* Search and Filters */}
             <div className="flex items-center gap-4">
                 <div className="relative flex-1 max-w-sm">

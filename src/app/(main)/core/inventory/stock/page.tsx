@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { authUtils } from "@/lib/auth-utils";
+import { PageLayout } from "@/components/asset-management-page-layout/page-layout";
 import { StockView } from "./components/views/stock-view";
 
 export default function StockPage() {
@@ -11,5 +12,9 @@ export default function StockPage() {
         // Future: Call stock APIs here
     }, []);
 
-    return <StockView />;
+    return (
+        <PageLayout section="inventory" page="stock" onAction={() => {}}>
+            <StockView />
+        </PageLayout>
+    );
 }

@@ -1,26 +1,12 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Archive, Plus, Search } from "lucide-react";
+import { Archive, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
 export function InventoryView() {
     return (
-        <div className="flex flex-col gap-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Inventory</h1>
-                    <p className="text-muted-foreground">
-                        Track and manage your inventory items across all locations.
-                    </p>
-                </div>
-                <Button>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add Item
-                </Button>
-            </div>
-
+        <>
             {/* Search and Filters */}
             <div className="flex items-center gap-4">
                 <div className="relative flex-1 max-w-sm">
@@ -45,6 +31,6 @@ export function InventoryView() {
                     </p>
                 </CardContent>
             </Card>
-        </div>
+        </>
     );
 }

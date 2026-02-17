@@ -8,19 +8,6 @@ import { Input } from "@/components/ui/input";
 export function ResourceInventoryView() {
     return (
         <div className="flex flex-col gap-6">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Resource Inventory</h1>
-                    <p className="text-muted-foreground">
-                        Track resource inventory levels and manage replenishment.
-                    </p>
-                </div>
-                <Button>
-                    <Plus className="mr-2 h-4 w-4" />
-                    Update Count
-                </Button>
-            </div>
-
             {/* Search and Filters */}
             <div className="flex items-center gap-4">
                 <div className="relative flex-1 max-w-sm">

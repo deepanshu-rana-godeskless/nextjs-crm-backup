@@ -6,13 +6,6 @@ import { Package, Wrench, Archive, AlertCircle } from "lucide-react";
 export function AssetsOverviewView() {
     return (
         <div className="flex flex-col gap-6">
-            <div>
-                <h1 className="text-2xl font-bold tracking-tight">Assets Overview</h1>
-                <p className="text-muted-foreground">
-                    Get a comprehensive view of all your assets across the organization.
-                </p>
-            </div>
-
             {/* Stats Cards */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card>

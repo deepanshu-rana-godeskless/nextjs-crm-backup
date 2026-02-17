@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { authUtils } from "@/lib/auth-utils";
+import { PageLayout } from "@/components/asset-management-page-layout/page-layout";
 import { ResourceTypeView } from "./components/views/resource-type-view";
 
 export default function ResourceTypePage() {
@@ -11,5 +12,9 @@ export default function ResourceTypePage() {
         // Future: Call resource type APIs here
     }, []);
 
-    return <ResourceTypeView />;
+    return (
+        <PageLayout section="resources" page="type" onAction={() => {}}>
+            <ResourceTypeView />
+        </PageLayout>
+    );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { authUtils } from "@/lib/auth-utils";
+import { PageLayout } from "@/components/asset-management-page-layout/page-layout";
 import { InventoryTypeView } from "./components/views/inventory-type-view";
 
 export default function InventoryTypePage() {
@@ -11,5 +12,9 @@ export default function InventoryTypePage() {
         // Future: Call inventory type APIs here
     }, []);
 
-    return <InventoryTypeView />;
+    return (
+        <PageLayout section="inventory" page="type" onAction={() => {}}>
+            <InventoryTypeView />
+        </PageLayout>
+    );
 }
