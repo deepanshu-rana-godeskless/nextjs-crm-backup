@@ -35,7 +35,6 @@ export function ResourcesView() {
     const [locations, setLocations] = useState<any[]>([]);
     const [createOpen, setCreateOpen] = useState(false);
     const [updating, setUpdating] = useState(false);
-    const [editSession, setEditSession] = useState(0);
     const [searchName, setSearchName] = useState("");
     const [searchResourceId, setSearchResourceId] = useState("");
     const [searchType, setSearchType] = useState<string | null>(null);
@@ -101,7 +100,6 @@ export function ResourcesView() {
 
     const handleEdit = (row: any) => {
         setEditRow({ ...row });
-        setEditSession((s) => s + 1); // force new mount every time
         setEditOpen(true);
     };
 
@@ -250,8 +248,6 @@ export function ResourcesView() {
                 />
 
                 <UpdateResourcesDialog
-                    key={`${editRow?.id}-${editSession}`}
-
                     open={editOpen}
                     onClose={() => {
                         setEditOpen(false);
