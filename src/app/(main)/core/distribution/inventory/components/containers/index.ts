@@ -1,0 +1,3 @@
+/**
+ * Distribution Inventory - Container components
+ */
