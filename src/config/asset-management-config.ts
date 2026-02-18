@@ -83,7 +83,7 @@ export const ASSET_MANAGEMENT_SECTIONS: Record<Section, SectionConfig> = {
       },
       type: {
         label: "Inventory Type",
-        description: "Define and manage different types of inventory items.",
+        description: "Define and manage different types of inventory.",
         icon: Tag,
         action: {
           label: "Add Type",

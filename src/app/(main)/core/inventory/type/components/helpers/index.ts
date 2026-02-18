@@ -1,3 +1,0 @@
-/**
- * Inventory Type - Helper utilities
- */
