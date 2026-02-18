@@ -1,0 +1,3 @@
+/**
+ * Assets - Container components
+ */
