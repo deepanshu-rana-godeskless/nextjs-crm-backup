@@ -14,16 +14,24 @@ export interface Warehouse {
     updatedAt: string;
 }
 
-export interface MyWarehousesFilters {
-    search?: string;
-    status?: "active" | "inactive" | "all";
-    page?: number;
-    pageSize?: number;
+export interface WarehousesListResponse {
+    status: boolean;
+    data: Record<string, any>;
+    error: Record<string, unknown>;
 }
 
-export interface MyWarehousesResponse {
-    warehouses: Warehouse[];
-    total: number;
-    page: number;
-    pageSize: number;
+export interface WarehouseStockSummary {
+    total_total_stock: number;
+    total_in_stock: number;
+    total_in_transit: number;
+}
+
+export interface WarehouseStock {
+    id: number;
+    name: string;
+    serial_no: string;
+    asset_code: string;
+    status?: string;
+    quantity?: number;
+    category?: string;
 }
