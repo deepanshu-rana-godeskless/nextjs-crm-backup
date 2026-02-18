@@ -112,7 +112,7 @@ export function TableView<TData>({
           <div className="text-muted-foreground">
             Showing <span className="font-medium">{start}</span>–
             <span className="font-medium">{end}</span> of{" "}
-            <span className="font-medium">{total}</span> REsources
+            <span className="font-medium">{total}</span> Resources
           </div>
 
           <div className="flex items-center gap-2">

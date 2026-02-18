@@ -95,7 +95,7 @@ export function UpdateResourcesDialog({
                     <DialogTitle className="text">
                         <div className="flex items-center gap-3 ">
                             <span className="text-base sm:text-lg font-semibold">
-                                Update Service Catalog
+                                Update Resource
                             </span>
                         </div>
                     </DialogTitle>
