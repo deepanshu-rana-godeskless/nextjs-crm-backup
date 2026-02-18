@@ -142,7 +142,7 @@ export const inventoryTypeColumns = (
         {
             accessorKey: "updated_at",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Updated At" />
+                <DataTableColumnHeader column={column} title="Last Updated At" />
             ),
             cell: ({ row }) => {
                 const updatedAt = row.original.updated_at;
