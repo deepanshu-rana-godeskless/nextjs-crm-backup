@@ -30,8 +30,8 @@ export function InventoryTypeHeader({
     const [isSearching, setIsSearching] = React.useState(false);
     const [isResetting, setIsResetting] = React.useState(false);
 
-    // Determine if Add button should be hidden
-    const isAddButtonHidden = invThirdPartySync && isWarehouseManager;
+    // Determine if Add button should be hidden (when EITHER condition is true)
+    const isAddButtonHidden = invThirdPartySync || isWarehouseManager;
 
     // Handle Search
     const handleSearch = async () => {

@@ -18,6 +18,7 @@ import type { InventoryTypeRow } from "../../types/inventory-type";
  */
 export const inventoryTypeColumns = (
     invThirdPartySync: boolean,
+    isWarehouseManager: boolean = false,
     meta?: Record<string, any>
 ): ColumnDef<InventoryTypeRow>[] => [
         // ============================================================================
@@ -152,7 +153,7 @@ export const inventoryTypeColumns = (
         },
 
         // ============================================================================
-        // Actions Column (Conditional - visible if fw_asset_type_id is null/false OR source === 'GoDeskless')
+        // Actions Column (Conditional - visible if fw_asset_type_id is null/false OR source === 'GoDeskless', hidden if invThirdPartySync or isWarehouseManager)
         // ============================================================================
         {
             id: "actions",
@@ -160,7 +161,9 @@ export const inventoryTypeColumns = (
             cell: ({ row, table }) => {
                 const isActionVisible = getActionVisibility(
                     row.original.fw_asset_type_id,
-                    row.original.source
+                    row.original.source,
+                    invThirdPartySync,
+                    isWarehouseManager
                 );
 
                 if (!isActionVisible) {
@@ -189,6 +192,6 @@ export const inventoryTypeColumns = (
                 );
             },
             enableSorting: false,
-            enableHiding: false,
+            enableHiding: true,
         },
     ];

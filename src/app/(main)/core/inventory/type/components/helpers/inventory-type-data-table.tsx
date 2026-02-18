@@ -141,6 +141,7 @@ interface InventoryTypeDataTableProps {
     onPageChange?: (page: number) => void;
     onEdit?: (item: InventoryType) => void;
     invThirdPartySync?: boolean;
+    isWarehouseManager?: boolean;
     meta?: Record<string, any>;
 }
 
@@ -154,6 +155,7 @@ export function InventoryTypeDataTable({
     onPageChange,
     onEdit,
     invThirdPartySync = false,
+    isWarehouseManager = false,
     meta = {},
 }: InventoryTypeDataTableProps) {
     // Transform data to include serial numbers
@@ -168,8 +170,8 @@ export function InventoryTypeDataTable({
 
     // Use columns from props or default
     const columnsToUse = React.useMemo(
-        () => columns || inventoryTypeColumns(invThirdPartySync, meta),
-        [columns, invThirdPartySync, meta]
+        () => columns || inventoryTypeColumns(invThirdPartySync, isWarehouseManager, meta),
+        [columns, invThirdPartySync, isWarehouseManager, meta]
     );
 
     // Table state
@@ -201,7 +203,7 @@ export function InventoryTypeDataTable({
         },
     });
 
-    // Update visibility based on invThirdPartySync
+    // Update visibility based on invThirdPartySync and isWarehouseManager
     React.useEffect(() => {
         if (invThirdPartySync) {
             // Hide description, show root_asset_type_name
@@ -212,7 +214,14 @@ export function InventoryTypeDataTable({
             table.getColumn("description")?.toggleVisibility(true);
             table.getColumn("root_asset_type_name")?.toggleVisibility(false);
         }
-    }, [invThirdPartySync, table]);
+
+        // Hide actions column if invThirdPartySync OR isWarehouseManager is true
+        if (invThirdPartySync || isWarehouseManager) {
+            table.getColumn("actions")?.toggleVisibility(false);
+        } else {
+            table.getColumn("actions")?.toggleVisibility(true);
+        }
+    }, [invThirdPartySync, isWarehouseManager, table]);
 
     // Show loading skeletons in table body
     if (loading) {

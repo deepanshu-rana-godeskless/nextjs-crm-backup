@@ -103,9 +103,8 @@ export function ProductCatalogView() {
                 try {
                     const permissionsRes = await getUserAccessPermissions(token);
                     if (permissionsRes.status && permissionsRes.data?.[0]) {
-                        setInvThirdPartySync(
-                            permissionsRes.data[0].inventory_third_party_sync ?? false
-                        );
+                        const invThirdParty = permissionsRes.data[0].inventory_third_party_sync ?? false;
+                        setInvThirdPartySync(invThirdParty);
                     }
                 } catch (err: any) {
                     console.error("Failed to fetch permissions:", err);

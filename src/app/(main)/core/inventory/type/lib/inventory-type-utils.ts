@@ -70,8 +70,15 @@ export function formatInventoryTypeDate(dateString: string | null | undefined): 
  */
 export function getActionVisibility(
     fw_asset_type_id: number | null | undefined | boolean,
-    source: string | undefined
+    source: string | undefined,
+    invThirdPartySync: boolean = false,
+    isWarehouseManager: boolean = false
 ): boolean {
+    // Hide actions if invThirdPartySync OR isWarehouseManager is true
+    if (invThirdPartySync || isWarehouseManager) {
+        return false;
+    }
+    // Otherwise show actions based on fw_asset_type_id and source
     return fw_asset_type_id === null || fw_asset_type_id === undefined || fw_asset_type_id === false || source === "GoDeskless";
 }
 

@@ -356,6 +356,7 @@ export function InventoryTypeView() {
                     onPageChange={handlePageChange}
                     onEdit={handleEditClick}
                     invThirdPartySync={invThirdPartySync}
+                    isWarehouseManager={isWarehouseManager}
                 />
             </div>
 
