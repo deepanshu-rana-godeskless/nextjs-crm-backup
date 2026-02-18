@@ -1,3 +1,0 @@
-/**
- * Product Catalog - Lib utilities
- */
