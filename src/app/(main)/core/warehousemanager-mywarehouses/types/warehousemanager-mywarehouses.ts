@@ -24,6 +24,8 @@ export interface WarehouseStockSummary {
     total_total_stock: number;
     total_in_stock: number;
     total_in_transit: number;
+    all_warehouse_count: number;
+    my_warehouse_count: number;
 }
 
 export interface WarehouseStock {

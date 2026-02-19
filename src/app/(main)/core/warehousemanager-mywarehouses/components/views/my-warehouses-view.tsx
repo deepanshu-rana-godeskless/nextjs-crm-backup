@@ -7,11 +7,12 @@ import { Package, Warehouse, TrendingUp, MapPin, ArrowLeftRight, UserCheck, Exte
 import { useEffect, useState } from "react";
 import { WarehousesListResponse, WarehouseStockSummary } from "../../types/warehousemanager-mywarehouses";
 import { WarehouseStockDrawer } from "./warehouse-stocks-drawer";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface WarehousesViewProps {
     warehouseData: WarehousesListResponse;
     warehousesStockData: WarehouseStockSummary;
-    loading?: boolean;
+    isLoading?: boolean;
 }
 
 /**
@@ -21,7 +22,7 @@ interface WarehousesViewProps {
 export function MyWarehousesView({
     warehouseData,
     warehousesStockData,
-    loading = false,
+    isLoading = false,
 }: WarehousesViewProps) {
     const [warehouses, setWarehouses] = useState<any[]>(warehouseData?.data?.[0]?.results || []);
     const [summary, setSummary] = useState<WarehouseStockSummary | null>(null);
@@ -65,107 +66,115 @@ export function MyWarehousesView({
 
     return (
         <div className="flex flex-col gap-6">
-            {/* Placeholder warehouse cards */}
-            {/* <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                <Card className="border-dashed">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">No Warehouses Yet</CardTitle>
-                        <Warehouse className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <MapPin className="h-3 w-3" />
-                            <span>Warehouse data will appear here once connected to the API.</span>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div> */}
-
             {/* Stats */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                {stats.map((stat, index) => {
-                    const Icon = stat.icon;
-                    return (
-                        <Card key={index} className="rounded-2xl shadow-sm p-0">
-                            <CardContent className="flex items-center justify-between p-6">
-                                <div>
-                                    <p className="text-sm text-muted-foreground">
-                                        {stat.label}
-                                    </p>
-                                    <p
-                                        className={`text-2xl font-bold}`}
-                                    >
-                                        {stat.value}
-                                    </p>
+                {isLoading
+                    ? Array.from({ length: 4 }).map((_, i) => (
+                        <Card key={i} className="rounded-2xl shadow-sm p-6">
+                            <div className="flex items-center justify-between">
+                                <div className="space-y-2">
+                                    <Skeleton className="h-4 w-24" />
+                                    <Skeleton className="h-8 w-16" />
                                 </div>
-                                <div className={`p-3 rounded-xl ${stat.iconBg}`}>
-                                    <Icon className={`w-7 h-7 ${stat.iconColor}`} />
-                                </div>
-                            </CardContent>
+                                <Skeleton className="h-12 w-12 rounded-xl" />
+                            </div>
                         </Card>
-                    );
-                })}
+                    ))
+                    : stats.map((stat, index) => {
+                        const Icon = stat.icon;
+                        return (
+                            <Card key={index} className="rounded-2xl shadow-sm p-0">
+                                <CardContent className="flex items-center justify-between p-6">
+                                    <div>
+                                        <p className="text-sm text-muted-foreground">
+                                            {stat.label}
+                                        </p>
+                                        <p className="text-2xl font-bold">{stat.value}</p>
+                                    </div>
+                                    <div className={`p-3 rounded-xl ${stat.iconBg}`}>
+                                        <Icon className={`w-7 h-7 ${stat.iconColor}`} />
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        );
+                    })}
             </div>
 
             {/* Warehouses */}
             <div className="grid gap-6 lg:grid-cols-3">
-                {warehouses.map((wh, index) => (
-                    <Card key={index} className="rounded-2xl shadow-sm">
-                        <CardHeader className="flex flex-row items-start justify-between space-y-0">
-                            <div>
-                                <CardTitle className="flex items-center gap-2 text-lg"><Warehouse className="w-4 h-4" />{wh.warehouse_name}</CardTitle>
-                                <p className="text-sm text-muted-foreground">{wh.resource_id}</p>
+                {isLoading
+                    ? Array.from({ length: 6 }).map((_, i) => (
+                        <Card key={i} className="rounded-2xl shadow-sm p-6 space-y-4">
+                            <Skeleton className="h-5 w-40" />
+                            <Skeleton className="h-4 w-28" />
+                            <Skeleton className="h-4 w-full" />
+                            <Skeleton className="h-4 w-32" />
+                            <Skeleton className="h-3 w-full" />
+                            <Skeleton className="h-2 w-full" />
+                            <div className="flex justify-between">
+                                <Skeleton className="h-8 w-20" />
+                                <Skeleton className="h-8 w-20" />
                             </div>
-                        </CardHeader>
-
-                        <CardContent className="space-y-4">
-                            <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                                <MapPin className="w-4 h-4 mt-0.5" />
-                                <span>{wh.location}</span>
-                            </div>
-
-                            <div className="flex justify-between text-sm">
-                                <span className="text-muted-foreground">Manager:</span>
-                                <span className="font-medium">{wh.manager_name}</span>
-                            </div>
-
-                            <div className="space-y-2">
-                                <div className="flex justify-between text-sm">
-                                    <span className="text-muted-foreground">
-                                        Stock Availability
-                                    </span>
-                                    <span className="font-medium">{wh.stockPercent}%</span>
-                                </div>
-
-                                <Progress value={wh.stockPercent} />
-
-                                <div className="flex justify-between text-xs text-muted-foreground">
-                                    <span>{wh.in_stock} in stock</span>
-                                    <span>{wh.total_stock} total</span>
-                                </div>
-                            </div>
-
-                            <div className="border-t pt-4 flex justify-between text-sm">
+                            <Skeleton className="h-10 w-full rounded-xl" />
+                        </Card>
+                    ))
+                    : warehouses?.map((wh, index) => (
+                        <Card key={index} className="rounded-2xl shadow-sm">
+                            <CardHeader className="flex flex-row items-start justify-between space-y-0">
                                 <div>
-                                    <p className="text-muted-foreground">Deployed Assets</p>
-                                    <p className="font-semibold">{wh.totalAssets}</p>
+                                    <CardTitle className="flex items-center gap-2 text-lg"><Warehouse className="w-4 h-4" />{wh.warehouse_name}</CardTitle>
+                                    <p className="text-sm text-muted-foreground">{wh.resource_id}</p>
                                 </div>
-                                <div className="text-right">
-                                    <p className="text-muted-foreground">Active Transfers</p>
-                                    <p className="font-semibold">
-                                        {wh.in_transit_count}
-                                    </p>
-                                </div>
-                            </div>
+                            </CardHeader>
 
-                            <div className="flex gap-3 pt-2">
-                                <Button variant="outline" className="flex items-center gap-1 flex-1 rounded-xl cursor-pointer" onClick={() => setShowAgentsDrawer(true)}>
-                                    Stock Details <ExternalLink className="w-3 h-3" />
-                                </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
-                ))}
+                            <CardContent className="space-y-4">
+                                <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                                    <MapPin className="w-4 h-4 mt-0.5" />
+                                    <span>{wh.location}</span>
+                                </div>
+
+                                <div className="flex justify-between text-sm">
+                                    <span className="text-muted-foreground">Manager:</span>
+                                    <span className="font-medium">{wh.managers?.map((m: any) => m.manager_name).join(" | ")}</span>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <div className="flex justify-between text-sm">
+                                        <span className="text-muted-foreground">
+                                            Stock Availability
+                                        </span>
+                                        <span className="font-medium">{wh.stockPercent}%</span>
+                                    </div>
+
+                                    <Progress value={wh.stockPercent} />
+
+                                    <div className="flex justify-between text-xs text-muted-foreground">
+                                        <span>{wh.in_stock} in stock</span>
+                                        <span>{wh.total_stock} total</span>
+                                    </div>
+                                </div>
+
+                                <div className="border-t pt-4 flex justify-between text-sm">
+                                    <div>
+                                        <p className="text-muted-foreground">Deployed Assets</p>
+                                        <p className="font-semibold">{wh.totalAssets}</p>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="text-muted-foreground">Active Transfers</p>
+                                        <p className="font-semibold">
+                                            {wh.in_transit_count}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="flex gap-3 pt-2">
+                                    <Button variant="outline" className="flex items-center gap-1 flex-1 rounded-xl cursor-pointer" onClick={() => setShowAgentsDrawer(true)}>
+                                        Stock Details <ExternalLink className="w-3 h-3" />
+                                    </Button>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    ))}
             </div>
             <WarehouseStockDrawer
                 open={showAgentsDrawer}

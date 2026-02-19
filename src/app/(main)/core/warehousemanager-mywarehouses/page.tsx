@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { authUtils } from "@/lib/auth-utils";
 import { MyWarehousesView } from "./components/views/my-warehouses-view";
-import { SpinnerCustom } from "@/components/ui/spinner";
 import { getAllWarehousesList, getWarehouseStockTotal } from "./services";
 import { WarehousesHeader } from "./components/views/warehouses-header";
 import { WarehousesFooterPagination } from "./components/views/warehouses-footer-pagination";
@@ -11,7 +10,6 @@ import { WarehousesListResponse, WarehouseStockSummary } from "./types/warehouse
 
 export default function WarehouseManagerMyWarehousesPage() {
     const token = authUtils.getToken() || '';
-    const [loading, setLoading] = useState(true);
     const [warehousesLoading, setWarehousesLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
@@ -38,8 +36,6 @@ export default function WarehouseManagerMyWarehousesPage() {
             }
         } catch (err: any) {
             setError(err?.message || 'Failed to load warehouses stock summary');
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -64,7 +60,6 @@ export default function WarehouseManagerMyWarehousesPage() {
             setError(err?.message || 'Failed to load warehouses');
         } finally {
             setWarehousesLoading(false);
-            setLoading(false);
         }
     };
 
@@ -79,14 +74,6 @@ export default function WarehouseManagerMyWarehousesPage() {
         fetchWarehousesData(1, value);
     };
 
-    if (loading) {
-        return (
-            <div className="flex items-center justify-center h-64">
-                <SpinnerCustom />
-            </div>
-        );
-    }
-
     if (error) {
         return <div className="text-red-500">{error}</div>;
     }
@@ -96,11 +83,12 @@ export default function WarehouseManagerMyWarehousesPage() {
             <WarehousesHeader
                 scope={scope}
                 onScopeChange={handleScopeChange}
+                warehousesCountData={warehousesStockData}
             />
             <MyWarehousesView
                 warehouseData={warehousesList}
                 warehousesStockData={warehousesStockData}
-                loading={warehousesLoading}
+                isLoading={warehousesLoading}
             />
             <WarehousesFooterPagination
                 currentPage={currentPage}
