@@ -106,7 +106,7 @@ export function ResourcesView() {
     const typeOptions: ComboBoxOption[] =
         resourceTypes?.map((t) => ({
             value: String(t.id),
-            label: t.name,
+            label: t.user__full_name,
         })) ?? [];
 
     const columns = resourceColumns(handleEdit, handleOpenQuantity, data);

@@ -1,0 +1,70 @@
+"use client";
+
+import { ColumnDef } from "@tanstack/react-table";
+import { Button } from "@/components/ui/button";
+import { Ban, Edit } from "lucide-react";
+
+export const FiledResourceColumns = (
+  onEdit: (row: any) => void,
+  handleDeleteClick: (row: any) => void,
+): ColumnDef<any>[] => [
+    {
+      header: "No.",
+      cell: ({ row }) => row.index + 1,
+    },
+    {
+      header: "Field Agent",
+      cell: ({ row }) => (
+        <div className="whitespace-normal break-words max-w-[180px]">
+          {row.original.field_agent_detail?.[0]?.full_name || "-"}
+        </div>
+      )
+    },
+    {
+      header: "Resource",
+      cell: ({ row }) => (
+        <div className="whitespace-normal break-words max-w-[200px]">
+          {row.original.inv_resource_detail?.[0]?.name || "-"}
+        </div>
+      )
+    },
+    {
+      header: "Source",
+      cell: ({ row }) => (
+        <div className="whitespace-normal break-words max-w-[160px]">
+          {row.original.source}
+        </div>
+      )
+    },
+    {
+      header: "Status",
+      cell: ({ row }) => (
+        <div className="whitespace-normal break-all max-w-[160px]">
+          {row.original.is_active ? "Active" : "Inactive"}
+        </div>
+      )
+    },
+    {
+      header: "Actions",
+      cell: ({ row }) => (
+        <div className="flex gap-2 justify-start">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 cursor-pointer"
+            onClick={() => onEdit(row.original)}
+          >
+            <Edit className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 cursor-pointer text-destructive hover:text-destructive hover:bg-destructive/10"
+            onClick={() => handleDeleteClick(row.original)}
+          >
+            <Ban className="h-4 w-4" />
+          </Button>
+        </div>
+      ),
+    },
+  ];
