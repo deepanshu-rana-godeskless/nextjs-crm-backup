@@ -1,51 +1,71 @@
 /**
- * Types for the Field Resources module
+ * Types for the Resources module
  */
 
-export interface FieldResource {
-    id: number;
-    resourceId: number;
-    resourceName: string;
-    fieldAgent: string;
-    fieldLocation: string;
-    deploymentDate: string;
-    expectedReturnDate?: string;
-    actualReturnDate?: string;
-    currentStatus: 'deployed' | 'in-transit' | 'maintenance' | 'returned';
-    coordinates?: {
-        latitude: number;
-        longitude: number;
-    };
-    notes?: string;
-    checkInHistory: FieldCheckIn[];
+import { ComboBoxOption } from "@/components/ui/combobox";
+
+export interface ResourceLocationDetail {
+  id: number;
+  name: string;
+  latitude: number;
+  longitude: number;
+}
+export interface ResourceTypeDetail {
+  id: number;
+  type: "Fixed" | "Mobile";
+  name: string;
+}
+export interface ResourceAsset {
+  name: string;
+  serial_no: string;
+  asset_code: string;
+  status: string;
+  quantity: number;
+  category: string;
+  product_name?: string;
+}
+export interface ResourceFieldAgent {
+  field_agent_name: string;
+}
+export interface Resource {
+  id: number;
+
+  name: string;
+  description: string | null;
+
+  resource_id: string;
+
+  location: number;
+  invresource_type: number;
+  resource_type: string;
+  location_detail: ResourceLocationDetail;
+  res_type_detail: ResourceTypeDetail;
+
+  asset_quantity: ResourceAsset[];
+  field_agent: ResourceFieldAgent[];
+
+  is_deleted: boolean;
+  is_active: boolean;
+  is_occupied: boolean;
+
+  source: string;
 }
 
-export interface FieldCheckIn {
-    id: number;
-    timestamp: string;
-    location: string;
-    status: string;
-    notes?: string;
-    coordinates?: {
-        latitude: number;
-        longitude: number;
-    };
+export interface ResourceFilters {
+  search?: string;
+  resource_type?: number;
+  location?: number;
+  is_active?: boolean;
+  is_occupied?: boolean;
 }
 
-export interface FieldDeployment {
-    id: number;
-    resourceIds: number[];
-    fieldAgent: string;
-    destination: string;
-    purpose: string;
-    deploymentDate: string;
-    expectedDuration: number;
-    status: 'planning' | 'deployed' | 'completed';
-}
+export const RESOURCE_TYPES: ComboBoxOption[] = [
+  { value: "Mobile", label: "Mobile" },
+  { value: "Fixed", label: "Fixed" },
+];
 
-export interface FieldResourceFilters {
-    search?: string;
-    fieldAgent?: string;
-    status?: FieldResource['currentStatus'];
-    location?: string;
-}
+// This helps convert ID → Label (1 → Mobile)
+export const RESOURCE_TYPE_MAP: Record<string, string> = {
+  "1": "Mobile",
+  "2": "Fixed",
+};
