@@ -532,17 +532,18 @@ export function AddInventoryDialog({
                     </div>
 
                     {/* Switch: Assign / Deploy */}
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                         <div className="flex items-center gap-3">
+                            <Label htmlFor="inv-assign-deploy" className="cursor-pointer">
+                                Do you want to deploy this inventory to the requestor&apos;s location?
+                            </Label>
                             <Switch
                                 id="inv-assign-deploy"
                                 checked={assignDeploy}
                                 onCheckedChange={setAssignDeploy}
                                 disabled={isSubmitting}
+                                className="cursor-pointer"
                             />
-                            <Label htmlFor="inv-assign-deploy" className="cursor-pointer">
-                                Assign / Deploy this inventory to requestor&apos;s location?
-                            </Label>
                         </div>
 
                         {/* Location ComboBox */}
