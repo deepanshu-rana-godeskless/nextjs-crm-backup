@@ -183,7 +183,7 @@ export interface SearchAssetResponse {
 
 export interface UpdateStockStatusPayload {
     current_status: string;
-    id: number;
+    id?: number;
 }
 
 export interface UpdateStockStatusResponse {
