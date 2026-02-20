@@ -10,7 +10,7 @@ import * as z from "zod";
 import { authUtils } from "@/lib/auth-utils";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useRef, useState } from 'react';
+import { KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { getLanguageList, getTimezones, getUserProfileInfo, patchUserProfile } from '../../../services';
 import { timezone } from '../../../types/profile';
 import { Label } from "@/components/ui/label";
@@ -47,14 +47,14 @@ interface ClientInfo {
 }
 
 export const profileSchema = z.object({
-    first_name: z.string().trim().min(2, "First name is required"),
-    last_name: z.string().trim().min(2, "Last name is required"),
+    first_name: z.string().trim().min(1, "First name is required").min(2, "First name must be at least 2 characters"),
+    last_name: z.string().trim().min(2, "Last name must be at least 2 characters").or(z.literal("")).optional(),
     phone_number: z.string().trim()
-        .min(1, "Work number is required")
-        .regex(/^[0-9]{5,50}$/, "Work number must be 5 to 50 digits"),
+        .regex(/^[0-9]{5,15}$/, "Work number must be 5 to 15 digits")
+        .or(z.literal("")).optional(),
     timezone_name: z.string().min(1, "Timezone is required"),
     language: z.string().min(1, "Language is required"),
-    profile_id: z.number().optional()
+    profile_id: z.number().or(z.literal("")).optional()
 })
 
 export function UpdateProfile() {
@@ -78,6 +78,7 @@ export function UpdateProfile() {
 
     const form = useForm<ProfileFormValues>({
         resolver: zodResolver(profileSchema),
+        mode: "onChange",
         defaultValues: {
             first_name: '',
             last_name: '',
@@ -135,6 +136,7 @@ export function UpdateProfile() {
 
     const {
         register,
+        setValue,
         handleSubmit,
         formState: { errors, dirtyFields, isDirty },
     } = form;
@@ -170,15 +172,17 @@ export function UpdateProfile() {
                 patchPayload.profile_id = data.profile_id;
             const resp = await patchUserProfile(token ?? "", patchPayload);
             if (resp.status && resp.data) {
-                setPersonalInfo((prev: any) => ({
-                    ...(prev ?? {}),
+                const updatedPersonal: any = {
+                    ...(personalInfo ?? {}),
                     first_name: data.first_name,
                     last_name: data.last_name,
                     full_name: `${data.first_name} ${data.last_name}`.trim(),
                     phone_number: data.phone_number,
                     timezone_name: data.timezone_name,
                     language: data.language
-                }));
+                };
+                setPersonalInfo(updatedPersonal);
+                resetFormFields(updatedPersonal);
                 Object.assign(personalInfoCookieData, {
                     first_name: data.first_name,
                     last_name: data.last_name,
@@ -254,10 +258,7 @@ export function UpdateProfile() {
             profile_picture: imageDetails.attachment,
             profile_id: imageDetails.id
         }));
-        form.setValue("profile_id", imageDetails.id, {
-            shouldValidate: true,
-            shouldDirty: true
-        });
+        form.setValue("profile_id", imageDetails.id);
         Object.assign(personalInfoCookieData, {
             profile_picture: imageDetails.attachment,
             profile_pic_id: imageDetails.id
@@ -293,12 +294,9 @@ export function UpdateProfile() {
                 setPersonalInfo((prev: any) => ({
                     ...(prev ?? {}),
                     profile_picture: '',
-                    profile_id: null
+                    profile_id: ''
                 }));
-                form.setValue("profile_id", 0, {
-                    shouldValidate: true,
-                    shouldDirty: true
-                });
+                form.setValue("profile_id", '');
                 Object.assign(personalInfoCookieData, {
                     profile_picture: '',
                     profile_pic_id: null
@@ -318,18 +316,70 @@ export function UpdateProfile() {
         }
     }
 
+    const restrictNameInput = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        const input = e.currentTarget;
+        // allow navigation & editing keys
+        if (
+            e.ctrlKey || e.metaKey || // copy, paste, select all
+            ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"].includes(e.key)
+        ) return;
+
+        // allow letters, space, hyphen, apostrophe (international supported)
+        if (!/[\p{L}\s'-]/u.test(e.key)) {
+            e.preventDefault();
+        }
+
+        // prevent leading space
+        if (e.key === " " && input.selectionStart === 0) {
+            e.preventDefault();
+        }
+
+        // prevent double space
+        if (
+            e.key === " " &&
+            input.selectionStart &&
+            input.value[input.selectionStart - 1] === " "
+        ) {
+            e.preventDefault();
+        }
+    };
+
+    const cleanNamePaste = (e: React.ClipboardEvent<HTMLInputElement>, setValue: any, fieldName: string) => {
+        e.preventDefault();
+        const pastedText = e.clipboardData.getData("text");
+
+        const cleanText = pastedText.replace(/[^\p{L}\s'-]/gu, "") // remove invalid chars
+            .replace(/\s{2,}/g, " ") // collapse multiple spaces
+            .trim();                 // no leading/trailing space
+
+        const input = e.currentTarget;
+        const start = input.selectionStart ?? 0;
+        const end = input.selectionEnd ?? 0;
+
+        const newValue = input.value.slice(0, start) + cleanText + input.value.slice(end);
+        // update RHF + validate immediately
+        setValue(fieldName, newValue, {
+            shouldValidate: true,
+            shouldDirty: true
+        });
+    };
+
+    const trimNameOnBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+        e.currentTarget.value = e.currentTarget.value.trim();
+    };
+
     return (
         <CardContent>
             <div className="mx-auto max-w-4xl space-y-6 p-6">
-                <p className="text-sm font-medium text-right mb-2">Support Number: {clientInfo?.support_number? String(clientInfo.support_number).replace(/^(.{2})/, '$1 '): ''}</p>
+                <p className="text-sm font-medium text-right mb-2">Support Number: {clientInfo?.support_number ? String(clientInfo.support_number).replace(/^(.{2})/, '$1 ') : ''}</p>
                 {/* Profile Header */}
                 <Card className="overflow-hidden">
                     <div className="relative h-36 bg-gradient-to-br from-neutral-200 to-neutral-400 bg-cover bg-center" style={{ backgroundImage: `url('${bannerImg}')` }}></div>
 
                     <CardContent className="relative flex items-center gap-4 pt-0">
-                        <div className="-mt-10 relative">
+                        <div className="-mt-10 relative group">
                             <Avatar className="h-20 w-20 border-4 border-background">
-                                <AvatarImage src={personalInfo?.profile_picture || undefined} alt={personalInfo?.full_name} />
+                                <AvatarImage className="object-cover object-center" src={personalInfo?.profile_picture || undefined} alt={personalInfo?.full_name} />
                                 <AvatarFallback>{getInitials(personalInfo?.full_name)}</AvatarFallback>
                             </Avatar>
 
@@ -346,7 +396,7 @@ export function UpdateProfile() {
                             {personalInfo?.profile_picture && (
                                 <button
                                     onClick={() => setOpenRemoveConfirm(true)}
-                                    className="absolute -top-0 right-0 h-5 w-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-black transition cursor-pointer"
+                                    className="absolute -top-0 right-0 h-5 w-5 rounded-full bg-black/70 text-white text-xs flex items-center justify-center hover:bg-black transition cursor-pointer opacity-0 group-hover:opacity-100"
                                 >
                                     ✕
                                 </button>
@@ -382,8 +432,8 @@ export function UpdateProfile() {
 
                         <CardContent className="grid gap-4 sm:grid-cols-2">
                             <div className="space-y-2">
-                                <label className="text-sm font-medium">First Name</label>
-                                <Input {...register("first_name")} />
+                                <label className="text-sm font-medium">First Name <span className="text-red-500">*</span></label>
+                                <Input maxLength={25} {...register("first_name")} onKeyDown={restrictNameInput} onPaste={(e) => cleanNamePaste(e, setValue, "first_name")} onBlur={trimNameOnBlur} />
                                 {errors.first_name && (
                                     <p className="text-sm text-destructive">
                                         {errors.first_name.message}
@@ -393,7 +443,7 @@ export function UpdateProfile() {
 
                             <div className="space-y-2">
                                 <label className="text-sm font-medium">Last Name</label>
-                                <Input {...register("last_name")} />
+                                <Input maxLength={25} {...register("last_name")} onKeyDown={restrictNameInput} onPaste={(e) => cleanNamePaste(e, setValue, "last_name")} onBlur={trimNameOnBlur} />
                                 {errors.last_name && (
                                     <p className="text-sm text-destructive">
                                         {errors.last_name.message}
@@ -410,7 +460,11 @@ export function UpdateProfile() {
                                 <label className="text-sm font-medium">Work Number</label>
                                 <Input {...register("phone_number")} inputMode="numeric"
                                     onChange={(e) => {
-                                        e.target.value = e.target.value.replace(/\D/g, "")
+                                        const value = e.target.value.replace(/\D/g, "")
+                                        form.setValue("phone_number", value, {
+                                            shouldValidate: true,
+                                            shouldDirty: true
+                                        });
                                     }}
                                 />
                                 {errors.phone_number && (
@@ -468,7 +522,7 @@ export function UpdateProfile() {
 
                         <CardContent className="grid gap-4 sm:grid-cols-2">
                             <div className="space-y-2">
-                                <Label htmlFor="language">Language</Label>
+                                <Label htmlFor="language">Language <span className="text-red-500">*</span></Label>
                                 {loadingDropdownData ? (
                                     <div className="h-10 bg-muted rounded-md flex items-center justify-center">
                                         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
@@ -499,7 +553,7 @@ export function UpdateProfile() {
                             </div>
 
                             <div className="space-y-2">
-                                <Label htmlFor="timezone">Timezone</Label>
+                                <Label htmlFor="timezone">Timezone <span className="text-red-500">*</span></Label>
                                 {loadingDropdownData ? (
                                     <div className="h-10 bg-muted rounded-md flex items-center justify-center">
                                         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
@@ -534,7 +588,7 @@ export function UpdateProfile() {
                     {/* Actions */}
                     <div className="flex justify-end gap-3">
                         <Button className='cursor-pointer' variant="outline" disabled={!isDirty} onClick={() => resetFormFields(personalInfo)}>Cancel</Button>
-                        <Button className='cursor-pointer' type="submit" disabled={!isDirty || saving} >{saving ? 'Saving...' : 'Save'}</Button>
+                        <Button className='cursor-pointer' type="submit" disabled={!isDirty || !form.formState.isValid || saving} >{saving ? 'Saving...' : 'Save'}</Button>
                     </div>
                 </form>
             </div>
