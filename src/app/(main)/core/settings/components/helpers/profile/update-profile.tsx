@@ -54,7 +54,7 @@ export const profileSchema = z.object({
         .or(z.literal("")).optional(),
     timezone_name: z.string().min(1, "Timezone is required"),
     language: z.string().min(1, "Language is required"),
-    profile_id: z.number().or(z.literal("")).optional()
+    profile_id: z.number().or(z.literal("")).nullable().optional()
 })
 
 export function UpdateProfile() {
