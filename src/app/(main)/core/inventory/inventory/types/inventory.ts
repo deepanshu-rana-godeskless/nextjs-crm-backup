@@ -250,6 +250,32 @@ export interface CreateInventoryResponse {
 }
 
 // =========================================================================
+// UPDATE INVENTORY (PUT /api/inventory/asset/{id}/)
+// =========================================================================
+
+export interface UpdateInventoryPayload {
+    id: number;
+    name: string;
+    asset_code: string;
+    serial_no: string;
+    description?: string | null;
+    invasset_type: number;
+    model?: string | null;
+    make?: string | null;
+    purchase_cost?: number | null;
+    manufacturer?: string | null;
+    gd_product_catalog_id: number;
+    asset_quantity?: number | string;
+    tag?: string | null;
+}
+
+export interface UpdateInventoryResponse {
+    status: boolean;
+    data: InventoryItem[];
+    error: Record<string, any>;
+}
+
+// =========================================================================
 // BULK UPLOAD INVENTORY (POST /api/inventory/asset/bulk_upload/)
 // =========================================================================
 

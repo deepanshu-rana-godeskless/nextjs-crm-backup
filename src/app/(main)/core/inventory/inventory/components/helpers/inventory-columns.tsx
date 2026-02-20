@@ -2,10 +2,16 @@
 
 import * as React from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { Edit } from "lucide-react";
+import { Edit, Ban } from "lucide-react";
 import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
     getQuantityDisplay,
     formatPurchaseCost,
@@ -237,20 +243,41 @@ export const inventoryColumns = (
                 }
             };
 
+            const status = row.original.asset_status;
+            const canEdit = status === "Idle" || status === "Checked-in";
+
             return (
                 <div className="flex items-center gap-2">
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 hover:bg-gray-100"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            handleEdit();
-                        }}
-                        title="Edit inventory"
-                    >
-                        <Edit className="h-4 w-4 text-foreground" />
-                    </Button>
+                    {canEdit ? (
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 hover:bg-gray-100"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleEdit();
+                            }}
+                            title="Edit inventory"
+                        >
+                            <Edit className="h-4 w-4 text-foreground" />
+                        </Button>
+                    ) : (
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <span
+                                        className="inline-flex items-center justify-center h-8 w-8 cursor-not-allowed"
+                                        onClick={(e) => e.stopPropagation()}
+                                    >
+                                        <Ban className="h-4 w-4 text-muted-foreground" />
+                                    </span>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>You can only edit inventories whose status is either Idle or Checked-in</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
+                    )}
                 </div>
             );
         },

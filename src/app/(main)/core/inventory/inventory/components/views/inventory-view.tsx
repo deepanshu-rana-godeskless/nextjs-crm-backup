@@ -77,6 +77,7 @@ export function InventoryView() {
     // ========================================================================
 
     const [addDialogOpen, setAddDialogOpen] = React.useState(false);
+    const [selectedEditItem, setSelectedEditItem] = React.useState<InventoryItem | null>(null);
     const [bulkUploadDialogOpen, setBulkUploadDialogOpen] = React.useState(false);
     const [drawerOpen, setDrawerOpen] = React.useState(false);
     const [selectedDrawerItem, setSelectedDrawerItem] = React.useState<InventoryItem | null>(null);
@@ -313,8 +314,8 @@ export function InventoryView() {
     // ========================================================================
 
     const handleEdit = (item: InventoryItem) => {
-        // Future: open edit dialog
-        toast.info(`Edit inventory: ${item.name}`);
+        setSelectedEditItem(item);
+        setAddDialogOpen(true);
     };
 
     // ========================================================================
@@ -423,13 +424,17 @@ export function InventoryView() {
                 inventoryItem={selectedDrawerItem}
             />
 
-            {/* ADD INVENTORY DIALOG */}
+            {/* ADD / EDIT INVENTORY DIALOG */}
             <AddInventoryDialog
                 open={addDialogOpen}
-                onOpenChange={setAddDialogOpen}
+                onOpenChange={(isOpen) => {
+                    setAddDialogOpen(isOpen);
+                    if (!isOpen) setSelectedEditItem(null);
+                }}
                 onSuccess={handleAddSuccess}
                 preloadedInvTypes={invTypes}
                 preloadedRequestorLocations={assignedToList}
+                editItem={selectedEditItem}
             />
 
             {/* BULK UPLOAD DIALOG */}

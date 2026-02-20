@@ -10,6 +10,8 @@ import type {
     ProductCatalogByTypeResponse,
     CreateInventoryPayload,
     CreateInventoryResponse,
+    UpdateInventoryPayload,
+    UpdateInventoryResponse,
     BulkUploadInventoryResponse,
     SyncAssetsResponse,
 } from "../types/inventory";
@@ -180,6 +182,29 @@ export async function createInventory(
         endpoint: "/api/inventory/asset/",
         token,
         method: "POST",
+        body: payload,
+        cookies,
+    });
+}
+
+// =========================================================================
+// UPDATE INVENTORY
+// =========================================================================
+
+/**
+ * Update an existing inventory item
+ * PUT /api/inventory/asset/{id}/
+ */
+export async function updateInventory(
+    token: string,
+    id: number,
+    payload: UpdateInventoryPayload,
+    cookies?: string
+): Promise<UpdateInventoryResponse> {
+    return fetchApi({
+        endpoint: `/api/inventory/asset/${id}/`,
+        token,
+        method: "PUT",
         body: payload,
         cookies,
     });
