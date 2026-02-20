@@ -1,3 +1,0 @@
-/**
- * Assets - Lib utilities
- */
