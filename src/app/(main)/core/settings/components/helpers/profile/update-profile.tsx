@@ -5,7 +5,7 @@ import { Camera, Loader2, } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { setLanguageCodeToCookie, setTimezoneToCookie } from '../../../lib/profile-utils';
+import { cleanNamePaste, restrictNameInput, setLanguageCodeToCookie, setTimezoneToCookie, trimNameOnBlur } from '../../../lib/profile-utils';
 import * as z from "zod";
 import { authUtils } from "@/lib/auth-utils";
 import { useForm } from "react-hook-form";
@@ -315,58 +315,6 @@ export function UpdateProfile() {
             setRemoving(false);
         }
     }
-
-    const restrictNameInput = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        const input = e.currentTarget;
-        // allow navigation & editing keys
-        if (
-            e.ctrlKey || e.metaKey || // copy, paste, select all
-            ["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"].includes(e.key)
-        ) return;
-
-        // allow letters, space, hyphen, apostrophe (international supported)
-        if (!/[\p{L}\s'-]/u.test(e.key)) {
-            e.preventDefault();
-        }
-
-        // prevent leading space
-        if (e.key === " " && input.selectionStart === 0) {
-            e.preventDefault();
-        }
-
-        // prevent double space
-        if (
-            e.key === " " &&
-            input.selectionStart &&
-            input.value[input.selectionStart - 1] === " "
-        ) {
-            e.preventDefault();
-        }
-    };
-
-    const cleanNamePaste = (e: React.ClipboardEvent<HTMLInputElement>, setValue: any, fieldName: string) => {
-        e.preventDefault();
-        const pastedText = e.clipboardData.getData("text");
-
-        const cleanText = pastedText.replace(/[^\p{L}\s'-]/gu, "") // remove invalid chars
-            .replace(/\s{2,}/g, " ") // collapse multiple spaces
-            .trim();                 // no leading/trailing space
-
-        const input = e.currentTarget;
-        const start = input.selectionStart ?? 0;
-        const end = input.selectionEnd ?? 0;
-
-        const newValue = input.value.slice(0, start) + cleanText + input.value.slice(end);
-        // update RHF + validate immediately
-        setValue(fieldName, newValue, {
-            shouldValidate: true,
-            shouldDirty: true
-        });
-    };
-
-    const trimNameOnBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-        e.currentTarget.value = e.currentTarget.value.trim();
-    };
 
     return (
         <CardContent>
