@@ -3,6 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import type { ComboBoxOption } from "@/components/ui/combobox";
+import { INSTANCE_NAME } from "@/lib/api-utils";
 import { InventoryHeader } from "../helpers/inventory-header";
 import { InventoryDataTable } from "../helpers/inventory-data-table";
 import { ChildAssetsDrawer } from "../helpers/child-assets-drawer";
@@ -14,6 +15,7 @@ import {
     getRequestorLocationList,
     getAssetLocations,
     getInventoryList,
+    syncAssets,
 } from "../../services/index";
 import { getWarehouseManagerStatus } from "../../lib/inventory-utils";
 import type {
@@ -307,12 +309,39 @@ export function InventoryView() {
     };
 
     // ========================================================================
-    // SYNC HANDLER (placeholder for future)
+    // SYNC HANDLER
     // ========================================================================
 
-    const handleSync = () => {
-        toast.info("Sync Assets clicked");
-    };
+    const handleSync = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+        toast.error("No access token found");
+        return;
+    }
+
+    const toastId = toast.loading("Syncing assets...");
+
+    try {
+        setLoading(true);
+
+        const response = await syncAssets(token, INSTANCE_NAME);
+
+        if (response.status && response.data?.[0]?.success_code === 1125) {
+            toast.success("Assets synced successfully", { id: toastId });
+
+            const filters = currentFilters;
+            const hasFilters = Object.keys(filters).length > 0;
+            await fetchInventory(currentPage, hasFilters ? filters : undefined);
+        } else {
+            toast.error("Assets sync failed", { id: toastId });
+        }
+    } catch (err: any) {
+        console.error("Sync failed:", err);
+        toast.error(err.message || "Failed to sync assets", { id: toastId });
+    } finally {
+        setLoading(false);
+    }
+};
 
     // ========================================================================
     // DIALOG SUCCESS HANDLERS (silent refresh)

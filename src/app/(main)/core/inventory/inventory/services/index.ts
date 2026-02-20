@@ -11,6 +11,7 @@ import type {
     CreateInventoryPayload,
     CreateInventoryResponse,
     BulkUploadInventoryResponse,
+    SyncAssetsResponse,
 } from "../types/inventory";
 
 // =========================================================================
@@ -206,6 +207,26 @@ export async function bulkUploadInventory(
         method: "POST",
         body: formData,
         isFormData: true,
+        cookies,
+    });
+}
+
+// =========================================================================
+// SYNC ASSETS
+// =========================================================================
+
+/**
+ * Sync assets from remote server
+ * GET /api/get/assets/sync/?tenant_name={tenantName}
+ */
+export async function syncAssets(
+    token: string,
+    tenantName: string,
+    cookies?: string
+): Promise<SyncAssetsResponse> {
+    return fetchApi({
+        endpoint: `/api/get/assets/sync/?tenant_name=${tenantName}`,
+        token,
         cookies,
     });
 }

@@ -220,26 +220,34 @@ export function InventoryDataTable({
     // LOADING SKELETON
     // ====================================================================
 
+    // Loading skeleton
     if (loading) {
         return (
-            <div className="w-full space-y-3">
-                <div className="rounded-md border">
+            <div className="space-y-4">
+                <div className="border rounded-lg">
                     <Table>
                         <TableHeader>
-                            <TableRow>
-                                {Array.from({ length: 8 }).map((_, i) => (
-                                    <TableHead key={i}>
-                                        <Skeleton className="h-4 w-20" />
-                                    </TableHead>
-                                ))}
-                            </TableRow>
+                            {table.getHeaderGroups().map((headerGroup) => (
+                                <TableRow key={headerGroup.id}>
+                                    {headerGroup.headers.map((header) => (
+                                        <TableHead key={header.id} className="bg-muted/50">
+                                            {header.isPlaceholder
+                                                ? null
+                                                : flexRender(
+                                                    header.column.columnDef.header,
+                                                    header.getContext()
+                                                )}
+                                        </TableHead>
+                                    ))}
+                                </TableRow>
+                            ))}
                         </TableHeader>
                         <TableBody>
-                            {Array.from({ length: 5 }).map((_, rowIdx) => (
-                                <TableRow key={rowIdx}>
-                                    {Array.from({ length: 8 }).map((_, cellIdx) => (
-                                        <TableCell key={cellIdx}>
-                                            <Skeleton className="h-4 w-full" />
+                            {[...Array(10)].map((_, i) => (
+                                <TableRow key={i}>
+                                    {table.getAllLeafColumns().map((col) => (
+                                        <TableCell key={col.id} className="py-3">
+                                            <Skeleton className="h-6 w-full" />
                                         </TableCell>
                                     ))}
                                 </TableRow>

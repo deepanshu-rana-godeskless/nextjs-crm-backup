@@ -260,3 +260,18 @@ export interface BulkUploadInventoryResponse {
         success_code: number;
     };
 }
+
+// =========================================================================
+// SYNC ASSETS (GET /api/get/assets/sync/)
+// =========================================================================
+
+export interface SyncAssetsResponseData {
+    msg: string;
+    success_code: number;
+}
+
+export interface SyncAssetsResponse {
+    status: boolean;
+    data: SyncAssetsResponseData[];
+    error: Record<string, any>;
+}
