@@ -28,6 +28,7 @@ interface ComboBoxProps {
     side?: "top" | "bottom" | "left" | "right";
     align?: "start" | "center" | "end";
     avoidCollisions?: boolean;
+    width?: number | string;
 }
 
 /* --------------------------------------------------------------
@@ -46,11 +47,18 @@ export const ComboBox: React.FC<ComboBoxProps> = ({
     side = "bottom",
     align = "start",
     avoidCollisions = true,
+    width,
 }) => {
     const [open, setOpen] = React.useState(false);
     const [internalSearch, setInternalSearch] = React.useState("");
     const search = controlledSearch !== undefined ? controlledSearch : internalSearch;
     const setSearch = onSearchChange || setInternalSearch;
+    const resolvedWidth =
+        width !== undefined
+            ? typeof width === "number"
+                ? `${width}px`
+                : width
+            : undefined;
 
     // Show the selected label even if the option is not in the list
     const selected =
@@ -75,14 +83,17 @@ export const ComboBox: React.FC<ComboBoxProps> = ({
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
-                <div className="relative w-full">
+                <div
+                    className={cn("relative", !width && "w-full")}
+                    style={resolvedWidth ? { width: resolvedWidth } : undefined}
+                >
                     <button
                         type="button"
                         disabled={disabled}
                         className={cn(
                             "w-full h-10 rounded-md border border-input bg-background px-3 py-2 text-left",
                             "text-sm text-foreground placeholder:text-muted-foreground",
-                            "flex items-center overflow-hidden focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+                            "flex items-center overflow-hidden w-full focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
                             disabled && "opacity-50 cursor-not-allowed",
                             className
                         )}
@@ -177,6 +188,6 @@ export const ComboBox: React.FC<ComboBoxProps> = ({
                     </div>
                 </div>
             </PopoverContent>
-        </Popover>
+        </Popover >
     );
 };

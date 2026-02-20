@@ -4,6 +4,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { Edit, Eye } from "lucide-react";
 import { Resource, RESOURCE_TYPE_MAP } from "../types/resource-type";
+import { Badge } from "@/components/ui/badge";
 
 export const resourceTypeColumns = (
     onEdit: (row: Resource) => void,
@@ -47,7 +48,9 @@ export const resourceTypeColumns = (
             header: "Source",
             cell: ({ row }) => (
                 <div className="whitespace-normal break-words max-w-[200px]">
-                    {row.original.source}
+                    <Badge variant="outline" className="text-sm capitalize">
+                        {row.original.source}
+                    </Badge>
                 </div>
             )
         },
