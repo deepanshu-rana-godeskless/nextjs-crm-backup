@@ -274,7 +274,7 @@ export function ConsumableDrawer({
     onOpenChange,
     stock,
 }: ConsumableDrawerProps) {
-    const childAssets: ChildAsset[] = stock?.child_assets || [];
+    const childAssets: ChildAsset[] = stock?.inv_asset?.child_assets || [];
 
     const columns = React.useMemo(() => getChildColumns(), []);
     const [expanded, setExpanded] = React.useState<ExpandedState>({});

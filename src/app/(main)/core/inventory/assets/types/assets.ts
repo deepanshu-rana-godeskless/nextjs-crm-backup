@@ -146,7 +146,6 @@ export interface AssetStock {
     checked_out_to: CheckedOutToUser[];
     req_location: string;
     source: string;
-    child_assets: ChildAsset[];
 }
 
 /** AssetStock augmented with table serial number */
