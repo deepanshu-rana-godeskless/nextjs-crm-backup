@@ -17,7 +17,7 @@ import {
     getInventoryList,
     syncAssets,
 } from "../../services/index";
-import { getWarehouseManagerStatus } from "../../lib/inventory-utils";
+import { getWarehouseManagerStatus, getClientCrmType } from "../../lib/inventory-utils";
 import type {
     InventoryItem,
     InventoryFilterParams,
@@ -61,6 +61,7 @@ export function InventoryView() {
 
     const [invThirdPartySync, setInvThirdPartySync] = React.useState(false);
     const [isWarehouseManager, setIsWarehouseManager] = React.useState(false);
+    const [crmType, setCrmType] = React.useState<string | null>(null);
 
     // ========================================================================
     // FILTER STATES
@@ -150,6 +151,14 @@ export function InventoryView() {
                     setIsWarehouseManager(isWarehouse);
                 } catch (err: any) {
                     console.error("Failed to determine warehouse manager status:", err);
+                }
+
+                // === GET CRM TYPE FROM COOKIES ===
+                try {
+                    const crm = getClientCrmType();
+                    setCrmType(crm);
+                } catch (err: any) {
+                    console.error("Failed to determine CRM type:", err);
                 }
 
                 setLoadingPermissions(false);
@@ -386,6 +395,7 @@ export function InventoryView() {
                     onSyncClick={handleSync}
                     invThirdPartySync={invThirdPartySync}
                     isWarehouseManager={isWarehouseManager}
+                    crmType={crmType}
                     isLoading={loading}
                 />
             </div>

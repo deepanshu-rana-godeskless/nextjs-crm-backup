@@ -39,6 +39,7 @@ interface InventoryHeaderProps {
     // Permissions
     invThirdPartySync: boolean;
     isWarehouseManager: boolean;
+    crmType: string | null;
 
     // Loading
     isLoading: boolean;
@@ -67,13 +68,21 @@ export function InventoryHeader({
     onSyncClick,
     invThirdPartySync,
     isWarehouseManager,
+    crmType,
     isLoading,
 }: InventoryHeaderProps) {
     const [isSearching, setIsSearching] = React.useState(false);
     const [isClearing, setIsClearing] = React.useState(false);
 
-    // Determine if Add / Bulk Upload buttons should be hidden
-    const isAddButtonsHidden = invThirdPartySync || isWarehouseManager;
+    // Button visibility logic:
+    // 1. If Warehouse Manager: hide all three buttons
+    // 2. Else if invThirdPartySync AND crmType === 'Freshservice': hide Add/Bulk, show Sync
+    // 3. Else: show Add/Bulk, hide Sync
+    const isWarehouseManagerUser = isWarehouseManager;
+    const isFreshserviceSync = invThirdPartySync && crmType === "Freshservice";
+
+    const showAddButtons = !isWarehouseManagerUser && !isFreshserviceSync;
+    const showSyncButton = !isWarehouseManagerUser && isFreshserviceSync;
 
     // Handle Search
     const handleSearch = async () => {
@@ -223,8 +232,8 @@ export function InventoryHeader({
             {/* RIGHT SIDE: Upload Bulk, Add New, Sync Assets                */}
             {/* ============================================================ */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                {/* Upload Bulk Inventory — hidden if invThirdPartySync or isWarehouseManager */}
-                {!isAddButtonsHidden && (
+                {/* Upload Bulk Inventory — hidden if Warehouse Manager or Freshservice sync */}
+                {showAddButtons && (
                     <Button
                         variant="outline"
                         size="sm"
@@ -238,8 +247,8 @@ export function InventoryHeader({
                     </Button>
                 )}
 
-                {/* Add New Inventory — hidden if invThirdPartySync or isWarehouseManager */}
-                {!isAddButtonsHidden && (
+                {/* Add New Inventory — hidden if Warehouse Manager or Freshservice sync */}
+                {showAddButtons && (
                     <Button
                         size="sm"
                         onClick={onAddClick}
@@ -252,18 +261,20 @@ export function InventoryHeader({
                     </Button>
                 )}
 
-                {/* Sync Assets — always visible */}
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={onSyncClick}
-                    disabled={isProcessing}
-                    className="h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm cursor-pointer"
-                >
-                    <RefreshCw className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                    <span className="hidden sm:inline">Sync Assets</span>
-                    <span className="inline sm:hidden">Sync</span>
-                </Button>
+                {/* Sync Assets — hidden only if Warehouse Manager */}
+                {showSyncButton && (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={onSyncClick}
+                        disabled={isProcessing}
+                        className="h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm cursor-pointer"
+                    >
+                        <RefreshCw className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                        <span className="hidden sm:inline">Sync Assets</span>
+                        <span className="inline sm:hidden">Sync</span>
+                    </Button>
+                )}
             </div>
         </div>
     );

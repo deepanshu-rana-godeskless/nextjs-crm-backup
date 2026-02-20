@@ -44,6 +44,21 @@ export function getWarehouseManagerStatus(): boolean {
 }
 
 // =========================================================================
+// CLIENT CRM TYPE
+// =========================================================================
+
+/**
+ * Get CRM type from clientInfo cookie
+ * Used to determine button visibility for Freshservice integration
+ */
+export function getClientCrmType(): string | null {
+    if (typeof window === "undefined") return null;
+
+    const clientInfo = parseCookieJSON("clientInfo", {} as any);
+    return (clientInfo as any)?.crm_type ?? null;
+}
+
+// =========================================================================
 // SERIAL NUMBER CALCULATION
 // =========================================================================
 
