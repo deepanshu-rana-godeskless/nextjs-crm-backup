@@ -2,16 +2,21 @@
  * Types for the Warehouse Manager - My Warehouses module
  */
 
-export interface Warehouse {
-    id: number;
-    name: string;
+export interface WarehouseDetails {
+    warehouse_id: number;
+    warehouse_name: string;
+    managers: Manager[];
+    resource_id: string;
     location: string;
-    address: string;
-    totalInventory: number;
-    status: "active" | "inactive";
-    managerId: number;
-    createdAt: string;
-    updatedAt: string;
+    total_stock: number;
+    in_stock: number;
+    in_transit_count: number;
+    stockPercent: number;
+}
+
+export interface Manager {
+    manager_id: number;
+    manager_name: string;
 }
 
 export interface WarehousesListResponse {

@@ -21,3 +21,14 @@ export async function getWarehouseStockTotal(token: string, payload:any, cookies
         cookies
     });
 }
+
+// Warehouse asset List API
+export async function getWarehouseAssetList(token: string, page: number = 1, payload:any, cookies?: string): Promise<any> {
+    return fetchApi({
+        endpoint: `/api/inventory/warehouse_id_wise_asset/data/?page=${page}`,
+        token,
+        method: 'POST',
+        body: payload,
+        cookies
+    });
+}

@@ -9,10 +9,12 @@ import { toast } from "sonner";
 import { Columns2Icon } from "lucide-react";
 import { authUtils } from "@/lib/auth-utils";
 import { toastError, toastSuccess } from "@/components/ui/sonner";
-import { WarehouseStock } from "../../types/warehousemanager-mywarehouses";
+import { WarehouseDetails, WarehouseStock } from "../../types/warehousemanager-mywarehouses";
+import { getWarehouseAssetList } from "../../services";
 
 interface Props {
     open: boolean;
+    warehouseDetails: WarehouseDetails | null
     onClose: () => void;
 }
 
@@ -26,7 +28,7 @@ const ALL_COLUMNS = [
     { key: "category", label: "Inventory Type" },
 ];
 
-export const WarehouseStockDrawer: React.FC<Props> = ({ open, onClose }) => {
+export const WarehouseStockDrawer: React.FC<Props> = ({ open, warehouseDetails, onClose }) => {
     const [visibleColumns, setVisibleColumns] = useState<string[]>(ALL_COLUMNS.map(c => c.key));
     const [stock, setStock] = useState<WarehouseStock[]>([]);
     const [loading, setLoading] = useState(false);
@@ -44,78 +46,24 @@ export const WarehouseStockDrawer: React.FC<Props> = ({ open, onClose }) => {
     }
 
     const fetchStock = async (pageNum = 1) => {
-        const data: WarehouseStock[] = [
-            {   
-                id: 1,
-                "name": "Michelin 195/60 R16 Tyres",
-                "serial_no": "Mich-01",
-                "asset_code": "7AD72Y-0126",
-                "status": "Checked-in",
-                "quantity": 0,
-                "category": "Tyres"
-            },
-            {
-                id: 2,
-                "name": "Ceat Tyres 80/100-17",
-                "serial_no": "10AD72Y-0925",
-                "asset_code": "10AD72Y-0925",
-                "status": "In Transit",
-                "quantity": 0,
-                "category": "Tyres"
-            },
-            {
-                id: 3,
-                "name": "Bridgestone Tyre- 265/60 R18",
-                "serial_no": "8AD72Y-0127",
-                "asset_code": "BRIDGESTONE-01",
-                "status": "Checked-in",
-                "quantity": 0,
-                "category": "Tyres"
-            },
-            {
-                id: 4,
-                "name": "Honda Activa Chassis",
-                "serial_no": "AC1RG9159R0054338",
-                "asset_code": "HON-ACT-01",
-                "status": "Checked-in",
-                "quantity": 0,
-                "category": "Chassis"
-            },
-            {
-                id: 5,
-                "name": "Harley Davidon 400 X Engine",
-                "serial_no": "H3n5E0433644",
-                "asset_code": "HARDAV-ENG-01",
-                "status": "Checked-in",
-                "quantity": 1,
-                "category": "Engine"
-            },
-            {
-                id: 6,
-                "name": "Harley Davidon 400 X Engine",
-                "serial_no": "H3n5E0433644",
-                "asset_code": "HARDAV-ENG-01",
-                "status": "Checked-in",
-                "quantity": 1,
-                "category": "Engine"
-            },
-        ];
         setLoading(true);
         setError(null);
         try {
-            setStock(data);
-            // const token = typeof window !== 'undefined' ? (localStorage.getItem('token') || '') : '';
-            // const data = await defaultDashboardServices.getLoggedInUsers(token, pageNum);
-            // if (data.status && data.data && data.data[0]) {
-            //     setStock(data.data[0].results);
-            //     setCount(data.data[0].count);
-            //     setTotalPages(data.data[0].total_pages);
-            // } else {
-            //     setStock([]);
-            //     setCount(0);
-            //     setTotalPages(1);
-            //     setError("No stock found");
-            // }
+            const token = typeof window !== 'undefined' ? (localStorage.getItem('token') || '') : '';
+            const payload = {
+                warehouse_id: warehouseDetails?.warehouse_id
+            }
+            const resp = await getWarehouseAssetList(token, pageNum, payload);
+            if (resp.status && resp.data && resp.data[0]) {
+                setStock(resp.data[0].results);
+                setCount(resp.data[0].count);
+                setTotalPages(resp.data[0].total_pages);
+            } else {
+                setStock([]);
+                setCount(0);
+                setTotalPages(1);
+                setError("No stock found");
+            }
         } catch (e) {
             setError("Failed to fetch stock");
             setStock([]);
@@ -142,7 +90,12 @@ export const WarehouseStockDrawer: React.FC<Props> = ({ open, onClose }) => {
         <Drawer open={open} onOpenChange={onClose}>
             <DrawerContent className="max-w-[100vw] w-full right-0 fixed top-20 h-full z-50 p-0 flex flex-col">
                 <DrawerHeader className="flex flex-row items-center justify-center border-b px-6 py-4">
-                    <DrawerTitle className="justify-center">Stock</DrawerTitle>
+                    <DrawerTitle className="flex items-center gap-2 text-lg font-semibold">
+                        {warehouseDetails?.warehouse_name || ''}
+                        <span className="text-sm bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
+                            {count} items
+                        </span>
+                    </DrawerTitle>
                 </DrawerHeader>
                 <div className="flex flex-col gap-4 p-6 flex-1 overflow-auto">
                     {/* Toolbar: columns */}
@@ -172,8 +125,6 @@ export const WarehouseStockDrawer: React.FC<Props> = ({ open, onClose }) => {
                     {/* Table */}
                     {loading ? (
                         <div className="flex justify-center items-center h-40"><Spinner /></div>
-                    ) : error ? (
-                        <div className="text-destructive text-center py-8">{error}</div>
                     ) : (
                         <div className="overflow-x-auto">
                             <Table>
@@ -185,12 +136,12 @@ export const WarehouseStockDrawer: React.FC<Props> = ({ open, onClose }) => {
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {stock.length === 0 ? (
+                                    {stock?.length === 0 ? (
                                         <TableRow>
-                                            <TableCell colSpan={visibleColumns.length} className="text-center">No users found.</TableCell>
+                                            <TableCell colSpan={visibleColumns.length} className="text-center py-6">{error}</TableCell>
                                         </TableRow>
                                     ) : (
-                                        stock.map((stk, idx) => (
+                                        stock?.map((stk, idx) => (
                                             <TableRow key={stk.id}>
                                                 {visibleColumns.includes("no") && <TableCell className="text-center">{(page - 1) * 10 + idx + 1}</TableCell>}
                                                 {visibleColumns.includes("name") && <TableCell className="text-center">{stk.name}</TableCell>}

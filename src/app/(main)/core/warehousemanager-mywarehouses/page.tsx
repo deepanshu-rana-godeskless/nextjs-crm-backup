@@ -6,7 +6,7 @@ import { MyWarehousesView } from "./components/views/my-warehouses-view";
 import { getAllWarehousesList, getWarehouseStockTotal } from "./services";
 import { WarehousesHeader } from "./components/views/warehouses-header";
 import { WarehousesFooterPagination } from "./components/views/warehouses-footer-pagination";
-import { WarehousesListResponse, WarehouseStockSummary } from "./types/warehousemanager-mywarehouses";
+import { WarehouseDetails, WarehousesListResponse, WarehouseStockSummary } from "./types/warehousemanager-mywarehouses";
 
 export default function WarehouseManagerMyWarehousesPage() {
     const token = authUtils.getToken() || '';
@@ -49,7 +49,7 @@ export default function WarehouseManagerMyWarehousesPage() {
             }
             const warehousesListRes = await getAllWarehousesList(token, page, payload);
             if (warehousesListRes.status && warehousesListRes.data) {
-                warehousesListRes.data[0].results = warehousesListRes.data[0].results.map((wh: any) => ({
+                warehousesListRes.data[0].results = warehousesListRes.data[0].results.map((wh: WarehouseDetails) => ({
                     ...wh,
                     stockPercent: wh.total_stock > 0 ? Math.round((wh.in_stock / wh.total_stock) * 100) : 0,
                 }));

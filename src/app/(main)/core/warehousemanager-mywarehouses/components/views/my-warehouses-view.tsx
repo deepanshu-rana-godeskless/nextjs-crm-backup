@@ -3,9 +3,9 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Package, Warehouse, TrendingUp, MapPin, ArrowLeftRight, UserCheck, ExternalLink } from "lucide-react";
+import { Package, Warehouse, TrendingUp, MapPin, ArrowLeftRight, UserCheck, ChevronUp } from "lucide-react";
 import { useEffect, useState } from "react";
-import { WarehousesListResponse, WarehouseStockSummary } from "../../types/warehousemanager-mywarehouses";
+import { WarehouseDetails, WarehousesListResponse, WarehouseStockSummary } from "../../types/warehousemanager-mywarehouses";
 import { WarehouseStockDrawer } from "./warehouse-stocks-drawer";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -24,9 +24,10 @@ export function MyWarehousesView({
     warehousesStockData,
     isLoading = false,
 }: WarehousesViewProps) {
-    const [warehouses, setWarehouses] = useState<any[]>(warehouseData?.data?.[0]?.results || []);
+    const [warehouses, setWarehouses] = useState<WarehouseDetails[]>(warehouseData?.data?.[0]?.results || []);
     const [summary, setSummary] = useState<WarehouseStockSummary | null>(null);
     const [showAgentsDrawer, setShowAgentsDrawer] = useState(false);
+    const [selectedWarehouseDetails, setSelectedWarehouseDetails] = useState<WarehouseDetails | null>(null);
 
     useEffect(() => {
         setWarehouses(warehouseData?.data?.[0]?.results);
@@ -63,6 +64,11 @@ export function MyWarehousesView({
         //     iconColor: "text-purple-600 dark:text-purple-400",
         // },
     ];
+
+    const openAssetList = (warehouse: WarehouseDetails) => {
+        setShowAgentsDrawer(true);
+        setSelectedWarehouseDetails(warehouse);
+    };
 
     return (
         <div className="flex flex-col gap-6">
@@ -133,9 +139,9 @@ export function MyWarehousesView({
                                     <span>{wh.location}</span>
                                 </div>
 
-                                <div className="flex justify-between text-sm">
+                                <div className="flex justify-between text-sm gap-1">
                                     <span className="text-muted-foreground">Manager:</span>
-                                    <span className="font-medium">{wh.managers?.map((m: any) => m.manager_name).join(" | ")}</span>
+                                    <span className="font-medium text-right">{wh.managers?.map((m: any) => m.manager_name).join(" | ")}</span>
                                 </div>
 
                                 <div className="space-y-2">
@@ -155,21 +161,19 @@ export function MyWarehousesView({
                                 </div>
 
                                 <div className="border-t pt-4 flex justify-between text-sm">
-                                    <div>
+                                    {/* <div>
                                         <p className="text-muted-foreground">Deployed Assets</p>
                                         <p className="font-semibold">{wh.totalAssets}</p>
-                                    </div>
-                                    <div className="text-right">
+                                    </div> */}
+                                    <div>
                                         <p className="text-muted-foreground">Active Transfers</p>
-                                        <p className="font-semibold">
-                                            {wh.in_transit_count}
-                                        </p>
+                                        <p className="font-semibold">{wh.in_transit_count}</p>
                                     </div>
                                 </div>
 
                                 <div className="flex gap-3 pt-2">
-                                    <Button variant="outline" className="flex items-center gap-1 flex-1 rounded-xl cursor-pointer" onClick={() => setShowAgentsDrawer(true)}>
-                                        Stock Details <ExternalLink className="w-3 h-3" />
+                                    <Button variant="outline" className="flex items-center gap-1 flex-1 rounded-xl cursor-pointer" onClick={() => openAssetList(wh)}>
+                                        Stock Details <ChevronUp className="w-3 h-3" />
                                     </Button>
                                 </div>
                             </CardContent>
@@ -178,6 +182,7 @@ export function MyWarehousesView({
             </div>
             <WarehouseStockDrawer
                 open={showAgentsDrawer}
+                warehouseDetails={selectedWarehouseDetails}
                 onClose={() => setShowAgentsDrawer(false)}
             />
         </div>
