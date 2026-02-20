@@ -107,10 +107,10 @@ export function ChangePasswordDialog({
             if (resp.status && resp.data) {
                 toastSuccess("Password changed successfully");
             } else {
-                toastError("Failed to change password");
+                toastError(resp.error.msg || "Failed to change password");
             }
-        } catch (error) {
-            toastError("Failed to change password");
+        } catch (error: any) {
+            toastError(error.msg || "Failed to change password");
         } finally {
             setUpdating(false);
         }
