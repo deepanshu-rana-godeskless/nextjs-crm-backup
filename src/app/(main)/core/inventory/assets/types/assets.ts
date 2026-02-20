@@ -158,9 +158,9 @@ export interface AssetStockRow extends AssetStock {
 // ============================================================================
 
 export interface SearchAssetPayload {
-    search_text: string;
-    current_status: string;
-    location: string | number;
+    search_text?: string;
+    current_status?: string;
+    location?: string | number;
 }
 
 export interface SearchAssetResultPage {
