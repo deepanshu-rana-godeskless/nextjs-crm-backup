@@ -225,63 +225,61 @@ export const inventoryColumns = (
     },
 
     // ====================================================================
-    // Actions Column (hidden if invThirdPartySync or isWarehouseManager)
+    // Actions Column (excluded entirely if invThirdPartySync or isWarehouseManager)
     // ====================================================================
-    {
-        id: "actions",
-        header: "Actions",
-        cell: ({ row, table }) => {
-            // Hide actions if invThirdPartySync or isWarehouseManager
-            if (invThirdPartySync || isWarehouseManager) {
-                return null;
-            }
+    ...(!invThirdPartySync && !isWarehouseManager? [
+              {
+                  id: "actions",
+                  header: "Actions",
+                  cell: ({ row, table }: { row: any; table: any }) => {
+                      const handleEdit = () => {
+                          const onEdit = (table.options.meta as any)?.onEdit;
+                          if (onEdit) {
+                              onEdit(row.original);
+                          }
+                      };
 
-            const handleEdit = () => {
-                const onEdit = (table.options.meta as any)?.onEdit;
-                if (onEdit) {
-                    onEdit(row.original);
-                }
-            };
+                      const status = row.original.asset_status;
+                      const canEdit = status === "Idle" || status === "Checked-in";
 
-            const status = row.original.asset_status;
-            const canEdit = status === "Idle" || status === "Checked-in";
-
-            return (
-                <div className="flex items-center gap-2">
-                    {canEdit ? (
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 hover:bg-gray-100"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                handleEdit();
-                            }}
-                            title="Edit inventory"
-                        >
-                            <Edit className="h-4 w-4 text-foreground" />
-                        </Button>
-                    ) : (
-                        <TooltipProvider>
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <span
-                                        className="inline-flex items-center justify-center h-8 w-8 cursor-not-allowed"
-                                        onClick={(e) => e.stopPropagation()}
-                                    >
-                                        <Ban className="h-4 w-4 text-muted-foreground" />
-                                    </span>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>You can only edit inventories whose status is either Idle or Checked-in</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        </TooltipProvider>
-                    )}
-                </div>
-            );
-        },
-        enableSorting: false,
-        enableHiding: true,
-    },
+                      return (
+                          <div className="flex items-center gap-2">
+                              {canEdit ? (
+                                  <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className="h-8 w-8 hover:bg-gray-100"
+                                      onClick={(e) => {
+                                          e.stopPropagation();
+                                          handleEdit();
+                                      }}
+                                      title="Edit inventory"
+                                  >
+                                      <Edit className="h-4 w-4 text-foreground" />
+                                  </Button>
+                              ) : (
+                                  <TooltipProvider>
+                                      <Tooltip>
+                                          <TooltipTrigger asChild>
+                                              <span
+                                                  className="inline-flex items-center justify-center h-8 w-8 cursor-not-allowed"
+                                                  onClick={(e) => e.stopPropagation()}
+                                              >
+                                                  <Ban className="h-4 w-4 text-muted-foreground" />
+                                              </span>
+                                          </TooltipTrigger>
+                                          <TooltipContent>
+                                              <p>You can only edit inventories whose status is either Idle or Checked-in</p>
+                                          </TooltipContent>
+                                      </Tooltip>
+                                  </TooltipProvider>
+                              )}
+                          </div>
+                      );
+                  },
+                  enableSorting: false,
+                  enableHiding: true,
+              } as ColumnDef<InventoryItemRow>,
+          ]
+        : []),
 ];
