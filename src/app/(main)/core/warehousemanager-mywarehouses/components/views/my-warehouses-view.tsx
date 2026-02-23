@@ -21,6 +21,8 @@ export function MyWarehousesView() {
     const [warehousesStockData, setWarehousesStockData] = useState<WarehouseStockSummary>(Object);
     const [scope, setScope] = useState<string>('my');
     const pageSize = 10;
+    const [totalPages, setTotalPages] = useState(1);
+    const [totalCount, setTotalCount] = useState(0);
 
     useEffect(() => {
         if (!token) return;
@@ -58,6 +60,8 @@ export function MyWarehousesView() {
                     stockPercent: wh.total_stock > 0 ? Math.round((wh.in_stock / wh.total_stock) * 100) : 0,
                 }));
                 setWarehousesList(warehousesListRes);
+                setTotalPages(warehousesListRes?.data?.[0]?.total_pages);
+                setTotalCount(warehousesListRes?.data?.[0]?.count);
                 setCurrentPage(page);
             }
         } catch (err: any) {
@@ -96,8 +100,8 @@ export function MyWarehousesView() {
             />
             <WarehousesFooterPagination
                 currentPage={currentPage}
-                totalPages={warehousesList?.data?.[0]?.total_pages || 1}
-                totalCount={warehousesList?.data?.[0]?.count || 0}
+                totalPages={totalPages || 1}
+                totalCount={totalCount || 0}
                 pageSize={pageSize}
                 onPageChange={handlePageChange}
             />
