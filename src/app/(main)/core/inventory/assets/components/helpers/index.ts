@@ -1,3 +1,0 @@
-/**
- * Assets - Helper utilities
- */
