@@ -7,6 +7,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface Props {
     columns: { key: string; label: string }[];
@@ -17,7 +18,7 @@ interface Props {
     loading: Boolean;
 }
 
-export const StockTable = ({
+export const StockDataTable = ({
     columns,
     visibleColumns,
     stock,
@@ -25,6 +26,7 @@ export const StockTable = ({
     error,
     loading
 }: Props) => {
+
     return (
         <Table>
             <TableHeader>
@@ -41,11 +43,17 @@ export const StockTable = ({
 
             <TableBody>
                 {loading ? (
-                    <TableRow>
-                        <TableCell colSpan={visibleColumns.length} className="text-center py-6">
-                            <div className="flex justify-center items-center h-64"><SpinnerCustom /></div>
-                        </TableCell>
-                    </TableRow>
+                    Array.from({ length: 6 }).map((_, rowIdx) => (
+                        <TableRow key={`skeleton-${rowIdx}`}>
+                            {columns
+                                .filter((c) => visibleColumns.includes(c.key))
+                                .map((col) => (
+                                    <TableCell key={col.key} className="text-center">
+                                        <Skeleton className="h-4 w-24 mx-auto" />
+                                    </TableCell>
+                                ))}
+                        </TableRow>
+                    ))
                 ) : stock.length === 0 ? (
                     <TableRow>
                         <TableCell colSpan={visibleColumns.length} className="text-center py-6">

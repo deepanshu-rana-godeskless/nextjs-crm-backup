@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { WarehouseDetails, WarehouseStock } from "../../types/warehousemanager-mywarehouses";
 import { StockFooterPagination } from "./stock-footer-pagination";
-import { StockTable } from "./stock-table";
+import { StockDataTable } from "./stock-data-table";
 import { ColumnSelector } from "./column-selector";
 import { ALL_COLUMNS } from "../../lib/warehousemanager-mywarehouses-util";
 import { getWarehouseAssetList } from "../../services";
@@ -100,7 +100,7 @@ export const WarehouseStockDrawer: React.FC<Props> = ({ open, warehouseDetails, 
                     </div>
                     {/* Table */}
                     <div className="overflow-x-auto">
-                        <StockTable
+                        <StockDataTable
                             columns={ALL_COLUMNS}
                             visibleColumns={visibleColumns}
                             stock={stock}
