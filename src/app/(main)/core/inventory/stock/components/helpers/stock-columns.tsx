@@ -248,7 +248,7 @@ export const stockColumns = ({
                     const cost = row.original.inv_asset.purchase_cost;
                     return (
                         <div className="text-sm tabular-nums">
-                            {cost != null ? `₹${cost.toLocaleString()}` : "-"}
+                            {cost != null ? `${cost.toLocaleString()}` : "-"}
                         </div>
                     );
                 },
