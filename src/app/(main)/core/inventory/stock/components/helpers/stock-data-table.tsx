@@ -62,7 +62,7 @@ function StockFooterPagination({
     };
 
     return (
-        <div className="flex items-center justify-between px-2 py-3 border-t">
+        <div className="flex items-center justify-between px-2 py-3">
             <p className="text-sm text-muted-foreground">
                 {totalCount === 0
                     ? "No results"
@@ -198,6 +198,7 @@ export function StockDataTable({
     }
 
     return (
+        <div className="space-y-4">
         <div className="rounded-md border">
             <Table>
                 <TableHeader>
@@ -252,8 +253,8 @@ export function StockDataTable({
                     )}
                 </TableBody>
             </Table>
-
-            <StockFooterPagination
+        </div>
+        <StockFooterPagination
                 currentPage={currentPage}
                 totalPages={totalPages}
                 totalCount={totalCount}
