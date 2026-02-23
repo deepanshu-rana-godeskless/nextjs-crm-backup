@@ -35,6 +35,7 @@ export interface WarehouseStockSummary {
 
 export interface WarehouseStock {
     id: number;
+    no?: number;
     name: string;
     serial_no: string;
     asset_code: string;

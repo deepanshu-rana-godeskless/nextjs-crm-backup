@@ -101,7 +101,6 @@ export const WarehouseStockDrawer: React.FC<Props> = ({ open, warehouseDetails, 
                     {/* Table */}
                     <div className="overflow-x-auto">
                         <StockDataTable
-                            columns={ALL_COLUMNS}
                             visibleColumns={visibleColumns}
                             stock={stock}
                             page={page}

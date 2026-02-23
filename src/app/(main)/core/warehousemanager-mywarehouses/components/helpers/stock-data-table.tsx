@@ -1,4 +1,12 @@
-import { SpinnerCustom } from "@/components/ui/spinner";
+"use client";
+
+import * as React from "react";
+import {
+    flexRender,
+    getCoreRowModel,
+    useReactTable,
+} from "@tanstack/react-table";
+
 import {
     Table,
     TableBody,
@@ -7,89 +15,132 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+
 import { Skeleton } from "@/components/ui/skeleton";
+import { WarehouseStock } from "../../types/warehousemanager-mywarehouses";
+import { stockColumns } from "./stock-columns";
 
 interface Props {
-    columns: { key: string; label: string }[];
     visibleColumns: string[];
-    stock: any[];
+    stock: WarehouseStock[];
     page: number;
     error: string | null;
-    loading: Boolean;
+    loading: boolean;
 }
 
-export const StockDataTable = ({
-    columns,
+export function StockDataTable({
     visibleColumns,
     stock,
     page,
     error,
-    loading
-}: Props) => {
+    loading,
+}: Props) {
+    // add serial number
+    const dataWithNo = React.useMemo(
+        () =>
+            stock.map((item, index) => ({
+                ...item,
+                no: (page - 1) * 10 + index + 1,
+            })),
+        [stock, page]
+    );
 
-    return (
-        <Table>
-            <TableHeader>
-                <TableRow>
-                    {columns
-                        .filter((c) => visibleColumns.includes(c.key))
-                        .map((c) => (
-                            <TableHead key={c.key} className="text-center">
-                                {c.label}
-                            </TableHead>
+    const columns = React.useMemo(
+        () => stockColumns({ visibleColumns }),
+        [visibleColumns]
+    );
+
+    const table = useReactTable({
+        data: dataWithNo,
+        columns,
+        getCoreRowModel: getCoreRowModel(),
+    });
+
+    // ===============================
+    // LOADING SKELETON
+    // ===============================
+    if (loading) {
+        return (
+            <div className="border rounded-lg">
+                <Table>
+                    <TableHeader>
+                        {table.getHeaderGroups().map((hg) => (
+                            <TableRow key={hg.id}>
+                                {hg.headers.map((header) => (
+                                    <TableHead key={header.id} className="text-center">
+                                        {flexRender(
+                                            header.column.columnDef.header,
+                                            header.getContext()
+                                        )}
+                                    </TableHead>
+                                ))}
+                            </TableRow>
                         ))}
-                </TableRow>
-            </TableHeader>
+                    </TableHeader>
 
-            <TableBody>
-                {loading ? (
-                    Array.from({ length: 6 }).map((_, rowIdx) => (
-                        <TableRow key={`skeleton-${rowIdx}`}>
-                            {columns
-                                .filter((c) => visibleColumns.includes(c.key))
-                                .map((col) => (
-                                    <TableCell key={col.key} className="text-center">
+                    <TableBody>
+                        {Array.from({ length: 6 }).map((_, i) => (
+                            <TableRow key={i}>
+                                {table.getAllLeafColumns().map((col) => (
+                                    <TableCell key={col.id} className="text-center">
                                         <Skeleton className="h-4 w-24 mx-auto" />
                                     </TableCell>
                                 ))}
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
+        );
+    }
+
+    // ===============================
+    // RENDER TABLE
+    // ===============================
+    return (
+        <div className="border rounded-lg">
+            <Table>
+                <TableHeader>
+                    {table.getHeaderGroups().map((hg) => (
+                        <TableRow key={hg.id}>
+                            {hg.headers.map((header) => (
+                                <TableHead key={header.id} className="text-center">
+                                    {flexRender(
+                                        header.column.columnDef.header,
+                                        header.getContext()
+                                    )}
+                                </TableHead>
+                            ))}
                         </TableRow>
-                    ))
-                ) : stock.length === 0 ? (
-                    <TableRow>
-                        <TableCell colSpan={visibleColumns.length} className="text-center py-6">
-                            {error}
-                        </TableCell>
-                    </TableRow>
-                ) : (
-                    stock.map((stk, idx) => (
-                        <TableRow key={stk.id}>
-                            {visibleColumns.includes("no") && (
-                                <TableCell className="text-center">
-                                    {(page - 1) * 10 + idx + 1}
-                                </TableCell>
-                            )}
-                            {visibleColumns.includes("name") && (
-                                <TableCell className="text-center">{stk.name}</TableCell>
-                            )}
-                            {visibleColumns.includes("serial_no") && (
-                                <TableCell className="text-center">{stk.serial_no}</TableCell>
-                            )}
-                            {visibleColumns.includes("asset_code") && (
-                                <TableCell className="text-center">{stk.asset_code}</TableCell>
-                            )}
-                            {visibleColumns.includes("status") && (
-                                <TableCell className="text-center">{stk.status}</TableCell>
-                            )}
-                            {visibleColumns.includes("quantity") && (
-                                <TableCell className="text-center">{stk.quantity || "-"}</TableCell>
-                            )}
-                            {visibleColumns.includes("category") && (
-                                <TableCell className="text-center">{stk.category}</TableCell>
-                            )}
+                    ))}
+                </TableHeader>
+
+                <TableBody>
+                    {table.getRowModel().rows.length ? (
+                        table.getRowModel().rows.map((row) => (
+                            <TableRow key={row.id}>
+                                {row.getVisibleCells().map((cell) => (
+                                    <TableCell key={cell.id} className="text-center">
+                                        {flexRender(
+                                            cell.column.columnDef.cell,
+                                            cell.getContext()
+                                        )}
+                                    </TableCell>
+                                ))}
+                            </TableRow>
+                        ))
+                    ) : (
+                        <TableRow>
+                            <TableCell
+                                colSpan={columns.length}
+                                className="text-center py-6"
+                            >
+                                {error || "No stock found"}
+                            </TableCell>
                         </TableRow>
-                    ))
-                )}
-            </TableBody>
-        </Table>
+                    )}
+                </TableBody>
+            </Table>
+        </div>
     );
-};
+}
