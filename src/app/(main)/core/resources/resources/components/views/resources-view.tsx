@@ -75,6 +75,27 @@ export function ResourcesView() {
         }
     }, [token]);
 
+
+    useEffect(() => {
+        // if BOTH filters are empty → reload original list
+        if (!searchName && !searchResourceId && !searchType) {
+            loadAllData();
+        }
+    }, [searchType, searchResourceId, searchName]);
+
+    const loadAllData = async () => {
+        try {
+            setShimmering(true);
+            const res = await getAllResources(token, page);
+            const list = res.data?.[0]?.results ?? [];
+            setData(list);
+            setTotal(list.length);
+        } finally {
+            setShimmering(false);
+        }
+    };
+
+
     const handleCreate = async (payload: any) => {
         setCreateOpen(true);
         try {
@@ -106,7 +127,7 @@ export function ResourcesView() {
     const typeOptions: ComboBoxOption[] =
         resourceTypes?.map((t) => ({
             value: String(t.id),
-            label: t.user__full_name,
+            label: t.name,
         })) ?? [];
 
     const columns = resourceColumns(handleEdit, handleOpenQuantity, data);
@@ -139,6 +160,10 @@ export function ResourcesView() {
 
 
     const handleClear = async () => {
+
+        const hasFilters = searchName || searchResourceId || searchType;
+
+        if (!hasFilters) return;
         setSearchName("");
         setSearchResourceId("");
         setSearchType(null);
@@ -150,12 +175,17 @@ export function ResourcesView() {
     };
 
     const handleSearch = async () => {
+
+        if (!searchName && !searchResourceId && !searchType) {
+            toast.error("Please provide any search criteria");
+            return;
+        }
         try {
             setShimmering(true);
 
             const payload = {
                 name: searchName || "",
-                description: searchResourceId || "",
+                resource_id: searchResourceId || "",
                 invresource_type: searchType ? Number(searchType) : "",
                 location_id: searchLocation ? Number(searchLocation) : "",
             };
