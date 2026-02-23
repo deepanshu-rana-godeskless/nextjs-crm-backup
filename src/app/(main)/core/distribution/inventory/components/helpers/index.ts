@@ -1,3 +1,0 @@
-/**
- * Distribution Inventory - Helper utilities
- */

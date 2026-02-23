@@ -1,16 +1,5 @@
-import { getApiBaseUrl } from "@/lib/api-utils";
+import { fetchApi } from "@/lib/api-utils";
 
-const baseUrl = getApiBaseUrl();
-
-/**
- * Distribution Inventory API services
- */
-export const distributionInventoryServices = {
-    // Future API calls for distribution inventory
-    // getDistributionInventory: async (token: string) => {
-    //     const res = await fetch(`${baseUrl}/api/distribution/inventory/`, {
-    //         headers: { Authorization: `Bearer ${token}` },
-    //     });
-    //     return res.json();
-    // },
-};
+export async function getInventoryStockList(token: string, pageNo: number, cookies?: string): Promise<any> {
+    return fetchApi({ endpoint: `/api/inventory/stock/list/?page=${pageNo}`, token, cookies });
+}
