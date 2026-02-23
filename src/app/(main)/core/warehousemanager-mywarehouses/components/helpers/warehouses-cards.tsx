@@ -38,7 +38,7 @@ export function WarehousesCards({
             iconColor: "text-blue-600 dark:text-blue-400",
         },
         {
-            label: "Total Current Stock",
+            label: "Total Available Stock",
             value: summary?.total_in_stock ?? 0,
             icon: TrendingUp,
             iconBg: "bg-green-100 dark:bg-green-900/40",
