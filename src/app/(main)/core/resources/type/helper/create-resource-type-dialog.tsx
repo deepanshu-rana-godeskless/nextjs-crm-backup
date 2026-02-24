@@ -3,6 +3,7 @@
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
@@ -11,6 +12,7 @@ import { Input } from "@/components/ui/input";
 
 import { ComboBox, ComboBoxOption } from "@/components/ui/combobox";
 import { useEffect, useState } from "react";
+import { Textarea } from "@/components/ui/textarea";
 
 interface Props {
     open: boolean;
@@ -79,44 +81,32 @@ export function CreateResourceTypeDialog({
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="max-w-3xl p-0 overflow-hidden [&>button]:hidden">
+            <DialogContent className="max-w-3xl p-0 overflow-hidden">
                 {/* HEADER */}
-                <DialogHeader className="flex items justify-between px-4 py-3 sm:px-6 sm:py-4 border-b from-primary/5 bg-gradient-to-t">
-                    <DialogTitle>
-                        <span className="text-base sm:text-lg font-semibold">
-                            Create New Resource Type
-                        </span>
-                    </DialogTitle>
+                <DialogHeader className="flex items-center justify-between px-4 py-4 sm:px-6 sm:py-5 border-b bg-gradient-to-t from-primary/5">
 
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-4 top-4"
-                        onClick={onClose}
-                    >
-                        ✕
-                    </Button>
+                    {/* Title + Description */}
+                    <div className="space-y-1">
+                        <DialogTitle className="text-base sm:text-lg font-semibold">
+                            Add New Resource Type
+                        </DialogTitle>
+
+                        <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
+                            Add a new resource type by providing the name, resource type and optional description
+                        </DialogDescription>
+                    </div>
+
+                    {/* Close Button */}
                 </DialogHeader>
 
                 {/* BODY */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-6 py-1">
                     {/* Name */}
                     <div>
                         <label className="text-sm font-medium">Resource Name <span className="text-red-500">*</span></label>
-                        <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={50} />
-                    </div>
-
-                    {/* Description */}
-                    <div className="md:col-span-2">
-                        <label className="text-sm font-medium">Description</label>
-                        <Input
-                            value={description ?? ""}
-                            onChange={(e) => setDescription(e.target.value)}
-                            maxLength={50}
+                        <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={50} placeholder="Enter resource type name"
                         />
                     </div>
-
-                    {/* TYPE */}
                     <div>
                         <label className="text-sm font-medium">Resource Type <span className="text-red-500">*</span></label>
                         <ComboBox
@@ -124,7 +114,7 @@ export function CreateResourceTypeDialog({
                             value={type}
                             onChange={(val) => {
                                 setType(val);
-                                if (val) setTypeError(null); // clear error when selected
+                                if (val) setTypeError(null);
                             }}
                             placeholder="Select Resource Type"
 
@@ -133,6 +123,19 @@ export function CreateResourceTypeDialog({
                             <p className="text-sm text-red-500 mt-1">{typeError}</p>
                         )}
                     </div>
+                    {/* Description */}
+                    <div className="md:col-span-2">
+                        <label className="text-sm font-medium">Description</label>
+                        <Textarea
+                            value={description ?? ""}
+                            placeholder="Enter description"
+                            onChange={(e) => setDescription(e.target.value)}
+                            maxLength={50}
+                        />
+                    </div>
+
+                    {/* TYPE */}
+
 
                 </div>
 

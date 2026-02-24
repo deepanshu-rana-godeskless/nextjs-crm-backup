@@ -4,6 +4,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { Edit, Eye } from "lucide-react";
 import { Resource } from "../types/resources";
+import { Badge } from "@/components/ui/badge";
 
 export const resourceColumns = (
   onEdit: (row: Resource) => void,
@@ -11,7 +12,7 @@ export const resourceColumns = (
   data: Resource[]
 ): ColumnDef<Resource>[] => [
     {
-      header: "No.",
+      header: "Sr No.",
       cell: ({ row }) => row.index + 1,
     },
     {
@@ -65,7 +66,9 @@ export const resourceColumns = (
       header: "Source",
       cell: ({ row }) => (
         <div className="whitespace-normal break-words max-w-[200px]">
-          {row.original.source}
+          <Badge variant="outline" className="text-sm capitalize">
+            {row.original.source}
+          </Badge>
         </div>
       )
     },
@@ -76,10 +79,10 @@ export const resourceColumns = (
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 cursor-pointer"
+            className="h-8 w-8 cursor-pointer "
             onClick={() => onEdit(row.original)}
           >
-            <Edit className="h-4 w-4" />
+            <Edit className="h-4 w-4 text-muted text-primary" />
           </Button>
           <Button
             variant="ghost"
@@ -87,7 +90,7 @@ export const resourceColumns = (
             className="h-8 w-8 cursor-pointer"
             onClick={() => onQuantityClick(row.original)}
           >
-            <Eye className="h-4 w-4" />
+            <Eye className="h-4 w-4 text-muted text-primary" />
           </Button>
         </div>
       ),

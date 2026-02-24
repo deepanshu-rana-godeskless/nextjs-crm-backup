@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import { createNewFieldResource, disassociateFieldResource, getAllFieldAgent, getAllFieldResource, getAllResources, getLimitedAgents, getMobileResources, searchFieldResource, updateFieldResource } from "../../services";
 import { authUtils } from "@/lib/auth-utils";
 import { ComboBox, ComboBoxOption } from "@/components/ui/combobox";
@@ -275,6 +275,7 @@ export function FieldResourcesView() {
                         value={searchType}
                         onChange={setSearchType}
                         placeholder="Select Field Agent"
+                        width={200}
                     />
 
                     <ComboBox
@@ -282,6 +283,7 @@ export function FieldResourcesView() {
                         value={searchAllResource}
                         onChange={setSearchAllResource}
                         placeholder="Select Resource"
+                        width={200}
                     />
 
 
@@ -291,8 +293,9 @@ export function FieldResourcesView() {
                             Search
                         </Button>
 
-                        <Button variant="secondary" onClick={handleClear} className="min-w-[100px] cursor-pointer">
-                            Clear
+                        <Button variant="outline" onClick={handleClear} className="min-w-[100px] cursor-pointer">
+                            <X className="mr-2 h-4 w-4" />
+                            Reset
                         </Button>
 
                     </div>
@@ -300,7 +303,7 @@ export function FieldResourcesView() {
 
                 <Button onClick={() => setCreateOpen(true)} className="cursor-pointer ">
                     <Plus className="mr-2 h-4 w-4" />
-                    Add New Resource
+                    Add Field Resource
                 </Button>
             </div>
 
