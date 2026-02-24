@@ -5,9 +5,10 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Collapsible, CollapsibleContent } from "@/components/ui/collapsible";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { authUtils } from "@/lib/auth-utils";
 import type { Scope } from "../../types/warehousemanagerdashboard";
@@ -33,7 +34,7 @@ export function ScopeToggle({
   );
 }
 
-// ── Search input ────────────────────────────────────────
+// ── Search input ───────────────────────────────────────────────────────────────
 export function SearchInput({
   value, onChange, placeholder = "Search…", className,
 }: {
@@ -61,7 +62,6 @@ export function SearchInput({
 }
 
 // ── Drawer Shell ───────────────────────────────────────────────────────────────
-
 export function DrawerShell({
   open, onClose, title, toolbar, children, footer, onPanelClose,
 }: {
@@ -69,14 +69,13 @@ export function DrawerShell({
   toolbar?: React.ReactNode; children: React.ReactNode;
   footer?: React.ReactNode; onPanelClose?: () => void;
 }) {
-  // When the drawer closes, collapse any open inline panel
   useEffect(() => {
     if (!open) onPanelClose?.();
   }, [open]);
 
   return (
     <Drawer open={open} onOpenChange={onClose}>
-      <DrawerContent className="h-[60vh] flex flex-col p-0 select-text">
+      <DrawerContent className="h-[70vh] flex flex-col p-0 select-text">
         <DrawerHeader className="border-b px-5 py-3 shrink-0 flex items-center justify-center select-none">
           <DrawerTitle>{title}</DrawerTitle>
         </DrawerHeader>
@@ -89,7 +88,7 @@ export function DrawerShell({
           {children}
         </div>
         {footer && (
-          <div className="flex justify-center items-center gap-2 px-5 py-2 bg-background border-t shrink-0 select-none">
+          <div className="flex justify-center items-center gap-2 px-5 py-3 bg-background border-t shrink-0 select-none">
             {footer}
           </div>
         )}
@@ -119,25 +118,6 @@ export const EmptyRow = ({ cols, message }: { cols: number; message: string }) =
   </TableRow>
 );
 
-export const PaginationBar = ({
-  page, totalPages, loading, onChange,
-}: {
-  page: number; totalPages: number; loading: boolean; onChange: (p: number) => void;
-}) => (
-  <>
-    <Button variant="outline" size="sm" onClick={() => onChange(page - 1)} disabled={page === 1 || loading}>
-      Previous
-    </Button>
-    <span className="text-sm">
-      Page <span className="font-medium">{page}</span> of{" "}
-      <span className="font-medium">{totalPages}</span>
-    </span>
-    <Button variant="outline" size="sm" onClick={() => onChange(page + 1)} disabled={page === totalPages || loading}>
-      Next
-    </Button>
-  </>
-);
-
 // ── Generic drawer data hook ───────────────────────────────────────────────────
 export function useDrawerData<T>(
   open: boolean,
@@ -151,7 +131,10 @@ export function useDrawerData<T>(
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
   const [search, setSearch] = useState("");
+
+  const PAGE_SIZE = 10;
 
   const scopeRef = useRef(scope);
   const fetcherRef = useRef(fetcher);
@@ -166,6 +149,7 @@ export function useDrawerData<T>(
       const res = await fetcherRef.current(token, p, scopeRef.current);
       setData(res.status && res.data[0] ? res.data[0].results : []);
       setTotalPages(res.data?.[0]?.total_pages ?? 1);
+      setTotalCount(res.data?.[0]?.count ?? 0);
     } catch {
       setData([]);
     } finally {
@@ -185,30 +169,27 @@ export function useDrawerData<T>(
     load(p);
   }, [load]);
 
-  return { data, loading, page, totalPages, search, setSearch, handlePageChange };
+  return { data, loading, page, totalPages, totalCount, pageSize: PAGE_SIZE, search, setSearch, handlePageChange };
 }
 
-// ── Inline expandable panel ────────────────────────────────────────────────────
-const PANEL_HEIGHT = 180;
+// ── Inline Panel ──────────────────────────────────────────────────────────────
 
 export function InlinePanel({
-  open, children, onClose,
+  open,
+  children,
+  onClose,
 }: {
-  open: boolean; children: React.ReactNode; onClose: () => void;
+  open: boolean;
+  children: React.ReactNode;
+  onClose: () => void;
 }) {
   return (
-    <div
-      style={{
-        maxHeight: open ? PANEL_HEIGHT : 0,
-        opacity: open ? 1 : 0,
-        overflow: "hidden",
-        transition: "max-height 0.3s ease-in-out, opacity 0.2s ease-in-out",
-        pointerEvents: open ? "auto" : "none",
-      }}
-    >
-      <div style={{ height: PANEL_HEIGHT }} className="border rounded-lg bg-muted/30 mt-1 flex flex-col">
-        <div className="overflow-auto flex-1 p-1 select-text">{children}</div>
-      </div>
-    </div>
+    <Collapsible open={open}>
+      <CollapsibleContent>
+        <div className="ml-6 bg-muted/40 overflow-hidden" style={{ height: 220 }}>
+          {children}
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }

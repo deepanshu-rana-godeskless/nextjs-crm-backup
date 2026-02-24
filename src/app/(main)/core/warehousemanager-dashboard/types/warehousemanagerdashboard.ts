@@ -27,6 +27,7 @@ export interface LocationResponse {
 }
 
 export interface CategoryItem {
+  description: string;
   category_id: string;
   category: string;
   total: number;
@@ -40,16 +41,22 @@ export interface CategoryResponse {
 }
 
 export interface AssetStockItem {
-  asset_serial_no: string;
+  visit_id?: number;
   asset_name: string;
-  asset_status: string;
+  asset_serial_no: string;
+  asset_code?: string;
   asset_type: string;
+  asset_status: string;
   quantity?: number;
 }
 
 export interface FieldAgentItem {
-  id: string;
+  id?: string;
+  fr_id?: number;
   fr_name: string;
+  fr_email?: string;
+  fr_role?: string;
+  fr_source?: string;
   fr_location?: string;
   assets: AssetStockItem[];
 }
@@ -101,3 +108,9 @@ export interface StockResponse {
   count: number;
   total_pages: number;
 }
+
+export type StockFilterValues = {
+  search_text: string;
+  assetStatus: string;
+  location: string | number;
+};

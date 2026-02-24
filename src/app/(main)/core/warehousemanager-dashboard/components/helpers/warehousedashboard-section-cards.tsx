@@ -49,18 +49,31 @@ function AnimatedValue({
 
 // ── Stat card ──────────────────────────────────────────────────────────────────
 function StatCard({
-  label, tooltip, value, loading, onClick, icon: Icon, colorClass,
+  label,
+  tooltip,
+  value,
+  loading,
+  onClick,
+  icon: Icon,
 }: {
-  label: string; tooltip: string; value: number; loading: boolean;
-  onClick?: () => void; icon: React.ElementType; colorClass: string;
+  label: string;
+  tooltip: string;
+  value: number;
+  loading: boolean;
+  onClick?: () => void;
+  icon: React.ElementType;
 }) {
   return (
     <Card className="@container/card gap-2 py-4">
       <CardHeader className="px-2">
-        <CardDescription className="px-2 text-base">{label}</CardDescription>
+        <CardDescription className="px-2 text-base">
+          {label}
+        </CardDescription>
+
         <CardAction>
-          <div className={`flex items-center justify-center size-10 rounded-2xl ${colorClass}`}>
-            <Icon className="size-5" />
+          {/* Neutral icon style */}
+          <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
+            <Icon className="size-5 text-foreground" />
           </div>
         </CardAction>
       </CardHeader>
@@ -72,12 +85,14 @@ function StatCard({
                 value={value}
                 loading={loading}
                 keyPrefix={label}
-                className="text-xl font-semibold tabular-nums text-4xl md:text-4xl font-extrabold tracking-tight mt-3 cursor-pointer hover:text-primary"
+                className="text-xl font-semibold tabular-nums text-4xl md:text-4xl font-extrabold tracking-tight mt-3"
                 onClick={onClick}
               />
             </span>
           </TooltipTrigger>
-          <TooltipContent side="bottom">{tooltip}</TooltipContent>
+          <TooltipContent side="bottom">
+            {tooltip}
+          </TooltipContent>
         </Tooltip>
       </CardFooter>
     </Card>
@@ -134,41 +149,53 @@ export function InventorySectionCards({
 
   const CARDS = [
     {
-      key: "inventoryTypes", label: "Inventory Types",
+      key: "inventoryTypes",
+      label: "Inventory Types",
       tooltip: "Click to view all inventory types",
-      value: counts.inventoryTypes, clickable: true,
-      icon: Layers, colorClass: "bg-blue-500/10 text-blue-600",
+      value: counts.inventoryTypes,
+      clickable: true,
+      icon: Layers,
     },
     {
-      key: "consumables", label: "Consumables",
+      key: "consumables",
+      label: "Consumables",
       tooltip: "Click to view consumable stock",
-      value: counts.consumables, clickable: true,
-      icon: Box, colorClass: "bg-green-500/10 text-green-600",
+      value: counts.consumables,
+      clickable: true,
+      icon: Box,
     },
     {
-      key: "nonConsumables", label: "Non Consumables",
+      key: "nonConsumables",
+      label: "Non Consumables",
       tooltip: "Click to view non-consumable stock",
-      value: counts.nonConsumables, clickable: true,
-      icon: Box, colorClass: "bg-purple-500/10 text-purple-600",
+      value: counts.nonConsumables,
+      clickable: true,
+      icon: Box,
     },
     {
-      key: "locations", label: "Locations",
+      key: "locations",
+      label: "Locations",
       tooltip: "Total warehouse locations",
-      value: counts.locations, clickable: false,
-      icon: MapPin, colorClass: "bg-orange-500/10 text-orange-600",
+      value: counts.locations,
+      clickable: false,
+      icon: MapPin,
     },
     {
-      key: "fieldAgents", label: "Field Agents",
+      key: "fieldAgents",
+      label: "Field Agents",
       tooltip: "Click to view field agents and their stock",
-      value: counts.fieldAgents, clickable: true,
-      icon: Users, colorClass: "bg-rose-500/10 text-rose-600",
+      value: counts.fieldAgents,
+      clickable: true,
+      icon: Users,
     },
   ] as const;
 
   return (
     <>
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium text-muted-foreground">Inventory Overview</h2>
+        <h2 className="text-sm font-medium text-muted-foreground">
+          Inventory Overview
+        </h2>
         <ScopeToggle scope={scope} onChange={onScopeChange} />
       </div>
 
@@ -190,8 +217,11 @@ export function InventorySectionCards({
             value={card.value}
             loading={loading}
             icon={card.icon}
-            colorClass={card.colorClass}
-            onClick={card.clickable ? () => setDrawer(card.key as DrawerKey) : undefined}
+            onClick={
+              card.clickable
+                ? () => setDrawer(card.key as DrawerKey)
+                : undefined
+            }
           />
         ))}
       </div>
