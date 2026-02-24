@@ -270,7 +270,7 @@ export function AddResourceInventoryDialog({
 
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogContent className="w-[min(95vw,90rem)] max-h-[85vh] flex flex-col">
+            <DialogContent className="w-[min(95vw,40rem)] !max-w-[min(95vw,40rem)] max-h-[85vh] flex flex-col">
                 <DialogHeader>
                     <DialogTitle>Add New Resource Inventory</DialogTitle>
                     <DialogDescription>
@@ -298,15 +298,11 @@ export function AddResourceInventoryDialog({
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead className="w-[60px]">
-                                            Sr. No
-                                        </TableHead>
+                                        <TableHead className="w-[60px]">Sr. No</TableHead>
                                         <TableHead>Product ID</TableHead>
                                         <TableHead>Product Name</TableHead>
                                         <TableHead>Asset Type</TableHead>
-                                        <TableHead className="w-[120px]">
-                                            View Inventory
-                                        </TableHead>
+                                        <TableHead className="w-[120px]">View Inventory</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -370,10 +366,10 @@ export function AddResourceInventoryDialog({
                                                     <TableCell>
                                                         {product.asset_type_name}
                                                     </TableCell>
-                                                    <TableCell>
+                                                    <TableCell className="text-center">
                                                         {product.is_inv_transfer ? (
                                                             expandedProductId ===
-                                                            product.product_id ? (
+                                                                product.product_id ? (
                                                                 <ChevronUp className="h-4 w-4" />
                                                             ) : (
                                                                 <ChevronDown className="h-4 w-4" />
@@ -384,23 +380,10 @@ export function AddResourceInventoryDialog({
                                                                     <TooltipTrigger
                                                                         asChild
                                                                     >
-                                                                        <Ban className="h-4 w-4 text-muted-foreground cursor-help" />
+                                                                        <Ban className="h-4 w-4 text-muted-foreground cursor-not-allowed" />
                                                                     </TooltipTrigger>
                                                                     <TooltipContent>
-                                                                        <p>
-                                                                            The
-                                                                            resource
-                                                                            already
-                                                                            has
-                                                                            this
-                                                                            product,
-                                                                            so
-                                                                            it
-                                                                            cannot
-                                                                            be
-                                                                            added
-                                                                            again.
-                                                                        </p>
+                                                                        <p> The resource already has this product, so it cannot be added again. </p>
                                                                     </TooltipContent>
                                                                 </Tooltip>
                                                             </TooltipProvider>
@@ -411,40 +394,12 @@ export function AddResourceInventoryDialog({
                                                 {/* Expanded Asset Sub-Table */}
                                                 {expandedProductId ===
                                                     product.product_id && (
-                                                    <TableRow>
-                                                        <TableCell
-                                                            colSpan={5}
-                                                            className="p-0"
-                                                        >
-                                                            <AssetSubTable
-                                                                assets={
-                                                                    productAssets
-                                                                }
-                                                                loading={
-                                                                    loadingAssets
-                                                                }
-                                                                selectedAssetId={
-                                                                    selectedAssetId
-                                                                }
-                                                                onSelectAsset={
-                                                                    setSelectedAssetId
-                                                                }
-                                                                page={assetPage}
-                                                                totalPages={
-                                                                    assetTotalPages
-                                                                }
-                                                                onPageChange={(
-                                                                    p
-                                                                ) =>
-                                                                    fetchAssets(
-                                                                        product.product_id,
-                                                                        p
-                                                                    )
-                                                                }
-                                                            />
-                                                        </TableCell>
-                                                    </TableRow>
-                                                )}
+                                                        <TableRow className="border-b">
+                                                            <TableCell colSpan={5} >
+                                                                <AssetSubTable assets={productAssets} loading={loadingAssets} selectedAssetId={selectedAssetId} onSelectAsset={setSelectedAssetId} page={assetPage} totalPages={assetTotalPages} onPageChange={(p) => fetchAssets(product.product_id, p)} />
+                                                            </TableCell>
+                                                        </TableRow>
+                                                    )}
                                             </React.Fragment>
                                         ))
                                     )}
@@ -562,54 +517,46 @@ function AssetSubTable({
 
     return (
         <div className="bg-muted/30 p-2">
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead className="w-[50px]" />
-                        <TableHead>Serial No.</TableHead>
-                        <TableHead>Name</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="max-w-[150px]">
-                            Location
-                        </TableHead>
-                        <TableHead>Quantity</TableHead>
-                        <TableHead>Remaining</TableHead>
+            <Table className="border border-border">
+                <TableHeader className="border-t border-b">
+                    <TableRow className="border-b">
+                        <TableHead className="w-[50px] border-r bg-muted/50 text-xs font-semibold" />
+                        <TableHead className="border-r bg-muted/50 text-xs font-semibold">Serial No.</TableHead>
+                        <TableHead className="border-r bg-muted/50 text-xs font-semibold">Name</TableHead>
+                        <TableHead className="border-r bg-muted/50 text-xs font-semibold">Status</TableHead>
+                        <TableHead className="border-r max-w-[150px] bg-muted/50 text-xs font-semibold">Location</TableHead>
+                        <TableHead className="border-r bg-muted/50 text-xs font-semibold">Quantity</TableHead>
+                        <TableHead className="bg-muted/50 text-xs font-semibold">Remaining</TableHead>
                     </TableRow>
                 </TableHeader>
+
                 <TableBody>
                     {assets.map((asset) => (
                         <TableRow
                             key={asset.id}
-                            className="cursor-pointer hover:bg-muted/50"
+                            className="cursor-pointer hover:bg-muted/50 border-b"
                             onClick={() => onSelectAsset(asset.id)}
                         >
-                            <TableCell>
+                            <TableCell className="border-r">
                                 <input
                                     type="radio"
                                     name="asset-selection"
                                     checked={selectedAssetId === asset.id}
                                     onChange={() => onSelectAsset(asset.id)}
-                                    className="h-4 w-4 accent-primary"
+                                    className="h-4 w-4 accent-primary cursor-pointer"
                                 />
                             </TableCell>
-                            <TableCell className="text-sm">
-                                {asset.serial_no || "-"}
-                            </TableCell>
-                            <TableCell className="text-sm">
-                                {asset.name || "-"}
-                            </TableCell>
-                            <TableCell className="text-sm">
-                                {asset.asset_status || "-"}
-                            </TableCell>
-                            <TableCell className="text-sm max-w-[150px] break-words whitespace-normal leading-snug">
+
+                            <TableCell className="border-r text-sm">{asset.serial_no || "-"}</TableCell>
+                            <TableCell className="border-r text-sm">{asset.name || "-"}</TableCell>
+                            <TableCell className="border-r text-sm">{asset.asset_status || "-"}</TableCell>
+
+                            <TableCell className="border-r text-sm max-w-[110px] break-words whitespace-normal leading-snug">
                                 {asset.asset_location || "-"}
                             </TableCell>
-                            <TableCell className="text-sm">
-                                {asset.asset_quantity ?? "-"}
-                            </TableCell>
-                            <TableCell className="text-sm">
-                                {asset.available_quantity ?? "-"}
-                            </TableCell>
+
+                            <TableCell className="border-r text-sm">{asset.asset_quantity ?? "-"}</TableCell>
+                            <TableCell className="text-sm">{asset.available_quantity ?? "-"}</TableCell>
                         </TableRow>
                     ))}
                 </TableBody>
