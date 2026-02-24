@@ -67,7 +67,7 @@ export const stockColumns = ({
     if (visibleColumns.includes("quantity")) {
         columns.push({
             accessorKey: "quantity",
-            header: "Quantity",
+            header: "Quantity (Units)",
             cell: ({ row }) => (
                 <div className="text-center tabular-nums">
                     {row.original.quantity ?? "-"}
