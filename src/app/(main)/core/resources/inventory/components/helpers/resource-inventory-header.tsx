@@ -127,6 +127,7 @@ export function ResourceInventoryHeader({
                     size="sm"
                     onClick={handleSearch}
                     disabled={isActionDisabled}
+                    className="cursor-pointer"
                 >
                     {isSearching ? (
                         <Loader2 className="h-4 w-4 mr-1 animate-spin" />
@@ -142,6 +143,7 @@ export function ResourceInventoryHeader({
                     variant="outline"
                     onClick={handleClear}
                     disabled={isActionDisabled}
+                    className="cursor-pointer"
                 >
                     {isClearing ? (
                         <Loader2 className="h-4 w-4 mr-1 animate-spin" />
@@ -154,7 +156,7 @@ export function ResourceInventoryHeader({
 
             {/* RIGHT SIDE: Add New Resource Inventory Button */}
             {showAddButton && (
-                <Button onClick={onAddClick} disabled={isActionDisabled}>
+                <Button onClick={onAddClick} disabled={isActionDisabled} className="cursor-pointer">
                     <Plus className="h-4 w-4 mr-1" />
                     Add New Resource Inventory
                 </Button>

@@ -279,7 +279,7 @@ export function AddResourceInventoryDialog({
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="flex-1 overflow-hidden flex flex-col gap-4">
+                <div className="flex-1 overflow-hidden flex flex-col gap-4 p-1">
                     {/* Select Resource ComboBox */}
                     <div className="w-full">
                         <p className="text-sm font-medium mb-1.5">Select Resource</p>

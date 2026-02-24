@@ -268,7 +268,7 @@ export function TransferInventoryDialog({
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="flex-1 overflow-hidden flex flex-col gap-4">
+                <div className="flex-1 overflow-hidden flex flex-col gap-4 p-1">
                     {/* Info Banner */}
                     <Alert>
                         <Info className="h-4 w-4" />
