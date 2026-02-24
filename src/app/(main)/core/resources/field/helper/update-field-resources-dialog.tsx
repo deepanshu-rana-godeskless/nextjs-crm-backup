@@ -3,6 +3,7 @@
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
@@ -138,14 +139,20 @@ export function UpdateFieldResourceDialog({
 
             <DialogContent className="max-w-3xl p-0 overflow-hidden [&>button]:hidden">
                 {/* HEADER */}
-                <DialogHeader className="flex items justify-between px-4 py-3 sm:px-6 sm:py-4 border-b from-primary/5 bg-gradient-to-t">
-                    <DialogTitle className="text">
-                        <div className="flex items-center gap-3 ">
-                            <span className="text-base sm:text-lg font-semibold">
-                                Update Field Resources
-                            </span>
-                        </div>
-                    </DialogTitle>
+                <DialogHeader className="flex items justify-between px-4 py-4 sm:px-6 sm:py-5 border-b bg-gradient-to-t from-primary/5">
+
+                    {/* Title + Description */}
+                    <div className="space-y-1">
+                        <DialogTitle className="text-base sm:text-lg font-semibold">
+                            Update Field Resources
+                        </DialogTitle>
+
+                        <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
+                            Update the field resources details below
+                        </DialogDescription>
+                    </div>
+
+                    {/* Close Button */}
                     <Button
                         variant="ghost"
                         size="icon"
@@ -157,7 +164,7 @@ export function UpdateFieldResourceDialog({
                 </DialogHeader>
 
                 {/* BODY */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-6 py-1">
 
 
                     {/* TYPE */}
@@ -211,7 +218,7 @@ export function UpdateFieldResourceDialog({
                                     onClick={() => setIsEditing(true)}
                                     className="h-10 px-3 border rounded-md text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition"
                                 >
-                                    <Edit className="h-4 w-4" />
+                                    <Edit className="h-4 w-4 text-muted text-primary" />
                                 </button>
                             )}
                         </div>
@@ -228,10 +235,7 @@ export function UpdateFieldResourceDialog({
                     <Button disabled={!isEditing} onClick={handleSubmit} className="cursor-pointer">
                         {loading ? "Updating..." : "Update"}
                     </Button>
-                    {isEditing &&
-                     <Button variant="outline" onClick={() => setIsEditing(false)} className="cursor-pointer">
-                        Reset
-                    </Button>}
+
                 </div>
             </DialogContent>
         </Dialog>

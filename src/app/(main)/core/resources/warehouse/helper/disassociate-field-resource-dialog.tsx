@@ -99,12 +99,30 @@ export function DisaasociatewarehouseMappingDialog({
 
     return (
         <Dialog open={open} onOpenChange={onCancel}>
-            <DialogContent className="sm:max-w-[520px] p-0 overflow-hidden">
-                <DialogHeader className="px-6 py-4 border-b">
-                    <DialogTitle>Dissociate Mapping</DialogTitle>
+            <DialogContent className="max-w-3xl p-0 overflow-hidden [&>button]:hidden">
+                <DialogHeader className="flex items justify-between px-4 py-4 sm:px-6 sm:py-5 border-b bg-gradient-to-t from-primary/5">
+
+                    {/* Title + Description */}
+                    <div className="space-y-1">
+                        <DialogTitle className="text-base sm:text-lg font-semibold">
+                            Dissociate Mapping?
+                        </DialogTitle>
+
+
+                    </div>
+
+                    {/* Close Button */}
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-4 top-4"
+                        onClick={onCancel}
+                    >
+                        ✕
+                    </Button>
                 </DialogHeader>
 
-                <div className="px-6 py-5 space-y-4">
+                <div className="px-6 py-1 space-y-4">
                     <p className="text-sm text-muted-foreground">
                         Please select warehouse to dissociate
                     </p>
@@ -145,7 +163,7 @@ export function DisaasociatewarehouseMappingDialog({
                 </div>
 
                 <div className="flex justify-end gap-3 px-6 py-4 border-t bg-muted/30">
-                    <Button variant="ghost" onClick={onCancel}>
+                    <Button variant="outline" onClick={onCancel}>
                         Cancel
                     </Button>
 

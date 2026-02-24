@@ -6,63 +6,129 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
+import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header";
+
 export const InventoryDistributionColumn: ColumnDef<any>[] = [
+    // ✅ SR NO (NO SORT)
     {
         header: "Sr No.",
+        enableSorting: false,
         meta: { className: "text-center" },
         cell: ({ row }) => row.index + 1,
     },
+
+    // ✅ CODE (STRING SORT)
     {
-        accessorKey: "Code",
-        header: () => (
-            <div className="w-full text-left pl-4">
+        accessorKey: "asset_code",
+        meta: { className: "text-start" },
+        header: ({ column }) => (
+            <div className="flex justify-start  ">
                 Code
             </div>
         ),
-        meta: { className: "text-left justify-start pl-4" },
-        cell: ({ row }) => row.original.asset_code || "-",
-    },
-    {
-        header: "Checked-In",
-        meta: { className: "text-center" },
-        cell: ({ row }) => row.original.counts.checked_in || "-",
-    },
-    {
-        header: "In-Transit",
-        meta: { className: "text-center" },
-        cell: ({ row }) => row.original.counts.in_transit || "-",
-    },
-    {
-        header: "Ready to Deploy",
-        meta: { className: "text-center" },
-        cell: ({ row }) => row.original.counts.ready_to_deploy || "-",
-    },
-    {
+        cell: ({ row }) => (
+            <div className="truncate block text-sm font-medium max-w-[180px]">
+                {row.original.asset_code}
+            </div>
+        ),
+        enableHiding: false,
+        enableSorting: false,
 
-        header: "Deployed",
-        meta: { className: "text-center" },
-        cell: ({ row }) => row.original.counts.deployed || "-",
+
     },
+    // ✅ CHECKED-IN
     {
-        accessorKey: "Others",
-        header: () => <div className="w-full text-center">Others</div>,
+        id: "checked_in",
+        accessorFn: (row) => Number(row.counts?.checked_in ?? 0),
+        enableSorting: true,
+        header: ({ column }) => (
+            <div className="flex justify-end">
+                <DataTableColumnHeader column={column} title="Checked-In" />
+            </div>
+        ),
         meta: { className: "text-center" },
+        cell: ({ row }) => row.original.counts?.checked_in ?? "-",
+    },
+
+    // ✅ IN-TRANSIT
+    {
+        id: "in_transit",
+        accessorFn: (row) => Number(row.counts?.in_transit ?? 0),
+        enableSorting: true,
+        header: ({ column }) => (
+            <div className="flex justify-end">
+                <DataTableColumnHeader column={column} title="In-Transit" />
+            </div>
+        ),
+        meta: { className: "text-center" },
+        cell: ({ row }) => row.original.counts?.in_transit ?? "-",
+    },
+
+    // ✅ READY TO DEPLOY
+    {
+        id: "ready_to_deploy",
+        accessorFn: (row) => Number(row.counts?.ready_to_deploy ?? 0),
+        enableSorting: true,
+        header: ({ column }) => (
+            <div className="flex justify-end">
+                <DataTableColumnHeader column={column} title="Ready to Deploy" />
+            </div>
+        ),
+        meta: { className: "text-center" },
+        cell: ({ row }) => row.original.counts?.ready_to_deploy ?? "-",
+    },
+
+    // ✅ DEPLOYED
+    {
+        id: "deployed",
+        accessorFn: (row) => Number(row.counts?.deployed ?? 0),
+        enableSorting: true,
+        header: ({ column }) => (
+            <div className="flex justify-end">
+                <DataTableColumnHeader column={column} title="Deployed" />
+            </div>
+        ),
+        meta: { className: "text-center" },
+        cell: ({ row }) => row.original.counts?.deployed ?? "-",
+    },
+
+    // ✅ OTHERS (DYNAMIC SUM SORT)
+    {
+        id: "others",
+        enableSorting: true,
+
+        // 🔥 Important → sorting uses calculated value
+        accessorFn: (row) => {
+            const counts = row.counts ?? {};
+            const fixedKeys = ["in_transit", "checked_in", "ready_to_deploy", "deployed"];
+
+            return Object.entries(counts)
+                .filter(([key]) => !fixedKeys.includes(key))
+                .reduce((sum, [, value]) => sum + Number(value ?? 0), 0);
+        },
+
+        header: ({ column }) => (
+            <div className="flex justify-end">
+                <DataTableColumnHeader column={column} title="Others" />
+            </div>
+        ),
+
+
+        meta: { className: "text-center" },
+
+        // UI stays same
         cell: ({ row }) => {
             const counts = (row.original.counts ?? {}) as Record<string, number>;
-            // Permanent keys (ignore these)
-            const fixedKeys = [
-                "in_transit",
-                "checked_in",
-                "ready_to_deploy",
-                "deployed",
-            ];
-            // Extract dynamic keys only
+            const fixedKeys = ["in_transit", "checked_in", "ready_to_deploy", "deployed"];
+
             const dynamicEntries = Object.entries(counts).filter(
                 ([key, value]) => !fixedKeys.includes(key) && Number(value) !== 0
             );
+
             if (dynamicEntries.length === 0) return "-";
-            // Sum shown in table cell (if multiple dynamic keys exist)
+
             const total = dynamicEntries.reduce((sum, [, value]) => sum + Number(value), 0);
+
             return (
                 <Popover>
                     <PopoverTrigger asChild>
@@ -82,19 +148,31 @@ export const InventoryDistributionColumn: ColumnDef<any>[] = [
             );
         },
     },
+
+    // ✅ TOTAL
     {
-        header: "Total",
-        meta: { className: "text-center" },
-        cell: ({ row }) => row.original.total || "-",
-    },
-    {
-        accessorKey: "Source",
-        header: () => (
-            <div className="w-full text-left pl-4">
-                Source
+        id: "total",
+        accessorFn: (row) => Number(row.total ?? 0),
+        enableSorting: true,
+        header: ({ column }) => (
+            <div className="flex justify-end">
+                <DataTableColumnHeader column={column} title="Total" />
             </div>
         ),
-        meta: { className: "text-left justify-start pl-4" },
-        cell: ({ row }) => row.original.source || "-",
+        meta: { className: "text-center" },
+        cell: ({ row }) => row.original.total ?? "-",
+    },
+
+    // ✅ SOURCE (STRING SORT)
+    {
+        accessorKey: "source",
+        enableSorting: false,
+        header: ({ column }) => (
+            <div className="flex justify-center">
+                <DataTableColumnHeader column={column} title="Source" />
+            </div>
+        ),
+        meta: { className: "text-center" },
+        cell: ({ row }) => row.original.source ?? "-",
     },
 ];

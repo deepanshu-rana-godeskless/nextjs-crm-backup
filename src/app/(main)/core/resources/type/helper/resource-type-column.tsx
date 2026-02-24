@@ -10,7 +10,7 @@ export const resourceTypeColumns = (
     onEdit: (row: Resource) => void,
 ): ColumnDef<Resource>[] => [
         {
-            header: "No.",
+            header: "Sr No.",
             cell: ({ row }) => row.index + 1,
         },
         {
@@ -64,7 +64,7 @@ export const resourceTypeColumns = (
                         className="h-8 w-8 cursor-pointer"
                         onClick={() => onEdit(row.original)}
                     >
-                        <Edit className="h-4 w-4" />
+                        <Edit className="h-4 w-4 text-muted text-primary" />
                     </Button>
                 </div>
             ),
