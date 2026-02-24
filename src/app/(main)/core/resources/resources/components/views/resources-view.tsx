@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { TableView } from "../../helper/resource-data-table";
 import { resourceColumns } from "../../helper/resources-columns";
@@ -214,20 +214,21 @@ export function ResourcesView() {
                         placeholder="Name"
                         value={searchName}
                         onChange={(e) => setSearchName(e.target.value)}
-                        className="md:w-[220px]"
+                        className="md:w-[220px] w-180"
                     />
 
                     <Input
                         placeholder="Resource Id"
                         value={searchResourceId}
                         onChange={(e) => setSearchResourceId(e.target.value)}
-                        className="md:w-[220px]"
+                        className="md:w-[220px] w-180"
                     />
 
                     <ComboBox
                         options={typeOptions}
                         value={searchType}
                         onChange={setSearchType}
+                        width={200}
                         placeholder="Select Resource Type"
                     />
 
@@ -238,8 +239,9 @@ export function ResourcesView() {
                             Search
                         </Button>
 
-                        <Button variant="secondary" onClick={handleClear} className="min-w-[100px] cursor-pointer">
-                            Clear
+                        <Button variant="outline" onClick={handleClear} className="h-8 sm:h-9 px-3 sm:px-4 text-xs sm:text-sm cursor-pointer ">
+                            <X className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                            <span className="hidden sm:inline">Reset</span>
                         </Button>
 
                     </div>

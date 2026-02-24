@@ -211,7 +211,7 @@ export function UpdateWareHouseMappingDialog({
                                     onClick={() => setIsEditing(true)}
                                     className="h-10 px-3 border rounded-md text-sm text-muted-foreground hover:text-foreground hover:bg-muted transition"
                                 >
-                                    <Edit className="h-4 w-4" />
+                                    <Edit className="h-4 w-4 text-muted text-primary" />
                                 </button>
                             )}
                         </div>

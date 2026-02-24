@@ -27,26 +27,49 @@ export function DisaasociateFieldResourceDialog({
 }: Props) {
     return (
         <Dialog open={open} onOpenChange={onCancel}>
-            <DialogContent className="sm:max-w-[500px]">
-                <DialogHeader>
-                    <DialogTitle>Dissociate Field Resource?</DialogTitle>
-                </DialogHeader>
+            <DialogContent className="max-w-3xl p-0 overflow-hidden [&>button]:hidden">
+                <DialogHeader className="flex items justify-between px-4 py-4 sm:px-6 sm:py-5 border-b bg-gradient-to-t from-primary/5">
 
-                <p className="text-sm text-muted-foreground">
-                    Do you want to dissociate the resource<b> {resourceName}</b> from <b>{agentName}</b>?
-                </p>
+                    {/* Title + Description */}
+                    <div className="space-y-1">
+                        <DialogTitle className="text-base sm:text-lg font-semibold">
+                            Dissociate Field Resource?
+                        </DialogTitle>
 
-                <div className="flex justify-end gap-2 mt-4">
-                    <Button variant="outline" onClick={onCancel}>
-                        Cancel
-                    </Button>
+
+                    </div>
+
+                    {/* Close Button */}
                     <Button
-                        variant="destructive"
-                        onClick={onConfirm}
-                        disabled={loading}
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-4 top-4"
+                        onClick={onCancel}
                     >
-                        {loading ? "Deleting..." : "Delete"}
+                        ✕
                     </Button>
+                </DialogHeader>
+                {/* <DialogHeader className="flex items justify-between px-4 py-4 sm:px-6 sm:py-5 border-b bg-gradient-to-t from-primary/5">
+                    <DialogTitle>Dissociate Field Resource?</DialogTitle>
+                </DialogHeader> */}
+                <div className="gap-3 px-4 py-4 pt-1">
+
+                    <p className="text-sm text-muted-foreground">
+                        Do you want to dissociate the resource<b> {resourceName}</b> from <b>{agentName}</b>?
+                    </p>
+
+                    <div className="flex justify-end gap-2 mt-4">
+                        <Button variant="outline" onClick={onCancel}>
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            onClick={onConfirm}
+                            disabled={loading}
+                        >
+                            {loading ? "Deleting..." : "Delete"}
+                        </Button>
+                    </div>
                 </div>
             </DialogContent>
         </Dialog>

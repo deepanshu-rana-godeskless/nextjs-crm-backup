@@ -3,6 +3,7 @@
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
@@ -11,6 +12,7 @@ import { Input } from "@/components/ui/input";
 
 import { ComboBox, ComboBoxOption } from "@/components/ui/combobox";
 import { useEffect, useState } from "react";
+import { Label } from "@/components/ui/label";
 
 interface Props {
     open: boolean;
@@ -84,56 +86,48 @@ export function CreateResourceDialog({
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="max-w-3xl p-0 overflow-hidden [&>button]:hidden">
+            <DialogContent className="max-w-3xl p-0 overflow-hidden">
                 {/* HEADER */}
-                <DialogHeader className="flex items justify-between px-4 py-3 sm:px-6 sm:py-4 border-b from-primary/5 bg-gradient-to-t">
-                    <DialogTitle>
-                        <span className="text-base sm:text-lg font-semibold">
-                            Create New Resource
-                        </span>
-                    </DialogTitle>
+                <DialogHeader className="flex items justify-between px-4 py-4 sm:px-6 sm:py-5 border-b bg-gradient-to-t from-primary/5">
 
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="absolute right-4 top-4"
-                        onClick={onClose}
-                    >
-                        ✕
-                    </Button>
+                    {/* Title + Description */}
+                    <div className="space-y-1">
+                        <DialogTitle className="text-base sm:text-lg font-semibold">
+                            Add New Resources
+                        </DialogTitle>
+
+                        <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
+                            Add a new resources by providing details below
+                        </DialogDescription>
+                    </div>
+
+                    {/* Close Button */}
                 </DialogHeader>
 
                 {/* BODY */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-6 py-1">
                     {/* Name */}
                     <div>
-                        <label className="text-sm font-medium">Resource Name *</label>
-                        <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={50}/>
+                        <Label className="text-sm font-medium">Resource Name  <span className="text-red-500">*</span></Label>
+                        <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={50} placeholder="Enter Resource Name" />
                     </div>
 
-                    {/* Description */}
-                    <div className="md:col-span-2">
-                        <label className="text-sm font-medium">Description</label>
-                        <Input
-                            value={description ?? ""}
-                            onChange={(e) => setDescription(e.target.value)}
-                             maxLength={50}
-                        />
-                    </div>
+
 
 
                     {/* Resource ID */}
                     <div>
-                        <label className="text-sm font-medium">Resource Id *</label>
+                        <Label className="text-sm font-medium">Resource Id  <span className="text-red-500">*</span></Label>
                         <Input
                             value={resourceId}
                             onChange={(e) => setResourceId(e.target.value)}
-                             maxLength={50}
+                            maxLength={50}
+                            placeholder="Enter Resource Id"
                         />
                     </div>
                     {/* TYPE */}
                     <div>
-                        <label className="text-sm font-medium">Resource Type *</label>
+                        <Label className="text-sm font-medium">Resource Type  <span className="text-red-500">*</span></Label>
                         <ComboBox
                             options={typeOptions}
                             value={type}
@@ -144,12 +138,22 @@ export function CreateResourceDialog({
 
                     {/* LOCATION */}
                     <div>
-                        <label className="text-sm font-medium">Location *</label>
+                        <Label className="text-sm font-medium">Location  <span className="text-red-500">*</span></Label>
                         <ComboBox
                             options={locationOptions}
                             value={location}
                             onChange={setLocation}
                             placeholder="Select Location"
+                        />
+                    </div>
+                    {/* Description */}
+                    <div className="md:col-span-2">
+                        <label className="text-sm font-medium">Description</label>
+                        <Input
+                            value={description ?? ""}
+                            onChange={(e) => setDescription(e.target.value)}
+                            maxLength={50}
+                            placeholder="Enter Resource Description"
                         />
                     </div>
                 </div>
