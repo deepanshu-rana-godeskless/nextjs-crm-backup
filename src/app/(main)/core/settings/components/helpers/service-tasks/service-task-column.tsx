@@ -114,7 +114,7 @@ export const ServiceTaskColumn = (
                         className="h-8 w-8"
                         onClick={() => onEdit(row.original)}
                     >
-                        <Edit className="h-4 w-4" />
+                        <Edit className="h-4 w-4 text-muted text-primary" />
                     </Button>
                     <Button
                         variant="ghost"

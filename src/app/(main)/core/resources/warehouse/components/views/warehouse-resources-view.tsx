@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, X } from "lucide-react";
 import { createWarehouseMapping, getLimitedAgents, disassociateWarehouseMapping, getManager, getWarehouseLocation, getWareHouseswithManager, searchWareHousewWthManaget } from "../../services";
 import { authUtils } from "@/lib/auth-utils";
 import { ComboBox, ComboBoxOption } from "@/components/ui/combobox";
@@ -255,7 +255,8 @@ export function WarehouseResourcesView() {
                             Search
                         </Button>
 
-                        <Button variant="secondary" onClick={handleClear} className="min-w-[100px] cursor-pointer">
+                        <Button variant="outline" onClick={handleClear} className="min-w-[100px] cursor-pointer">
+                            <X className="mr-2 h-4 w-4" />
                             Reset
                         </Button>
 
@@ -264,7 +265,7 @@ export function WarehouseResourcesView() {
 
                 <Button onClick={() => setCreateOpen(true)} className="cursor-pointer ">
                     <Plus className="mr-2 h-4 w-4" />
-                    Add New Resource
+                    Add Warehouse Manager
                 </Button>
             </div>
 

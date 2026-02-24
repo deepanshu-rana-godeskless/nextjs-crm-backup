@@ -100,7 +100,7 @@ export function AddServiceTaskDialog({
                         <Input
                             value={cost}
                             required
-                            min={MIN_COST}
+                            min={0}
                             max={MAX_COST}
                             type="number"
                             onChange={(e) => setCost(e.target.value)}
