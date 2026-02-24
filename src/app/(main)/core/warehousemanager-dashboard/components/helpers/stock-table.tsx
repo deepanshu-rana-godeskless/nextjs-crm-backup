@@ -86,7 +86,7 @@ const columns: ColumnDef<FlatStockTableRow>[] = [
     accessorKey: "inventory_type",
     header: ({ column }) => <SortableHeader column={column} title="Inventory Type" />,
     cell: ({ row }) => (
-      <div className="text-center">
+      <div>
         <Badge variant="outline" className="text-xs">
           {row.original.inventory_type}
         </Badge>
