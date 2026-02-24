@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { WarehouseDetails } from "../../types/warehousemanager-mywarehouses";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { getInitials } from "../../lib/warehousemanager-mywarehouses-util";
 
 interface WarehouseCardProps {
     index: number;
@@ -23,14 +24,6 @@ export function WarehouseCard({
 }: WarehouseCardProps) {
     const firstManager = warehouse.managers[0];
     const remainingCount = warehouse.managers.length - 1;
-
-    const getInitials = (name: string) => {
-        return name
-            .split(" ")
-            .map((word) => word[0])
-            .join("")
-            .toUpperCase();
-    }
 
     return (
         <Card key={index} className="rounded-2xl shadow-sm gap-0">
