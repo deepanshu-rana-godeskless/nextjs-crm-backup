@@ -72,7 +72,7 @@ export function resourceInventoryColumns({
             header: "Resource Name",
             accessorFn: (row) => row.resource_details?.resource_name ?? "-",
             cell: ({ row }) => (
-                <div className="text-sm max-w-[140px] break-words whitespace-normal leading-snug">
+                <div className="font-medium text-sm max-w-[140px] break-words whitespace-normal leading-snug">
                     {row.original.resource_details?.resource_name || "-"}
                 </div>
             ),

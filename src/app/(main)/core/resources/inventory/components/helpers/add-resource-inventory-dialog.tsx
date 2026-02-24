@@ -281,7 +281,7 @@ export function AddResourceInventoryDialog({
 
                 <div className="flex-1 overflow-hidden flex flex-col gap-4 p-1">
                     {/* Select Resource ComboBox */}
-                    <div className="w-full">
+                    <div className="w-2/3">
                         <p className="text-sm font-medium mb-1.5">Select Resource</p>
                         <ComboBox
                             options={resourceOptions}
@@ -451,17 +451,19 @@ export function AddResourceInventoryDialog({
                     </div>
                 </div>
 
-                <DialogFooter>
+                <DialogFooter className="sm:justify-between">
                     <Button
                         variant="outline"
                         onClick={() => handleOpenChange(false)}
                         disabled={submitting}
+                        className="cursor-pointer"
                     >
                         Cancel
                     </Button>
                     <Button
                         onClick={handleSubmit}
                         disabled={!selectedAssetId || submitting}
+                        className="cursor-pointer"
                     >
                         {submitting && (
                             <Loader2 className="h-4 w-4 mr-1 animate-spin" />

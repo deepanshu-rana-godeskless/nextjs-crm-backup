@@ -401,11 +401,12 @@ export function TransferInventoryDialog({
                     )}
                 </div>
 
-                <DialogFooter>
+                <DialogFooter className="sm:justify-between">
                     <Button
                         variant="outline"
                         onClick={() => handleOpenChange(false)}
                         disabled={submitting}
+                        className="cursor-pointer"
                     >
                         Cancel
                     </Button>
@@ -416,6 +417,7 @@ export function TransferInventoryDialog({
                             !selectedResourceId ||
                             submitting
                         }
+                        className="cursor-pointer"
                     >
                         {submitting && (
                             <Loader2 className="h-4 w-4 mr-1 animate-spin" />

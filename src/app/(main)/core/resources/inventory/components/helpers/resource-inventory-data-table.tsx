@@ -160,33 +160,41 @@ export function ResourceInventoryDataTable({
         pageCount: totalPages,
     });
 
-    // ── Loading skeleton ──
+    // Loading skeleton
     if (loading) {
-        const skeletonCols = invThirdPartySync ? 8 : 9;
         return (
-            <div className="rounded-md border">
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            {[...Array(skeletonCols)].map((_, i) => (
-                                <TableHead key={i}>
-                                    <Skeleton className="h-4 w-20" />
-                                </TableHead>
+            <div className="space-y-4">
+                <div className="border rounded-lg">
+                    <Table>
+                        <TableHeader>
+                            {table.getHeaderGroups().map((headerGroup) => (
+                                <TableRow key={headerGroup.id}>
+                                    {headerGroup.headers.map((header) => (
+                                        <TableHead key={header.id} className="bg-muted/50">
+                                            {header.isPlaceholder
+                                                ? null
+                                                : flexRender(
+                                                    header.column.columnDef.header,
+                                                    header.getContext()
+                                                )}
+                                        </TableHead>
+                                    ))}
+                                </TableRow>
                             ))}
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {[...Array(10)].map((_, i) => (
-                            <TableRow key={i}>
-                                {[...Array(skeletonCols)].map((__, j) => (
-                                    <TableCell key={j}>
-                                        <Skeleton className="h-4 w-full" />
-                                    </TableCell>
-                                ))}
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                        </TableHeader>
+                        <TableBody>
+                            {[...Array(10)].map((_, i) => (
+                                <TableRow key={i}>
+                                    {table.getAllLeafColumns().map((col) => (
+                                        <TableCell key={col.id} className="py-3">
+                                            <Skeleton className="h-6 w-full" />
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </div>
             </div>
         );
     }
@@ -201,7 +209,7 @@ export function ResourceInventoryDataTable({
                                 {hg.headers.map((header) => (
                                     <TableHead
                                         key={header.id}
-                                        className="bg-muted/50 text-xs"
+                                        className="bg-muted/50"
                                     >
                                         {header.isPlaceholder
                                             ? null
