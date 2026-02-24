@@ -4,6 +4,8 @@ import {
     ColumnDef,
     flexRender,
     getCoreRowModel,
+    getSortedRowModel,
+    SortingState,
     useReactTable,
 } from "@tanstack/react-table";
 
@@ -27,6 +29,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 import "@tanstack/react-table";
+import { useState } from "react";
 
 declare module "@tanstack/react-table" {
     interface ColumnMeta<TData, TValue> {
@@ -52,12 +55,16 @@ export function InventoryDistributionTable<TData>({
     onPageChange,
     loading,
 }: DataTableProps<TData>) {
+    const [sorting, setSorting] = useState<SortingState>([]);
+
     const table = useReactTable({
         data,
         columns,
+        state: { sorting },
+        onSortingChange: setSorting,
         getCoreRowModel: getCoreRowModel(),
+        getSortedRowModel: getSortedRowModel(),
     });
-
     const totalPages = Math.ceil(total / pageSize);
     const start = (page - 1) * pageSize + 1;
     const end = Math.min(page * pageSize, total);
@@ -73,13 +80,12 @@ export function InventoryDistributionTable<TData>({
                                 {hg.headers.map((header) => (
                                     <TableHead
                                         key={header.id}
-                                        className={cn(
-                                            "bg-muted/50",
-                                            table.getAllColumns()[index]?.columnDef.meta?.className)}
-                                    >                    {flexRender(
-                                        header.column.columnDef.header,
-                                        header.getContext()
-                                    )}
+                                        className={cn("bg-muted/50", header.column.columnDef.meta?.className, table.getAllColumns()[index]?.columnDef.meta?.className)}
+                                    >
+                                        {flexRender(
+                                            header.column.columnDef.header,
+                                            header.getContext()
+                                        )}
                                     </TableHead>
                                 ))}
                             </TableRow>
