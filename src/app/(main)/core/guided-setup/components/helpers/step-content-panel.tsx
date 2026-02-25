@@ -96,7 +96,7 @@ export function StepContentPanel({ onRefetchData }: StepContentPanelProps) {
               {currentStep > 0 && <span className="text-muted-foreground mr-1.5">Step {currentStep}.</span>}
               {currentStepDef?.title}
             </h2>
-            <p className="text-xs text-muted-foreground">{currentStepDef?.estimatedTime} estimated</p>
+            {/* <p className="text-xs text-muted-foreground">{currentStepDef?.estimatedTime} estimated</p> */}
           </div>
         </div>
         {isCompleted && (
@@ -120,7 +120,7 @@ export function StepContentPanel({ onRefetchData }: StepContentPanelProps) {
           variant="ghost"
           onClick={prevStep}
           disabled={isFirstStep}
-          className="gap-2"
+          className="gap-2 cursor-pointer"
         >
           <ChevronLeft className="h-4 w-4" />
           Previous
@@ -128,7 +128,7 @@ export function StepContentPanel({ onRefetchData }: StepContentPanelProps) {
 
         <div className="flex items-center gap-3">
           {canSkip && (
-            <Button variant="ghost" onClick={handleSkip} className="gap-2 text-muted-foreground">
+            <Button variant="ghost" onClick={handleSkip} className="gap-2 text-muted-foreground cursor-pointer">
               <SkipForward className="h-4 w-4" />
               Skip
             </Button>
@@ -144,13 +144,13 @@ export function StepContentPanel({ onRefetchData }: StepContentPanelProps) {
                   handleComplete();
                 }
               }}
-              className="gap-2"
+              className="gap-2 cursor-pointer"
             >
               {isCompleted ? "Next" : "Continue"}
               <ChevronRight className="h-4 w-4" />
             </Button>
           ) : (
-            <Button onClick={handleComplete} className="gap-2">
+            <Button onClick={handleComplete} className="gap-2 cursor-pointer">
               {isCompleted ? "View Summary" : "Finish Setup"}
             </Button>
           )}

@@ -219,8 +219,8 @@ export function StepInventoryItem({ onComplete }: StepInventoryItemProps) {
       </InfoCallout>
 
       <InfoCallout variant="help">
-        Each row in inventory represents a <strong>real physical item</strong> in your organization.
-        Give it a unique code and serial number for tracking.
+        Each row in inventory represents a <strong>real physical item</strong> in your asset management ecosystem.     
+        We suggest giving it a unique code and serial number for tracking.
       </InfoCallout>
 
       <StepCard

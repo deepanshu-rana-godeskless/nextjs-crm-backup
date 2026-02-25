@@ -65,8 +65,7 @@ export function StepDeployAssets({ onComplete }: StepDeployAssetsProps) {
     <div className="space-y-6 max-w-3xl mx-auto">
       <InfoCallout variant="tip" title="What is deployment?">
         Deploying an asset means <strong>changing its status</strong> to reflect its real-world
-        state. Once an inventory item is assigned to a resource, deploy it to mark it &quot;in
-        use&quot;.
+        state. Once an inventory item is assigned to a resource location, its status is updated to &quot;deployed&quot;.
       </InfoCallout>
 
       {/* Lifecycle flow visual */}
@@ -131,7 +130,7 @@ export function StepDeployAssets({ onComplete }: StepDeployAssetsProps) {
 
       <InfoCallout variant="info" title="Where do I deploy from?">
         You can change an asset&apos;s status directly from the <strong>Resource Inventory</strong>{" "}
-        table. Select an asset row, click the status dropdown, and choose the appropriate status.
+        table in the resources section in the CRM's sidebar. Select an asset row, click the status dropdown, and choose the appropriate status.
         This step is just to help you understand the concept!
       </InfoCallout>
 

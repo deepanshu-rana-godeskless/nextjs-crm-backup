@@ -31,7 +31,7 @@ export function StepResourceInventory({ onComplete }: StepResourceInventoryProps
 
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
-      <InfoCallout variant="success" title="This is the 'Aha!' moment">
+      <InfoCallout variant="success" title="Time to place your inventory in a resource 📦">
         This is where <strong>inventory meets storage</strong>. You&apos;ll assign physical
         inventory items to specific resources (warehouses or mobile units) — making them trackable
         at their actual location.

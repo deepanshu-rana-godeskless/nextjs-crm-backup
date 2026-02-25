@@ -7,40 +7,35 @@ import { useGuidedSetupStore } from "../../hooks/use-guided-setup";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import type { StepStatus } from "../../types/guided-setup";
+import { InfoCallout } from "../shared/info-callout";
 
 function getTimelineDot(status: StepStatus, stepId: number, isCurrentStep: boolean) {
+  // Completed steps always show checkmark, even if currently viewing them
   if (status === "completed") {
     return (
-      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/40">
-        <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-900/40 ring-4 ring-emerald-200/50 dark:ring-emerald-900/50">
+        <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
       </div>
     );
   }
   if (status === "skipped") {
     return (
-      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
-        <ChevronRight className="h-4 w-4 text-slate-400" />
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
+        <ChevronRight className="h-5 w-5 text-slate-400" />
       </div>
     );
   }
   if (isCurrentStep || status === "active") {
     return (
-      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-primary/20">
-        <span className="text-xs font-bold">{stepId}</span>
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-primary/20 font-semibold text-sm">
+        {stepId}
       </div>
     );
   }
-  if (status === "available") {
-    return (
-      <div className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-primary/40 bg-background">
-        <span className="text-xs font-medium text-primary/60">{stepId}</span>
-      </div>
-    );
-  }
-  // locked
+  // available or locked - both show numbers
   return (
-    <div className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-muted bg-muted/50">
-      <Lock className="h-3 w-3 text-muted-foreground/50" />
+    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-muted-foreground/30 bg-muted/30 font-medium text-sm text-muted-foreground">
+      {stepId}
     </div>
   );
 }
@@ -76,15 +71,7 @@ export function StepSidebar() {
             >
               {step.shortTitle}
             </span>
-            {step.isRequired && status !== "completed" && status !== "skipped" && (
-              <span className="text-[10px] text-destructive font-medium">Required</span>
-            )}
           </div>
-          {isCurrentStep && (
-            <p className="text-xs text-sidebar-foreground/50 mt-0.5 line-clamp-2 font-normal">
-              {step.estimatedTime}
-            </p>
-          )}
         </button>
       ),
     };
@@ -93,11 +80,11 @@ export function StepSidebar() {
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       {/* Header */}
-      <div className="space-y-1 p-6 pb-4">
-        <h1 className="text-xl font-bold tracking-tight">Asset Management</h1>
-        <h2 className="text-base font-semibold text-sidebar-foreground/80">Guided Setup</h2>
+      <div className="space-y-4 p-6 pb-4">
+        <h1 className="text-2xl font-light tracking-tight">Setup Asset Management</h1>
+        {/* <h2 className="text-base font-semibold text-sidebar-foreground/80">Guided Setup</h2> */}
         <p className="text-sm text-sidebar-foreground/60 leading-relaxed">
-          Follow these steps to configure your asset management system from scratch.
+          Follow these steps to configure how your assets, resources, and asset workflows are organized and tracked.
         </p>
       </div>
 
@@ -115,9 +102,10 @@ export function StepSidebar() {
             background: transparent !important;
             border: none !important;
             padding: 0 !important;
-            width: 28px !important;
-            height: 28px !important;
+            width: 32px !important;
+            height: 32px !important;
             inset-inline-start: 0 !important;
+            flex-shrink: 0 !important;
           }
           .custom-timeline .ant-timeline-item-head-custom {
             inset-inline-start: 0 !important;
@@ -145,6 +133,13 @@ export function StepSidebar() {
             content: item.children,
           }))}
         />
+        
+    {/* Info Callout
+      <InfoCallout variant="info" title="How this works">
+        Each step has a simple form to fill out. We&apos;ll guide you with tips, examples, and
+        explanations along the way. You can always come back and make changes later from the
+        individual module pages.
+      </InfoCallout> */}
       </div>
 
       {/* Progress Footer */}

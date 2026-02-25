@@ -165,16 +165,16 @@ export function StepStockVsAssets({ onComplete }: StepStockVsAssetsProps) {
       </StepCard>
 
       <InfoCallout variant="success" title="You're all set!">
-        That&apos;s everything you need to know to get started with Asset Management. After this,
-        you&apos;ll see a completion summary and can start using the CRM at full capacity!
+        That&apos;s everything you need to know to get started with GoDeskless Asset Management. After this,
+        you&apos;ll see a completion summary and can start using the FieldLink CRM&apos;s asset management at full capacity!
       </InfoCallout>
 
-      <div className="flex justify-end">
-        <Button onClick={handleComplete} className="gap-2">
+      {/* <div className="flex justify-end">
+        <Button onClick={handleComplete} className="gap-2 cursor-pointer">
           <CheckCircle2 className="h-4 w-4" />
           Finish Setup
         </Button>
-      </div>
+      </div> */}
     </div>
   );
 }

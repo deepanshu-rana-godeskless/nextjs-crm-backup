@@ -72,14 +72,14 @@ export function StepInventoryType({ onComplete }: StepInventoryTypeProps) {
       {/* Explanation */}
       <InfoCallout variant="tip" title="What are Inventory Types?">
         Inventory types are the top-level categories for your assets. Think of them as
-        broad groupings — <strong>Electronics</strong>, <strong>Furniture</strong>,{" "}
-        <strong>Consumables</strong>, <strong>Tools</strong>, etc. Every product and
+        broad groupings — <strong>Hardware</strong>, <strong>Consumables</strong>,{" "}
+        <strong>Electronics</strong>, <strong>Furniture</strong>, <strong>Tools</strong>, etc. Every product and
         inventory item you create later will belong to one of these types.
       </InfoCallout>
 
       <ExampleChips
         label="Common examples"
-        items={["Electronics", "Furniture", "Consumable", "Tools", "Networking", "Office Supplies"]}
+        items={["Consumable","Hardware", "Electronics", "Furniture", "Tools", "Networking", "Office Supplies"]}
       />
 
       {/* Form Card */}
@@ -99,7 +99,7 @@ export function StepInventoryType({ onComplete }: StepInventoryTypeProps) {
                 id="inv-type-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Electronics"
+                placeholder="e.g. Consumable"
                 maxLength={100}
                 disabled={isSubmitting}
                 onKeyDown={(e) => e.key === "Enter" && !isNameEmpty && handleSubmit()}
@@ -162,7 +162,7 @@ export function StepInventoryType({ onComplete }: StepInventoryTypeProps) {
         <Button
           onClick={handleMarkComplete}
           disabled={createdTypes.length === 0}
-          className="gap-2"
+          className="gap-2 cursor-pointer"
         >
           <CheckCircle2 className="h-4 w-4" />
           {createdTypes.length > 0 ? `Continue with ${createdTypes.length} type${createdTypes.length !== 1 ? "s" : ""}` : "Create a type to continue"}

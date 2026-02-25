@@ -93,11 +93,11 @@ export function GuidedSetupView() {
             </p>
           </div>
           <div className="flex items-center justify-center gap-3 pt-2">
-            <Button variant="outline" onClick={resetSetup} className="gap-2">
+            <Button variant="outline" onClick={resetSetup} className="gap-2 cursor-pointer">
               <RotateCcw className="h-4 w-4" />
               Restart Setup
             </Button>
-            <Button asChild>
+            <Button asChild className="cursor-pointer">
               <a href="/core/assets-overview">Go to Asset Overview</a>
             </Button>
           </div>
