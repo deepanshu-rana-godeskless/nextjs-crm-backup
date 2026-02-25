@@ -182,7 +182,7 @@ export const inventoryTypeColumns = (
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 hover:bg-gray-100"
+                            className="h-8 w-8 hover:bg-gray-100 cursor-pointer"
                             onClick={handleEdit}
                             title="Edit inventory type"
                         >

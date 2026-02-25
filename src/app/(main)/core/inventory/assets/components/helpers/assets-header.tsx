@@ -133,6 +133,7 @@ export function AssetsHeader({
                 size="sm"
                 onClick={handleSearch}
                 disabled={isActionDisabled}
+                className="cursor-pointer"
             >
                 {isSearching ? (
                     <Loader2 className="h-4 w-4 mr-1 animate-spin" />
@@ -148,6 +149,7 @@ export function AssetsHeader({
                 variant="outline"
                 onClick={handleClear}
                 disabled={isActionDisabled}
+                className="cursor-pointer"
             >
                 {isClearing ? (
                     <Loader2 className="h-4 w-4 mr-1 animate-spin" />
