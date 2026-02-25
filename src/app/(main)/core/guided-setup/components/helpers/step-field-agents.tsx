@@ -97,7 +97,7 @@ export function StepFieldAgents({ onComplete }: StepFieldAgentsProps) {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl mx-auto">
+    <div className="space-y-6">
       <InfoCallout variant="tip" title="Field Agent Responsibility">
         When you assign a field agent to a mobile resource (like a van or truck), that agent
         becomes <strong>responsible for tracking all inventory movements</strong> within that resource.

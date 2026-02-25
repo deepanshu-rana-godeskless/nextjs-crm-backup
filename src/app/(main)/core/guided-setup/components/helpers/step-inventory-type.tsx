@@ -68,7 +68,7 @@ export function StepInventoryType({ onComplete }: StepInventoryTypeProps) {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl mx-auto">
+    <div className="space-y-6">
       {/* Explanation */}
       <InfoCallout variant="tip" title="What are Inventory Types?">
         Inventory types are the top-level categories for your assets. Think of them as

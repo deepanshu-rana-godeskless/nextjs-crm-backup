@@ -194,7 +194,7 @@ export function StepInventoryItem({ onComplete }: StepInventoryItemProps) {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl mx-auto">
+    <div className="space-y-6">
       <InfoCallout variant="info" title="Product vs Inventory — What's the difference?">
         <div className="mt-2">
           <table className="w-full text-xs border-collapse">

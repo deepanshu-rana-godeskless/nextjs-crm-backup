@@ -1,9 +1,13 @@
 "use client";
 
+import * as React from "react";
 import { useGuidedSetupStore } from "../../hooks/use-guided-setup";
 import { GUIDED_SETUP_STEPS } from "../../lib/guided-setup-steps";
+import { StepVideoPanel } from "../shared/step-video-panel";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, SkipForward } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { ChevronLeft, ChevronRight, SkipForward, Play, CheckCircle2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 // Step components
 import { StepIntro } from "./step-intro";
@@ -61,6 +65,24 @@ export function StepContentPanel({ onRefetchData }: StepContentPanelProps) {
   const currentStatus = stepStatuses[currentStep];
   const canSkip = currentStepDef && !currentStepDef.isRequired && currentStatus !== "completed";
   const isCompleted = currentStatus === "completed" || currentStatus === "skipped";
+  const hasVideo = !!currentStepDef?.videoSrc;
+
+  const [showVideo, setShowVideo] = React.useState(false);
+
+  // Detect xl breakpoint (1280px) for layout-aware animations
+  const [isXl, setIsXl] = React.useState(false);
+  React.useEffect(() => {
+    const mql = window.matchMedia("(min-width: 1280px)");
+    setIsXl(mql.matches);
+    const handler = (e: MediaQueryListEvent) => setIsXl(e.matches);
+    mql.addEventListener("change", handler);
+    return () => mql.removeEventListener("change", handler);
+  }, []);
+
+  // Reset video visibility when navigating between steps
+  React.useEffect(() => {
+    setShowVideo(false);
+  }, [currentStep]);
 
   const handleComplete = () => {
     // Only mark complete if the step hasn't already handled it
@@ -99,6 +121,30 @@ export function StepContentPanel({ onRefetchData }: StepContentPanelProps) {
             {/* <p className="text-xs text-muted-foreground">{currentStepDef?.estimatedTime} estimated</p> */}
           </div>
         </div>
+        <div className="flex items-center gap-3">
+          {hasVideo && (
+            <button
+              onClick={() => setShowVideo((v) => !v)}
+              className="cursor-pointer transition-colors"
+            >
+              <Badge
+                variant={showVideo ? "outline" : "secondary"}
+                className="gap-1.5 py-1.5 px-3 text-xs cursor-pointer hover:bg-accent"
+              >
+                {showVideo ? (
+                  <>
+                    <CheckCircle2 className="h-3 w-3" />
+                    I got it!
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3 w-3" />
+                    Watch how it&apos;s done
+                  </>
+                )}
+              </Badge>
+            </button>
+          )}
         {isCompleted && (
           <div className="flex items-center gap-1.5 text-sm text-emerald-600 dark:text-emerald-400 font-medium">
             <svg className="h-4 w-4" viewBox="0 0 16 16" fill="currentColor">
@@ -107,11 +153,45 @@ export function StepContentPanel({ onRefetchData }: StepContentPanelProps) {
             Completed
           </div>
         )}
+        </div>
       </div>
 
       {/* Step Content */}
-      <div className="flex-1 p-8">
-        <StepRenderer stepId={currentStep} onComplete={handleComplete} onRefetchData={onRefetchData} />
+      <div className="flex-1 overflow-y-auto p-8">
+        {isXl ? (
+          /* ── Desktop xl+ : side-by-side, no animation ── */
+          <div className="flex gap-8 items-start">
+            <div className={`flex-1 min-w-0 ${!showVideo ? "max-w-3xl mx-auto" : ""}`}>
+              <StepRenderer stepId={currentStep} onComplete={handleComplete} onRefetchData={onRefetchData} />
+            </div>
+            {showVideo && currentStepDef?.videoSrc && (
+              <div className="w-[380px] shrink-0">
+                <StepVideoPanel videoSrc={currentStepDef.videoSrc} />
+              </div>
+            )}
+          </div>
+        ) : (
+          /* ── Mobile / tablet: video animates in above the step content ── */
+          <div className="space-y-6 max-w-3xl mx-auto">
+            <AnimatePresence>
+              {showVideo && currentStepDef?.videoSrc && (
+                <motion.div
+                  key="video-mobile"
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+                  className="overflow-hidden"
+                >
+                  <div className="pb-2">
+                    <StepVideoPanel videoSrc={currentStepDef.videoSrc} />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <StepRenderer stepId={currentStep} onComplete={handleComplete} onRefetchData={onRefetchData} />
+          </div>
+        )}
       </div>
 
       {/* Navigation Footer */}

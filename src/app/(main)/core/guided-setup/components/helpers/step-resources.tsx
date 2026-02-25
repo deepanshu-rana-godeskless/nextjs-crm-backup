@@ -110,7 +110,7 @@ export function StepResources({ onComplete }: StepResourcesProps) {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl mx-auto">
+    <div className="space-y-6">
       <InfoCallout variant="tip" title="What are Resources?">
         Resources are the <strong>actual storage locations</strong> where inventory physically resides.
         Examples: <em>&quot;Mumbai Warehouse&quot;</em>, <em>&quot;Field Van #3&quot;</em>, <em>&quot;NYC Storage Room A&quot;</em>.

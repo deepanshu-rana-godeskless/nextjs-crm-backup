@@ -99,7 +99,7 @@ export function StepProductCatalog({ onComplete }: StepProductCatalogProps) {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl mx-auto">
+    <div className="space-y-6">
       <InfoCallout variant="tip" title="What is a Product?">
         A <strong>Product</strong> is a specific model within an inventory type. For example,
         if your type is <em>Electronics</em>, products could be <em>Dell Latitude 5520</em>,{" "}

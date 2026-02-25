@@ -26,6 +26,7 @@ export interface GuidedSetupStepDef {
   isRequired: boolean;
   estimatedTime: string;
   helpText: string;
+  videoSrc: string | null;
 }
 
 export const GUIDED_SETUP_STEPS: GuidedSetupStepDef[] = [
@@ -39,8 +40,7 @@ export const GUIDED_SETUP_STEPS: GuidedSetupStepDef[] = [
     category: "intro",
     isRequired: false,
     estimatedTime: "2 min",
-    helpText: "Watch a quick overview of the entire asset management workflow.",
-  },
+    helpText: "Watch a quick overview of the entire asset management workflow.",    videoSrc: null,  },
   {
     id: 1,
     key: "inventory-type",
@@ -52,6 +52,7 @@ export const GUIDED_SETUP_STEPS: GuidedSetupStepDef[] = [
     isRequired: true,
     estimatedTime: "2 min",
     helpText: "Types help organize reporting and permissions. You can always add more types later.",
+    videoSrc: "/fieldlink/videos/step-inventory-type.mp4",
   },
   {
     id: 2,
@@ -64,6 +65,7 @@ export const GUIDED_SETUP_STEPS: GuidedSetupStepDef[] = [
     isRequired: true,
     estimatedTime: "3 min",
     helpText: "Products represent models/items, not individual physical units.",
+    videoSrc: "/fieldlink/videos/step-product-catalog.mp4",
   },
   {
     id: 3,
@@ -76,6 +78,7 @@ export const GUIDED_SETUP_STEPS: GuidedSetupStepDef[] = [
     isRequired: true,
     estimatedTime: "5 min",
     helpText: "Each row here represents a real, trackable physical item in your organization.",
+    videoSrc: "/fieldlink/videos/step-inventory-items.mp4",
   },
   {
     id: 4,
@@ -88,6 +91,7 @@ export const GUIDED_SETUP_STEPS: GuidedSetupStepDef[] = [
     isRequired: true,
     estimatedTime: "2 min",
     helpText: "Resources are places where your inventory is stored or transported.",
+    videoSrc: "/fieldlink/videos/step-resource-type.mp4",
   },
   {
     id: 5,
@@ -100,6 +104,7 @@ export const GUIDED_SETUP_STEPS: GuidedSetupStepDef[] = [
     isRequired: true,
     estimatedTime: "3 min",
     helpText: "You can transfer assets between resources later from the Resource Inventory page.",
+    videoSrc: "/fieldlink/videos/step-resources.mp4",
   },
   {
     id: 6,
@@ -112,6 +117,7 @@ export const GUIDED_SETUP_STEPS: GuidedSetupStepDef[] = [
     isRequired: false,
     estimatedTime: "2 min",
     helpText: "The assigned field agent is in charge of moving inventories in their resource.",
+    videoSrc: "/fieldlink/videos/step-field-agents.mp4",
   },
   {
     id: 7,
@@ -124,18 +130,20 @@ export const GUIDED_SETUP_STEPS: GuidedSetupStepDef[] = [
     isRequired: false,
     estimatedTime: "2 min",
     helpText: "Managers are responsible for inventory accuracy in their assigned warehouses.",
+    videoSrc: "/fieldlink/videos/step-warehouse-managers.mp4",
   },
   {
     id: 8,
     key: "resource-inventory",
     title: "Map Inventory to Resources",
-    shortTitle: "Place Assets Into Storage(Fixed or Mobile both)",
+    shortTitle: "Place Inventory into Storage(Fixed or Mobile both)",
     description: "Assign inventory items to specific resources — warehouses or mobile units.",
     icon: ArrowLeftRight,
     category: "resources",
     isRequired: true,
     estimatedTime: "3 min",
     helpText: "This is where inventory meets storage. Pick a resource, then assign inventory to it.",
+    videoSrc: "/fieldlink/videos/step-resource-inventory.mp4",
   },
   {
     id: 9,
@@ -148,6 +156,7 @@ export const GUIDED_SETUP_STEPS: GuidedSetupStepDef[] = [
     isRequired: false,
     estimatedTime: "2 min",
     helpText: "Deployed assets appear in the Asset Table. Their status can be changed to Faulty, In Repair, or End of Life.",
+    videoSrc: "/fieldlink/videos/step-deploy-assets.mp4",
   },
   {
     id: 10,
@@ -160,6 +169,7 @@ export const GUIDED_SETUP_STEPS: GuidedSetupStepDef[] = [
     isRequired: false,
     estimatedTime: "1 min",
     helpText: "Stock = everything not deployed. Assets = deployed at customer locations.",
+    videoSrc: "/fieldlink/videos/step-stock-vs-assets.mp4",
   },
 ];
 
