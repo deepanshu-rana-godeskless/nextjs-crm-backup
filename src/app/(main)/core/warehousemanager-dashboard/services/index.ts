@@ -98,6 +98,22 @@ export async function getStockByType(
   });
 }
 
+/** Fetch stock filtered by type: inventory type id */
+export async function getStockByInvType(
+  token: string,
+  page: number,
+  scope: Scope,
+  invTypeId: number | string,
+  cookies?: string
+): Promise<{ status: boolean; data: StockResponse[] }> {
+  return fetchApi({
+    endpoint: `/api/inventory/stock/status/list/?page=${page}&scope=${scope}&inv_type_id=${invTypeId}`,
+    method: "GET",
+    token,
+    cookies,
+  });
+}
+
 /** Fetch location list for stock filter dropdown — GET /api/inventory/asset/location/?tab=stock */
 export async function getStockLocations(
   token: string,

@@ -1,10 +1,11 @@
 /**
  * warehousemanager-dashboard-utils.ts
  *
- * Shared helpers for Warehouse Manager Dashboard.
+ * Shared helpers + constants for Warehouse Manager Dashboard.
  */
 
 import type { StockItem } from "../types/warehousemanagerdashboard";
+import { Layers, MapPin, Users, Box, Package, Boxes } from "lucide-react";
 
 // ─────────────────────────────────────────────
 // 1. GENERIC ASYNC HELPER
@@ -120,3 +121,110 @@ export function flattenStockTableRow(item: StockItem): FlatStockTableRow {
 /** Returns 1-based row number */
 export const rowNumber = (page: number, index: number, pageSize = 10): number =>
   (page - 1) * pageSize + index + 1;
+
+// ─────────────────────────────────────────────
+// 5. STOCK FILTER CONSTANTS
+// ─────────────────────────────────────────────
+
+export const STOCK_FILTER_EMPTY = {
+  search_text: "",
+  assetStatus: "",
+  location: "",
+} as const;
+
+export const ASSET_STATUS_LIST = [
+  "Idle",
+  "Ready to Deploy",
+  "Checked-in",
+  "Faulty",
+  "End of Life",
+  "In Transit",
+  "In-repair",
+] as const;
+
+export type AssetStatus = (typeof ASSET_STATUS_LIST)[number];
+
+// ─────────────────────────────────────────────
+// 6. INVENTORY SECTION CARD CONSTANTS
+// ─────────────────────────────────────────────
+
+export type InventoryCardKey =
+  | "inventoryTypes"
+  | "consumables"
+  | "nonConsumables"
+  | "locations"
+  | "fieldAgents";
+
+export type DrawerKey = InventoryCardKey | null;
+
+export type InventoryCounts = Record<InventoryCardKey, number>;
+
+export const INVENTORY_COUNTS_EMPTY: InventoryCounts = {
+  inventoryTypes: 0,
+  consumables: 0,
+  nonConsumables: 0,
+  locations: 0,
+  fieldAgents: 0,
+};
+
+export const INVENTORY_CARDS: {
+  key: InventoryCardKey;
+  label: string;
+  subtitle: string;
+  tooltip: string;
+  clickable: boolean;
+  icon: React.ElementType;
+  iconBg: string;
+  iconColor: string;
+}[] = [
+  {
+    key: "inventoryTypes",
+    label: "Inventory Types",
+    subtitle: "All Inventory types",
+    tooltip: "Click to view all inventory types",
+    clickable: true,
+    icon: Box,
+    iconBg: "bg-primary/10",
+    iconColor: "text-primary",
+  },
+  {
+    key: "consumables",
+    label: "Consumables",
+    subtitle: "Consumable units in stock",
+    tooltip: "Click to view consumable stock",
+    clickable: true,
+    icon: Boxes,
+    iconBg: "bg-primary/10",
+    iconColor: "text-primary",
+  },
+  {
+    key: "nonConsumables",
+    label: "Non-Consumables",
+    subtitle: "Non consumable units in stock",
+    tooltip: "Click to view non-consumable stock",
+    clickable: true,
+    icon: Boxes,
+    iconBg: "bg-primary/10",
+    iconColor: "text-primary",
+  },
+  {
+    key: "locations",
+    label: "Locations",
+    subtitle: "Warehouse locations",
+    tooltip: "Total warehouse locations",
+    clickable: false,
+    icon: MapPin,
+    iconBg: "bg-muted",
+    iconColor: "text-muted-foreground",
+  },
+  {
+    key: "fieldAgents",
+    label: "Field Agents",
+    subtitle: "Agents with assigned stock",
+    tooltip: "Click to view field agents and their stock",
+    clickable: true,
+    icon: Users,
+    iconBg: "bg-primary/10",
+    iconColor: "text-primary",
+  },
+];

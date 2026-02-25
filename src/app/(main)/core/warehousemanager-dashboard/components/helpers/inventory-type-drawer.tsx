@@ -1,14 +1,14 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { authUtils } from "@/lib/auth-utils";
-import { getCategories, getStockByType, searchStock } from "../../services";
+import { getCategories, getStockByInvType, searchStock } from "../../services";
 import type { Scope, CategoryItem, StockFilterValues } from "../../types/warehousemanagerdashboard";
 import {
   flattenAssetRow, inStockClass, rowNumber,
@@ -18,31 +18,57 @@ import {
 } from "./shared-drawer";
 import { StockFilterBar } from "./stock-search-filter";
 import { FooterPagination } from "./footer-pagination";
-import { Tooltip, TooltipContent, TooltipProvider,TooltipTrigger} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const NESTED_PAGE_SIZE = 20;
 
+function TruncatedDescription({ text }: { text: string | undefined }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [isTruncated, setIsTruncated] = React.useState(false);
+
+  React.useEffect(() => {
+    const el = ref.current;
+    if (el) setIsTruncated(el.scrollWidth > el.clientWidth);
+  }, [text]);
+
+  const content = (
+    <div
+      ref={ref}
+      className="truncate max-w-[200px] text-sm text-muted-foreground cursor-default"
+    >
+      {text || "—"}
+    </div>
+  );
+
+  if (!isTruncated || !text) return content;
+
+  return (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>{content}</TooltipTrigger>
+        <TooltipContent side="top" align="start" className="max-w-xs break-words">
+          {text}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
 // ── Per-category asset panel ──────────────────────────────────────────────────
-function CategoryAssets({
-  categoryId,
-  scope,
-}: {
-  categoryId: number | string;
-  scope: Scope;
-}) {
+function CategoryAssets({ categoryId, scope }: { categoryId: number | string; scope: Scope }) {
   const [assets, setAssets] = useState<ReturnType<typeof flattenAssetRow>[]>([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
-  const activeFiltersRef = useRef<StockFilterValues | null>(null);
+  const activeFiltersRef = React.useRef<StockFilterValues | null>(null);
 
-  const loadAll = useCallback(async (p: number) => {
+  const loadAll = React.useCallback(async (p: number) => {
     const token = authUtils.getToken();
     if (!token) return;
     setLoading(true);
     try {
-      const res = await getStockByType(token, p, scope, "consumable");
+      const res = await getStockByInvType(token, p, scope, categoryId);
       setAssets((res.data?.[0]?.results ?? []).map(flattenAssetRow));
       setTotalPages(res.data?.[0]?.total_pages ?? 1);
       setTotalCount(res.data?.[0]?.count ?? 0);
@@ -53,7 +79,7 @@ function CategoryAssets({
     }
   }, [scope]);
 
-  const loadFiltered = useCallback(async (p: number, filters: StockFilterValues) => {
+  const loadFiltered = React.useCallback(async (p: number, filters: StockFilterValues) => {
     const token = authUtils.getToken();
     if (!token) return;
     setLoading(true);
@@ -69,7 +95,7 @@ function CategoryAssets({
     }
   }, []);
 
-  useEffect(() => {
+  React.useEffect(() => {
     let cancelled = false;
     activeFiltersRef.current = null;
     setPage(1);
@@ -78,7 +104,7 @@ function CategoryAssets({
       if (!token) return;
       setLoading(true);
       try {
-        const res = await getStockByType(token, 1, scope, "consumable");
+        const res = await getStockByInvType(token, 1, scope, categoryId);
         if (!cancelled) {
           setAssets((res.data?.[0]?.results ?? []).map(flattenAssetRow));
           setTotalPages(res.data?.[0]?.total_pages ?? 1);
@@ -112,76 +138,74 @@ function CategoryAssets({
     else loadAll(p);
   };
 
-return (
-  <div className="flex flex-col" style={{ height: 220 }}>
+  return (
+    <div className="flex flex-col">
+      {/* Filter bar */}
+      <div className="px-3 py-1.5 border-b border-border/40 shrink-0">
+        <StockFilterBar onSearch={handleSearch} onReset={handleReset} />
+      </div>
 
-    {/* Pinned filter bar */}
-    <div className="px-3 py-1.5 border-b border-border/40 shrink-0">
-      <StockFilterBar onSearch={handleSearch} onReset={handleReset} />
+      {/* Scrollable table */}
+      <div className="overflow-y-auto" style={{ maxHeight: 180 }}>
+        <Table>
+          <TableHeader className="sticky top-0 z-10 bg-muted/60">
+            <TableRow className="hover:bg-transparent border-b border-border/40">
+              <TableHead className="text-center w-10 text-xs h-8 py-0 text-muted-foreground">#</TableHead>
+              <TableHead className="text-xs h-8 py-0 text-muted-foreground">Serial No.</TableHead>
+              <TableHead className="text-xs h-8 py-0 text-muted-foreground">Name</TableHead>
+              <TableHead className="text-center text-xs h-8 py-0 text-muted-foreground">Status</TableHead>
+              <TableHead className="text-center text-xs h-8 py-0 text-muted-foreground">Qty</TableHead>
+              <TableHead className="text-center text-xs h-8 py-0 text-muted-foreground">Available</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading ? (
+              <TableSkeleton cols={6} rows={3} />
+            ) : assets.length === 0 ? (
+              <EmptyRow cols={6} message="No assets found" />
+            ) : (
+              assets.map((a, i) => (
+                <TableRow
+                  key={`asset-${a.id}-${i}`}
+                  className="hover:bg-black/5 dark:hover:bg-white/5 border-b border-border/30 transition-colors"
+                >
+                  <TableCell className="text-center text-muted-foreground text-xs py-2">
+                    {rowNumber(page, i)}
+                  </TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground py-2">{a.serial_no}</TableCell>
+                  <TableCell className="font-medium text-sm py-2">{a.name}</TableCell>
+                  <TableCell className="text-center py-2">
+                    <Badge variant="outline" className="text-xs font-normal">{a.current_status}</Badge>
+                  </TableCell>
+                  <TableCell className="text-center tabular-nums font-semibold text-sm py-2">
+                    {a.total_qty || "—"}
+                  </TableCell>
+                  <TableCell className="text-center py-2">
+                    <span className={cn("tabular-nums font-semibold text-sm", inStockClass(a.avail_qty, a.total_qty))}>
+                      {a.avail_qty || "—"}
+                    </span>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+      {totalPages > 1 && (
+        <div className="px-3 py-1.5 border-t border-border/40 shrink-0">
+          <FooterPagination
+            currentPage={page}
+            totalPages={totalPages}
+            totalCount={totalCount}
+            pageSize={NESTED_PAGE_SIZE}
+            loading={loading}
+            onPageChange={handlePageChange}
+            itemLabel="assets"
+          />
+        </div>
+      )}
     </div>
-
-    {/* Single scrollable area with sticky header */}
-    <div className="flex-1 overflow-y-auto min-h-0">
-      <Table>
-        <TableHeader className="sticky top-0 z-10 bg-muted/40">
-          <TableRow className="hover:bg-transparent border-b border-border/40">
-            <TableHead className="text-center w-10 text-xs h-7 py-0 text-muted-foreground">No.</TableHead>
-            <TableHead className="text-xs h-7 py-0 text-muted-foreground">Name</TableHead>
-            <TableHead className="text-xs h-7 py-0 text-muted-foreground">Serial No.</TableHead>
-            <TableHead className="text-xs h-7 py-0 text-muted-foreground">Status</TableHead>
-            <TableHead className="text-center text-xs h-7 py-0 text-muted-foreground">Total</TableHead>
-            <TableHead className="text-center text-xs h-7 py-0 text-muted-foreground">Available</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {loading ? (
-            <TableSkeleton cols={6} rows={2} />
-          ) : assets.length === 0 ? (
-            <EmptyRow cols={6} message="No assets found" />
-          ) : (
-            assets.map((a, i) => (
-              <TableRow
-                key={`asset-${a.id}-${i}`}
-                className="hover:bg-black/5 dark:hover:bg-white/5 border-b border-border/30 transition-colors"
-              >
-                <TableCell className="text-center text-muted-foreground text-xs py-1.5">
-                  {rowNumber(page, i)}
-                </TableCell>
-                <TableCell className="font-medium text-sm py-1.5">{a.name}</TableCell>
-                <TableCell className="font-mono text-xs text-muted-foreground py-1.5">{a.serial_no}</TableCell>
-                <TableCell className="py-1.5">
-                  <Badge variant="outline" className="text-xs font-normal">{a.current_status}</Badge>
-                </TableCell>
-                <TableCell className="text-center tabular-nums font-semibold text-sm py-1.5">
-                  {a.total_qty || "—"}
-                </TableCell>
-                <TableCell className="text-center py-1.5">
-                  <span className={cn("tabular-nums font-semibold text-sm", inStockClass(a.avail_qty, a.total_qty))}>
-                    {a.avail_qty || "—"}
-                  </span>
-                </TableCell>
-              </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
-    </div>
-
-    {/* Pinned pagination footer */}
-    <div className="px-3 py-1.5 border-t border-border/40 shrink-0">
-      <FooterPagination
-        currentPage={page}
-        totalPages={totalPages}
-        totalCount={totalCount}
-        pageSize={NESTED_PAGE_SIZE}
-        loading={loading}
-        onPageChange={handlePageChange}
-        itemLabel="assets"
-      />
-    </div>
-
-  </div>
-);
+  );
 }
 
 // ── InventoryTypesDrawer ──────────────────────────────────────────────────────
@@ -220,12 +244,12 @@ export function InventoryTypesDrawer({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>No.</TableHead>
+              <TableHead className="w-12">No.</TableHead>
               <TableHead>Name</TableHead>
-              <TableHead>Description</TableHead>
+              <TableHead className="max-w-[120px]">Description</TableHead>
               <TableHead className="text-center">Total</TableHead>
               <TableHead className="text-center">In Stock</TableHead>
-              <TableHead className="text-center w-12">View Stock</TableHead>
+              <TableHead className="text-center w-12">View</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -248,20 +272,10 @@ export function InventoryTypesDrawer({
                     >
                       <TableCell className="text-muted-foreground">{i + 1}</TableCell>
                       <TableCell className="font-medium">{item.category}</TableCell>
-                      <TableCell className="max-w-[200px]">
-                        <TooltipProvider>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <div className="truncate cursor-default">
-                                {item.description || "—"}
-                              </div>
-                            </TooltipTrigger>
-                            <TooltipContent side="top" align="start" className="max-w-xs break-words">
-                              {item.description}
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
+                      <TableCell className="max-w-[120px]">
+                        <TruncatedDescription text={item.description} />
                       </TableCell>
+
                       <TableCell className="text-center font-semibold tabular-nums">{item.total}</TableCell>
                       <TableCell className="text-center">
                         <span className={cn("font-semibold tabular-nums", inStockClass(item.in_stock, item.total))}>
@@ -279,17 +293,14 @@ export function InventoryTypesDrawer({
                               : "text-muted-foreground hover:bg-muted hover:text-foreground",
                           )}
                         >
-                          <ChevronDown
-                            className={cn(
-                              "h-4 w-4 transition-transform duration-200",
-                              isOpen ? "rotate-0" : "-rotate-90",
-                            )}
-                          />
+                          {isOpen
+                            ? <ChevronUp className="h-4 w-4" />
+                            : <ChevronDown className="h-4 w-4" />
+                          }
                         </button>
                       </TableCell>
                     </TableRow>
 
-                    {/* Nested panel row — colSpan must match total column count (6) */}
                     <TableRow className="hover:bg-transparent border-0 p-0">
                       <TableCell colSpan={6} className="p-0 border-0">
                         <InlinePanel open={isOpen} onClose={() => setExpandedId(null)}>

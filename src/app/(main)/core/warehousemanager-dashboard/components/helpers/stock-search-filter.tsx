@@ -7,26 +7,14 @@ import { cn } from "@/lib/utils";
 import { authUtils } from "@/lib/auth-utils";
 import { getStockLocations } from "../../services";
 import type { StockFilterValues } from "../../types/warehousemanagerdashboard";
+import {
+  STOCK_FILTER_EMPTY,
+  ASSET_STATUS_LIST,
+} from "../../lib/warehousemanager-dashboard-utils"; // ← shared constants
 
-const EMPTY_FILTERS: StockFilterValues = {
-  search_text: "",
-  assetStatus: "",
-  location: "",
-};
-
-const STATUS_LIST = [
-  "Idle",
-  "Ready to Deploy",
-  "Checked-in",
-  "Faulty",
-  "End of Life",
-  "In Transit",
-  "In-repair",
-];
-
-// ───────────────── Dropdown (UI aligned to Requestor) ─────────────────
+// ───────────────── Dropdown ─────────────────
 function FilterDropdown({
-placeholder,
+  placeholder,
   options,
   value,
   onSelect,
@@ -112,8 +100,7 @@ placeholder,
                   }}
                   className={cn(
                     "w-full px-3 py-2 text-left text-xs sm:text-sm hover:bg-muted",
-                    opt.value === value &&
-                      "bg-primary/10 text-primary font-medium"
+                    opt.value === value && "bg-primary/10 text-primary font-medium"
                   )}
                 >
                   {opt.label}
@@ -127,7 +114,7 @@ placeholder,
   );
 }
 
-// ───────────────── Main Filter Bar (UI matched) ─────────────────
+// ───────────────── Main Filter Bar ─────────────────
 export function StockFilterBar({
   onSearch,
   onReset,
@@ -135,19 +122,15 @@ export function StockFilterBar({
   onSearch: (filters: StockFilterValues) => void;
   onReset: () => void;
 }) {
-  const [filters, setFilters] =
-    useState<StockFilterValues>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<StockFilterValues>(STOCK_FILTER_EMPTY);
 
-  const [locations, setLocations] = useState<
-    { id: number | string; name: string }[]
-  >([]);
+  const [locations, setLocations] = useState<{ id: number | string; name: string }[]>([]);
   const [locLoading, setLocLoading] = useState(false);
 
   useEffect(() => {
     const load = async () => {
       const token = authUtils.getToken();
       if (!token) return;
-
       setLocLoading(true);
       try {
         const res = await getStockLocations(token);
@@ -160,23 +143,19 @@ export function StockFilterBar({
         setLocLoading(false);
       }
     };
-
     load();
   }, []);
 
-  const locationOptions = locations.map((l) => ({ label: l.name, value: l.id}));
+  const locationOptions = locations.map((l) => ({ label: l.name, value: l.id }));
+  const statusOptions = ASSET_STATUS_LIST.map((s) => ({ label: s, value: s }));
 
-  const statusOptions = STATUS_LIST.map((s) => ({ label: s, value: s}));
-
-  const hasAnyFilter =
-    !!(filters.search_text || filters.assetStatus || filters.location);
+  const hasAnyFilter = !!(filters.search_text || filters.assetStatus || filters.location);
 
   const handleSearch = () => onSearch(filters);
-  const handleReset = () => { setFilters(EMPTY_FILTERS); onReset(); };
+  const handleReset = () => { setFilters(STOCK_FILTER_EMPTY); onReset(); };
 
   return (
     <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full py-2 px-1">
-
       {/* Search Input */}
       <div className="min-w-[140px] sm:min-w-[160px] max-w-[240px]">
         <div className="relative">
@@ -185,12 +164,7 @@ export function StockFilterBar({
             type="text"
             placeholder="Name or Serial No."
             value={filters.search_text}
-            onChange={(e) =>
-              setFilters((p) => ({
-                ...p,
-                search_text: e.target.value,
-              }))
-            }
+            onChange={(e) => setFilters((p) => ({ ...p, search_text: e.target.value }))}
             onKeyDown={(e) => e.key === "Enter" && handleSearch()}
             className="pl-8 sm:pl-9 text-xs sm:text-sm h-8 sm:h-9 w-full rounded-md border border-input bg-background"
           />
@@ -214,7 +188,6 @@ export function StockFilterBar({
         loading={locLoading}
       />
 
-      {/* Search Button */}
       <Button
         onClick={handleSearch}
         size="sm"
@@ -225,7 +198,6 @@ export function StockFilterBar({
         <span className="sm:hidden">Go</span>
       </Button>
 
-      {/* Reset Button */}
       <Button
         onClick={handleReset}
         variant="outline"

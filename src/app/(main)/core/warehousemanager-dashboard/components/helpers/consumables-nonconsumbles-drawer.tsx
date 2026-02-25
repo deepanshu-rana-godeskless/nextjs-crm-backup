@@ -8,7 +8,7 @@ import {
 import { cn } from "@/lib/utils";
 import { authUtils } from "@/lib/auth-utils";
 import { getStockByType, searchStock } from "../../services";
-import type { Scope, StockItem , StockFilterValues} from "../../types/warehousemanagerdashboard";
+import type { Scope, StockItem, StockFilterValues } from "../../types/warehousemanagerdashboard";
 import {
   flattenStockRow, inStockClass, rowNumber,
 } from "../../lib/warehousemanager-dashboard-utils";
@@ -88,11 +88,8 @@ function useStockData(open: boolean, scope: Scope, stockType: "consumable" | "no
 
   const handlePageChange = useCallback((p: number) => {
     setPage(p);
-    if (filtersRef.current) {
-      loadFiltered(p, filtersRef.current);
-    } else {
-      loadAll(p);
-    }
+    if (filtersRef.current) loadFiltered(p, filtersRef.current);
+    else loadAll(p);
   }, [loadAll, loadFiltered]);
 
   return { data, loading, page, totalPages, totalCount, handleSearch, handleReset, handlePageChange };
@@ -167,13 +164,11 @@ function StockDrawer({
                     {row.location ? (
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <div className="truncate text-muted-foreground text-sm">
+                          <div className="truncate text-muted-foreground text-sm cursor-default">
                             {row.location}
                           </div>
                         </TooltipTrigger>
-                        <TooltipContent>
-                          {row.location}
-                        </TooltipContent>
+                        <TooltipContent>{row.location}</TooltipContent>
                       </Tooltip>
                     ) : (
                       <span className="text-muted-foreground text-sm">—</span>
@@ -209,28 +204,10 @@ function StockDrawer({
 }
 
 // ── Exports ───────────────────────────────────────────────────────────────────
-export function ConsumablesDrawer({
-  open, onClose, scope,
-}: {
-  open: boolean; onClose: () => void; scope: Scope;
-}) {
-  return (
-    <StockDrawer
-      open={open} onClose={onClose}
-      title="Consumables" scope={scope} stockType="consumable"
-    />
-  );
+export function ConsumablesDrawer({ open, onClose, scope }: { open: boolean; onClose: () => void; scope: Scope }) {
+  return <StockDrawer open={open} onClose={onClose} title="Consumables" scope={scope} stockType="consumable" />;
 }
 
-export function NonConsumablesDrawer({
-  open, onClose, scope,
-}: {
-  open: boolean; onClose: () => void; scope: Scope;
-}) {
-  return (
-    <StockDrawer
-      open={open} onClose={onClose}
-      title="Non-Consumables" scope={scope} stockType="non_consumable"
-    />
-  );
+export function NonConsumablesDrawer({ open, onClose, scope }: { open: boolean; onClose: () => void; scope: Scope }) {
+  return <StockDrawer open={open} onClose={onClose} title="Non-Consumables" scope={scope} stockType="non_consumable" />;
 }

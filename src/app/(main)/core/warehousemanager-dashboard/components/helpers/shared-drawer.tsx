@@ -16,9 +16,13 @@ export { inStockClass } from "../../lib/warehousemanager-dashboard-utils";
 
 // ── Scope Toggle ───────────────────────────────────────────────────────────────
 export function ScopeToggle({
-  scope, onChange, className,
+  scope,
+  onChange,
+  className,
 }: {
-  scope: Scope; onChange: (s: Scope) => void; className?: string;
+  scope: Scope;
+  onChange: (s: Scope) => void;
+  className?: string;
 }) {
   return (
     <Tabs
@@ -26,9 +30,9 @@ export function ScopeToggle({
       onValueChange={(v) => onChange(v as Scope)}
       className={cn("shrink-0", className)}
     >
-      <TabsList className="h-8">
-        <TabsTrigger value="all" className="text-xs px-3">All Warehouses</TabsTrigger>
-        <TabsTrigger value="my" className="text-xs px-3">My Warehouses</TabsTrigger>
+      <TabsList className="h-10">
+        <TabsTrigger value="all" className="text-s px-3">All Warehouses</TabsTrigger>
+        <TabsTrigger value="my" className="text-s px-3">My Warehouses</TabsTrigger>
       </TabsList>
     </Tabs>
   );
@@ -36,9 +40,15 @@ export function ScopeToggle({
 
 // ── Search input ───────────────────────────────────────────────────────────────
 export function SearchInput({
-  value, onChange, placeholder = "Search…", className,
+  value,
+  onChange,
+  placeholder = "Search…",
+  className,
 }: {
-  value: string; onChange: (v: string) => void; placeholder?: string; className?: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  className?: string;
 }) {
   return (
     <div className={cn("relative flex items-center", className)}>
@@ -63,11 +73,21 @@ export function SearchInput({
 
 // ── Drawer Shell ───────────────────────────────────────────────────────────────
 export function DrawerShell({
-  open, onClose, title, toolbar, children, footer, onPanelClose,
+  open,
+  onClose,
+  title,
+  toolbar,
+  children,
+  footer,
+  onPanelClose,
 }: {
-  open: boolean; onClose: () => void; title: string;
-  toolbar?: React.ReactNode; children: React.ReactNode;
-  footer?: React.ReactNode; onPanelClose?: () => void;
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  toolbar?: React.ReactNode;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+  onPanelClose?: () => void;
 }) {
   useEffect(() => {
     if (!open) onPanelClose?.();
@@ -98,21 +118,38 @@ export function DrawerShell({
 }
 
 // ── Table Helpers ──────────────────────────────────────────────────────────────
-export const TableSkeleton = ({ cols, rows = 10 }: { cols: number; rows?: number }) => (
+export const TableSkeleton = ({
+  cols,
+  rows = 10,
+}: {
+  cols: number;
+  rows?: number;
+}) => (
   <>
     {Array.from({ length: rows }).map((_, i) => (
       <TableRow key={i}>
         {Array.from({ length: cols }).map((_, j) => (
-          <TableCell key={j}><Skeleton className="h-4 w-full rounded" /></TableCell>
+          <TableCell key={j}>
+            <Skeleton className="h-4 w-full rounded" />
+          </TableCell>
         ))}
       </TableRow>
     ))}
   </>
 );
 
-export const EmptyRow = ({ cols, message }: { cols: number; message: string }) => (
+export const EmptyRow = ({
+  cols,
+  message,
+}: {
+  cols: number;
+  message: string;
+}) => (
   <TableRow>
-    <TableCell colSpan={cols} className="text-center py-10 text-muted-foreground">
+    <TableCell
+      colSpan={cols}
+      className="text-center py-10 text-muted-foreground"
+    >
       {message}
     </TableCell>
   </TableRow>
@@ -121,11 +158,15 @@ export const EmptyRow = ({ cols, message }: { cols: number; message: string }) =
 // ── Generic drawer data hook ───────────────────────────────────────────────────
 export function useDrawerData<T>(
   open: boolean,
-  fetcher: (token: string, page: number, scope: Scope) => Promise<{
+  fetcher: (
+    token: string,
+    page: number,
+    scope: Scope
+  ) => Promise<{
     status: boolean;
     data: { results: T[]; count: number; total_pages: number }[];
   }>,
-  scope: Scope,
+  scope: Scope
 ) {
   const [data, setData] = useState<T[]>([]);
   const [loading, setLoading] = useState(false);
@@ -138,8 +179,12 @@ export function useDrawerData<T>(
 
   const scopeRef = useRef(scope);
   const fetcherRef = useRef(fetcher);
-  useEffect(() => { scopeRef.current = scope; }, [scope]);
-  useEffect(() => { fetcherRef.current = fetcher; }, [fetcher]);
+  useEffect(() => {
+    scopeRef.current = scope;
+  }, [scope]);
+  useEffect(() => {
+    fetcherRef.current = fetcher;
+  }, [fetcher]);
 
   const load = useCallback(async (p: number) => {
     const token = authUtils.getToken();
@@ -164,16 +209,28 @@ export function useDrawerData<T>(
     load(1);
   }, [open, scope, load]);
 
-  const handlePageChange = useCallback((p: number) => {
-    setPage(p);
-    load(p);
-  }, [load]);
+  const handlePageChange = useCallback(
+    (p: number) => {
+      setPage(p);
+      load(p);
+    },
+    [load]
+  );
 
-  return { data, loading, page, totalPages, totalCount, pageSize: PAGE_SIZE, search, setSearch, handlePageChange };
+  return {
+    data,
+    loading,
+    page,
+    totalPages,
+    totalCount,
+    pageSize: PAGE_SIZE,
+    search,
+    setSearch,
+    handlePageChange,
+  };
 }
 
 // ── Inline Panel ──────────────────────────────────────────────────────────────
-
 export function InlinePanel({
   open,
   children,
@@ -186,7 +243,7 @@ export function InlinePanel({
   return (
     <Collapsible open={open}>
       <CollapsibleContent>
-        <div className="ml-6 bg-muted/40 overflow-hidden" style={{ height: 220 }}>
+        <div className="mx-4 my-2 rounded-lg border border-border/60 bg-muted/40 shadow-sm overflow-hidden max-h-[320px] overflow-y-auto">
           {children}
         </div>
       </CollapsibleContent>

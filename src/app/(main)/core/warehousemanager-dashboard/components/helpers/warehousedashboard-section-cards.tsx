@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Layers, MapPin, Users, Box } from "lucide-react";
 import {
   Card, CardHeader, CardDescription, CardFooter, CardAction,
 } from "@/components/ui/card";
@@ -13,7 +12,13 @@ import {
   getConsumableCounts, getLocations, getFieldAgents, getCategories,
 } from "../../services";
 import type { Scope } from "../../types/warehousemanagerdashboard";
-import { safeFetch } from "../../lib/warehousemanager-dashboard-utils";
+import {
+  safeFetch,
+  INVENTORY_CARDS,
+  INVENTORY_COUNTS_EMPTY,
+  type DrawerKey,
+  type InventoryCounts,
+} from "../../lib/warehousemanager-dashboard-utils";
 
 export { InventoryTypesDrawer } from "./inventory-type-drawer";
 export { ConsumablesDrawer, NonConsumablesDrawer } from "./consumables-nonconsumbles-drawer";
@@ -50,65 +55,66 @@ function AnimatedValue({
 // ── Stat card ──────────────────────────────────────────────────────────────────
 function StatCard({
   label,
+  subtitle,
   tooltip,
   value,
   loading,
   onClick,
   icon: Icon,
+  iconBg,
+  iconColor,
 }: {
   label: string;
+  subtitle: string;
   tooltip: string;
   value: number;
   loading: boolean;
   onClick?: () => void;
   icon: React.ElementType;
+  iconBg: string;
+  iconColor: string;
 }) {
   return (
-    <Card className="@container/card gap-2 py-4">
-      <CardHeader className="px-2">
-        <CardDescription className="px-2 text-base">
-          {label}
-        </CardDescription>
+    <Card className="px-6 py-5 rounded-2xl">
+      <div className="flex items-center justify-between">
+        
+        {/* LEFT SIDE */}
+        <div className="flex flex-col">
+          <p className="text-m font-medium text-muted-foreground">
+            {label}
+          </p>
 
-        <CardAction>
-          {/* Neutral icon style */}
-          <div className="flex items-center justify-center size-10 rounded-2xl bg-muted">
-            <Icon className="size-5 text-foreground" />
-          </div>
-        </CardAction>
-      </CardHeader>
-      <CardFooter className="w-full flex-row items-center gap-0 text-base font-semibold justify-center min-h-[4.5rem]">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span>
-              <AnimatedValue
-                value={value}
-                loading={loading}
-                keyPrefix={label}
-                className="text-xl font-semibold tabular-nums text-4xl md:text-4xl font-extrabold tracking-tight mt-3"
-                onClick={onClick}
-              />
-            </span>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">
-            {tooltip}
-          </TooltipContent>
-        </Tooltip>
-      </CardFooter>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span>
+                <AnimatedValue
+                  value={value}
+                  loading={loading}
+                  keyPrefix={label}
+                   className="text-xl font-semibold tabular-nums text-4xl md:text-4xl font-extrabold tracking-tight mt-3"
+                  onClick={onClick}
+                />
+              </span>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">{tooltip}</TooltipContent>
+          </Tooltip>
+
+          <p className="text-xs text-muted-foreground mt-1">
+            {subtitle}
+          </p>
+        </div>
+
+        {/* RIGHT SIDE ICON */}
+        <div
+          className={`flex-shrink-0 flex items-center justify-center size-10 rounded-xl ${iconBg}`}
+        >
+          <Icon className={`size-5 ${iconColor}`} />
+        </div>
+
+      </div>
     </Card>
   );
 }
-
-// ── Types ──────────────────────────────────────────────────────────────────────
-type DrawerKey = "inventoryTypes" | "consumables" | "nonConsumables" | "fieldAgents" | null;
-
-type Counts = {
-  inventoryTypes: number;
-  consumables: number;
-  nonConsumables: number;
-  locations: number;
-  fieldAgents: number;
-};
 
 // ── Main component ─────────────────────────────────────────────────────────────
 export function InventorySectionCards({
@@ -118,9 +124,7 @@ export function InventorySectionCards({
   scope: Scope;
   onScopeChange: (s: Scope) => void;
 }) {
-  const [counts, setCounts] = useState<Counts>({
-    inventoryTypes: 0, consumables: 0, nonConsumables: 0, locations: 0, fieldAgents: 0,
-  });
+  const [counts, setCounts] = useState<InventoryCounts>(INVENTORY_COUNTS_EMPTY);
   const [loading, setLoading] = useState(false);
   const [drawer, setDrawer] = useState<DrawerKey>(null);
 
@@ -147,55 +151,10 @@ export function InventorySectionCards({
     fetchAll();
   }, [scope]);
 
-  const CARDS = [
-    {
-      key: "inventoryTypes",
-      label: "Inventory Types",
-      tooltip: "Click to view all inventory types",
-      value: counts.inventoryTypes,
-      clickable: true,
-      icon: Layers,
-    },
-    {
-      key: "consumables",
-      label: "Consumables",
-      tooltip: "Click to view consumable stock",
-      value: counts.consumables,
-      clickable: true,
-      icon: Box,
-    },
-    {
-      key: "nonConsumables",
-      label: "Non Consumables",
-      tooltip: "Click to view non-consumable stock",
-      value: counts.nonConsumables,
-      clickable: true,
-      icon: Box,
-    },
-    {
-      key: "locations",
-      label: "Locations",
-      tooltip: "Total warehouse locations",
-      value: counts.locations,
-      clickable: false,
-      icon: MapPin,
-    },
-    {
-      key: "fieldAgents",
-      label: "Field Agents",
-      tooltip: "Click to view field agents and their stock",
-      value: counts.fieldAgents,
-      clickable: true,
-      icon: Users,
-    },
-  ] as const;
-
   return (
     <>
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium text-muted-foreground">
-          Inventory Overview
-        </h2>
+      {/* Fix 1: removed "Inventory Overview" label — toggle only */}
+      <div className="flex items-center justify-end">
         <ScopeToggle scope={scope} onChange={onScopeChange} />
       </div>
 
@@ -209,19 +168,18 @@ export function InventorySectionCards({
           @xl/main:grid-cols-2
           @5xl/main:grid-cols-5"
       >
-        {CARDS.map((card) => (
+        {INVENTORY_CARDS.map((card) => (
           <StatCard
             key={card.key}
             label={card.label}
+            subtitle={card.subtitle}
             tooltip={card.tooltip}
-            value={card.value}
+            value={counts[card.key]}
             loading={loading}
             icon={card.icon}
-            onClick={
-              card.clickable
-                ? () => setDrawer(card.key as DrawerKey)
-                : undefined
-            }
+            iconBg={card.iconBg}
+            iconColor={card.iconColor}
+            onClick={card.clickable ? () => setDrawer(card.key as DrawerKey) : undefined}
           />
         ))}
       </div>
