@@ -91,7 +91,7 @@ function StatCard({
                   value={value}
                   loading={loading}
                   keyPrefix={label}
-                   className="text-xl font-semibold tabular-nums text-4xl md:text-4xl font-extrabold tracking-tight mt-3"
+                   className="text-xl font-semibold tabular-nums text-4xl md:text-4xl font-extrabold tracking-tight my-3"
                   onClick={onClick}
                 />
               </span>
@@ -99,7 +99,7 @@ function StatCard({
             <TooltipContent side="bottom">{tooltip}</TooltipContent>
           </Tooltip>
 
-          <p className="text-xs text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground">
             {subtitle}
           </p>
         </div>
