@@ -79,7 +79,7 @@ export const WarehouseStockDrawer: React.FC<Props> = ({ open, warehouseDetails, 
             <DrawerContent className="max-w-[100vw] w-full right-0 fixed top-20 h-full z-50 p-0 flex flex-col">
                 <DrawerHeader className="flex flex-row items-center justify-center border-b px-6 py-4">
                     <DrawerTitle className="flex items-center gap-2 text-lg font-semibold">
-                        {warehouseDetails?.warehouse_name || ''}
+                        Stock in {warehouseDetails?.warehouse_name || ''} ({warehouseDetails?.location})
                         <span className="text-sm bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
                             {count} Items
                         </span>
