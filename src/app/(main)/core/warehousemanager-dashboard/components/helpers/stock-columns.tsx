@@ -58,7 +58,7 @@ function LocationCell({ text }: { text: string }) {
   const span = (
     <span
       ref={ref}
-      className="block truncate max-w-[120px] text-muted-foreground"
+      className="block truncate text-muted-foreground"
     >
       {text}
     </span>
