@@ -110,7 +110,7 @@ export function StepContentPanel({ onRefetchData }: StepContentPanelProps) {
       </div>
 
       {/* Step Content */}
-      <div className="flex-1 overflow-y-auto p-8">
+      <div className="flex-1 p-8">
         <StepRenderer stepId={currentStep} onComplete={handleComplete} onRefetchData={onRefetchData} />
       </div>
 

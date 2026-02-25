@@ -102,7 +102,7 @@ export function StepSidebar() {
       </div>
 
       {/* Timeline */}
-      <div className="flex-1 overflow-y-auto px-6 pb-2 custom-timeline">
+      <div className="flex-1 px-6 pb-2 custom-timeline">
         <style jsx global>{`
           .custom-timeline .ant-timeline {
             font-family: inherit !important;

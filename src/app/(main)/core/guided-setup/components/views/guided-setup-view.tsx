@@ -107,13 +107,13 @@ export function GuidedSetupView() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-60px)] overflow-hidden rounded-xl border bg-sidebar">
+    <div className="flex">
       {/* Left Panel — 28% */}
-      <div className="hidden w-[28%] shrink-0 border-r border-sidebar-border lg:block overflow-hidden">
+      <div className="hidden w-[28%] shrink-0 border-r border-sidebar-border lg:block bg-sidebar">
         <StepSidebar />
       </div>
       {/* Right Panel — 72% */}
-      <div className="flex-1 overflow-hidden rounded-r-xl bg-background">
+      <div className="flex-1 bg-background">
         <StepContentPanel />
       </div>
     </div>
