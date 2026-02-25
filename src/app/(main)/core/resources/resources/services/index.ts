@@ -1,4 +1,5 @@
 import { fetchApi, getApiBaseUrl } from "@/lib/api-utils";
+import { UserAccessPermissionsResponse } from "../types/resources";
 
 const baseUrl = getApiBaseUrl();
 
@@ -14,7 +15,16 @@ export async function getAllInvResourceType(token: string, cookies?: string): Pr
 export async function getAllInvLocation(token: string, cookies?: string): Promise<any> {
     return fetchApi({ endpoint: `/api/admin/all_location/optimised/`, token, cookies });
 }
-
+export async function getUserAccessPermissions(
+    token: string,
+    cookies?: string
+): Promise<UserAccessPermissionsResponse> {
+    return fetchApi({
+        endpoint: "/api/admin/user_access_permission/v2/",
+        token,
+        cookies,
+    });
+}
 
 export async function createNewResource(
     payload: any,
@@ -28,6 +38,19 @@ export async function createNewResource(
     });
 }
 
+// /api/freshservice/inventory/resource/
+
+export async function createNewFreshServiceResource(
+    payload: any,
+    token: string,
+): Promise<any> {
+    return fetchApi({
+        endpoint: `/api/freshservice/inventory/resource/`,
+        token,
+        body: payload,
+        method: 'POST',
+    });
+}
 
 export async function updateResource(
     id: number | string,
@@ -49,10 +72,12 @@ export async function searchResource(
     token: string,
 ): Promise<any> {
     return fetchApi({
-        endpoint: `/api/inventory/search/resource/?pagination=True&page=${pageNo}`,
+        endpoint: `/api/v2/inventory/search/resource/?pagination=True&page=${pageNo}`,
         token,
         body: payload,
         method: 'POST',
     });
 }
 
+// http://circledev.localhost:8000/api/v2/inventory/search/resource_type/?page=1
+// http://circledev.localhost:8000/api/v2/inventory/search/resource/?pagination=True&page=1

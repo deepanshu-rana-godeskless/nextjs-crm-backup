@@ -37,16 +37,15 @@ export const ResourceQuantityDrawer: React.FC<Props> = ({
         <Drawer open={open} onOpenChange={onClose}>
             <DrawerContent
                 className="
-    !w-[95vw]
-    sm:!w-[80vw]
-    lg:!w-[70vw]
-    max-w-none
-    mx-auto
-    my-10
-    rounded-xl
-    flex flex-col
-    max-h-[85vh]
-  "
+                    !w-screen
+                    max-w-none
+                    left-0 right-0
+                    mx-0
+                    my-0
+                    rounded-none
+                    flex flex-col
+                    max-h-[85vh]
+                    "
             >
                 {/* Header */}
                 <DrawerHeader className="border-b">

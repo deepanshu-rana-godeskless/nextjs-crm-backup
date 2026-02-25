@@ -25,6 +25,8 @@ interface Props {
         description: string | null;
 
     }) => void;
+    invThirdParty: boolean;
+    isWarehouseManager: boolean;
 }
 
 export function CreateResourceTypeDialog({
@@ -32,7 +34,8 @@ export function CreateResourceTypeDialog({
     onClose,
     loading,
     resourceTypes,
-
+    invThirdParty,
+    isWarehouseManager,
     onCreate,
 }: Props) {
     const [name, setName] = useState("");
