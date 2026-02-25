@@ -97,6 +97,7 @@ export function MyWarehousesView() {
                 warehouseData={warehousesList}
                 warehousesStockData={warehousesStockData}
                 isLoading={warehousesLoading}
+                scope={scope}
             />
             <WarehousesFooterPagination
                 currentPage={currentPage}
