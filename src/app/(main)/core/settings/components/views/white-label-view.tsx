@@ -2,6 +2,7 @@
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Palette } from 'lucide-react';
+import WhiteLabelLayout from '../helpers/white-label/white-label-layout';
 
 export default function WhiteLabelView() {
   return (
@@ -12,11 +13,11 @@ export default function WhiteLabelView() {
           <CardTitle>White Label</CardTitle>
         </div>
         <CardDescription>
-          Customize branding and white-label settings
+          Customize the look and feel of your customer‑facing application.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <p className="text-muted-foreground">White label customization will be implemented here.</p>
+        <WhiteLabelLayout />
       </CardContent>
     </Card>
   );
