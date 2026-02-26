@@ -61,6 +61,7 @@ export default function MobileConfigView() {
 
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
+  const [defaultsaving, setDefaultSaving] = React.useState(false);
 
   const [configData, setConfigData] = React.useState<any>(null);
   const [originalConfigData, setOriginalConfigData] = React.useState<any>(null);
@@ -126,10 +127,21 @@ export default function MobileConfigView() {
     }
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
     if (!defaultConfigData) return;
-    setConfigData(JSON.parse(JSON.stringify(defaultConfigData)));
-    toast.info("Reset to default configuration");
+
+    try {
+      setDefaultSaving(true);
+      const t = toast.loading("Saving default mobile configuration...");
+      await updateMobileConfig(token ?? "", defaultConfigData);
+      toast.dismiss(t);
+      toast.info("Reset to default configuration");
+      setConfigData(JSON.parse(JSON.stringify(defaultConfigData)));
+    } catch {
+      toast.error("Failed to save configuration");
+    } finally {
+      setDefaultSaving(false);
+    }
   };
 
   /* ------------------------------- Loading UI ------------------------------- */
@@ -374,7 +386,14 @@ export default function MobileConfigView() {
           disabled={saving}
           className="gap-2"
         >
-          <RotateCcw className="h-4 w-4" />
+          {/* <RotateCcw className="h-4 w-4" />
+          Default Settings */}
+
+          {defaultsaving ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <RotateCcw className="h-4 w-4" />
+          )}
           Default Settings
         </Button>
 

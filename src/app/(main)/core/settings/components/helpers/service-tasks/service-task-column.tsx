@@ -85,7 +85,7 @@ export const ServiceTaskColumn = (
             ),
         },
         {
-            header: "Link Service Tasks",
+            header: "Link Checklists",
             cell: ({ row }) => (
                 <Button
                     className="bg-green-100 text-green-600 hover:bg-green-200 dark:bg-green-900 dark:text-green-300"
