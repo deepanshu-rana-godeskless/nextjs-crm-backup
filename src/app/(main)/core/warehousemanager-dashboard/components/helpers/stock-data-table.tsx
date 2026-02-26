@@ -31,6 +31,7 @@ import {
 } from "../../lib/warehousemanager-dashboard-utils";
 import { FooterPagination } from "./footer-pagination";
 import { stockColumns } from "./stock-columns";
+import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
 
@@ -161,8 +162,14 @@ export function StockDataTable({
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id} className="hover:bg-muted/50 transition-colors">
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="py-3">
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    <TableCell
+                      key={cell.id}
+                      className={cn(
+                        "py-3",
+                        cell.column.id === "location" && "max-w-[100px]"
+                      )}
+                    >
+                      {flexRender(cell.column.columnDef.cell,cell.getContext())}
                     </TableCell>
                   ))}
                 </TableRow>
