@@ -62,7 +62,7 @@ export function StepDeployAssets({ onComplete }: StepDeployAssetsProps) {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl mx-auto">
+    <div className="space-y-6">
       <InfoCallout variant="tip" title="What is deployment?">
         Deploying an asset means <strong>changing its status</strong> to reflect its real-world
         state. Once an inventory item is assigned to a resource location, its status is updated to &quot;deployed&quot;.

@@ -122,7 +122,7 @@ export function StepWarehouseManagers({ onComplete }: StepWarehouseManagersProps
   };
 
   return (
-    <div className="space-y-6 max-w-3xl mx-auto">
+    <div className="space-y-6">
       <InfoCallout variant="tip" title="Warehouse Manager Responsibility">
         Warehouse managers are responsible for <strong>stock accuracy</strong> within their
         assigned warehouses. They manage incoming and outgoing inventory.

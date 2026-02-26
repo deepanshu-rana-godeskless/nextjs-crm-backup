@@ -78,7 +78,7 @@ export function StepResourceType({ onComplete }: StepResourceTypeProps) {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl mx-auto">
+    <div className="space-y-6">
       <InfoCallout variant="tip" title="What are Resource Types?">
         Resources are <strong>places where your inventory lives</strong>. They come in two flavors:
       </InfoCallout>

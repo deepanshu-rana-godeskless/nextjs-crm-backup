@@ -44,7 +44,7 @@ export function StepStockVsAssets({ onComplete }: StepStockVsAssetsProps) {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl mx-auto">
+    <div className="space-y-6">
       <InfoCallout variant="help" title="Final concept!">
         Understanding the difference between <strong>Stock</strong> and <strong>Assets</strong> is
         key to using the CRM&apos;s inventory features effectively. Let&apos;s break it down.

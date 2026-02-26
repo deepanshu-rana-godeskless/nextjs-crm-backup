@@ -8,6 +8,7 @@ export interface SetupStep {
   id: number;
   key: string;
   status: StepStatus;
+  videoSrc?: string | null;
 }
 
 export interface SetupProgress {
