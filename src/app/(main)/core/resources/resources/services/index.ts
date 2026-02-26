@@ -78,6 +78,3 @@ export async function searchResource(
         method: 'POST',
     });
 }
-
-// http://circledev.localhost:8000/api/v2/inventory/search/resource_type/?page=1
-// http://circledev.localhost:8000/api/v2/inventory/search/resource/?pagination=True&page=1
