@@ -71,20 +71,27 @@ export type FlatAssetRow = {
   name: string;
   serial_no: string;
   current_status: string;
+  location: string;
+  inv_type: string;
   total_qty: number;
   avail_qty: number;
+  purchase_cost: number | null;
 };
 
 /** Convert StockItem → FlatAssetRow */
 export function flattenAssetRow(row: StockItem): FlatAssetRow {
   const a = row.inv_asset;
+
   return {
     id: row.id,
     name: a?.name ?? "—",
     serial_no: a?.serial_no ?? "—",
     current_status: row.current_status ?? "—",
+    location: row.req_location ?? "—",
+    inv_type: a?.inv_asset_type?.[0]?.name ?? "—",
     total_qty: a?.asset_quantity ?? 0,
     avail_qty: a?.available_quantity ?? 0,
+    purchase_cost: a?.purchase_cost ?? null,
   };
 }
 

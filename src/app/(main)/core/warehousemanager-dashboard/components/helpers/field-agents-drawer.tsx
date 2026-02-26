@@ -26,12 +26,12 @@ function AgentStockPanel({ agent }: { agent: FieldAgentItem }) {
         <Table>
           <TableHeader className="sticky top-0 z-10 bg-muted/60">
             <TableRow className="hover:bg-transparent border-b border-border/40">
-              <TableHead className="text-xs h-8 py-0 w-8 text-muted-foreground">#</TableHead>
-              <TableHead className="text-xs h-8 py-0 text-muted-foreground">Name</TableHead>
-              <TableHead className="text-xs h-8 py-0 text-muted-foreground">Serial No.</TableHead>
-              <TableHead className="text-xs h-8 py-0 text-muted-foreground">Status</TableHead>
-              <TableHead className="text-xs h-8 py-0 text-muted-foreground">Type</TableHead>
-              <TableHead className="text-center text-xs h-8 py-0 text-muted-foreground">Qty</TableHead>
+              <TableHead className="text-xs h-8 py-0 text-muted-foreground w-[2%]">Sr.No</TableHead>
+              <TableHead className="text-xs h-8 py-0 text-muted-foreground w-[18%]">Name</TableHead>
+              <TableHead className="text-xs h-8 py-0 text-muted-foreground w-[20%]">Serial No.</TableHead>
+              <TableHead className="text-center text-xs h-8 py-0 text-muted-foreground w-[30%]">Status</TableHead>
+              <TableHead className="text-xs h-8 py-0 text-muted-foreground w-[22%]">Type</TableHead>
+              <TableHead className="text-center text-xs h-8 py-0 text-muted-foreground w-[10%]">Qty</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -43,14 +43,14 @@ function AgentStockPanel({ agent }: { agent: FieldAgentItem }) {
                   key={`agent-asset-${i}`}
                   className="hover:bg-black/5 dark:hover:bg-white/5 border-b border-border/30 transition-colors"
                 >
-                  <TableCell className="text-muted-foreground text-xs py-2 w-8">{i + 1}</TableCell>
+                  <TableCell className="text-muted-foreground text-xs py-2">{i + 1}</TableCell>
                   <TableCell className="font-medium text-sm py-2">{a.asset_name}</TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground py-2">{a.asset_serial_no || "—"}</TableCell>
-                  <TableCell className="py-2">
+                  <TableCell className="font-mono text-xs text-muted-foreground py-2">{a.asset_serial_no || "-"}</TableCell>
+                  <TableCell className="text-center py-2">
                     <Badge variant="secondary" className="text-xs font-normal">{a.asset_status}</Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground text-sm py-2">{a.asset_type}</TableCell>
-                  <TableCell className="text-center tabular-nums font-medium text-sm py-2">{a.quantity ?? "—"}</TableCell>
+                  <TableCell className="text-center tabular-nums font-medium text-sm py-2">{a.quantity ?? "-"}</TableCell>
                 </TableRow>
               ))
             )}
@@ -135,15 +135,15 @@ export function FieldAgentsDrawer({
                     >
                       <TableCell className="text-center text-muted-foreground text-sm">{i + 1}</TableCell>
                       <TableCell className="font-medium">{agent.fr_name}</TableCell>
-                      <TableCell className="text-muted-foreground text-sm">{agent.fr_email || "—"}</TableCell>
+                      <TableCell className="text-muted-foreground text-sm">{agent.fr_email || "-"}</TableCell>
                       <TableCell className="text-center">
                         {agent.fr_role ? (
                           <Badge variant="outline" className="text-xs font-normal">
                             {agent.fr_role}
                           </Badge>
-                        ) : "—"}
+                        ) : "-"}
                       </TableCell>
-                      <TableCell className="text-muted-foreground text-sm">{agent.fr_source || "—"}</TableCell>
+                      <TableCell className="text-muted-foreground text-sm">{agent.fr_source || "-"}</TableCell>
                       <TableCell className="max-w-[180px]">
                         {agent.fr_location ? (
                           <Tooltip>
@@ -155,7 +155,7 @@ export function FieldAgentsDrawer({
                             <TooltipContent>{agent.fr_location}</TooltipContent>
                           </Tooltip>
                         ) : (
-                          <span className="text-muted-foreground text-sm">—</span>
+                          <span className="text-muted-foreground text-sm">-</span>
                         )}
                       </TableCell>
                       <TableCell className="text-center tabular-nums font-semibold">

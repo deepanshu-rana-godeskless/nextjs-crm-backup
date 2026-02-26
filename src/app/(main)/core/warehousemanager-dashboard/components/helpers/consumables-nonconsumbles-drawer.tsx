@@ -131,7 +131,7 @@ function StockDrawer({
         <Table className="w-full">
           <TableHeader className="sticky top-0 bg-background z-10">
             <TableRow>
-              <TableHead className="text-center w-12">No.</TableHead>
+              <TableHead className="w-12">No.</TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Serial No.</TableHead>
               <TableHead className="text-center">Status</TableHead>
@@ -150,7 +150,7 @@ function StockDrawer({
             ) : (
               rows.map((row, idx) => (
                 <TableRow key={`stock-${row.id}-${idx}`}>
-                  <TableCell className="text-center text-muted-foreground">
+                  <TableCell className="text-muted-foreground">
                     {rowNumber(page, idx)}
                   </TableCell>
                   <TableCell className="font-medium">{row.name}</TableCell>
@@ -171,14 +171,14 @@ function StockDrawer({
                         <TooltipContent>{row.location}</TooltipContent>
                       </Tooltip>
                     ) : (
-                      <span className="text-muted-foreground text-sm">—</span>
+                      <span className="text-muted-foreground text-sm">-</span>
                     )}
                   </TableCell>
                   <TableCell className="text-center">
                     <Badge variant="secondary" className="text-xs font-normal">{row.inv_type}</Badge>
                   </TableCell>
                   <TableCell className="text-center tabular-nums font-semibold">
-                    {row.total_qty > 0 ? row.total_qty : "—"}
+                    {row.total_qty > 0 ? row.total_qty : "-"}
                   </TableCell>
                   <TableCell className="text-center">
                     <span className={cn(
@@ -187,11 +187,11 @@ function StockDrawer({
                         ? "text-muted-foreground"
                         : inStockClass(row.avail_qty, row.total_qty),
                     )}>
-                      {row.total_qty > 0 ? row.avail_qty : "—"}
+                      {row.total_qty > 0 ? row.avail_qty : "-"}
                     </span>
                   </TableCell>
                   <TableCell className="text-center text-muted-foreground">
-                    {row.purchase_cost != null ? `$${row.purchase_cost}` : "—"}
+                    {row.purchase_cost != null ? `$${row.purchase_cost}` : "-"}
                   </TableCell>
                 </TableRow>
               ))
