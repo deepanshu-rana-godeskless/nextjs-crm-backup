@@ -67,7 +67,7 @@ export const ResourceQuantityDrawer: React.FC<Props> = ({
                             </p>
                         ) : (
                             <Table className=" w-full">
-                                <TableHeader>
+                                <TableHeader className="bg-muted/50">
                                     <TableRow>
                                         <TableHead className="w-[60px]">No.</TableHead>
                                         <TableHead className="w-[220px]">Serial No.</TableHead>

@@ -36,7 +36,7 @@ export const resourceColumns = (
       header: () => <div className="text-start w-full">Description</div>,
       cell: ({ row }) => (
         <div
-          className={`whitespace-normal break-words max-w-[220px] leading-snug text-muted-foreground ${!row.original.description ? "text-center" : "text-start"
+          className={`whitespace-normal break-words max-w-[220px] leading-snug text-muted-foreground ${!row.original.description ? "text-start pl-4" : "text-start"
             }`}
         >
           {row.original.description || "-"}
