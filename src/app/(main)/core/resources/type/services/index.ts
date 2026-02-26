@@ -1,4 +1,5 @@
 import { fetchApi, getApiBaseUrl } from "@/lib/api-utils";
+import { UserAccessPermissionsResponse } from "../types/resource-type";
 
 const baseUrl = getApiBaseUrl();
 
@@ -21,7 +22,16 @@ export async function createNewResourceType(
     });
 }
 
-
+export async function getUserAccessPermissions(
+    token: string,
+    cookies?: string
+): Promise<UserAccessPermissionsResponse> {
+    return fetchApi({
+        endpoint: "/api/admin/user_access_permission/v2/",
+        token,
+        cookies,
+    });
+}
 export async function updateResourceType(
     id: number | string,
     payload: any,
@@ -42,10 +52,9 @@ export async function searchResourceType(
     token: string,
 ): Promise<any> {
     return fetchApi({
-        endpoint: `/api/inventory/search/resource_type/?page=${pageNo}`,
+        endpoint: `/api/v2/inventory/search/resource_type/?page=${pageNo}`,
         token,
         body: payload,
         method: 'POST',
     });
 }
-

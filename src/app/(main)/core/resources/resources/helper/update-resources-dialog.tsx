@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 
 import { ComboBox, ComboBoxOption } from "@/components/ui/combobox";
 import { useEffect, useState } from "react";
+import { Textarea } from "@/components/ui/textarea";
 
 interface Props {
     open: boolean;
@@ -157,7 +158,7 @@ export function UpdateResourcesDialog({
                     {/* Description */}
                     <div>
                         <label className="text-sm font-medium">Description</label>
-                        <Input
+                        <Textarea
                             value={description ?? ""}
                             onChange={(e) => setDescription(e.target.value)}
                             maxLength={50}
