@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Cross, CrossIcon, Plus, Search, X } from "lucide-react";
-import { createNewResourceType, getAllResourceType, searchResourceType, updateResourceType } from "../../services";
+import { createNewResourceType, getAllResourceType, getUserAccessPermissions, searchResourceType, updateResourceType } from "../../services";
 import { authUtils } from "@/lib/auth-utils";
 import { ComboBox, ComboBoxOption } from "@/components/ui/combobox";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ import { resourceTypeColumns } from "../../helper/resource-type-column";
 import { Resource, RESOURCE_TYPES } from "../../types/resource-type";
 import { UpdateResourceTypeDialog } from "../../helper/update-resource-type-dialog";
 import { CreateResourceTypeDialog } from "../../helper/create-resource-type-dialog";
+import { getThirdPartyInvSync, getWarehouseManagerStatus } from "../../lib/resource-type-utils";
 
 
 
@@ -24,9 +25,10 @@ export function ResourceTypeView() {
     const [total, setTotal] = useState(0);
     const [shimmering, setShimmering] = useState(false);
     const token = authUtils.getToken() || "";
-    const [selectedResource, setSelectedResource] = useState<any | null>(null);
-    const [drawerOpen, setDrawerOpen] = useState(false);
 
+    // const crmType = getCrmType();
+
+    const [isWarehouseManager, setIsWarehouseManager] = useState(false);
     const [editOpen, setEditOpen] = useState(false);
     const [editRow, setEditRow] = useState<any>(null);
 
@@ -36,31 +38,56 @@ export function ResourceTypeView() {
     const [searchName, setSearchName] = useState("");
     const [searchDescription, setSearchDescription] = useState("");
     const [creating, setCreating] = useState(false);
+    const [searchNameOrDescription, setSearchNameOrDescription] = useState("");
 
     const [searchLocation, setSearchLocation] = useState<string | null>(null);
     // holds dropdown options
 
     // holds selected value
     const [searchType, setSearchType] = useState<string | null>(null);
+    const [invThirdPartySync, setInvThirdPartySync] = useState(false);
+    // const isThirdPartyInvSync = Boolean(getThirdPartyInvSync());
 
     useEffect(() => {
         async function load() {
             setShimmering(true);
-            const res = await getAllResourceType(token, page);
-            const list = res.data?.[0]?.results ?? [];
-            setData(list);
-            setTotal(list?.length ?? 0);
-            setShimmering(false);
+            try {
+                const permissionsRes = await getUserAccessPermissions(token);
+                if (permissionsRes.status && permissionsRes.data?.[0]) {
+                    const invThirdParty = permissionsRes.data[0].inventory_third_party_sync ?? false;
+                    setInvThirdPartySync(invThirdParty);
+                }
+            } catch (err: any) {
+                console.error("Failed to fetch permissions:", err);
+                toast.error("Failed to fetch user permissions");
+            }
+            try {
+                const isWarehouse = getWarehouseManagerStatus();
+                console.log("ISWAREHOUSE", isWarehouse,)
+                setIsWarehouseManager(isWarehouse ?? false);
+            } catch (err: any) {
+                console.error("Failed to determine warehouse manager status:", err);
+            }
+            try {
+                const res = await getAllResourceType(token, page);
+                const list = res.data?.[0]?.results ?? [];
+                setData(list);
+                setTotal(list?.length ?? 0);
+                setShimmering(false);
+            } catch (err: any) {
+                console.error("Failed to fetch permissions:", err);
+                toast.error("Failed to fetch data");
+            }
         }
         load();
     }, [page, token]);
 
     useEffect(() => {
         // if BOTH filters are empty → reload original list
-        if (!searchName && !searchDescription && !searchType) {
+        if (!searchNameOrDescription && !searchType) {
             loadAllData();
         }
-    }, [searchType, searchDescription, searchType]);
+    }, [searchNameOrDescription, searchType]);
 
     const loadAllData = async () => {
         try {
@@ -102,7 +129,7 @@ export function ResourceTypeView() {
         setEditOpen(true);
     };
 
-    const columns = resourceTypeColumns(handleEdit);
+    const columns = resourceTypeColumns(handleEdit, !invThirdPartySync, isWarehouseManager);
 
     const handleUpdate = async (formData: {
         name: string;
@@ -132,8 +159,7 @@ export function ResourceTypeView() {
 
     const handleClear = async () => {
         const hasFilters =
-            searchName ||
-            searchDescription ||
+            searchNameOrDescription ||
             searchType;
 
         // if nothing to clear → don't call API again
@@ -141,6 +167,7 @@ export function ResourceTypeView() {
 
         setSearchName("");
         setSearchDescription("");
+        setSearchNameOrDescription("")
         setSearchType(null);
         setSearchLocation(null);
         const res = await getAllResourceType(token, page);
@@ -148,7 +175,7 @@ export function ResourceTypeView() {
     };
 
     const handleSearch = async () => {
-        if (!searchName && !searchDescription && !searchType) {
+        if (!searchNameOrDescription && !searchType) {
             toast.error("Please provide any search criteria");
             return;
         }
@@ -156,8 +183,9 @@ export function ResourceTypeView() {
             setShimmering(true);
 
             const payload = {
-                name: searchName || "",
-                description: searchDescription || "",
+                // name: searchName || "",
+                // description: searchDescription || "",
+                search_text: searchNameOrDescription || "",
                 ...(searchType && { resource_type: searchType }),
             };
 
@@ -179,7 +207,7 @@ export function ResourceTypeView() {
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 w-full">
 
                 <div className="flex flex-col md:flex-row gap-4">
-                    <Input
+                    {/* <Input
                         placeholder="Name"
                         value={searchName}
                         onChange={(e) => setSearchName(e.target.value)}
@@ -190,6 +218,12 @@ export function ResourceTypeView() {
                         placeholder="Description"
                         value={searchDescription}
                         onChange={(e) => setSearchDescription(e.target.value)}
+                        className="md:w-[220px] w-180"
+                    /> */}
+                    <Input
+                        placeholder="Enter Name or Description"
+                        value={searchNameOrDescription}
+                        onChange={(e) => setSearchNameOrDescription(e.target.value)}
                         className="md:w-[220px] w-180"
                     />
                     <ComboBox
@@ -214,10 +248,11 @@ export function ResourceTypeView() {
                     </div>
                 </div>
 
-                <Button onClick={() => setCreateOpen(true)} className="cursor-pointer ">
-                    <Plus className="mr-2 h-4 w-4" />
-                    Add New Resource Type
-                </Button>
+                {(invThirdPartySync === false && isWarehouseManager === false) &&
+                    <Button onClick={() => setCreateOpen(true)} className="cursor-pointer ">
+                        <Plus className="mr-2 h-4 w-4" />
+                        Add New Resource Type
+                    </Button>}
             </div>
 
             <div className="" >
@@ -257,6 +292,8 @@ export function ResourceTypeView() {
                     resourceTypes={RESOURCE_TYPES}
                     onCreate={handleCreate}
                     loading={creating}
+                    invThirdParty={invThirdPartySync}
+                    isWarehouseManager={!isWarehouseManager}
                 />
 
             </div>

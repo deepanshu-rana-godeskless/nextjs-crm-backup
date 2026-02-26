@@ -1,4 +1,5 @@
 import { fetchApi, getApiBaseUrl } from "@/lib/api-utils";
+import { UserAccessPermissionsResponse } from "../types/field-resources";
 
 const baseUrl = getApiBaseUrl();
 
@@ -21,6 +22,16 @@ export async function getLimitedAgents(token: string, cookies?: string): Promise
     return fetchApi({ endpoint: `/api/inventory/field_agent/list/?request_type=`, token, cookies });
 }
 
+export async function getUserAccessPermissions(
+    token: string,
+    cookies?: string
+): Promise<UserAccessPermissionsResponse> {
+    return fetchApi({
+        endpoint: "/api/admin/user_access_permission/v2/",
+        token,
+        cookies,
+    });
+}
 export async function createNewFieldResource(
     payload: any,
     token: string,
@@ -33,6 +44,18 @@ export async function createNewFieldResource(
     });
 }
 
+export async function createNewFreshServiceFieldResource(
+    payload: any,
+    token: string,
+): Promise<any> {
+    return fetchApi({
+        endpoint: `/api/freshservice/inventory/field_resource/`,
+        token,
+        body: payload,
+        method: 'POST',
+    });
+}
+// /api/freshservice/inventory/field_resource/
 
 export async function updateFieldResource(
     payload: any,

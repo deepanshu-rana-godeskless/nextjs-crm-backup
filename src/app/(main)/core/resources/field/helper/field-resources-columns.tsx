@@ -8,7 +8,10 @@ import { Badge } from "@/components/ui/badge";
 export const FiledResourceColumns = (
   onEdit: (row: any) => void,
   handleDeleteClick: (row: any) => void,
-): ColumnDef<any>[] => [
+  isGoDeskless: boolean
+): ColumnDef<any>[] => {
+
+  const columns: ColumnDef<any>[] = [
     {
       header: "Sr No.",
       cell: ({ row }) => row.index + 1,
@@ -45,8 +48,14 @@ export const FiledResourceColumns = (
         </div>
       )
     },
-    {
+
+  ];
+
+  if (isGoDeskless) {
+    columns.push({
+      id: "actions",
       header: "Actions",
+      enableSorting: false,
       cell: ({ row }) => (
         <div className="flex gap-2 justify-start">
           <Button
@@ -67,5 +76,7 @@ export const FiledResourceColumns = (
           </Button>
         </div>
       ),
-    },
-  ];
+    });
+  }
+  return columns;
+}
