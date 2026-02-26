@@ -36,7 +36,7 @@ function TruncatedDescription({ text }: { text: string | undefined }) {
       ref={ref}
       className="truncate max-w-[200px] text-sm text-muted-foreground cursor-default"
     >
-      {text || "—"}
+      {text || "-"}
     </div>
   );
 
@@ -149,14 +149,15 @@ function CategoryAssets({ categoryId, scope }: { categoryId: number | string; sc
       <div className="overflow-y-auto" style={{ maxHeight: 180 }}>
         <Table>
           <TableHeader className="sticky top-0 z-10 bg-muted/60">
-            <TableRow className="hover:bg-transparent border-b border-border/40">
-              <TableHead className="text-center w-10 text-xs h-8 py-0 text-muted-foreground">#</TableHead>
-              <TableHead className="text-xs h-8 py-0 text-muted-foreground">Serial No.</TableHead>
-              <TableHead className="text-xs h-8 py-0 text-muted-foreground">Name</TableHead>
-              <TableHead className="text-center text-xs h-8 py-0 text-muted-foreground">Status</TableHead>
-              <TableHead className="text-center text-xs h-8 py-0 text-muted-foreground">Qty</TableHead>
-              <TableHead className="text-center text-xs h-8 py-0 text-muted-foreground">Available</TableHead>
-            </TableRow>
+          <TableHead className="text-center w-10 text-xs h-8 py-0 text-muted-foreground">#</TableHead>
+          <TableHead className="text-xs h-8 py-0 text-muted-foreground">Serial No.</TableHead>
+          <TableHead className="text-xs h-8 py-0 text-muted-foreground">Name</TableHead>
+          <TableHead className="text-center text-xs h-8 py-0 text-muted-foreground">Status</TableHead>
+          <TableHead className="text-xs h-8 py-0 text-muted-foreground">Location</TableHead>
+          <TableHead className="text-center text-xs h-8 py-0 text-muted-foreground">Inv. Type</TableHead>
+          <TableHead className="text-center text-xs h-8 py-0 text-muted-foreground">Total Qty</TableHead>
+          <TableHead className="text-center text-xs h-8 py-0 text-muted-foreground">Avail. Qty</TableHead>
+          <TableHead className="text-center text-xs h-8 py-0 text-muted-foreground">Cost</TableHead>
           </TableHeader>
           <TableBody>
             {loading ? (
@@ -165,27 +166,28 @@ function CategoryAssets({ categoryId, scope }: { categoryId: number | string; sc
               <EmptyRow cols={6} message="No assets found" />
             ) : (
               assets.map((a, i) => (
-                <TableRow
-                  key={`asset-${a.id}-${i}`}
-                  className="hover:bg-black/5 dark:hover:bg-white/5 border-b border-border/30 transition-colors"
-                >
-                  <TableCell className="text-center text-muted-foreground text-xs py-2">
-                    {rowNumber(page, i)}
-                  </TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground py-2">{a.serial_no}</TableCell>
-                  <TableCell className="font-medium text-sm py-2">{a.name}</TableCell>
-                  <TableCell className="text-center py-2">
-                    <Badge variant="outline" className="text-xs font-normal">{a.current_status}</Badge>
-                  </TableCell>
-                  <TableCell className="text-center tabular-nums font-semibold text-sm py-2">
-                    {a.total_qty || "—"}
-                  </TableCell>
-                  <TableCell className="text-center py-2">
-                    <span className={cn("tabular-nums font-semibold text-sm", inStockClass(a.avail_qty, a.total_qty))}>
-                      {a.avail_qty || "—"}
-                    </span>
-                  </TableCell>
-                </TableRow>
+           <TableRow key={`asset-${a.id}-${i}`}>
+              <TableCell className="text-center text-muted-foreground">{rowNumber(page, i)}</TableCell>
+              <TableCell className="font-medium">{a.name}</TableCell>
+              <TableCell className="font-mono text-xs text-muted-foreground">{a.serial_no}</TableCell>
+              <TableCell className="text-center"><Badge variant="outline" className="text-xs font-normal whitespace-nowrap">{a.current_status}</Badge></TableCell>
+              <TableCell className="max-w-[120px] text-muted-foreground text-sm">
+                {a.location ? (
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span className="block truncate cursor-default">{a.location}</span>
+                      </TooltipTrigger>
+                      <TooltipContent>{a.location}</TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                ) : "-"}
+              </TableCell>
+              <TableCell className="text-center"><Badge variant="secondary" className="text-xs font-normal">{a.inv_type}</Badge></TableCell>
+              <TableCell className="text-center tabular-nums font-semibold">{a.total_qty > 0 ? a.total_qty : "-"}</TableCell>
+              <TableCell className="text-center"><span className={cn("tabular-nums font-semibold", a.total_qty === 0 ? "text-muted-foreground" : inStockClass(a.avail_qty, a.total_qty))}>{a.total_qty > 0 ? a.avail_qty : "-"}</span></TableCell>
+              <TableCell className="text-center text-muted-foreground">{a.purchase_cost != null ? `$${a.purchase_cost}` : "-"}</TableCell>
+            </TableRow>
               ))
             )}
           </TableBody>

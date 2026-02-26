@@ -83,7 +83,7 @@ export const stockColumns: ColumnDef<FlatStockTableRow>[] = [
     cell: ({ row, table }) => {
       const { pageIndex, pageSize } = table.getState().pagination;
       return (
-        <div className="text-center text-xs text-muted-foreground tabular-nums">
+        <div className="text-xs text-muted-foreground tabular-nums">
           {pageIndex * pageSize + row.index + 1}
         </div>
       );
