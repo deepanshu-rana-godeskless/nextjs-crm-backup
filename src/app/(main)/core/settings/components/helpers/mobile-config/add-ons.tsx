@@ -75,9 +75,18 @@ export default function AddOns({
             </div>
             <Switch
               checked={isCalendarEnabled}
-              onCheckedChange={(checked) =>
-                onCalendarEnableChange(!!checked)
-              }
+              onCheckedChange={(checked) => {
+                const enabled = !!checked;
+
+                onCalendarEnableChange(enabled);
+
+                if (!enabled) {
+                  onCalendarSyncChange({
+                    is_google_sync: false,
+                    is_outlook_sync: false,
+                  });
+                }
+              }}
             />
           </div>
 
@@ -109,13 +118,25 @@ export default function AddOns({
                   </div>
                 </div>
                 <Switch
+                  disabled={!isCalendarEnabled}
                   checked={calendarSync.is_google_sync}
-                  onCheckedChange={(checked) =>
-                    onCalendarSyncChange({
+                  onCheckedChange={(checked) => {
+                    const newGoogle = !!checked;
+
+                    const updated = {
                       ...calendarSync,
-                      is_google_sync: !!checked,
-                    })
-                  }
+                      is_google_sync: newGoogle,
+                    };
+
+                    onCalendarSyncChange(updated);
+
+                    // If BOTH become OFF → turn parent OFF
+                    if (!newGoogle && !updated.is_outlook_sync) {
+                      onCalendarEnableChange(false);
+                    } else {
+                      onCalendarEnableChange(true);
+                    }
+                  }}
                 />
               </div>
 
@@ -135,13 +156,25 @@ export default function AddOns({
                   </div>
                 </div>
                 <Switch
+                  disabled={!isCalendarEnabled}
                   checked={calendarSync.is_outlook_sync}
-                  onCheckedChange={(checked) =>
-                    onCalendarSyncChange({
+                  onCheckedChange={(checked) => {
+                    const newOutlook = !!checked;
+
+                    const updated = {
                       ...calendarSync,
-                      is_outlook_sync: !!checked,
-                    })
-                  }
+                      is_outlook_sync: newOutlook,
+                    };
+
+                    onCalendarSyncChange(updated);
+
+                    // 🧠 If BOTH become OFF → turn parent OFF
+                    if (!newOutlook && !updated.is_google_sync) {
+                      onCalendarEnableChange(false);
+                    } else {
+                      onCalendarEnableChange(true);
+                    }
+                  }}
                 />
               </div>
             </div>
