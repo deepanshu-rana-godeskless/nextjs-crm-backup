@@ -7,17 +7,17 @@ import {
   CardContent,
 } from "@/components/ui/card";
 
-interface SettingsSectionProps {
+interface SettingsCardProps {
   title: string;
   description?: string;
   children: ReactNode;
 }
 
-export default function SettingsSection({
+export default function SettingsCard({
   title,
   description,
   children,
-}: SettingsSectionProps) {
+}: SettingsCardProps) {
   return (
     <Card className="rounded-2xl shadow-sm hover:shadow-md transition-shadow">
       <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-3">
