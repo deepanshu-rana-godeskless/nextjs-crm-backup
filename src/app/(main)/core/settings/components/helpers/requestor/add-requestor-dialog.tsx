@@ -131,13 +131,13 @@ export function AddRequestorDialog({
                     setEmail(editData.user?.email || "");
                     setPhoneNumber(editData.user?.phone_number || "");
 
-                    // Match Country Code: Compare dial_code with country_code
+                    // Match Country Code: Compare dial_code with country_code, store ISO code
                     if (editData.user?.country_code && countriesRes.status && countriesRes.data) {
                         const matchedCountry = countriesRes.data.find(
                             (c) => c.dial_code === editData.user?.country_code
                         );
                         if (matchedCountry) {
-                            setSelectedCountryCode(matchedCountry.dial_code);
+                            setSelectedCountryCode(matchedCountry.code);
                         }
                     }
 
@@ -208,6 +208,16 @@ export function AddRequestorDialog({
     };
 
     // ========================================================================
+    // Phone Number Input Handler - Only allow numbers, +, and -
+    // ========================================================================
+    const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        // Only allow digits (0-9), plus (+), and minus (-)
+        const filtered = value.replace(/[^0-9+\-]/g, '');
+        setPhoneNumber(filtered);
+    };
+
+    // ========================================================================
     // HANDLE FORM SUBMISSION
     // ========================================================================
 
@@ -237,7 +247,7 @@ export function AddRequestorDialog({
                     first_name: firstName,
                     last_name: lastName,
                     email: email,
-                    country_code: selectedCountryCode!,
+                    country_code: countryCodes.find((c) => c.code === selectedCountryCode)?.dial_code || selectedCountryCode!,
                     phone_number: phoneNumber,
                     location: parseInt(selectedLocation!),
                     timezone: selectedTimezone || undefined,
@@ -259,7 +269,7 @@ export function AddRequestorDialog({
                     first_name: firstName,
                     last_name: lastName,
                     email: email,
-                    country_code: selectedCountryCode!,
+                    country_code: countryCodes.find((c) => c.code === selectedCountryCode)?.dial_code || selectedCountryCode!,
                     phone_number: phoneNumber,
                     location: parseInt(selectedLocation!),
                     timezone: selectedTimezone || undefined,
@@ -290,29 +300,38 @@ export function AddRequestorDialog({
     };
 
     // ========================================================================
-    // COMBOBOX OPTIONS
+    // COMBOBOX OPTIONS (Memoized to prevent search filtering issues)
     // ========================================================================
 
-    const countryCodeOptions: ComboBoxOption[] = countryCodes
-        .filter((c) => c?.dial_code && c?.name)
-        .map((c) => ({
-            value: c.dial_code,
-            label: `${c.name} (${c.dial_code})`,
-        }));
+    const countryCodeOptions: ComboBoxOption[] = React.useMemo(
+        () => countryCodes
+            .filter((c) => c?.dial_code && c?.name && c?.code)
+            .map((c) => ({
+                value: c.code,
+                label: `${c.name} (${c.dial_code})`,
+            })),
+        [countryCodes]
+    );
 
-    const locationOptions: ComboBoxOption[] = locations
-        .filter((l) => l?.id && l?.name)
-        .map((l) => ({
-            value: String(l.id),
-            label: `${l.name}${l.city ? `, ${l.city}` : ""}${l.state ? `, ${l.state}` : ""}`,
-        }));
+    const locationOptions: ComboBoxOption[] = React.useMemo(
+        () => locations
+            .filter((l) => l?.id && l?.name)
+            .map((l) => ({
+                value: String(l.id),
+                label: `${l.name}${l.city ? `, ${l.city}` : ""}${l.state ? `, ${l.state}` : ""}`,
+            })),
+        [locations]
+    );
 
-    const timezoneOptions: ComboBoxOption[] = timezones
-        .filter((t) => t?.name)
-        .map((t) => ({
-            value: t.name,
-            label: t.name,
-        }));
+    const timezoneOptions: ComboBoxOption[] = React.useMemo(
+        () => timezones
+            .filter((t) => t?.name)
+            .map((t) => ({
+                value: t.name,
+                label: t.name,
+            })),
+        [timezones]
+    );
 
     // ========================================================================
     // RENDER
@@ -404,7 +423,7 @@ export function AddRequestorDialog({
                                 id="phoneNumber"
                                 placeholder="Enter phone number"
                                 value={phoneNumber}
-                                onChange={(e) => setPhoneNumber(e.target.value)}
+                                onChange={handlePhoneNumberChange}
                                 disabled={isCreating}
                             />
                         </div>
