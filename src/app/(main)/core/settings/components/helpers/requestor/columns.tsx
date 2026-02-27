@@ -26,17 +26,33 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
     // ============================================================================
     {
         id: "select",
-        header: ({ table }) => (
-            <Checkbox
-                checked={
-                    table.getIsAllPageRowsSelected() ||
-                    (table.getIsSomePageRowsSelected() && "indeterminate")
-                }
-                onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-                aria-label="Select all rows"
-                className="cursor-pointer"
-            />
-        ),
+        header: ({ table }) => {
+            const crmType = getCrmType();
+            return (
+                <Checkbox
+                    checked={
+                        table.getIsAllPageRowsSelected() ||
+                        (table.getIsSomePageRowsSelected() && "indeterminate")
+                    }
+                    onCheckedChange={(value) => {
+                        if (crmType !== "GoDeskless" && value) {
+                            // Only select rows where source is GoDeskless
+                            table.getRowModel().rows.forEach((row) => {
+                                if (row.original.user?.source === "GoDeskless") {
+                                    row.toggleSelected(true);
+                                } else {
+                                    row.toggleSelected(false);
+                                }
+                            });
+                        } else {
+                            table.toggleAllPageRowsSelected(!!value);
+                        }
+                    }}
+                    aria-label="Select all rows"
+                    className="cursor-pointer"
+                />
+            );
+        },
         cell: ({ row }) => (
             <Checkbox
                 checked={row.getIsSelected()}
@@ -196,11 +212,7 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
         cell: ({ row, table }) => {
             const crmType = getCrmType();
             const meta = table.options.meta as any;
-
-            // Only show actions if CRM is 'GoDeskless'
-            if (crmType !== "GoDeskless") {
-                return null;
-            }
+            const hasResponder = !!row.original.user?.responder_id;
 
             const handleEdit = () => {
                 if (meta?.onEditRequestor) {
@@ -226,34 +238,49 @@ export const requestorColumns: ColumnDef<RequestorRow>[] = [
                 }
             };
 
+            // Check if edit button should be visible (only if CRM is 'GoDeskless')
+            const showEditButton = crmType === "GoDeskless";
+            
+            // Check if delete button should be visible (if CRM is 'GoDeskless' OR no responder_id)
+            const showDeleteButton = crmType === "GoDeskless" || !hasResponder;
+
+            // If no buttons should be shown, return null
+            if (!showEditButton && !showDeleteButton) {
+                return null;
+            }
+
             return (
                 <div className="flex items-center gap-1">
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            handleEdit();
-                        }}
-                        title="Edit requestor"
-                    >
-                        <Edit className="h-4 w-4" />
-                        <span className="sr-only">Edit</span>
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            handleDelete();
-                        }}
-                        title="Delete requestor"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">Delete</span>
-                    </Button>
+                    {showEditButton && (
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleEdit();
+                            }}
+                            title="Edit requestor"
+                        >
+                            <Edit className="h-4 w-4" />
+                            <span className="sr-only">Edit</span>
+                        </Button>
+                    )}
+                    {showDeleteButton && (
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleDelete();
+                            }}
+                            title="Delete requestor"
+                        >
+                            <Trash2 className="h-4 w-4" />
+                            <span className="sr-only">Delete</span>
+                        </Button>
+                    )}
                 </div>
             );
         },
