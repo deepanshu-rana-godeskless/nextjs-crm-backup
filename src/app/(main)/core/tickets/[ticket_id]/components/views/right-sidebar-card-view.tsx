@@ -40,6 +40,7 @@ const DetailRow = ({
   inputValue = "",
   onInputChange,
   inputProps = {},
+  multiLine = false,
 }: {
   label: React.ReactNode;
   value: React.ReactNode;
@@ -49,6 +50,7 @@ const DetailRow = ({
   inputValue?: string;
   onInputChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
+  multiLine?: boolean;
 }) => (
  <div className={cn("flex items-start justify-between w-full", className)}>
   <span className="text-sm font-medium text-muted-foreground">
@@ -64,7 +66,7 @@ const DetailRow = ({
       {...inputProps}
     />
   ) : (
-    <span className="text-sm font-semibold max-w-[50%] md:max-w-[55%] lg:max-w-[60%] text-right break-words whitespace-normal">{value}</span>
+    <span className={cn("text-sm font-semibold max-w-[50%] md:max-w-[55%] lg:max-w-[60%] break-words whitespace-normal", multiLine ? "text-left" : "text-right")}>{value}</span>
   )}
 </div>
 );
@@ -372,6 +374,7 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
           isEditing={isEditing}
           inputValue={details.description || ''}
           onInputChange={e => handleInputChange('description', e.target.value)}
+          multiLine={true}
           value={
             <DescriptionDisplay
               description={details.description || '—'}

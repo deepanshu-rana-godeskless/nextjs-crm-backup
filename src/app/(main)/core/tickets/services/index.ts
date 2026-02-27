@@ -10,7 +10,8 @@ import type {
     AllTicketsListRequest,
     AllTicketsListResponse,
     CreateTicketRequest,
-    TicketDetailsResponse
+    TicketDetailsResponse,
+    ChildTicketCountResponse,
 } from '../types/ticket';
 import { fetchApi, getApiBaseUrl } from '@/lib/api-utils';
 
@@ -176,5 +177,18 @@ export async function userSessionCheck(
         token,
         body: { "session_id": sessionID, "device_type": "web", "auth_token": token },
         method: 'POST',
+    });
+}
+
+// Get Child Ticket Count API
+export async function getChildTicketCount(
+    token: string,
+    ticketId: number,
+    cookies?: string
+): Promise<ChildTicketCountResponse> {
+    return fetchApi({
+        endpoint: `/api/get/child_ticket_count/${ticketId}`,
+        token,
+        cookies,
     });
 }
