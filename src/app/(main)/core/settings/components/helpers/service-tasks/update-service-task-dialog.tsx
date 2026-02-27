@@ -100,9 +100,20 @@ export function UpdateServiceTaskDialog({
                             value={cost ?? ""}
                             type="number"
                             required
-                            min={MIN_COST}
+                            min={0}
                             max={MAX_COST}
-                            onChange={(e) => handleCostChange(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (["-", "e", "+"].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                            }}
+                            onChange={(e) => {
+                                const value = e.target.value;
+
+                                if (Number(value) >= 0) {
+                                    handleCostChange(value);
+                                }
+                            }}
                             placeholder="Enter catalog cost"
                         />
                     </div>
