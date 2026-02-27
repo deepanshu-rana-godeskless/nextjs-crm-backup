@@ -333,10 +333,15 @@ export function AddAgentDialog({
         }
     }, [open]);
 
-    // clear manager when role nolonger rquires it
+    // clear manager when role no longer requires it, and clear skills when role is not Field Agent
     React.useEffect(() => {
         if (!shouldShowManagerComboBox() && selectedManager) {
             setSelectedManager(null);
+        }
+        if (!shouldShowSkillsSection() && agentSkills.length > 0) {
+            setAgentSkills([]);
+            setSelectedSkill(null);
+            setSelectedProficiency(null);
         }
     }, [selectedRole, roles]);
 
@@ -488,6 +493,18 @@ export function AddAgentDialog({
 
         const fieldAgentLabel = getFieldAgentLabel();
         return selectedRoleObj.name === fieldAgentLabel || selectedRoleObj.name === "Troubleshooter";
+    };
+
+    // Check if selected role should show skills section
+    // Shows only if: role name matches fieldAgentLabel (Field Agent)
+    const shouldShowSkillsSection = (): boolean => {
+        if (!selectedRole || roles.length === 0) return false;
+
+        const selectedRoleObj = roles.find((r) => String(r.id) === selectedRole);
+        if (!selectedRoleObj) return false;
+
+        const fieldAgentLabel = getFieldAgentLabel();
+        return selectedRoleObj.name === fieldAgentLabel;
     };
 
     /**
@@ -939,7 +956,8 @@ export function AddAgentDialog({
                             )}
                         </div>
 
-                        {/* Row 6: Skills, Proficiency & Add Button */}
+                        {/* Row 6: Skills, Proficiency & Add Button - Only show for Field Agent role */}
+                        {shouldShowSkillsSection() && (
                         <div className="space-y-3">
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                 <div className="space-y-2">
@@ -1022,6 +1040,7 @@ export function AddAgentDialog({
                                 </div>
                             )}
                         </div>
+                        )}
 
                         {/* Row 6: Home Location (Searchable) */}
                         <div className="space-y-2">
