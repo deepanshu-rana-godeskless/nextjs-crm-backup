@@ -67,7 +67,7 @@ export function LinkChecklistModal({
                         <div className="flex items-center gap-3 ">
                             <Link />
                             <span className="text-base sm:text-lg font-semibold">
-                                Link Checklist
+                                Link Checklists
                             </span>
                         </div>
                     </DialogTitle>
