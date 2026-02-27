@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { VerificationBadge } from "./verification-badge";
+import { ActivateAgentDialog } from "./activate-agent-dialog";
 import type { GetAgentDetailsResponse, AgentDetailData } from "../../../types/agents";
 import { getAgentDetails } from "../../../services";
 
@@ -38,6 +39,8 @@ interface AgentsDetailsSheetProps {
     onOpenChange: (open: boolean) => void;
     agentId: number | null;
     onDeactivateClick?: () => void;
+    onActivateClick?: () => void;
+    onActivateSuccess?: () => void | Promise<void>;
 }
 
 export function AgentsDetailsSheet({
@@ -45,9 +48,12 @@ export function AgentsDetailsSheet({
     onOpenChange,
     agentId,
     onDeactivateClick,
+    onActivateClick,
+    onActivateSuccess,
 }: AgentsDetailsSheetProps) {
     const [loading, setLoading] = React.useState(false);
     const [error, setError] = React.useState<string | null>(null);
+    const [activateDialogOpen, setActivateDialogOpen] = React.useState(false);
     const [agentData, setAgentData] = React.useState<GetAgentDetailsResponse | null>(null);
 
     // Fetch agent details when sheet opens with valid agentId
@@ -97,6 +103,15 @@ export function AgentsDetailsSheet({
             userDetails.user_source === "GoDeskless" || locationData?.source === "GoDeskless";
         const isNotDeactivated = !userDetails.is_deactivated;
         return isGoDesklessSource && isNotDeactivated;
+    }, [userDetails, locationData]);
+
+    // Determine if activate button should be shown
+    const shouldShowActivateButton = React.useMemo(() => {
+        if (!userDetails) return false;
+        const isGoDesklessSource =
+            userDetails.user_source === "GoDeskless" || locationData?.source === "GoDeskless";
+        const isDeactivated = userDetails.is_deactivated;
+        return isGoDesklessSource && isDeactivated;
     }, [userDetails, locationData]);
 
     // Format date using browser's local timezone
@@ -211,18 +226,33 @@ export function AgentsDetailsSheet({
                                     <h3 className="font-semibold text-md text-foreground">
                                         User Information
                                     </h3>
-                                    {shouldShowDeactivateButton && (
-                                        <Button
-                                            variant="destructive"
-                                            size="sm"
-                                            onClick={() => {
-                                                onDeactivateClick?.();
-                                            }}
-                                            className="shrink-0 cursor-pointer dark:bg-red-700 dark:hover:bg-red-600 dark:focus:ring-red-500 hover:bg-red-700 focus:ring-red-500"
-                                        >
-                                            Deactivate
-                                        </Button>
-                                    )}
+                                    <div className="flex gap-2 shrink-0">
+                                        {shouldShowDeactivateButton && (
+                                            <Button
+                                                variant="destructive"
+                                                size="sm"
+                                                onClick={() => {
+                                                    onDeactivateClick?.();
+                                                }}
+                                                className="cursor-pointer dark:bg-red-700 dark:hover:bg-red-600 dark:focus:ring-red-500 hover:bg-red-700 focus:ring-red-500"
+                                            >
+                                                Deactivate
+                                            </Button>
+                                        )}
+                                        {shouldShowActivateButton && (
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => {
+                                                    setActivateDialogOpen(true);
+                                                    onActivateClick?.();
+                                                }}
+                                                className="shrink-0 cursor-pointer dark:bg-green-700 dark:hover:bg-green-600 dark:focus:ring-green-500 hover:bg-green-100 focus:ring-green-500 bg-green-50 border-green-200 text-primary hover:text-green-800"
+                                            >
+                                                Activate
+                                            </Button>
+                                        )}
+                                    </div>
                                 </div>
 
                                 {/* Full Name */}
@@ -463,6 +493,39 @@ export function AgentsDetailsSheet({
                     )}
                 </div>
             </SheetContent>
+
+            {/* Activate Agent Dialog */}
+            {userDetails && (
+                <ActivateAgentDialog
+                    open={activateDialogOpen}
+                    onOpenChange={setActivateDialogOpen}
+                    agentId={userDetails.user_id}
+                    agentName={userDetails.full_name || "Agent"}
+                    userSource={userDetails.user_source || ""}
+                    onActivateSuccess={async () => {
+                        // Close the activate dialog
+                        setActivateDialogOpen(false);
+
+                        // Silently refresh agent details without showing loading state
+                        if (agentId) {
+                            const token = localStorage.getItem("token");
+                            if (token) {
+                                try {
+                                    const res = await getAgentDetails(token, agentId);
+                                    setAgentData(res);
+                                } catch (err) {
+                                    console.error("Failed to refresh agent details:", err);
+                                }
+                            }
+                        }
+
+                        // Call parent's callback for silent list refresh and sheet close
+                        if (onActivateSuccess) {
+                            await onActivateSuccess();
+                        }
+                    }}
+                />
+            )}
         </Sheet>
     );
 }

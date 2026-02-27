@@ -1,17 +1,34 @@
-import { getApiBaseUrl } from "@/lib/api-utils";
+import { fetchApi } from "@/lib/api-utils";
 
-const baseUrl = getApiBaseUrl();
+// All Warehouses List API
+export async function getAllWarehousesList(token: string, page: number = 1, payload:any, cookies?: string): Promise<any> {
+    return fetchApi({
+        endpoint: `/api/inventory/get_warehousewise_data/?page=${page}`,
+        token,
+        method: 'POST',
+        body: payload,
+        cookies
+    });
+}
 
-/**
- * Warehouse Manager - My Warehouses API services
- * Add API calls specific to warehouse listing/management here.
- */
-export const warehouseManagerMyWarehousesServices = {
-    // Example: Fetch warehouses assigned to the current warehouse manager
-    // getMyWarehouses: async (token: string) => {
-    //     const res = await fetch(`${baseUrl}/api/warehouse/my-warehouses/`, {
-    //         headers: { Authorization: `Bearer ${token}` },
-    //     });
-    //     return res.json();
-    // },
-};
+// Warehouse Stock Total API
+export async function getWarehouseStockTotal(token: string, payload:any, cookies?: string): Promise<any> {
+    return fetchApi({
+        endpoint: `/api/inventory/warehouse/overall-totals/`,
+        token,
+        method: 'POST',
+        body: payload,
+        cookies
+    });
+}
+
+// Warehouse asset List API
+export async function getWarehouseAssetList(token: string, page: number = 1, payload:any, cookies?: string): Promise<any> {
+    return fetchApi({
+        endpoint: `/api/inventory/warehouse_id_wise_asset/data/?page=${page}`,
+        token,
+        method: 'POST',
+        body: payload,
+        cookies
+    });
+}

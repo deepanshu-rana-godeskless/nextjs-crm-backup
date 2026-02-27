@@ -1,37 +1,46 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Truck, Plus, Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { useState, useEffect } from "react";
+import { getInventoryStockList } from "../../services";
+import { authUtils } from "@/lib/auth-utils";
+import { InventoryDistributionColumn } from "../helpers/inventory-distribution-columns";
+import { InventoryDistributionTable } from "../helpers/inventory-distribution-table";
 
 export function DistributionInventoryView() {
-    return (
-        <div className="flex flex-col gap-6">
-            {/* Search and Filters */}
-            <div className="flex items-center gap-4">
-                <div className="relative flex-1 max-w-sm">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                        placeholder="Search distribution orders..."
-                        className="pl-9"
-                    />
-                </div>
-            </div>
+    const [page, setPage] = useState(1);
+    const [data, setData] = useState<any[]>([]);
+    const [total, setTotal] = useState(0);
+    const [shimmering, setShimmering] = useState(false);
+    const token = authUtils.getToken() || "";
+    useEffect(() => {
+        async function load() {
+            setShimmering(true);
+            const res = await getInventoryStockList(token, page);
+            const list = res.data?.[0].results ?? [];
+            setData(list);
+            setTotal(list?.length ?? 0);
+            setShimmering(false);
+        }
+        load();
+    }, [page, token]);
 
-            <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <Truck className="h-5 w-5" />
-                        Distribution Management
-                    </CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-sm text-muted-foreground">
-                        Inventory distribution management and workflows interface will be implemented here.
-                    </p>
-                </CardContent>
-            </Card>
+    const columns = InventoryDistributionColumn;
+
+    return (
+        <div className="flex flex-col space-y-6">
+            <div className="" >
+                <div className="" />
+                <InventoryDistributionTable
+                    columns={columns}
+                    data={data}
+                    page={page}
+                    pageSize={10}
+                    total={data.length}
+                    onPageChange={setPage}
+                    loading={shimmering}
+                />
+            </div>
         </div>
     );
 }
+

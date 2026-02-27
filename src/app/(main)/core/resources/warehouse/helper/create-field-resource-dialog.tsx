@@ -3,6 +3,7 @@
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
@@ -23,7 +24,7 @@ interface Props {
 
     onCreate: (data: {
         warehouse_manager_id?: number | null;
-        warehouse_id?:[number];
+        warehouse_id?: [number];
         is_active?: boolean | null;
     }) => void;
 }
@@ -112,8 +113,8 @@ export function CreateWarehouseMappingDialog({
         if (!valid) return;
         onCreate({
             warehouse_manager_id: agent ? parseInt(agent) : null,
-            warehouse_id:[ Number(resource)],
-            is_active:true,
+            warehouse_id: [Number(resource)],
+            is_active: true,
         });
     };
 
@@ -128,11 +129,32 @@ export function CreateWarehouseMappingDialog({
     return (
         <Dialog open={open} onOpenChange={onClose}>
             <DialogContent className="max-w-3xl p-0 overflow-hidden [&>button]:hidden">
-                <DialogHeader className="px-6 py-4 border-b">
-                    <DialogTitle>Map Warehouse Manager</DialogTitle>
+                <DialogHeader className="flex items justify-between px-4 py-4 sm:px-6 sm:py-5 border-b bg-gradient-to-t from-primary/5">
+
+                    {/* Title + Description */}
+                    <div className="space-y-1">
+                        <DialogTitle className="text-base sm:text-lg font-semibold">
+                            Map warehouse Manager
+                        </DialogTitle>
+
+                        <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
+                            Add the warehouse manager details below
+                        </DialogDescription>
+                    </div>
+
+                    {/* Close Button */}
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-4 top-4"
+                        onClick={onClose}
+                    >
+                        ✕
+                    </Button>
                 </DialogHeader>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
+                {/* BODY */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 px-4 py-4">
                     {/* Warehouse Manager */}
                     <div>
                         <Label className="text-sm font-medium mb-2">
@@ -188,10 +210,6 @@ export function CreateWarehouseMappingDialog({
                 <div className="flex justify-end gap-3 px-6 py-4 border-t">
                     <Button variant="outline" onClick={onClose}>
                         Cancel
-                    </Button>
-
-                    <Button variant="secondary" onClick={handleReset}>
-                        Reset
                     </Button>
 
                     <Button onClick={handleSubmit} disabled={

@@ -8,9 +8,13 @@ import { Badge } from "@/components/ui/badge";
 
 export const resourceTypeColumns = (
     onEdit: (row: Resource) => void,
-): ColumnDef<Resource>[] => [
+    isGoDeskless: boolean,
+    isWarehouseManager: boolean,
+): ColumnDef<Resource>[] => {
+
+    const columns: ColumnDef<Resource>[] = [
         {
-            header: "No.",
+            header: "Sr No.",
             cell: ({ row }) => row.index + 1,
         },
         {
@@ -28,7 +32,7 @@ export const resourceTypeColumns = (
             ),
             cell: ({ row }) => (
                 <div
-                    className={`whitespace-normal break-words max-w-[220px] leading-snug text-muted-foreground ${!row.original.description ? "text-center" : "text-start"
+                    className={`whitespace-normal break-words max-w-[220px] leading-snug text-muted-foreground ${!row.original.description ? "text-start pl-4" : "text-start"
                         }`}
                 >
                     {row.original.description || "-"}
@@ -54,8 +58,13 @@ export const resourceTypeColumns = (
                 </div>
             )
         },
-        {
+    ];
+
+    if (isGoDeskless && !isWarehouseManager) {
+        columns.push({
+            id: "actions",
             header: "Actions",
+            enableSorting: false,
             cell: ({ row }) => (
                 <div className="flex gap-2 justify-start">
                     <Button
@@ -64,9 +73,11 @@ export const resourceTypeColumns = (
                         className="h-8 w-8 cursor-pointer"
                         onClick={() => onEdit(row.original)}
                     >
-                        <Edit className="h-4 w-4" />
+                        <Edit className="h-4 w-4 text-muted text-primary" />
                     </Button>
                 </div>
             ),
-        },
-    ];
+        });
+    }
+    return columns;
+}

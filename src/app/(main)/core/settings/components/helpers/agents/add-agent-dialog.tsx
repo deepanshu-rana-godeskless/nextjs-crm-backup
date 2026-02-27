@@ -56,6 +56,7 @@ export function AddAgentDialog({
     const [selectedRole, setSelectedRole] = React.useState<string | null>(null);
     const [selectedLocation, setSelectedLocation] = React.useState<string | null>(null);
     const [selectedLocationLabel, setSelectedLocationLabel] = React.useState<string>(""); // Store the display label
+    const [selectedLocationObject, setSelectedLocationObject] = React.useState<LocationData | null>(null);
     const [locationSearch, setLocationSearch] = React.useState("");
 
     // ========================================================================
@@ -220,6 +221,7 @@ export function AddAgentDialog({
                                 const loc = agentDetailsRes.location;
                                 setOriginalLocation(loc);
                                 setSelectedLocation(String(loc.id));
+                                setSelectedLocationObject(loc);
                                 const label = `${loc.name}${loc.line1 ? `, ${loc.line1}` : ""}${loc.city ? `, ${loc.city}` : ""}${loc.state ? `, ${loc.state}` : ""}`;
                                 setSelectedLocationLabel(label);
                                 // Add to locations array so it appears in dropdown
@@ -331,10 +333,15 @@ export function AddAgentDialog({
         }
     }, [open]);
 
-    // clear manager when role nolonger rquires it
+    // clear manager when role no longer requires it, and clear skills when role is not Field Agent
     React.useEffect(() => {
         if (!shouldShowManagerComboBox() && selectedManager) {
             setSelectedManager(null);
+        }
+        if (!shouldShowSkillsSection() && agentSkills.length > 0) {
+            setAgentSkills([]);
+            setSelectedSkill(null);
+            setSelectedProficiency(null);
         }
     }, [selectedRole, roles]);
 
@@ -376,11 +383,14 @@ export function AddAgentDialog({
             if (location) {
                 const label = `${location.name}${location.line1 ? `, ${location.line1}` : ""}${location.city ? `, ${location.city}` : ""}${location.state ? `, ${location.state}` : ""}`;
                 setSelectedLocationLabel(label);
+                // Store the full location object for use in payload
+                setSelectedLocationObject(location);
                 // Update locations array to include this location for later use in payload
                 setLocations([location]);
             }
         } else {
             setSelectedLocationLabel("");
+            setSelectedLocationObject(null);
             setLocations([]);
         }
         // Clear search after selection
@@ -398,8 +408,6 @@ export function AddAgentDialog({
         : firstName.trim() !== "" &&
         lastName.trim() !== "" &&
         email.trim() !== "" &&
-        selectedCountryCode !== null &&
-        phoneNumber.trim() !== "" &&
         selectedTimezone !== null &&
         selectedGroup !== null &&
         selectedRole !== null &&
@@ -421,6 +429,7 @@ export function AddAgentDialog({
         setSelectedRole(null);
         setSelectedLocation(null);
         setSelectedLocationLabel("");
+        setSelectedLocationObject(null);
         setLocationSearch("");
         setLocations([]);
         setProficiencyLevels([]);
@@ -486,6 +495,18 @@ export function AddAgentDialog({
         return selectedRoleObj.name === fieldAgentLabel || selectedRoleObj.name === "Troubleshooter";
     };
 
+    // Check if selected role should show skills section
+    // Shows only if: role name matches fieldAgentLabel (Field Agent)
+    const shouldShowSkillsSection = (): boolean => {
+        if (!selectedRole || roles.length === 0) return false;
+
+        const selectedRoleObj = roles.find((r) => String(r.id) === selectedRole);
+        if (!selectedRoleObj) return false;
+
+        const fieldAgentLabel = getFieldAgentLabel();
+        return selectedRoleObj.name === fieldAgentLabel;
+    };
+
     /**
      * Get selected manager's email for payload
      */
@@ -536,14 +557,8 @@ export function AddAgentDialog({
 
             if (isEditMode && originalAgentData && editAgent) {
                 // UPDATE MODE
-                // Get location data
-                let locationData: LocationData;
-                if (selectedLocation && locations.length > 0) {
-                    const loc = locations.find(l => String(l.id) === selectedLocation);
-                    locationData = loc || originalLocation || {} as LocationData;
-                } else {
-                    locationData = originalLocation || {} as LocationData;
-                }
+                // Get location data - use selectedLocationObject if available (newly selected), otherwise fall back to original
+                const locationData: LocationData = selectedLocationObject || originalLocation || {} as LocationData;
 
                 const updatePayload: UpdateAgentPayload = {
                     // Required IDs
@@ -553,9 +568,9 @@ export function AddAgentDialog({
                     first_name: capitalizeFirstLetter(firstName),
                     last_name: capitalizeFirstLetter(lastName),
                     email: originalAgentData.email, // Keep original email
-                    phone_number: phoneNumber,
-                    country_code: selectedCountryCode || originalAgentData.country_code,
-                    code: selectedCountryCodeId || originalAgentData.code,
+                    phone_number: phoneNumber || "",
+                    country_code: selectedCountryCode || "",
+                    code: selectedCountryCodeId || "",
                     fw_time_zone: selectedTimezone?.split('/').pop() || originalAgentData.fw_time_zone,
                     timezone: selectedTimezone || originalAgentData.fw_time_zone,
                     // Role
@@ -604,9 +619,9 @@ export function AddAgentDialog({
                     first_name: capitalizeFirstLetter(firstName),
                     last_name: capitalizeFirstLetter(lastName),
                     email: email,
-                    country_code: selectedCountryCode!,
-                    code: selectedCountryCodeId,
-                    phone_number: phoneNumber,
+                    country_code: selectedCountryCode || "",
+                    code: selectedCountryCodeId || "",
+                    phone_number: phoneNumber || "",
                     timezone: selectedTimezone!,
                     group_ids: groupIds,
                     role_ids: roleIds,
@@ -877,7 +892,7 @@ export function AddAgentDialog({
                         {/* Row 4: Country Code & Phone Number */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="countryCode">Country Code *</Label>
+                                <Label htmlFor="countryCode">Country Code</Label>
                                 <ComboBox
                                     options={countryCodeOptions}
                                     value={selectedCountryCode}
@@ -887,7 +902,7 @@ export function AddAgentDialog({
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="phoneNumber">Phone Number *</Label>
+                                <Label htmlFor="phoneNumber">Phone Number</Label>
                                 <Input
                                     id="phoneNumber"
                                     placeholder="Enter phone number"
@@ -941,7 +956,8 @@ export function AddAgentDialog({
                             )}
                         </div>
 
-                        {/* Row 6: Skills, Proficiency & Add Button */}
+                        {/* Row 6: Skills, Proficiency & Add Button - Only show for Field Agent role */}
+                        {shouldShowSkillsSection() && (
                         <div className="space-y-3">
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                 <div className="space-y-2">
@@ -1024,6 +1040,7 @@ export function AddAgentDialog({
                                 </div>
                             )}
                         </div>
+                        )}
 
                         {/* Row 6: Home Location (Searchable) */}
                         <div className="space-y-2">

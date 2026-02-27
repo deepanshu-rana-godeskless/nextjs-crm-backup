@@ -29,14 +29,18 @@ import {
     uploadFileAttachment,
     getAssetDropdown,
     getAssetTypes,
-    getAssetsByTypeAndRequester
+    getAssetsByTypeAndRequester,
+    getTicketListFilterData,
+    getChildTicketCount,
 } from "../../services";
 import { updateTicketDetails } from "../../[ticket_id]/services";
 import type {
     TicketPriority,
     AgentType,
     RequesterType,
-    PriorityType
+    PriorityType,
+    StatusListItem,
+    ChildTicketCountData,
 } from "../../types/ticket";
 import { toastError, toastSuccess } from "@/components/ui/sonner";
 import Image from "next/image";
@@ -105,6 +109,13 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
 
     // Preferred date/time state
     const [preferredDateTime, setPreferredDateTime] = React.useState<Date | null>(null);
+
+    // Ticket Status state (for edit mode)
+    const [selectedStatus, setSelectedStatus] = React.useState<string | null>(null);
+    const [statusList, setStatusList] = React.useState<StatusListItem[]>([]);
+    const [childTicketCountData, setChildTicketCountData] = React.useState<ChildTicketCountData | null>(null);
+    const [warningMessage, setWarningMessage] = React.useState<string | null>(null);
+    const [loadingStatusData, setLoadingStatusData] = React.useState(false);
 
     // Tags state
     const [tags, setTags] = React.useState<Tag[]>([]);
@@ -394,6 +405,74 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
         }
     }, [isEditMode, ticketData, assets, open]);  // Handle requester search with debounce
 
+    // Fetch status list and child ticket count when opening sheet in edit mode
+    React.useEffect(() => {
+        if (isEditMode && ticketData && open) {
+            const fetchStatusAndChildData = async () => {
+                setLoadingStatusData(true);
+                try {
+                    // Fetch status list from filter data API
+                    const filterDataResponse = await getTicketListFilterData(token!);
+                    if (filterDataResponse.status && filterDataResponse.data && Array.isArray(filterDataResponse.data)) {
+                        const filterData = filterDataResponse.data[0];
+                        if (filterData?.status_list && Array.isArray(filterData.status_list)) {
+                            setStatusList(filterData.status_list);
+                            
+                            // Pre-populate selected status by matching with ticket_status
+                            const matchedStatus = filterData.status_list.find(
+                                (s: StatusListItem) => s.name === ticketData.ticket_status
+                            );
+                            if (matchedStatus) {
+                                setSelectedStatus(matchedStatus.name);
+                            }
+                        }
+                    }
+
+                    // Fetch child ticket count
+                    if (ticketData.id) {
+                        const childCountResponse = await getChildTicketCount(token!, ticketData.id);
+                        if (childCountResponse.status && childCountResponse.data && Array.isArray(childCountResponse.data)) {
+                            const countData = childCountResponse.data[0];
+                            setChildTicketCountData(countData);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Failed to fetch status and child ticket data:', error);
+                } finally {
+                    setLoadingStatusData(false);
+                }
+            };
+
+            fetchStatusAndChildData();
+        } else if (!open || !isEditMode) {
+            // Reset when sheet closes or not in edit mode
+            setSelectedStatus(null);
+            setStatusList([]);
+            setChildTicketCountData(null);
+            setWarningMessage(null);
+        }
+    }, [isEditMode, ticketData, open, token]);
+
+    // Update warning message when status or child ticket data changes
+    React.useEffect(() => {
+        if (isEditMode && selectedStatus && childTicketCountData) {
+            const isClosingStatus = selectedStatus === 'Closed' || selectedStatus === 'Resolved';
+            
+            if (isClosingStatus) {
+                if (childTicketCountData.is_payment_pending) {
+                    setWarningMessage('Payment is pending against this ticket, clicking on Update Ticket will close this ticket.');
+                } else if (childTicketCountData.child_ticket_count > 0) {
+                    const ticketWord = childTicketCountData.child_ticket_count === 1 ? 'ticket' : 'tickets';
+                    setWarningMessage(`There are ${childTicketCountData.child_ticket_count} open Work Orders against this ticket. Clicking on Update Ticket will close both the parent ticket and child ${ticketWord}.`);
+                } else {
+                    setWarningMessage(null);
+                }
+            } else {
+                setWarningMessage(null);
+            }
+        }
+    }, [isEditMode, selectedStatus, childTicketCountData]);
+
     React.useEffect(() => {
         if (requesterSearch.length < 3) {
             setRequesterOptions([]);
@@ -504,6 +583,7 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                 if (selectedAssetByType && selectedAssetByType.asset_id) payload.inv_asset_id = selectedAssetByType.asset_id;
                 if (!isPaymentRequired && preferredDateTime) payload.preferred_time = preferredDateTime.toISOString();
                 if (selectedServiceCatalog) payload.service_catalog_id = selectedServiceCatalog.id;
+                if (selectedStatus) payload.ticket_status = selectedStatus;
                 
                 // Payment payload logic
                 if (isPaymentRequired) {
@@ -1100,27 +1180,55 @@ export function CreateTicketSheet({ open, onOpenChange, mode = 'create', ticketD
                                     </div>
 
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        {/* Preferred Date & Time Picker */}
-                                        <div className={cn("space-y-2", isPaymentRequired && "opacity-50")}>
-                                            <Label className="text-sm font-medium">Preferred Date & Time</Label>
-
-                                            <div className={cn(isPaymentRequired && "pointer-events-none")}>
-                                                <Calendar24
-                                                    value={preferredDateTime ?? undefined}
-                                                    constraints={{
-                                                        minOffsetMinutes: 60, //atleast 1hr fromnow
-                                                        minuteStep: 15,       //  nearest 15-min slot
-                                                    }}
-                                                    onChange={(date) => {
-                                                        if (isEditMode) return;
-                                                        if (isPaymentRequired) return;
-                                                        setPreferredDateTime(date ?? null);
-                                                    }}
-                                                    disabled={isEditMode}
-                                                />
-
+                                        {/* Preferred Date & Time Picker (create mode) or Status ComboBox (edit mode) */}
+                                        {isEditMode ? (
+                                            <div className="space-y-2">
+                                                <Label className="text-sm font-medium">Status <span className="text-red-500">*</span></Label>
+                                                {loadingStatusData ? (
+                                                    <div className="h-10 bg-muted rounded-md flex items-center justify-center">
+                                                        <SpinnerCustom />
+                                                    </div>
+                                                ) : (
+                                                    <>
+                                                        <ComboBox
+                                                            options={statusList.map((status) => ({
+                                                                value: status.name,
+                                                                label: status.name,
+                                                            }))}
+                                                            value={selectedStatus}
+                                                            onChange={(value) => setSelectedStatus(value)}
+                                                            placeholder="Select a status"
+                                                        />
+                                                        {warningMessage && (
+                                                            <div className="mt-2 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
+                                                                <p className="text-xs text-yellow-800">{warningMessage}</p>
+                                                            </div>
+                                                        )}
+                                                    </>
+                                                )}
                                             </div>
-                                        </div>
+                                        ) : (
+                                            <div className={cn("space-y-2", isPaymentRequired && "opacity-50")}>
+                                                <Label className="text-sm font-medium">Preferred Date & Time</Label>
+
+                                                <div className={cn(isPaymentRequired && "pointer-events-none")}>
+                                                    <Calendar24
+                                                        value={preferredDateTime ?? undefined}
+                                                        constraints={{
+                                                            minOffsetMinutes: 60, //atleast 1hr fromnow
+                                                            minuteStep: 15,       //  nearest 15-min slot
+                                                        }}
+                                                        onChange={(date) => {
+                                                            if (isEditMode) return;
+                                                            if (isPaymentRequired) return;
+                                                            setPreferredDateTime(date ?? null);
+                                                        }}
+                                                        disabled={isEditMode}
+                                                    />
+
+                                                </div>
+                                            </div>
+                                        )}
 
 
                                         <div className="space-y-2">

@@ -3,8 +3,8 @@
 import { useState, useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Plus, Search } from "lucide-react";
-import { createNewFieldResource, disassociateFieldResource, getAllFieldAgent, getAllFieldResource, getAllResources, getLimitedAgents, getMobileResources, searchFieldResource, updateFieldResource } from "../../services";
+import { Plus, Search, X } from "lucide-react";
+import { createNewFieldResource, createNewFreshServiceFieldResource, disassociateFieldResource, getAllFieldAgent, getAllFieldResource, getAllResources, getLimitedAgents, getMobileResources, getUserAccessPermissions, searchFieldResource, updateFieldResource } from "../../services";
 import { authUtils } from "@/lib/auth-utils";
 import { ComboBox, ComboBoxOption } from "@/components/ui/combobox";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import { FiledResourceColumns } from "../../helper/field-resources-columns";
 import { UpdateFieldResourceDialog } from "../../helper/update-field-resources-dialog";
 import { CreateFieldResourceDialog } from "../../helper/create-field-resource-dialog";
 import { DisaasociateFieldResourceDialog } from "../../helper/disassociate-field-resource-dialog";
+import { getThirdPartyInvSync } from "../../lib/field-resource-utils";
 
 
 
@@ -47,6 +48,8 @@ export function FieldResourcesView() {
     // holds selected value
     const [searchType, setSearchType] = useState<string | null>(null);
     const [searchAllResource, setSearchAllResource] = useState<string | null>(null);
+    const [invThirdPartySync, setInvThirdPartySync] = useState(false);
+    // const isThirdPartyInvSync = Boolean(getThirdPartyInvSync());
 
 
     useEffect(() => {
@@ -64,8 +67,19 @@ export function FieldResourcesView() {
 
     useEffect(() => {
         async function loadTypes() {
+            setShimmering(true);
             try {
-                setShimmering(true);
+                const permissionsRes = await getUserAccessPermissions(token);
+                if (permissionsRes.status && permissionsRes.data?.[0]) {
+                    const invThirdParty = permissionsRes.data[0].inventory_third_party_sync ?? false;
+                    setInvThirdPartySync(invThirdParty);
+                }
+            } catch (err: any) {
+                console.error("Failed to fetch permissions:", err);
+                toast.error("Failed to fetch user permissions");
+            }
+            try {
+
                 const allFieldAgent = await getAllFieldAgent(token);
                 const allResource = await getAllResources(token);
                 const mobileResource = await getMobileResources(token);
@@ -111,8 +125,8 @@ export function FieldResourcesView() {
         setCreateOpen(true);
         setCreating(true);
         try {
-
-            await createNewFieldResource(payload, token);
+            if (invThirdPartySync) await createNewFreshServiceFieldResource(payload, token);
+            else await createNewFieldResource(payload, token);
             const res = await getAllFieldResource(token, page);
             setData(res.data?.[0]?.results ?? []);
 
@@ -263,7 +277,7 @@ export function FieldResourcesView() {
     };
 
 
-    const columns = FiledResourceColumns(handleEdit, handleDeleteClick);
+    const columns = FiledResourceColumns(handleEdit, handleDeleteClick, !invThirdPartySync);
 
     return (
         <div className="flex flex-col space-y-6">
@@ -275,6 +289,7 @@ export function FieldResourcesView() {
                         value={searchType}
                         onChange={setSearchType}
                         placeholder="Select Field Agent"
+                        width={200}
                     />
 
                     <ComboBox
@@ -282,6 +297,7 @@ export function FieldResourcesView() {
                         value={searchAllResource}
                         onChange={setSearchAllResource}
                         placeholder="Select Resource"
+                        width={200}
                     />
 
 
@@ -291,16 +307,16 @@ export function FieldResourcesView() {
                             Search
                         </Button>
 
-                        <Button variant="secondary" onClick={handleClear} className="min-w-[100px] cursor-pointer">
-                            Clear
+                        <Button variant="outline" onClick={handleClear} className="min-w-[100px] cursor-pointer">
+                            <X className="mr-2 h-4 w-4" />
+                            Reset
                         </Button>
 
                     </div>
                 </div>
-
-                <Button onClick={() => setCreateOpen(true)} className="cursor-pointer ">
+                <Button onClick={() => setCreateOpen(true)} className="cursor-pointer " disabled={invThirdPartySync && mobileResources.length === 0}>
                     <Plus className="mr-2 h-4 w-4" />
-                    Add New Resource
+                    Add Field Resource
                 </Button>
             </div>
 

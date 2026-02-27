@@ -282,3 +282,20 @@ export interface TicketDetails {
     disable_schedule?: boolean;
     is_payment_required?: boolean;
 }
+
+// Status List Item for ticket status dropdown
+export interface StatusListItem {
+    name: string;
+}
+
+// Child Ticket Count API Response
+export interface ChildTicketCountData {
+    child_ticket_count: number;
+    is_payment_pending: boolean;
+}
+
+export interface ChildTicketCountResponse {
+    status: boolean;
+    data: ChildTicketCountData[];
+    error: Record<string, unknown>;
+}

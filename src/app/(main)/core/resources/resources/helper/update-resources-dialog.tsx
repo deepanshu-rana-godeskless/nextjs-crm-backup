@@ -3,6 +3,7 @@
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
@@ -11,6 +12,7 @@ import { Input } from "@/components/ui/input";
 
 import { ComboBox, ComboBoxOption } from "@/components/ui/combobox";
 import { useEffect, useState } from "react";
+import { Textarea } from "@/components/ui/textarea";
 
 interface Props {
     open: boolean;
@@ -91,14 +93,20 @@ export function UpdateResourcesDialog({
         <Dialog open={open} onOpenChange={onClose}>
             <DialogContent className="max-w-3xl p-0 overflow-hidden [&>button]:hidden">
                 {/* HEADER */}
-                <DialogHeader className="flex items justify-between px-4 py-3 sm:px-6 sm:py-4 border-b from-primary/5 bg-gradient-to-t">
-                    <DialogTitle className="text">
-                        <div className="flex items-center gap-3 ">
-                            <span className="text-base sm:text-lg font-semibold">
-                                Update Resource
-                            </span>
-                        </div>
-                    </DialogTitle>
+                <DialogHeader className="flex items justify-between px-4 py-4 sm:px-6 sm:py-5 border-b bg-gradient-to-t from-primary/5">
+
+                    {/* Title + Description */}
+                    <div className="space-y-1">
+                        <DialogTitle className="text-base sm:text-lg font-semibold">
+                            Update Resources
+                        </DialogTitle>
+
+                        <DialogDescription className="text-sm text-muted-foreground leading-relaxed">
+                            Update the resources details below
+                        </DialogDescription>
+                    </div>
+
+                    {/* Close Button */}
                     <Button
                         variant="ghost"
                         size="icon"
@@ -110,32 +118,25 @@ export function UpdateResourcesDialog({
                 </DialogHeader>
 
                 {/* BODY */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-6 py-1">
                     {/* Name */}
                     <div>
-                        <label className="text-sm font-medium">Resource Name *</label>
-                        <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={50} />
-                    </div>
-
-                    {/* Description */}
-                    <div>
-                        <label className="text-sm font-medium">Description</label>
-                        <Input
-                            value={description ?? ""}
-                            onChange={(e) => setDescription(e.target.value)}
-                            maxLength={50}
+                        <label className="text-sm font-medium">Resource Name <span className="text-red-500">*</span></label>
+                        <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={50} placeholder="Enter Resource Name"
                         />
                     </div>
 
+
+
                     {/* ID (Disabled) */}
                     <div>
-                        <label className="text-sm font-medium">Resource Id *</label>
+                        <label className="text-sm font-medium">Resource Id <span className="text-red-500">*</span></label>
                         <Input value={initialData?.id ?? ""} disabled />
                     </div>
 
                     {/* TYPE */}
                     <div>
-                        <label className="text-sm font-medium">Resource Type *</label>
+                        <label className="text-sm font-medium">Resource Type <span className="text-red-500">*</span></label>
                         <ComboBox
                             options={typeOptions}
                             value={type}
@@ -146,12 +147,23 @@ export function UpdateResourcesDialog({
 
                     {/* LOCATION */}
                     <div>
-                        <label className="text-sm font-medium">Location *</label>
+                        <label className="text-sm font-medium">Location <span className="text-red-500">*</span></label>
                         <ComboBox
                             options={locationOptions}
                             value={location}
                             onChange={setLocation}
                             placeholder="Select Location"
+                        />
+                    </div>
+                    {/* Description */}
+                    <div>
+                        <label className="text-sm font-medium">Description</label>
+                        <Textarea
+                            value={description ?? ""}
+                            onChange={(e) => setDescription(e.target.value)}
+                            maxLength={50}
+                            placeholder="Enter Description"
+
                         />
                     </div>
                 </div>

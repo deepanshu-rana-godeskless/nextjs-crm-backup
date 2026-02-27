@@ -1,3 +1,0 @@
-/**
- * Inventory - Container components
- */

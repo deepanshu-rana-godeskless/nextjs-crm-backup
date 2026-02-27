@@ -100,7 +100,28 @@ export function BulkUploadDialog({
                 if (response.error) {
                     if (typeof response.error === 'object') {
                         const errorObj = response.error as Record<string, any>;
-                        errorMsg = errorObj.message || errorObj.detail || errorMsg;
+                        
+                        // Check for error_code directly on the error object
+                        if (errorObj.error_code === 3172) {
+                            errorMsg = 'CSV upload limit exceeded. Please upload a file with a maximum of 50 records.';
+                        } else if (errorObj.msg) {
+                            errorMsg = errorObj.msg;
+                        } else if (typeof errorObj.message === 'string') {
+                            // fetchApi wraps non-OK responses with { message: rawText }
+                            // Try to parse the message as JSON to extract nested error info
+                            try {
+                                const parsed = JSON.parse(errorObj.message);
+                                if (parsed?.error?.error_code === 3172) {
+                                    errorMsg = 'CSV upload limit exceeded. Please upload a file with a maximum of 50 records.';
+                                } else {
+                                    errorMsg = parsed?.error?.msg || parsed?.msg || errorObj.message;
+                                }
+                            } catch {
+                                errorMsg = errorObj.message;
+                            }
+                        } else if (errorObj.detail) {
+                            errorMsg = errorObj.detail;
+                        }
                     } else if (typeof response.error === 'string') {
                         errorMsg = response.error;
                     }

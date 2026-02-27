@@ -31,7 +31,7 @@ export function LinkedServiceTasksModal({
 }: Props) {
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="max-w-3xl p-0 overflow-hidden [&>button]:hidden">
+            <DialogContent className="max-w-3xl p-0 overflow-hidden [&>button]:hidden max-h-[85vh] flex flex-col">
                 {/* HEADER */}
                 <DialogHeader className="flex items justify-between px-4 py-3 sm:px-6 sm:py-4 border-b from-primary/5 bg-gradient-to-t">
                     <DialogTitle className="text">
@@ -53,7 +53,7 @@ export function LinkedServiceTasksModal({
                 </DialogHeader>
 
                 {/* BODY */}
-                <div className="mb-2 py-2 px-6">
+                <div className="mb-2 py-2 px-6 overflow-y-auto">
                     {tasks.length > 0 ? (
                         <div className="rounded-lg border">
                             <table className="w-full border-collapse">

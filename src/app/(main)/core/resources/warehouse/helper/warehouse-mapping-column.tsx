@@ -9,7 +9,7 @@ export const WarehouseMappingColumn = (
   handleDeleteClick: (row: any) => void,
 ): ColumnDef<any>[] => [
     {
-      header: "No.",
+      header: "Sr No.",
       cell: ({ row }) => row.index + 1,
     },
     {
