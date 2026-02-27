@@ -13,7 +13,7 @@ import { fetchActivities, fetchVisitDetails, getPreferredUsers, getTicketDetails
 import { toast } from "sonner";
 import { authUtils } from "@/lib/auth-utils";
 import { Checkbox } from "@/components/ui/checkbox";
-import { formatToIST, getUserTimezone } from "@/lib/utils";
+import { formatToISTDateShort, getUserTimezone } from "@/lib/utils";
 import { getVisitStatusConfig } from "../../../../../../lib/utils";
 import { CheckCircle, XCircle } from "lucide-react";
 
@@ -449,15 +449,15 @@ export default function VisitStackView({
 
                                         <span className="text-xs">
                                             <b>Scheduled on:</b>{" "}
-                                            {formatToIST(visit.scheduled_date)}
+                                            {formatToISTDateShort(visit.scheduled_date)}
                                         </span>
                                         {visit.description && (
                                             viewVisitDescription(visit.description)
                                         )}
                                         <div className="text-xs">
                                             <b>Timing:</b>{" "}
-                                            {formatToIST(visit.expected_start_time)} →{" "}
-                                            {formatToIST(visit.expected_end_time)}
+                                            {formatToISTDateShort(visit.expected_start_time)} →{" "}
+                                            {formatToISTDateShort(visit.expected_end_time)}
                                         </div>
                                         {visit.status === "Reschedule" && (<> <div className="flex items-center gap-2">
                                             <span className="text-xs animate-blink">
@@ -902,7 +902,7 @@ export default function VisitStackView({
             );
         }
         const timelineItems = viewActivity.map((c: any) => ({
-            title: <span className="text-foreground">{formatToIST(c.date) || "-"}</span>,
+            title: <span className="text-foreground">{formatToISTDateShort(c.date) || "-"}</span>,
             content: (
                 <div className="text-md md:text-sm leading-relaxed">
                     <div

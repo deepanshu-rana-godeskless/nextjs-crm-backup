@@ -53,6 +53,15 @@ export const ComboBox: React.FC<ComboBoxProps> = ({
     const [internalSearch, setInternalSearch] = React.useState("");
     const search = controlledSearch !== undefined ? controlledSearch : internalSearch;
     const setSearch = onSearchChange || setInternalSearch;
+
+    // Reset search when popover opens for a fresh start
+    const handleOpenChange = React.useCallback((nextOpen: boolean) => {
+        setOpen(nextOpen);
+        if (nextOpen) {
+            setInternalSearch("");
+        }
+    }, []);
+
     const resolvedWidth =
         width !== undefined
             ? typeof width === "number"
@@ -81,7 +90,7 @@ export const ComboBox: React.FC<ComboBoxProps> = ({
     };
 
     return (
-        <Popover open={open} onOpenChange={setOpen}>
+        <Popover open={open} onOpenChange={handleOpenChange}>
             <PopoverTrigger asChild>
                 <div
                     className={cn("relative", !width && "w-full")}
@@ -162,7 +171,7 @@ export const ComboBox: React.FC<ComboBoxProps> = ({
                     </div>
 
                     {/* Scrollable Options List */}
-                    <div className="max-h-64 overflow-y-auto overflow-x-hidden p-1"
+                    <div key={search} className="max-h-64 overflow-y-auto overflow-x-hidden p-1"
                         style={{ scrollBehavior: 'smooth' }}
                         onWheel={(e) => e.stopPropagation()}>
                         {error ? (

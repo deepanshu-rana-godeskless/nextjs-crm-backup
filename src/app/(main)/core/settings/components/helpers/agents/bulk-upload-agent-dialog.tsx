@@ -138,7 +138,7 @@ export function BulkUploadAgentDialog({
                         Upload Bulk Agents
                     </DialogTitle>
                     <DialogDescription>
-                        Import multiple agents from a CSV file.
+                        Import multiple Field Agents and Field Managers from a CSV file.
                     </DialogDescription>
                 </DialogHeader>
 

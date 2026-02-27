@@ -102,8 +102,19 @@ export function AddServiceTaskDialog({
                             required
                             min={0}
                             max={MAX_COST}
+                            onKeyDown={(e) => {
+                                if (["-", "e", "+"].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                            }}
                             type="number"
-                            onChange={(e) => setCost(e.target.value)}
+                            onChange={(e) => {
+                                const value = e.target.value;
+
+                                if (Number(value) >= 0) {
+                                    setCost(value);
+                                }
+                            }}
                             placeholder="Enter cost"
                         />
                     </div>

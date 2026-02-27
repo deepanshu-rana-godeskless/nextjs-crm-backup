@@ -6,7 +6,7 @@ import type { RoleListResponse, SearchRolesPayload, SearchRolesResponse, CreateR
 import type { UserAccessPermissionsResponse as SkillsUserAccessPermissionsResponse, SkillListResponse, SearchSkillsPayload, SearchSkillsResponse, CreateSkillPayload, CreateSkillResponse, UpdateSkillPayload, UpdateSkillResponse, DeleteSkillResponse, SyncSkillsResponse, ToggleSkillStatusPayload, ToggleSkillStatusResponse } from "../types/skills";
 import type { GetKnowledgeBasesResponse, CreateKBPayload, CreateKnowledgeBaseResponse, UpdateKBPayload, UpdateKnowledgeBaseResponse, DeleteKnowledgeBaseResponse, BulkDeleteKnowledgeBasesPayload, BulkDeleteKnowledgeBasesResponse, AssetUploadPayload, AssetUploadResponse, BulkUploadKnowledgeBasesResponse } from "../types/knowledge-base";
 import type { GetNotificationConfigResponse, UpdateNotificationConfigResponse, ConfigServerParam } from "../types/notifications";
-import type { ListDataResponse, AgentsListResponse, AgentSearchPayload, SkillProficiencyResponse, LocationSearchResponse, CreateAgentPayload, CreateAgentResponse, GetAgentDetailsResponse, UpdateAgentPayload, UpdateAgentResponse, DeleteAgentPayload, DeleteAgentResponse, BulkUploadAgentsResponse, BulkDeactivateAgentPayload, BulkDeactivateAgentResponse, BulkDeleteAgentPayload, BulkDeleteAgentResponse, ManagerListResponse, DeactivateAgentPayload, DeactivateAgentResponse } from "../types/agents";
+import type { ListDataResponse, AgentsListResponse, AgentSearchPayload, SkillProficiencyResponse, LocationSearchResponse, CreateAgentPayload, CreateAgentResponse, GetAgentDetailsResponse, UpdateAgentPayload, UpdateAgentResponse, DeleteAgentPayload, DeleteAgentResponse, BulkUploadAgentsResponse, BulkDeactivateAgentPayload, BulkDeactivateAgentResponse, BulkDeleteAgentPayload, BulkDeleteAgentResponse, ManagerListResponse, DeactivateAgentPayload, DeactivateAgentResponse, ActivateAgentPayload, ActivateAgentResponse } from "../types/agents";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 import type { ConfigServerParams, GetPaymentConfigResponse, UpdatePaymentConfigResponse } from '../types/payment-settings';
 import { WhiteLabelResponse } from "../types/white-label";
@@ -1386,6 +1386,26 @@ export async function deactivateAgent(
 ): Promise<DeactivateAgentResponse> {
     return fetchApi({
         endpoint: '/api/user/deactvation/',
+        method: 'POST',
+        body: { user_id: userId },
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Comment: Activate a single agent
+ * POST /api/user/activation/
+ * 
+ * Response: { status: true, data: [{ msg: "User is activated successfully.", success_code: 1067 }] }
+ */
+export async function activateAgent(
+    token: string,
+    userId: number,
+    cookies?: string
+): Promise<ActivateAgentResponse> {
+    return fetchApi({
+        endpoint: '/api/user/activation/',
         method: 'POST',
         body: { user_id: userId },
         token,

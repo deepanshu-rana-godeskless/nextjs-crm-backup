@@ -381,6 +381,17 @@ export default function AgentsView() {
     }
   };
 
+  const handleActivateSuccess = async () => {
+    // Close all dialogs
+    setAgentDetailsSheetOpen(false);
+
+    // Refresh agents list (silent refresh)
+    const token = localStorage.getItem("token");
+    if (token) {
+      await fetchAgents(token, filterState, currentPage, filterState.status, false);
+    }
+  };
+
   // ============================================================================
   // Render
   // ============================================================================
@@ -481,6 +492,7 @@ export default function AgentsView() {
         onOpenChange={setAgentDetailsSheetOpen}
         agentId={selectedAgentForDetails?.id ?? null}
         onDeactivateClick={handleDeactivateClick}
+        onActivateSuccess={handleActivateSuccess}
       />
 
       {/* Deactivate Agent Dialog */}
