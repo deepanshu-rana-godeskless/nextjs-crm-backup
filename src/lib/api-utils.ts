@@ -12,7 +12,7 @@ export function getApiBaseUrl(): string {
   // Fallback for SSR: use localhost
   return "http://localhost:3000";
 }
- 
+
 export function getSocketBaseUrl(): string {
   // TEMP: Use remote dev WebSocket for local development
   if (typeof window !== "undefined" && window.location.hostname === "localhost") {
@@ -72,6 +72,11 @@ export async function fetchApi<T = any>({
     });
 
     if (!response.ok) {
+      // Handle Session Expiry
+      if (response.status === 401) {
+        handleUnauthorized();
+      }
+
       const errorText = await response.text();
       return {
         status: false,
@@ -99,5 +104,18 @@ export async function fetchApi<T = any>({
       data: null,
       error: { message: error.message, status: 500 },
     } as any;
+  }
+}
+let isRedirecting = false;
+
+function handleUnauthorized() {
+  if (typeof window !== "undefined" && !isRedirecting) {
+    isRedirecting = true;
+
+    window.dispatchEvent(new Event("session-expired"));
+    localStorage.removeItem("token");
+    sessionStorage.clear();
+     window.location.href =
+      "/fieldlink/auth/v2/login?sessionExpired=true";
   }
 }
