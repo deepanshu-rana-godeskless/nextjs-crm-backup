@@ -56,6 +56,7 @@ export function AddAgentDialog({
     const [selectedRole, setSelectedRole] = React.useState<string | null>(null);
     const [selectedLocation, setSelectedLocation] = React.useState<string | null>(null);
     const [selectedLocationLabel, setSelectedLocationLabel] = React.useState<string>(""); // Store the display label
+    const [selectedLocationObject, setSelectedLocationObject] = React.useState<LocationData | null>(null);
     const [locationSearch, setLocationSearch] = React.useState("");
 
     // ========================================================================
@@ -220,6 +221,7 @@ export function AddAgentDialog({
                                 const loc = agentDetailsRes.location;
                                 setOriginalLocation(loc);
                                 setSelectedLocation(String(loc.id));
+                                setSelectedLocationObject(loc);
                                 const label = `${loc.name}${loc.line1 ? `, ${loc.line1}` : ""}${loc.city ? `, ${loc.city}` : ""}${loc.state ? `, ${loc.state}` : ""}`;
                                 setSelectedLocationLabel(label);
                                 // Add to locations array so it appears in dropdown
@@ -376,11 +378,14 @@ export function AddAgentDialog({
             if (location) {
                 const label = `${location.name}${location.line1 ? `, ${location.line1}` : ""}${location.city ? `, ${location.city}` : ""}${location.state ? `, ${location.state}` : ""}`;
                 setSelectedLocationLabel(label);
+                // Store the full location object for use in payload
+                setSelectedLocationObject(location);
                 // Update locations array to include this location for later use in payload
                 setLocations([location]);
             }
         } else {
             setSelectedLocationLabel("");
+            setSelectedLocationObject(null);
             setLocations([]);
         }
         // Clear search after selection
@@ -421,6 +426,7 @@ export function AddAgentDialog({
         setSelectedRole(null);
         setSelectedLocation(null);
         setSelectedLocationLabel("");
+        setSelectedLocationObject(null);
         setLocationSearch("");
         setLocations([]);
         setProficiencyLevels([]);
@@ -536,14 +542,8 @@ export function AddAgentDialog({
 
             if (isEditMode && originalAgentData && editAgent) {
                 // UPDATE MODE
-                // Get location data
-                let locationData: LocationData;
-                if (selectedLocation && locations.length > 0) {
-                    const loc = locations.find(l => String(l.id) === selectedLocation);
-                    locationData = loc || originalLocation || {} as LocationData;
-                } else {
-                    locationData = originalLocation || {} as LocationData;
-                }
+                // Get location data - use selectedLocationObject if available (newly selected), otherwise fall back to original
+                const locationData: LocationData = selectedLocationObject || originalLocation || {} as LocationData;
 
                 const updatePayload: UpdateAgentPayload = {
                     // Required IDs
