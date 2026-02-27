@@ -403,8 +403,6 @@ export function AddAgentDialog({
         : firstName.trim() !== "" &&
         lastName.trim() !== "" &&
         email.trim() !== "" &&
-        selectedCountryCode !== null &&
-        phoneNumber.trim() !== "" &&
         selectedTimezone !== null &&
         selectedGroup !== null &&
         selectedRole !== null &&
@@ -553,9 +551,9 @@ export function AddAgentDialog({
                     first_name: capitalizeFirstLetter(firstName),
                     last_name: capitalizeFirstLetter(lastName),
                     email: originalAgentData.email, // Keep original email
-                    phone_number: phoneNumber,
-                    country_code: selectedCountryCode || originalAgentData.country_code,
-                    code: selectedCountryCodeId || originalAgentData.code,
+                    phone_number: phoneNumber || "",
+                    country_code: selectedCountryCode || "",
+                    code: selectedCountryCodeId || "",
                     fw_time_zone: selectedTimezone?.split('/').pop() || originalAgentData.fw_time_zone,
                     timezone: selectedTimezone || originalAgentData.fw_time_zone,
                     // Role
@@ -604,9 +602,9 @@ export function AddAgentDialog({
                     first_name: capitalizeFirstLetter(firstName),
                     last_name: capitalizeFirstLetter(lastName),
                     email: email,
-                    country_code: selectedCountryCode!,
-                    code: selectedCountryCodeId,
-                    phone_number: phoneNumber,
+                    country_code: selectedCountryCode || "",
+                    code: selectedCountryCodeId || "",
+                    phone_number: phoneNumber || "",
                     timezone: selectedTimezone!,
                     group_ids: groupIds,
                     role_ids: roleIds,
@@ -877,7 +875,7 @@ export function AddAgentDialog({
                         {/* Row 4: Country Code & Phone Number */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="countryCode">Country Code *</Label>
+                                <Label htmlFor="countryCode">Country Code</Label>
                                 <ComboBox
                                     options={countryCodeOptions}
                                     value={selectedCountryCode}
@@ -887,7 +885,7 @@ export function AddAgentDialog({
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="phoneNumber">Phone Number *</Label>
+                                <Label htmlFor="phoneNumber">Phone Number</Label>
                                 <Input
                                     id="phoneNumber"
                                     placeholder="Enter phone number"
