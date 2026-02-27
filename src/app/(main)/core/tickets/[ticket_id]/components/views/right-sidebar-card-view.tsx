@@ -40,6 +40,7 @@ const DetailRow = ({
   inputValue = "",
   onInputChange,
   inputProps = {},
+  multiLine = false,
 }: {
   label: React.ReactNode;
   value: React.ReactNode;
@@ -49,6 +50,7 @@ const DetailRow = ({
   inputValue?: string;
   onInputChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
+  multiLine?: boolean;
 }) => (
  <div className={cn("flex items-start justify-between w-full", className)}>
   <span className="text-sm font-medium text-muted-foreground">
@@ -60,11 +62,11 @@ const DetailRow = ({
       type={inputType}
       value={inputValue}
       onChange={onInputChange}
-      className="text-sm font-semibold max-w-[60%] text-right border rounded px-2 py-1 bg-background"
+      className="text-sm font-semibold max-w-[50%] md:max-w-[55%] lg:max-w-[60%] text-right border rounded px-2 py-1 bg-background"
       {...inputProps}
     />
   ) : (
-    <span className="text-sm font-semibold max-w-[60%] text-right break-words whitespace-normal">{value}</span>
+    <span className={cn("text-sm font-semibold max-w-[50%] md:max-w-[55%] lg:max-w-[60%] break-words whitespace-normal", multiLine ? "text-left" : "text-right")}>{value}</span>
   )}
 </div>
 );
@@ -92,7 +94,7 @@ const DescriptionDisplay = ({ description, crmType }: { description: string; crm
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className="block max-w-[200px] truncate cursor-pointer text-sm font-semibold">
+        <span className="block cursor-pointer text-sm font-semibold line-clamp-6 break-words whitespace-normal">
           {description}
         </span>
       </TooltipTrigger>
@@ -372,6 +374,7 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
           isEditing={isEditing}
           inputValue={details.description || ''}
           onInputChange={e => handleInputChange('description', e.target.value)}
+          multiLine={true}
           value={
             <DescriptionDisplay
               description={details.description || '—'}
@@ -471,7 +474,7 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
           value={
             <Tooltip>
               <TooltipTrigger asChild>
-                <span className="truncate block cursor-pointer">{details.assign_dispatcher?.email || '—'}</span>
+                <span className="block cursor-pointer break-all whitespace-normal">{details.assign_dispatcher?.email || '—'}</span>
               </TooltipTrigger>
               <TooltipContent side="left" className="max-w-xs">
                 <span className="break-words whitespace-normal">{details.assign_dispatcher?.email || '—'}</span>
@@ -489,37 +492,15 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
         <DetailRow
           label="Location"
           isEditing={false}
-          value={
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="truncate block cursor-pointer">{details.location_address?.location_name || '—'}</span>
-              </TooltipTrigger>
-              <TooltipContent side="left" className="max-w-xs">
-                <span className="break-words whitespace-normal">{details.location_address?.location_name || '—'}</span>
-              </TooltipContent>
-            </Tooltip>
-          }
+          value={details.location_address?.location_name || '—'}
         />
         <DetailRow
           label="Street"
           isEditing={false}
           value={
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="truncate block cursor-pointer">
-                  {details.location_address?.street1
-                    ? `${details.location_address.street1}`
-                    : '—'}
-                </span>
-              </TooltipTrigger>
-              <TooltipContent side="left" className="max-w-xs">
-                <span className="break-words whitespace-normal">
-                  {details.location_address?.street1
-                    ? `${details.location_address.street1}${details.location_address.city ? ', ' + details.location_address.city : ''}`
-                    : '—'}
-                </span>
-              </TooltipContent>
-            </Tooltip>
+            details.location_address?.street1
+              ? `${details.location_address.street1}${details.location_address.city ? ', ' + details.location_address.city : ''}`
+              : '—'
           }
         />
         <DetailRow
@@ -528,7 +509,7 @@ export default function RightSidebarCard({ ticket, onTicketUpdate }: RightSideba
           value={
             <Tooltip>
               <TooltipTrigger asChild>
-                <span className="truncate block cursor-pointer">
+                <span className="block cursor-pointer break-words whitespace-normal">
                   {details.location_address?.city
                     ? `${details.location_address.city}`
                     : '—'}

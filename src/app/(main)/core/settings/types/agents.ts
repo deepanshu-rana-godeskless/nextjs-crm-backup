@@ -687,6 +687,27 @@ export interface DeactivateAgentResponse {
 }
 
 // ============================================================================
+// Activate Agent API Types
+// ============================================================================
+
+export interface ActivateAgentPayload {
+  user_id: number;
+}
+
+/**
+ * Response from POST /api/user/activation/
+ * Success: { status: true, data: [{ msg: "...", success_code: 1067 }] }
+ */
+export interface ActivateAgentResponse {
+  status: boolean;
+  data?: Array<{
+    msg?: string;
+    success_code?: number;
+  }>;
+  error: Record<string, unknown>;
+}
+
+// ============================================================================
 // Manager List API Types
 // ============================================================================
 
