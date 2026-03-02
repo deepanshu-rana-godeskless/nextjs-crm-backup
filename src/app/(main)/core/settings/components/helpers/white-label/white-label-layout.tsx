@@ -9,30 +9,35 @@ import { authUtils } from "@/lib/auth-utils"
 import { getWhiteLabelData, saveWhiteLabelImages } from "../../../services"
 import { WhiteLabelConfig, WhiteLabelResponse } from "../../../types/white-label"
 import { formatWhiteLabelData } from "../../../lib/white-label-utils"
-import { toastSuccess } from "@/components/ui/sonner"
+import { toastError, toastSuccess } from "@/components/ui/sonner"
 import AdminWhiteLabel from "./admin-white-label"
 import DeviceWhiteLabel from "./devices-white-label"
+import SnapHelpWhiteLabel from "./snapHelp-white-label"
 
 export default function WhiteLabelLayout() {
     const token = authUtils.getToken() || '';
+    const [activeTab, setActiveTab] = useState('');
     const [loading, setLoading] = useState(false);
-    // const [whiteLabelData, setWhiteLabelData] = useState<WhiteLabelConfig>(Object);
     const [adminFiles, setAdminFiles] = useState<any>(Object);
     const [deviceFiles, setDeviceFiles] = useState<any>(Object);
+    const [snapHelpFiles, setSnapHelpFiles] = useState<any>(Object);
     const [pdfFiles, setPdfFiles] = useState<any>(Object);
-    const [companyName, setCompanyName] = useState("");
+    const [companyNameDetails, setCompanyNameDetails] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [imagesSaving, setImagesSaving] = useState(false);
-
-    // Pdf Export
-    const [coverPage, setCoverPage] = useState<string | null>(null);
-    const [borderColor, setBorderColor] = useState("#000000");
-    const [borderWidth, setBorderWidth] = useState(4);
+    const [whiteLabelConfig, setWhiteLabelConfig] = useState<WhiteLabelConfig>(Object);
 
     useEffect(() => {
         if (!token) return;
         getWhiteLabelAPIData();
     }, []);
+
+    const getDefaultActiveTab = (config: any) => {
+        if (config.admin_white_label) return "admin";
+        if (config.snaphelpweb_white_labelling) return "snapHelp";
+        if (config.white_labled_app) return "trackHelp";
+        return "pdf";
+    };
 
     const getWhiteLabelAPIData = async () => {
         setLoading(true);
@@ -44,11 +49,17 @@ export default function WhiteLabelLayout() {
             setLoading(false);
             if (whiteLabelResp.status && whiteLabelResp.data) {
                 const results = whiteLabelResp.data[0];
-                // setWhiteLabelData(whiteLabelResp.data[0]);
+                setActiveTab(getDefaultActiveTab(results));
+                setWhiteLabelConfig({
+                    admin_white_label: results.admin_white_label,
+                    snaphelpweb_white_labelling: results.snaphelpweb_white_labelling,
+                    white_labled_app: results.white_labled_app
+                });
                 setAdminFiles(formatWhiteLabelData(results.admin_files));
                 setDeviceFiles(formatWhiteLabelData(results.trackhelp_files));
+                setSnapHelpFiles(formatWhiteLabelData(results.snaphelp_files));
                 setPdfFiles(formatWhiteLabelData(results.pdf_files));
-                setCompanyName(results.company_name);
+                setCompanyNameDetails(results.company_name);
             } else {
                 setError(whiteLabelResp.error?.msg || "Failed to load white label data");
             }
@@ -59,36 +70,44 @@ export default function WhiteLabelLayout() {
         }
     };
 
-    const saveAdminWhiteLabelling = async (data: any) => {
-        console.log('data: ', data);
-        // setImagesSaving(true);
-        // try {
-        //     const formData: any = new FormData();
+    const saveAdminWhiteLabelling = async (data: any, companyName = '') => {
+        setImagesSaving(true);
+        try {
+            const formData: any = new FormData();
+            if (companyName)
+                formData.append("company_title_text", companyName);
+            Object.entries(data).forEach(([id, value]: any) => {
+                // If it's a file object
+                if (value?.file) {
+                    const attachmentFile = value.file;
+                    const extension = attachmentFile.name.split(".").pop();
 
-        //     Object.entries(data).forEach(([id, fileDetails]: any) => {
-        //         const attachmentFile = fileDetails?.file;
-
-        //         if (!attachmentFile) return;
-
-        //         const extension = attachmentFile.name.split(".").pop();
-
-        //         formData.append(id, attachmentFile);
-        //         formData.append(`${id}_filename`, `${id}.${extension}`);
-        //     });
-        //     formData.append("asset_type", 1);
-        //     const whiteLabelSuccessResp: any = saveWhiteLabelImages(token, formData);
-        //     setImagesSaving(false);
-        //     if (whiteLabelSuccessResp.status && whiteLabelSuccessResp.data) {
-        //         const results = whiteLabelSuccessResp.data[0];
-        //         toastSuccess(results.msg);
-        //     } else {
-        //         setError(whiteLabelSuccessResp.error?.msg || "Failed to save white labelled images");
-        //     }
-        // } catch (err: any) {
-        //     setError(err?.error.msg || 'Failed to save white labelled images');
-        // } finally {
-        //     setImagesSaving(false);
-        // }
+                    formData.append(id, attachmentFile);
+                    formData.append(`${id}_filename`, `${id}.${extension}`);
+                }
+                // Otherwise append normal values (color, width, etc.)
+                else if(typeof value !== "object") {
+                    formData.append(id, value);
+                }
+            });
+            formData.append("asset_type", 1);
+            for (const [key, value] of formData.entries()) {
+                console.log(key, value);
+            }
+            const whiteLabelSuccessResp: any = await saveWhiteLabelImages(token, formData);
+            setImagesSaving(false);
+            if (whiteLabelSuccessResp.status && whiteLabelSuccessResp.data) {
+                const results = whiteLabelSuccessResp.data[0];
+                toastSuccess(results.msg);
+                getWhiteLabelAPIData();
+            } else {
+                toastError(whiteLabelSuccessResp.error?.msg || "Failed to save white label settings. Please try again.");
+            }
+        } catch (err: any) {
+            toastError(err?.error.msg || 'Failed to save white label settings. Please try again.');
+        } finally {
+            setImagesSaving(false);
+        }
     }
 
     return (
@@ -96,19 +115,27 @@ export default function WhiteLabelLayout() {
 
             <div className="grid grid-cols-3 gap-6">
                 <div className="col-span-2">
-                    <Tabs defaultValue="admin" className="space-y-4">
-                        <TabsNav />
+                    <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+                        <TabsNav whiteLabelConfig={whiteLabelConfig} />
 
                         <TabsContent value="admin" className="space-y-6 mt-0 p-6">
                             <AdminWhiteLabel
                                 adminFiles={adminFiles}
-                                companyName={companyName}
+                                companyNameDetails={companyNameDetails}
                                 imagesSaving={imagesSaving}
                                 onSave={saveAdminWhiteLabelling}
                             />
                         </TabsContent>
 
-                        <TabsContent value="device" className="space-y-6 mt-0 p-6">
+                        <TabsContent value="snapHelp" className="space-y-6 mt-0 p-6">
+                            <SnapHelpWhiteLabel
+                                snapHelpFiles={snapHelpFiles}
+                                imagesSaving={imagesSaving}
+                                onSave={saveAdminWhiteLabelling}
+                            />
+                        </TabsContent>
+
+                        <TabsContent value="trackHelp" className="space-y-6 mt-0 p-6">
                             <DeviceWhiteLabel
                                 deviceFiles={deviceFiles}
                                 imagesSaving={imagesSaving}
@@ -126,7 +153,7 @@ export default function WhiteLabelLayout() {
                     </Tabs>
                 </div>
 
-                <LivePreview />
+                {/* {(activeTab !== "pdf") && <LivePreview />} */}
             </div>
         </div>
     )

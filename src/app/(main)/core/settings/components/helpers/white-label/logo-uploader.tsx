@@ -81,7 +81,7 @@ const LogoUploader = ({
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                     <label className="text-sm font-medium">{label}</label>
-                    {value && <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />}
+                    {label && value && <CheckCircle2 className="w-3.5 h-3.5 text-green-500" />}
                 </div>
 
                 {requiredWidth && (

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import SettingsCard from "./settings-card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -7,23 +7,65 @@ import { AdminWhiteLabeling } from "../../../types/white-label";
 import LogoUploader from "./logo-uploader";
 
 interface AdminWhiteLabelProps {
-    companyName: string;
+    companyNameDetails: string;
     adminFiles: any;
     imagesSaving?: boolean;
-    onSave: (Object: AdminWhiteLabeling) => void;
+    onSave: (Object: AdminWhiteLabeling, companyName: string) => void;
 }
 
 export default function AdminWhiteLabel({
-    companyName,
+    companyNameDetails,
     adminFiles,
     imagesSaving = false,
     onSave
 }: AdminWhiteLabelProps) {
-    const [adminWhiteLabeling, setAdminWhiteLabeling] = useState<AdminWhiteLabeling>({
+    const initialAdminWhiteLabeling = {
         login_logo_image: { url: '', file: null },
         login_main_image: { url: '', file: null },
         admin_header_image: { url: '', file: null }
-    });
+    }
+    const [adminWhiteLabeling, setAdminWhiteLabeling] = useState<AdminWhiteLabeling>(initialAdminWhiteLabeling);
+    const [companyName, setCompanyName] = useState("");
+    const [companyError, setCompanyError] = useState<string | null>(null);
+    const [originalCompanyName, setOriginalCompanyName] = useState("");
+    const [hasChanges, setHasChanges] = useState(false);
+
+    useEffect(() => {
+        setCompanyName(companyNameDetails);
+        setOriginalCompanyName(companyNameDetails);
+    }, [companyNameDetails]);
+
+    useEffect(() => {
+        setAdminWhiteLabeling(initialAdminWhiteLabeling);
+    }, [adminFiles]);
+
+    useEffect(() => {
+        const companyChanged = companyName !== originalCompanyName;
+
+        const imagesChanged =
+            adminWhiteLabeling.login_logo_image.file ||
+            adminWhiteLabeling.login_main_image.file ||
+            adminWhiteLabeling.admin_header_image.file;
+
+        setHasChanges(companyChanged || !!imagesChanged);
+    }, [companyName, adminWhiteLabeling, originalCompanyName]);
+
+    const validateCompanyName = (name = companyName) => {
+        if (!name?.trim()) {
+            setCompanyError("Company name is required");
+            return;
+        }
+
+        setCompanyError(null);
+        return true;
+    }
+
+    const handleSave = () => {
+        if (validateCompanyName()) {
+            setHasChanges(false);
+            onSave(adminWhiteLabeling, companyName);
+        }
+    };
 
     return (
         <>
@@ -34,14 +76,17 @@ export default function AdminWhiteLabel({
             >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="space-y-2">
-                        <label className="text-sm font-medium">Company Name</label>
+                        <label className="text-sm font-medium">Company Name <span className="text-red-500">*</span></label>
                         <Input
                             value={companyName}
                             placeholder="Your company name"
                             type="text"
-                            readOnly
+                            onChange={(e: any) => { setCompanyName(e.target.value); validateCompanyName(e.target.value) }}
+                            maxLength={50}
                         />
-                        {/* onChange={(e: any) => setCompanyName(e.target.value)} */}
+                        {companyError && (
+                            <p className="text-xs text-red-500">{companyError}</p>
+                        )}
                     </div>
                 </div>
             </SettingsCard>
@@ -97,12 +142,13 @@ export default function AdminWhiteLabel({
                         requiredHeight={50}
                     />
                 </div>
-                <div className="text-right">
-                    <Button className="cursor-pointer" disabled={imagesSaving} onClick={() => onSave(adminWhiteLabeling)}>
-                        <Upload className="w-4 h-4" /> {imagesSaving ? 'Saving...' : 'Save'}
-                    </Button>
-                </div>
             </SettingsCard>
+
+            <div className="text-right">
+                <Button className="cursor-pointer" disabled={imagesSaving || !hasChanges} onClick={handleSave}>
+                    <Upload className="w-4 h-4" /> {imagesSaving ? 'Saving...' : 'Save'}
+                </Button>
+            </div>
         </>
     );
 };

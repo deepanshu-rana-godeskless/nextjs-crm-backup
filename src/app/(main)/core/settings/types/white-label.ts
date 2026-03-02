@@ -18,13 +18,8 @@ export interface PdfFile extends BaseFile {
 }
 
 export interface WhiteLabelConfig {
-    company_name: string;
-    admin_files: BaseFile[];
     admin_white_label: boolean;
-    trackhelp_files: BaseFile[];
     white_labled_app: boolean;
-    snaphelp_files: BaseFile[];
-    pdf_files: PdfFile[];
     snaphelpweb_white_labelling: boolean;
 }
 
@@ -39,6 +34,10 @@ export interface AdminWhiteLabeling {
     admin_header_image: FileDetails;
 }
 
+export interface SnapHelpWhiteLabeling {
+    logo: FileDetails;
+}
+
 export interface DeviceWhiteLabeling {
     phone_bg: FileDetails;
     phone_splash: FileDetails;
@@ -47,7 +46,7 @@ export interface DeviceWhiteLabeling {
 }
 
 export interface PdfWhiteLabeling {
-    cover_page: FileDetails;
+    pdf_cover_image: FileDetails;
     checklist_scr_border_color: string;
     checklist_scr_border_width: number;
 }

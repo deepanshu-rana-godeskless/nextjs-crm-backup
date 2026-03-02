@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Upload, X, Image, Smartphone, Tablet, CheckCircle2 } from "lucide-react";
 import SettingsCard from "./settings-card";
 import LogoUploader from "./logo-uploader";
@@ -94,15 +94,31 @@ export default function DeviceWhiteLabel({
     imagesSaving = false,
     onSave
 }: DeviceWhiteLabel) {
-    const [deviceWhiteLabeling, setDeviceWhiteLabeling] = useState<DeviceWhiteLabeling>({
+    const initialDeviceWhiteLabeling = {
         phone_bg: { url: '', file: null },
         phone_splash: { url: '', file: null },
         tab_bg: { url: '', file: null },
         tab_splash: { url: '', file: null }
-    });
+    };
+    const [deviceWhiteLabeling, setDeviceWhiteLabeling] = useState<DeviceWhiteLabeling>(initialDeviceWhiteLabeling);
+    const [hasChanges, setHasChanges] = useState(false);
     // const Icon = type === "phone" ? Smartphone : Tablet;
     // const label = type === "phone" ? "Phone Assets" : "Tablet Assets";
     // const resolution = type === "phone" ? "1179 × 2556px" : "2360 × 1640px";
+
+    useEffect(() => {
+        setDeviceWhiteLabeling(initialDeviceWhiteLabeling);
+    }, [deviceFiles]);
+
+    useEffect(() => {
+        const imagesChanged =
+            deviceWhiteLabeling.phone_bg.file ||
+            deviceWhiteLabeling.phone_splash.file ||
+            deviceWhiteLabeling.tab_bg.file ||
+            deviceWhiteLabeling.tab_splash.file;
+
+        setHasChanges(!!imagesChanged);
+    }, [deviceWhiteLabeling]);
 
     return (
         // <div className="rounded-2xl border bg-card p-6 sm:p-7 shadow-sm hover:shadow-md transition-shadow">
@@ -213,7 +229,7 @@ export default function DeviceWhiteLabel({
             </SettingsCard>
 
             <div className="text-right">
-                <Button className="cursor-pointer" disabled={imagesSaving} onClick={() => onSave(deviceWhiteLabeling)}>
+                <Button className="cursor-pointer" disabled={imagesSaving || !hasChanges} onClick={() => {setHasChanges(false);onSave(deviceWhiteLabeling)}}>
                     <Upload className="w-4 h-4" /> {imagesSaving ? 'Saving...' : 'Save'}
                 </Button>
             </div>
