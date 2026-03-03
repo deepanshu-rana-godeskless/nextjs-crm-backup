@@ -46,7 +46,7 @@ export const agentVisitSummaryColumns = (
       accessorKey: "full_name",
       header: ({ column }) => <DataTableColumnHeader column={column} title="Name" className="break-words whitespace-normal leading-snug" />,
       cell: ({ row }) => (
-        <div className="text-sm font-medium max-w-[70px] break-words whitespace-normal leading-snug">
+        <div className="text-sm text-center font-medium break-words whitespace-normal leading-snug">
           {row.original.full_name || "-"}
         </div>
       ),
@@ -62,7 +62,7 @@ export const agentVisitSummaryColumns = (
         <DataTableColumnHeader column={column} title="Open" className="justify-center break-words whitespace-normal leading-snug" />
       ),
       cell: ({ row }) => (
-        <div className="text-center text-sm max-w-[60px] break-words whitespace-normal leading-snug">{row.original.open_visits}</div>
+        <div className="w-full text-center text-sm break-words whitespace-normal leading-snug">{row.original.open_visits}</div>
       ),
       enableSorting: false,
       size: 70,
@@ -75,7 +75,7 @@ export const agentVisitSummaryColumns = (
         <DataTableColumnHeader column={column} title="Closed" className="justify-center break-words whitespace-normal leading-snug" />
       ),
       cell: ({ row }) => (
-        <div className="text-center text-sm max-w-[60px] break-words whitespace-normal leading-snug">{row.original.closed_visits}</div>
+        <div className="w-full text-center text-sm break-words whitespace-normal leading-snug">{row.original.closed_visits}</div>
       ),
       enableSorting: false,
       size: 70,
@@ -88,7 +88,7 @@ export const agentVisitSummaryColumns = (
         <DataTableColumnHeader column={column} title="Resolved" className="justify-center break-words whitespace-normal leading-snug" />
       ),
       cell: ({ row }) => (
-        <div className="text-center text-sm max-w-[65px] break-words whitespace-normal leading-snug">{row.original.resolved_visits}</div>
+        <div className="w-full text-center text-sm break-words whitespace-normal leading-snug">{row.original.resolved_visits}</div>
       ),
       enableSorting: false,
       size: 75,
@@ -101,7 +101,7 @@ export const agentVisitSummaryColumns = (
         <DataTableColumnHeader column={column} title="Total Visits" className="justify-center break-words whitespace-normal leading-snug" />
       ),
       cell: ({ row }) => (
-        <div className="text-center text-sm font-semibold max-w-[70px] break-words whitespace-normal leading-snug">{row.original.total_visits}</div>
+        <div className="w-full text-center text-sm font-semibold break-words whitespace-normal leading-snug">{row.original.total_visits}</div>
       ),
       enableSorting: false,
       size: 85,
@@ -114,7 +114,7 @@ export const agentVisitSummaryColumns = (
         <DataTableColumnHeader column={column} title="Avg Response Time" className="justify-center break-words whitespace-normal leading-snug" />
       ),
       cell: ({ row }) => (
-        <div className="text-center text-sm tabular-nums max-w-[100px] break-words whitespace-normal leading-snug">
+        <div className="w-full text-center text-sm tabular-nums break-words whitespace-normal leading-snug">
           {formatSecondsToHHMM(row.original.avg_response_time)}
         </div>
       ),
@@ -129,7 +129,7 @@ export const agentVisitSummaryColumns = (
         <DataTableColumnHeader column={column} title="Avg Resolution Time" className="justify-center break-words whitespace-normal leading-snug" />
       ),
       cell: ({ row }) => (
-        <div className="text-center text-sm tabular-nums max-w-[110px] break-words whitespace-normal leading-snug">
+        <div className="w-full text-center text-sm tabular-nums break-words whitespace-normal leading-snug">
           {formatSecondsToHHMM(row.original.avg_resolution_time)}
         </div>
       ),
@@ -144,7 +144,7 @@ export const agentVisitSummaryColumns = (
         <DataTableColumnHeader column={column} title="Travel Time" className="justify-center break-words whitespace-normal leading-snug" />
       ),
       cell: ({ row }) => (
-        <div className="text-center text-sm tabular-nums max-w-[90px] break-words whitespace-normal leading-snug">
+        <div className="w-full text-center text-sm tabular-nums break-words whitespace-normal leading-snug">
           {formatSecondsToHHMM(row.original.total_travel_time)}
         </div>
       ),
@@ -159,7 +159,7 @@ export const agentVisitSummaryColumns = (
         <DataTableColumnHeader column={column} title="Total Time" className="justify-center break-words whitespace-normal leading-snug" />
       ),
       cell: ({ row }) => (
-        <div className="text-center text-sm tabular-nums max-w-[90px] break-words whitespace-normal leading-snug">
+        <div className="w-full text-center text-sm tabular-nums break-words whitespace-normal leading-snug">
           {formatSecondsToHHMM(row.original.total_time)}
         </div>
       ),

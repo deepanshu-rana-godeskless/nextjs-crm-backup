@@ -230,7 +230,7 @@ export function FieldAgentsVisitSummaryDataTable({
             {table.getHeaderGroups().map((hg) => (
               <TableRow key={hg.id}>
                 {hg.headers.map((h) => (
-                  <TableHead key={h.id} className="align-middle max-w-max break-words whitespace-normal leading-snug">
+                  <TableHead key={h.id} className="text-center align-middle max-w-max break-words whitespace-normal leading-snug">
                     {h.isPlaceholder
                       ? null
                       : flexRender(h.column.columnDef.header, h.getContext())}

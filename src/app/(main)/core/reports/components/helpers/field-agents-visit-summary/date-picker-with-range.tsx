@@ -56,7 +56,7 @@ export function DatePickerWithRange({
             id="date"
             variant="outline"
             className={cn(
-              "w-[260px] justify-start text-left font-normal text-sm",
+              "w-[260px] justify-start text-left font-normal text-sm cursor-pointer",
               !date && "text-muted-foreground"
             )}
           >
@@ -83,6 +83,7 @@ export function DatePickerWithRange({
             selected={date}
             onSelect={handleSelect}
             numberOfMonths={2}
+            disabled={(date) => date > new Date()}
           />
         </PopoverContent>
       </Popover>

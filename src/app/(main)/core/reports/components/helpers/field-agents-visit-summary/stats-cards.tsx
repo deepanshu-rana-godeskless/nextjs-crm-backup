@@ -100,17 +100,17 @@ export function StatsCards({
       trend: { value: "-8%", direction: "down" },
     },
     {
+      label: "Travel Time",
+      value: travelTime,
+      trend: { value: "+3%", direction: "up" },
+    },
+      {
       label: "Most Active Agent",
       value: mostActiveAgent,
     },
     {
       label: "Slowest Responding Agent",
       value: slowestRespondingAgent,
-    },
-    {
-      label: "Travel Time",
-      value: travelTime,
-      trend: { value: "+3%", direction: "up" },
     },
   ];
 
