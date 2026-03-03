@@ -1,7 +1,5 @@
 /**
  * Report-related type definitions.
- * As individual report views are built out, type interfaces for
- * API payloads, responses, filters, table rows, etc. should be added here.
  */
 
 export interface ReportFilterState {
@@ -9,4 +7,50 @@ export interface ReportFilterState {
   dateTo?: string;
   agentId?: number;
   groupId?: number;
+}
+
+// =========================================================================
+// FIELD AGENTS VISIT SUMMARY
+// =========================================================================
+
+export interface AgentReportRow {
+  email: string;
+  first_name: string;
+  last_name: string;
+  source: string;
+  full_name: string;
+  avg_response_time: number;
+  total_response_time: number;
+  open_visits: number;
+  closed_visits: number;
+  resolved_visits: number;
+  avg_resolution_time: number;
+  total_resolution_time: number;
+  total_travel_time: number;
+  total_time: number;
+  total_visits: number;
+}
+
+/** Table row — AgentReportRow extended with serial number */
+export interface AgentReportTableRow extends AgentReportRow {
+  srNo: number;
+}
+
+export interface AgentReportDataPage {
+  count: number;
+  current_page: number;
+  total_page: number;
+  page_size: number;
+  results: AgentReportRow[];
+}
+
+export interface AgentReportResponse {
+  status: boolean;
+  data: AgentReportDataPage[];
+  error: Record<string, any>;
+}
+
+export interface AgentReportPayload {
+  from_dt: string;
+  to_dt: string;
 }
