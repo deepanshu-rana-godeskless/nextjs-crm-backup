@@ -44,9 +44,9 @@ export const agentVisitSummaryColumns = (
     // ── Name ───────────────────────────────────────────────────────────────
     {
       accessorKey: "full_name",
-      header: ({ column }) => <DataTableColumnHeader column={column} title="Name" className="break-words whitespace-normal leading-snug" />,
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Name" className="text-left break-words whitespace-normal leading-snug" />,
       cell: ({ row }) => (
-        <div className="text-sm text-center font-medium break-words whitespace-normal leading-snug">
+        <div className="text-sm font-medium break-words whitespace-normal leading-snug max-w-[120px]">
           {row.original.full_name || "-"}
         </div>
       ),
