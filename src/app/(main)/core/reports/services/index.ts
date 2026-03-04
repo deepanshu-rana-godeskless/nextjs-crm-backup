@@ -9,7 +9,9 @@ import type {
   AgentAtGlancePayload,
   GroupListResponse,
   GroupAtGlanceResponse,
-  GroupAtGlancePayload
+  GroupAtGlancePayload,
+  VisitAgeingReportResponse,
+  VisitAgeingReportPayload,
 } from "../types/reports";
 
 // =========================================================================
@@ -126,6 +128,29 @@ export async function getGroupAtGlanceReport(
 ): Promise<GroupAtGlanceResponse> {
   return fetchApi({
     endpoint: "/api/admin/group_at_glance_report/",
+    method: "POST",
+    body: payload,
+    token,
+    cookies,
+  });
+}
+
+// =========================================================================
+// VISIT AGEING REPORT
+// =========================================================================
+
+/**
+ * Fetch visit ageing report (paginated)
+ * POST /api/admin/ticket_ageing_report/?page={page}
+ */
+export async function getVisitAgeingReport(
+  token: string,
+  payload: VisitAgeingReportPayload,
+  page: number = 1,
+  cookies?: string
+): Promise<VisitAgeingReportResponse> {
+  return fetchApi({
+    endpoint: `/api/admin/ticket_ageing_report/?page=${page}`,
     method: "POST",
     body: payload,
     token,

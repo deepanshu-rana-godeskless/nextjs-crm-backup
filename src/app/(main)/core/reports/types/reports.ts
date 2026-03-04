@@ -214,3 +214,70 @@ export interface GroupAtGlancePayload {
   from_dt: string;
   to_dt: string;
 }
+
+// =========================================================================
+// VISIT AGEING REPORT
+// =========================================================================
+
+export interface VisitAgeingGroupId {
+  id: number;
+  name: string;
+  group_id: string;
+  description?: string;
+  fw_business_hours_id: string | null;
+  fw_updated_at: string;
+  source: string;
+  is_system_generated: boolean;
+  is_deleted: boolean;
+  colour: string | null;
+  read_only: boolean;
+  permissions: any[];
+}
+
+export interface VisitAgeingReportRow {
+  ticket_age: string;
+  id: number;
+  name: string;
+  visit_type: string;
+  visit_priority: string;
+  status: string;
+  expected_start_time: string;
+  child_ticket_id: number | null;
+  expected_end_time: string;
+  scheduled_date: string | null;
+  assigned_user: string | null;
+  group_id: VisitAgeingGroupId | null;
+  end_work_time: string | null;
+  start_work_time: string | null;
+  accepted_at: string | null;
+  created_at: string;
+  accept_reject_flag: number;
+  start_travel_time: string | null;
+  end_travel_time: string | null;
+  closed_at: string | null;
+  resolved_at: string | null;
+}
+
+/** Table row — VisitAgeingReportRow extended with serial number */
+export interface VisitAgeingReportTableRow extends VisitAgeingReportRow {
+  srNo: number;
+}
+
+export interface VisitAgeingReportDataPage {
+  next: string | null;
+  previous: string | null;
+  count: number;
+  total_pages: number;
+  results: VisitAgeingReportRow[];
+}
+
+export interface VisitAgeingReportResponse {
+  status: boolean;
+  data: VisitAgeingReportDataPage[];
+  error: Record<string, any>;
+}
+
+export interface VisitAgeingReportPayload {
+  from_dt: string;
+  to_dt: string;
+}
