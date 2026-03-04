@@ -38,3 +38,11 @@ export const formatWhiteLabelData = (
 
     return result;
 };
+
+/**
+ * Validate hex color code
+ */
+export function isValidHexColor(hex: string): boolean {
+    const sanitized = hex.replace("#", "").toUpperCase();
+    return /^[0-9A-F]{6}$/.test(sanitized);
+}

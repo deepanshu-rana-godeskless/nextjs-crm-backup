@@ -7,7 +7,7 @@ import { useEffect, useState } from "react"
 import PDFExport from "./pdf-export"
 import { authUtils } from "@/lib/auth-utils"
 import { getWhiteLabelData, saveWhiteLabelImages } from "../../../services"
-import { WhiteLabelConfig, WhiteLabelResponse } from "../../../types/white-label"
+import { WhiteLabelConfig, WhiteLabelResponse, WhiteLabelType } from "../../../types/white-label"
 import { formatWhiteLabelData } from "../../../lib/white-label-utils"
 import { toastError, toastSuccess } from "@/components/ui/sonner"
 import AdminWhiteLabel from "./admin-white-label"
@@ -69,7 +69,7 @@ export default function WhiteLabelLayout() {
         }
     };
 
-    const saveAdminWhiteLabelling = async (data: any, companyName = '') => {
+    const saveAdminWhiteLabelling = async (type: WhiteLabelType, data: any, companyName = '') => {
         setImagesSaving(true);
         try {
             const formData: any = new FormData();
@@ -85,7 +85,7 @@ export default function WhiteLabelLayout() {
                     formData.append(`${id}_filename`, `${id}.${extension}`);
                 }
                 // Otherwise append normal values (color, width, etc.)
-                else if(typeof value !== "object") {
+                else if (typeof value !== "object") {
                     formData.append(id, value);
                 }
             });
@@ -95,8 +95,7 @@ export default function WhiteLabelLayout() {
             if (whiteLabelSuccessResp.status && whiteLabelSuccessResp.data) {
                 const results = whiteLabelSuccessResp.data[0];
                 toastSuccess(results.msg);
-                getWhiteLabelAPIData();
-                setWhiteLabelData(companyName, data);
+                setWhiteLabelData(type, companyName, results.uploaded_files);
             } else {
                 toastError(whiteLabelSuccessResp.error?.msg || "Failed to save white label settings. Please try again.");
             }
@@ -107,17 +106,32 @@ export default function WhiteLabelLayout() {
         }
     }
 
-    const setWhiteLabelData = (companyName: string, data: any) => {
-        if(companyName)
+    const setWhiteLabelData = (type: WhiteLabelType, companyName: string, data: any) => {
+        if (companyName) {
             document.title = companyName;
-        // if(data.admin_header_image)
-        //     document.querySelector("link[rel~='icon']")).setAttribute('href', data.admin_header_image.url);
+            setCompanyNameDetails(companyName);
+        }
+        if (data?.admin_header_image?.url) {
+            const favicon = document.querySelector("link[rel~='icon']");
+            favicon?.setAttribute('href', data.admin_header_image.url);
+        }
+        const setterMap = {
+            admin: setAdminFiles,
+            snapHelp: setSnapHelpFiles,
+            trackHelp: setDeviceFiles,
+            pdf: setPdfFiles
+        };
+
+        setterMap[type]((prev: any) => ({
+            ...prev,
+            ...data
+        }));
     }
 
     return (
         <div className="p-8 space-y-6">
 
-            <div className="grid grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 gap-6">
                 <div className="col-span-2">
                     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
                         <TabsNav whiteLabelConfig={whiteLabelConfig} loading={loading} />

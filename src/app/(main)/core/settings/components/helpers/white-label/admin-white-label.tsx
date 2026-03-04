@@ -3,7 +3,7 @@ import SettingsCard from "./settings-card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Upload } from "lucide-react";
-import { AdminWhiteLabeling } from "../../../types/white-label";
+import { AdminWhiteLabeling, WhiteLabelType } from "../../../types/white-label";
 import LogoUploader from "./logo-uploader";
 import { AdminSkeleton } from "./adminSkeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
@@ -14,7 +14,7 @@ interface AdminWhiteLabelProps {
     adminFiles: any;
     loading: Boolean;
     imagesSaving?: boolean;
-    onSave: (Object: AdminWhiteLabeling, companyName: string) => void;
+    onSave: (type: WhiteLabelType, Object: AdminWhiteLabeling, companyName: string) => void;
 }
 
 export default function AdminWhiteLabel({
@@ -68,7 +68,7 @@ export default function AdminWhiteLabel({
     const handleSave = () => {
         if (validateCompanyName()) {
             setHasChanges(false);
-            onSave(adminWhiteLabeling, companyName);
+            onSave('admin', adminWhiteLabeling, companyName);
         }
     };
 

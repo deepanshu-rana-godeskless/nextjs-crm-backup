@@ -174,9 +174,9 @@ const LogoUploader = ({
                                 </div>
 
                                 <div className="text-center">
-                                    <span className="text-sm font-medium block">
-                                        Drop image or click to upload
-                                    </span>
+                                    <p className="text-sm leading-6 text-foreground">
+                                        <span className="font-medium text-primary">Click to upload</span> or drag & drop
+                                    </p>
                                     <span className="text-xs mt-0.5 block">
                                         JPG, PNG, SVG
                                     </span>

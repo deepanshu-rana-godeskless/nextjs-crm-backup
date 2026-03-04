@@ -27,15 +27,15 @@ export default function TabsNav({
     ) : (
       <TabsList className="p-2 h-auto self-center">
         {whiteLabelConfig.admin_white_label && (
-          <TabsTrigger value="admin">GoDeskless Admin</TabsTrigger>
+          <TabsTrigger className="cursor-pointer" value="admin">GoDeskless Admin</TabsTrigger>
         )}
         {whiteLabelConfig.snaphelpweb_white_labelling && (
-          <TabsTrigger value="snapHelp">SnapHelp</TabsTrigger>
+          <TabsTrigger className="cursor-pointer" value="snapHelp">SnapHelp</TabsTrigger>
         )}
         {whiteLabelConfig.white_labled_app && (
-          <TabsTrigger value="trackHelp">TrackHelp Pro App</TabsTrigger>
+          <TabsTrigger className="cursor-pointer" value="trackHelp">TrackHelp Pro App</TabsTrigger>
         )}
-        <TabsTrigger value="pdf">PDF Export</TabsTrigger>
+        <TabsTrigger className="cursor-pointer" value="pdf">PDF Export</TabsTrigger>
       </TabsList>
     )
   )

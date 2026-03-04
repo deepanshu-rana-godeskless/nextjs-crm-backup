@@ -1,18 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Upload, X, Image, FileText, CheckCircle2 } from "lucide-react";
+import { Upload, FileText, CheckCircle2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
-import { PdfWhiteLabeling } from "../../../types/white-label";
+import { PdfWhiteLabeling, WhiteLabelType } from "../../../types/white-label";
 import LogoUploader from "./logo-uploader";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import ColorPicker from "@/components/ui/color-picker";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { isValidHexColor } from "../../../lib/white-label-utils";
 
 interface PDFExportProps {
     pdfDetails: any;
     imagesSaving?: boolean;
-    onSave: (Object: PdfWhiteLabeling) => void;
+    onSave: (type: WhiteLabelType, Object: PdfWhiteLabeling) => void;
 }
 
 export default function PDFExport({
@@ -20,7 +22,6 @@ export default function PDFExport({
     imagesSaving = false,
     onSave
 }: PDFExportProps) {
-    const [dragOver, setDragOver] = useState(false);
     const initialPdfWhiteLabeling: PdfWhiteLabeling = {
         pdf_cover_image: { url: '', file: null },
         checklist_scr_border_color: '#000000',
@@ -28,11 +29,6 @@ export default function PDFExport({
     };
     const [pdfWhiteLabeling, setPdfWhiteLabeling] = useState<PdfWhiteLabeling>(initialPdfWhiteLabeling);
     const [hasChanges, setHasChanges] = useState(false);
-
-    // const handleFile = (file: File) => {
-    //     const url = URL.createObjectURL(file);
-    //     onCoverPageChange(url);
-    // };
 
     useEffect(() => {
         setPdfWhiteLabeling(() => ({
@@ -77,62 +73,6 @@ export default function PDFExport({
                                 )}
                             </div>
 
-                            {/* <div className="flex items-center gap-4">
-                            <div className="w-16 h-22 rounded-lg border bg-surface flex items-center justify-center overflow-hidden">
-                                {coverPage ? (
-                                    <img
-                                        src={coverPage}
-                                        alt="Cover"
-                                        className="w-full h-full object-cover"
-                                    />
-                                ) : (
-                                    <Image className="w-4 h-4 text-muted-foreground/40" />
-                                )}
-                            </div>
-
-                            <div className="flex flex-col gap-2">
-                                <label
-                                    className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border cursor-pointer text-sm ${dragOver
-                                        ? "border-primary bg-primary/5 text-primary"
-                                        : "border-border hover:border-primary/50"
-                                        }`}
-                                    onDragOver={(e) => {
-                                        e.preventDefault();
-                                        setDragOver(true);
-                                    }}
-                                    onDragLeave={() => setDragOver(false)}
-                                    onDrop={(e) => {
-                                        e.preventDefault();
-                                        setDragOver(false);
-                                        if (e.dataTransfer.files[0])
-                                            handleFile(e.dataTransfer.files[0]);
-                                    }}
-                                >
-                                    <input
-                                        type="file"
-                                        hidden
-                                        accept="image/*"
-                                        onChange={(e) => {
-                                            if (e.target.files?.[0]) handleFile(e.target.files[0]);
-                                        }}
-                                    />
-                                    <Upload className="w-3.5 h-3.5" />
-                                    {coverPage ? "Replace" : "Select file"}
-                                </label>
-                                <span className="text-xs text-muted-foreground">
-                                    2480 × 3508px recommended
-                                </span>
-                            </div>
-
-                            {coverPage && (
-                                <button
-                                    onClick={() => onCoverPageChange(null)}
-                                    className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive"
-                                >
-                                    <X className="w-3.5 h-3.5" />
-                                </button>
-                            )}
-                        </div> */}
                             {/* Pdf Asset */}
                             <div className="grid gap-6">
                                 <LogoUploader
@@ -152,53 +92,71 @@ export default function PDFExport({
                             </div>
                         </div>
 
-                        {/* Border Color */}
-                        <div className="space-y-3">
-                            <label className="text-sm font-medium">Border Color</label>
-                            <div className="flex items-center gap-3">
-                                <input
-                                    type="color"
-                                    value={pdfWhiteLabeling.checklist_scr_border_color}
-                                    onChange={(e) =>
+                        <div className="flex flex-row">
+                            {/* Border Color */}
+                            <div className="flex-1 space-y-3">
+                                <label className="text-sm font-medium">Border Color</label>
+                                <div className="flex items-center gap-3">
+                                    <Popover>
+                                        <PopoverTrigger asChild>
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                className="w-10 h-10 p-0 cursor-pointer"
+                                                disabled={imagesSaving}
+                                                style={{
+                                                    backgroundColor: isValidHexColor(pdfWhiteLabeling.checklist_scr_border_color)
+                                                        ? pdfWhiteLabeling.checklist_scr_border_color
+                                                        : "#808080",
+                                                }}
+                                                title="Click to open color picker"
+                                            />
+                                        </PopoverTrigger>
+                                        <PopoverContent className="w-80">
+                                            <ColorPicker
+                                                color={pdfWhiteLabeling.checklist_scr_border_color}
+                                                onChange={(color) => {
+                                                    setPdfWhiteLabeling(prev => ({
+                                                        ...prev,
+                                                        checklist_scr_border_color: color
+                                                    }))
+                                                }}
+                                            />
+                                        </PopoverContent>
+                                    </Popover>
+                                    <Input
+                                        value={pdfWhiteLabeling.checklist_scr_border_color.toUpperCase()}
+                                        onChange={(e) =>
+                                            setPdfWhiteLabeling(prev => ({
+                                                ...prev,
+                                                checklist_scr_border_color: isValidHexColor(e.target.value) ? e.target.value : "#808080"
+                                            }))
+                                        }
+                                        className="w-28 font-mono text-sm"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Border Width */}
+                            <div className="flex-1 space-y-3">
+                                <div className="flex justify-between">
+                                    <label className="text-sm font-medium">Border Width</label>
+                                    <span className="text-xs font-mono">{pdfWhiteLabeling.checklist_scr_border_width}px</span>
+                                </div>
+
+                                <Slider
+                                    value={[pdfWhiteLabeling.checklist_scr_border_width]}
+                                    onValueChange={([v]) =>
                                         setPdfWhiteLabeling(prev => ({
                                             ...prev,
-                                            checklist_scr_border_color: e.target.value
+                                            checklist_scr_border_width: v
                                         }))
                                     }
-                                    className="w-9 h-9 border cursor-pointer"
-                                />
-                                <Input
-                                    value={pdfWhiteLabeling.checklist_scr_border_color.toUpperCase()}
-                                    onChange={(e) =>
-                                        setPdfWhiteLabeling(prev => ({
-                                            ...prev,
-                                            checklist_scr_border_color: e.target.value
-                                        }))
-                                    }
-                                    className="w-28 font-mono text-sm"
+                                    min={1}
+                                    max={20}
+                                    step={1}
                                 />
                             </div>
-                        </div>
-
-                        {/* Border Width */}
-                        <div className="space-y-3">
-                            <div className="flex justify-between">
-                                <label className="text-sm font-medium">Border Width</label>
-                                <span className="text-xs font-mono">{pdfWhiteLabeling.checklist_scr_border_width}px</span>
-                            </div>
-
-                            <Slider
-                                value={[pdfWhiteLabeling.checklist_scr_border_width]}
-                                onValueChange={([v]) =>
-                                    setPdfWhiteLabeling(prev => ({
-                                        ...prev,
-                                        checklist_scr_border_width: v
-                                    }))
-                                }
-                                min={1}
-                                max={20}
-                                step={1}
-                            />
                         </div>
                     </div>
 
@@ -224,7 +182,7 @@ export default function PDFExport({
                 </div>
             </div>
             <div className="text-right">
-                <Button className="cursor-pointer" disabled={imagesSaving || !hasChanges} onClick={() => {setHasChanges(false);onSave(pdfWhiteLabeling)}}>
+                <Button className="cursor-pointer" disabled={imagesSaving || !hasChanges} onClick={() => { setHasChanges(false); onSave('pdf', pdfWhiteLabeling) }}>
                     <Upload className="w-4 h-4" /> {imagesSaving ? 'Saving...' : 'Save'}
                 </Button>
             </div>

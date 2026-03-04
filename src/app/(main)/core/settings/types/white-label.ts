@@ -50,3 +50,5 @@ export interface PdfWhiteLabeling {
     checklist_scr_border_color: string;
     checklist_scr_border_width: number;
 }
+
+export type WhiteLabelType = 'admin' | 'snapHelp' | 'trackHelp' | 'pdf';

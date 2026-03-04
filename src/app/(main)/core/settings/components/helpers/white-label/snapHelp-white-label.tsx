@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import SettingsCard from "./settings-card";
 import { Button } from "@/components/ui/button";
 import { Upload } from "lucide-react";
-import { SnapHelpWhiteLabeling } from "../../../types/white-label";
+import { SnapHelpWhiteLabeling, WhiteLabelType } from "../../../types/white-label";
 import LogoUploader from "./logo-uploader";
 
 interface SnapHelpWhiteLabelProps {
     snapHelpFiles: any;
     imagesSaving?: boolean;
-    onSave: (Object: SnapHelpWhiteLabeling) => void;
+    onSave: (type: WhiteLabelType, Object: SnapHelpWhiteLabeling) => void;
 }
 
 export default function SnapHelpWhiteLabel({
@@ -59,7 +59,7 @@ export default function SnapHelpWhiteLabel({
             </SettingsCard>
 
             <div className="text-right">
-                <Button className="cursor-pointer" disabled={imagesSaving || !hasChanges} onClick={() => {setHasChanges(false);onSave(snapHelpWhiteLabeling)}}>
+                <Button className="cursor-pointer" disabled={imagesSaving || !hasChanges} onClick={() => {setHasChanges(false);onSave('snapHelp', snapHelpWhiteLabeling)}}>
                     <Upload className="w-4 h-4" /> {imagesSaving ? 'Saving...' : 'Save'}
                 </Button>
             </div>
