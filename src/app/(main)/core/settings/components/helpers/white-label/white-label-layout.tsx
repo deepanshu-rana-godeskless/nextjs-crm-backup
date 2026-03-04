@@ -16,7 +16,7 @@ import SnapHelpWhiteLabel from "./snapHelp-white-label"
 
 export default function WhiteLabelLayout() {
     const token = authUtils.getToken() || '';
-    const [activeTab, setActiveTab] = useState('');
+    const [activeTab, setActiveTab] = useState('admin');
     const [loading, setLoading] = useState(false);
     const [adminFiles, setAdminFiles] = useState<any>(Object);
     const [deviceFiles, setDeviceFiles] = useState<any>(Object);
@@ -46,7 +46,6 @@ export default function WhiteLabelLayout() {
                 platform: 'all'
             }
             const whiteLabelResp: WhiteLabelResponse = await getWhiteLabelData(token, payload);
-            setLoading(false);
             if (whiteLabelResp.status && whiteLabelResp.data) {
                 const results = whiteLabelResp.data[0];
                 setActiveTab(getDefaultActiveTab(results));
@@ -91,23 +90,28 @@ export default function WhiteLabelLayout() {
                 }
             });
             formData.append("asset_type", 1);
-            for (const [key, value] of formData.entries()) {
-                console.log(key, value);
-            }
             const whiteLabelSuccessResp: any = await saveWhiteLabelImages(token, formData);
             setImagesSaving(false);
             if (whiteLabelSuccessResp.status && whiteLabelSuccessResp.data) {
                 const results = whiteLabelSuccessResp.data[0];
                 toastSuccess(results.msg);
                 getWhiteLabelAPIData();
+                setWhiteLabelData(companyName, data);
             } else {
                 toastError(whiteLabelSuccessResp.error?.msg || "Failed to save white label settings. Please try again.");
             }
         } catch (err: any) {
-            toastError(err?.error.msg || 'Failed to save white label settings. Please try again.');
+            toastError(err?.error?.msg || 'Failed to save white label settings. Please try again.');
         } finally {
             setImagesSaving(false);
         }
+    }
+
+    const setWhiteLabelData = (companyName: string, data: any) => {
+        if(companyName)
+            document.title = companyName;
+        // if(data.admin_header_image)
+        //     document.querySelector("link[rel~='icon']")).setAttribute('href', data.admin_header_image.url);
     }
 
     return (
@@ -116,11 +120,12 @@ export default function WhiteLabelLayout() {
             <div className="grid grid-cols-3 gap-6">
                 <div className="col-span-2">
                     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-                        <TabsNav whiteLabelConfig={whiteLabelConfig} />
+                        <TabsNav whiteLabelConfig={whiteLabelConfig} loading={loading} />
 
                         <TabsContent value="admin" className="space-y-6 mt-0 p-6">
                             <AdminWhiteLabel
                                 adminFiles={adminFiles}
+                                loading={loading}
                                 companyNameDetails={companyNameDetails}
                                 imagesSaving={imagesSaving}
                                 onSave={saveAdminWhiteLabelling}

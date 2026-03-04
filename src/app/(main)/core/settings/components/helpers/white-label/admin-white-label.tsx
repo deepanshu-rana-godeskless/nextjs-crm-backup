@@ -5,10 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Upload } from "lucide-react";
 import { AdminWhiteLabeling } from "../../../types/white-label";
 import LogoUploader from "./logo-uploader";
+import { AdminSkeleton } from "./adminSkeleton";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Info } from "lucide-react"
 
 interface AdminWhiteLabelProps {
     companyNameDetails: string;
     adminFiles: any;
+    loading: Boolean;
     imagesSaving?: boolean;
     onSave: (Object: AdminWhiteLabeling, companyName: string) => void;
 }
@@ -16,6 +20,7 @@ interface AdminWhiteLabelProps {
 export default function AdminWhiteLabel({
     companyNameDetails,
     adminFiles,
+    loading,
     imagesSaving = false,
     onSave
 }: AdminWhiteLabelProps) {
@@ -67,7 +72,9 @@ export default function AdminWhiteLabel({
         }
     };
 
-    return (
+    return loading ? (
+        <AdminSkeleton />
+    ) : (
         <>
             {/* Company Identity */}
             <SettingsCard
@@ -76,7 +83,22 @@ export default function AdminWhiteLabel({
             >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="space-y-2">
-                        <label className="text-sm font-medium">Company Name <span className="text-red-500">*</span></label>
+                        <div className="flex items-center gap-2">
+                            <label className="text-sm font-medium">Company Name <span className="text-red-500">*</span></label>
+
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Info className="w-4 h-4 text-muted-foreground cursor-pointer" />
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p className="text-xs max-w-xs">
+                                            Based on white labeling configuration company name will be displayed in SnapHelp Page, Checklist Form, Browser Tab.
+                                        </p>
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        </div>
                         <Input
                             value={companyName}
                             placeholder="Your company name"
@@ -99,7 +121,7 @@ export default function AdminWhiteLabel({
                 <div className="grid gap-6">
                     <LogoUploader
                         label="Login"
-                        sublabel="Used in the header and emails"
+                        sublabel="Used in the login and side navbar"
                         originalValue={adminFiles.login_logo_image}
                         value={adminWhiteLabeling.login_logo_image.url}
                         onChange={(data) =>
@@ -114,7 +136,7 @@ export default function AdminWhiteLabel({
 
                     <LogoUploader
                         label="Login Left Panel"
-                        sublabel="Browser tab icon"
+                        sublabel=""
                         originalValue={adminFiles.login_main_image}
                         value={adminWhiteLabeling.login_main_image.url}
                         onChange={(data) =>
@@ -129,7 +151,7 @@ export default function AdminWhiteLabel({
 
                     <LogoUploader
                         label="Logo"
-                        sublabel="Browser tab icon"
+                        sublabel="This logo will be used in the Checklist Form, Analytics Center, and Browser Tab icon."
                         originalValue={adminFiles.admin_header_image}
                         value={adminWhiteLabeling.admin_header_image.url}
                         onChange={(data) =>
@@ -150,5 +172,5 @@ export default function AdminWhiteLabel({
                 </Button>
             </div>
         </>
-    );
+    )
 };

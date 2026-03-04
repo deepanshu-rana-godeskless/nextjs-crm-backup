@@ -27,7 +27,7 @@ const LogoUploader = ({
 }: LogoUploaderProps) => {
     const [dragOver, setDragOver] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/svg+xml"];
+    const ALLOWED_TYPES = ["image/jpg", "image/png", "image/svg+xml"];
 
     const handleFile = (file: File) => {
         // Validate file type
@@ -178,7 +178,7 @@ const LogoUploader = ({
                                         Drop image or click to upload
                                     </span>
                                     <span className="text-xs mt-0.5 block">
-                                        JPEG, PNG, SVG
+                                        JPG, PNG, SVG
                                     </span>
                                 </div>
                             </div>
