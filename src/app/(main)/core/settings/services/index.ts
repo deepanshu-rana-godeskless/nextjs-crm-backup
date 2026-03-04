@@ -1473,7 +1473,13 @@ export async function validateGatewayKey(
         cookies,
     });
 }
+// ============================================================================
+// WHITE LABEL API FUNCTIONS
+// ============================================================================
 
+/**
+ * get white label API
+ */
 export async function getWhiteLabelData(
     token: string,
     payload: any,
@@ -1488,6 +1494,9 @@ export async function getWhiteLabelData(
     });
 }
 
+/**
+ * save white label API
+ */
 export async function saveWhiteLabelImages(
     token: string,
     formData: any,
