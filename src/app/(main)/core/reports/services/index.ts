@@ -6,7 +6,10 @@ import type {
   GroupReportPayload,
   FieldAgentListResponse,
   AgentAtGlanceResponse,
-  AgentAtGlancePayload
+  AgentAtGlancePayload,
+  GroupListResponse,
+  GroupAtGlanceResponse,
+  GroupAtGlancePayload
 } from "../types/reports";
 
 // =========================================================================
@@ -85,6 +88,44 @@ export async function getAgentAtGlanceReport(
 ): Promise<AgentAtGlanceResponse> {
   return fetchApi({
     endpoint: "/api/admin/agent_at_glance_report/",
+    method: "POST",
+    body: payload,
+    token,
+    cookies,
+  });
+}
+
+// =========================================================================
+// GROUP AT GLANCE
+// =========================================================================
+
+/**
+ * Fetch list of all groups
+ * GET /api/admin/group_list/
+ */
+export async function getGroupsList(
+  token: string,
+  cookies?: string
+): Promise<GroupListResponse> {
+  return fetchApi({
+    endpoint: "/api/admin/group_list/",
+    method: "GET",
+    token,
+    cookies,
+  });
+}
+
+/**
+ * Fetch group at glance report (single group metrics)
+ * POST /api/admin/group_at_glance_report/
+ */
+export async function getGroupAtGlanceReport(
+  token: string,
+  payload: GroupAtGlancePayload,
+  cookies?: string
+): Promise<GroupAtGlanceResponse> {
+  return fetchApi({
+    endpoint: "/api/admin/group_at_glance_report/",
     method: "POST",
     body: payload,
     token,

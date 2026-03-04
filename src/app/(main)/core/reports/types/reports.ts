@@ -152,3 +152,65 @@ export interface AgentAtGlancePayload {
   from_dt: string;
   to_dt: string;
 }
+
+// =========================================================================
+// GROUP AT GLANCE
+// =========================================================================
+
+export interface Group {
+  id: number;
+  name: string;
+  group_id: string;
+  description?: string;
+  source: string;
+  colour?: string;
+  is_system_generated: boolean;
+  read_only: boolean;
+}
+
+export interface GroupListResponse {
+  status: boolean;
+  data: Group[][];
+  error: Record<string, any>;
+}
+
+export interface GroupAtGlanceRow {
+  total_visits: number;
+  open_visits: number;
+  total_accepted_visits: number;
+  closed_visits: number;
+  resolved_visits: number;
+  critical_priority_visits: number;
+  low_priority_visits: number;
+  high_priority_visits: number;
+  medium_priority_visits: number;
+  total_resolution_time: number;
+  total_rfc_resolution_time: number;
+  total_response_time: number;
+  total_travel_time: number;
+  total_time: number;
+  total_rfc_time: number;
+  max_resolution_time: number;
+  min_resolution_time: number;
+  max_rfc_resolution_time: number;
+  min_rfc_resolution_time: number;
+  max_response_time: number;
+  min_response_time: number;
+  group_id: number;
+  group_name: string;
+  source: string;
+  avg_resolution_time: number;
+  avg_response_time: number;
+}
+
+export interface GroupAtGlanceResponse {
+  status: boolean;
+  data: GroupAtGlanceRow[];
+  error: Record<string, any>;
+}
+
+export interface GroupAtGlancePayload {
+  id: number;
+  from_dt: string;
+  to_dt: string;
+}
