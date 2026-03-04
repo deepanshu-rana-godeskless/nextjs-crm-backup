@@ -1,5 +1,13 @@
 import { fetchApi } from "@/lib/api-utils";
-import type { AgentReportResponse, AgentReportPayload, GroupReportResponse, GroupReportPayload } from "../types/reports";
+import type { 
+  AgentReportResponse, 
+  AgentReportPayload, 
+  GroupReportResponse, 
+  GroupReportPayload,
+  FieldAgentListResponse,
+  AgentAtGlanceResponse,
+  AgentAtGlancePayload
+} from "../types/reports";
 
 // =========================================================================
 // FIELD AGENTS VISIT SUMMARY
@@ -39,6 +47,44 @@ export async function getGroupVisitSummary(
 ): Promise<GroupReportResponse> {
   return fetchApi({
     endpoint: "/api/admin/groups/report/",
+    method: "POST",
+    body: payload,
+    token,
+    cookies,
+  });
+}
+
+// =========================================================================
+// FIELD AGENT AT GLANCE
+// =========================================================================
+
+/**
+ * Fetch list of all field agents
+ * GET /api/admin/all_fr_list/
+ */
+export async function getFieldAgentsList(
+  token: string,
+  cookies?: string
+): Promise<FieldAgentListResponse> {
+  return fetchApi({
+    endpoint: "/api/admin/all_fr_list/",
+    method: "GET",
+    token,
+    cookies,
+  });
+}
+
+/**
+ * Fetch field agent at glance report (single agent metrics)
+ * POST /api/admin/agent_at_glance_report/
+ */
+export async function getAgentAtGlanceReport(
+  token: string,
+  payload: AgentAtGlancePayload,
+  cookies?: string
+): Promise<AgentAtGlanceResponse> {
+  return fetchApi({
+    endpoint: "/api/admin/agent_at_glance_report/",
     method: "POST",
     body: payload,
     token,

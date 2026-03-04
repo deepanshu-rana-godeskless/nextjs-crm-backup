@@ -87,3 +87,68 @@ export interface GroupReportPayload {
   from_dt: string;
   to_dt: string;
 }
+
+// =========================================================================
+// FIELD AGENT AT GLANCE
+// =========================================================================
+
+export interface FieldAgent {
+  id: number;
+  full_name: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  location_name: string;
+  fw_time_zone: string;
+  source: string;
+  is_active: boolean;
+  [key: string]: any;
+}
+
+export interface FieldAgentListResponse {
+  status: boolean;
+  data: FieldAgent[][];
+  error: Record<string, any>;
+}
+
+export interface AgentAtGlanceRow {
+  id: number;
+  full_name: string;
+  email: string;
+  source: string;
+  total_visits: number;
+  open_visits: number;
+  closed_visits: number;
+  resolved_visits: number;
+  total_accepted_visits: number;
+  critical_priority_visits: number;
+  high_priority_visits: number;
+  medium_priority_visits: number;
+  low_priority_visits: number;
+  min_response_time: number;
+  avg_response_time: number;
+  max_response_time: number;
+  total_response_time: number;
+  min_resolution_time: number;
+  avg_resolution_time: number;
+  max_resolution_time: number;
+  total_resolution_time: number;
+  total_travel_time: number;
+  total_time: number;
+  total_rfc_time: number;
+  total_rfc_resolution_time: number;
+  max_rfc_resolution_time: number;
+  min_rfc_resolution_time: number;
+}
+
+export interface AgentAtGlanceResponse {
+  status: boolean;
+  data: AgentAtGlanceRow[];
+  error: Record<string, any>;
+}
+
+export interface AgentAtGlancePayload {
+  id: number;
+  from_dt: string;
+  to_dt: string;
+}

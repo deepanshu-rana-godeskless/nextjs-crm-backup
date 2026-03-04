@@ -13,12 +13,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+
 
 interface DatePickerWithRangeProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Called whenever a complete date range (both from & to) is selected */
@@ -34,7 +29,6 @@ interface DatePickerWithRangeProps extends React.HTMLAttributes<HTMLDivElement> 
 interface DateRangePreset {
   label: string;
   getValue: () => DateRange;
-  tooltipText: string;
 }
 
 const getPresets = (): DateRangePreset[] => {
@@ -46,7 +40,6 @@ const getPresets = (): DateRangePreset[] => {
         from: subDays(today, 7),
         to: today,
       }),
-      tooltipText: "Last 7 days",
     },
     {
       label: "Last 1 Month",
@@ -54,7 +47,6 @@ const getPresets = (): DateRangePreset[] => {
         from: subMonths(today, 1),
         to: today,
       }),
-      tooltipText: "Last 30 days",
     },
     {
       label: "Last 3 Months",
@@ -62,7 +54,6 @@ const getPresets = (): DateRangePreset[] => {
         from: subMonths(today, 3),
         to: today,
       }),
-      tooltipText: "Last 3 months",
     },
     {
       label: "Last 6 Months",
@@ -70,7 +61,6 @@ const getPresets = (): DateRangePreset[] => {
         from: subMonths(today, 6),
         to: today,
       }),
-      tooltipText: "Last 6 months",
     },
     {
       label: "Last 1 Year",
@@ -78,7 +68,6 @@ const getPresets = (): DateRangePreset[] => {
         from: subYears(today, 1),
         to: today,
       }),
-      tooltipText: "Last year",
     },
     {
       label: "Last 2 Years",
@@ -86,7 +75,6 @@ const getPresets = (): DateRangePreset[] => {
         from: subYears(today, 2),
         to: today,
       }),
-      tooltipText: "Last 2 years",
     },
     {
       label: "Last 3 Years",
@@ -94,7 +82,6 @@ const getPresets = (): DateRangePreset[] => {
         from: subYears(today, 3),
         to: today,
       }),
-      tooltipText: "Last 3 years",
     },
     {
       label: "Last 5 Years",
@@ -102,7 +89,6 @@ const getPresets = (): DateRangePreset[] => {
         from: subYears(today, 5),
         to: today,
       }),
-      tooltipText: "Last 5 years",
     },
   ];
 };
@@ -192,26 +178,19 @@ export function DatePickerWithRange({
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="end">
-          <TooltipProvider>
             <div className="flex flex-col md:flex-row gap-0">
               {/* ── Presets Sidebar ────────────────────────────────────────── */}
               <div className="flex md:flex-col gap-1 p-2 border-b md:border-b-0 md:border-r bg-muted/30">
                 {presets.map((preset, index) => (
-                  <Tooltip key={preset.label} delayDuration={200}>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant={activePresetIndex === index ? "default" : "ghost"}
-                        size="sm"
-                        className="text-sm justify-start md:w-32 cursor-pointer"
-                        onClick={() => handlePresetClick(preset)}
-                      >
-                        {preset.label}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="right" className="text-xs">
-                      {preset.tooltipText}
-                    </TooltipContent>
-                  </Tooltip>
+                  <Button
+                    key={preset.label}
+                    variant={activePresetIndex === index ? "default" : "ghost"}
+                    size="sm"
+                    className="text-sm justify-start md:w-32 cursor-pointer"
+                    onClick={() => handlePresetClick(preset)}
+                  >
+                    {preset.label}
+                  </Button>
                 ))}
               </div>
 
@@ -226,7 +205,6 @@ export function DatePickerWithRange({
                 disabled={(calDate) => calDate > new Date()}
               />
             </div>
-          </TooltipProvider>
         </PopoverContent>
       </Popover>
     </div>
