@@ -54,6 +54,7 @@ export default function SnapHelpWhiteLabel({
                         }
                         requiredWidth={50}
                         requiredHeight={50}
+                        previewType="snapHelp"
                     />
                 </div>
             </SettingsCard>

@@ -5,6 +5,12 @@ import { X, Image as ImageIcon, CheckCircle2 } from "lucide-react";
 import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { WhitelabelLogoPreview } from "./whitelabel-logo-preview";
+import { SnapHelpLogoPreview } from "./snaphelp-logo-preview";
+import { TrackHelpSplashPreview } from "./trackhelp-splash-preview";
+import { TrackHelpBackgroundPreview } from "./trackhelp-background-preview";
+import { TrackHelpTabletSplashPreview } from "./trackhelp-tablet-splash-preview";
+import { TrackHelpTabletBackgroundPreview } from "./trackhelp-tablet-background-preview";
 
 interface LogoUploaderProps {
     label: string;
@@ -14,6 +20,8 @@ interface LogoUploaderProps {
     onChange: (data: { url: string | null; file: File | null }) => void;
     requiredWidth?: number;
     requiredHeight?: number;
+    previewType?: "login" | "snapHelp" | "trackHelpSplash" | "trackHelpBackground" | "trackHelpTabletSplash" | "trackHelpTabletBackground";
+    deviceType?: "phone" | "tablet";
 }
 
 const LogoUploader = ({
@@ -23,7 +31,9 @@ const LogoUploader = ({
     value,
     onChange,
     requiredWidth,
-    requiredHeight
+    requiredHeight,
+    previewType,
+    deviceType = "phone"
 }: LogoUploaderProps) => {
     const [dragOver, setDragOver] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -99,7 +109,53 @@ const LogoUploader = ({
                 {/* Thumbnail */}
                 <div className="w-20 h-20 rounded-xl border bg-muted flex items-center justify-center overflow-hidden shadow-inner">
                     {originalValue ? (
-                        <img src={originalValue} alt={label} className="w-full h-full object-cover" />
+                        previewType === "login" && label === "Login" ? (
+                            <WhitelabelLogoPreview
+                                imageUrl={originalValue}
+                                wrapperClassName="w-full h-full"
+                            >
+                                <img src={originalValue} alt={label} className="w-full h-full object-cover" />
+                            </WhitelabelLogoPreview>
+                        ) : previewType === "snapHelp" && label === "Logo" ? (
+                            <SnapHelpLogoPreview
+                                imageUrl={originalValue}
+                                wrapperClassName="w-full h-full"
+                            >
+                                <img src={originalValue} alt={label} className="w-full h-full object-cover" />
+                            </SnapHelpLogoPreview>
+                        ) : previewType === "trackHelpSplash" && label === "Splash Screen" ? (
+                            <TrackHelpSplashPreview
+                                imageUrl={originalValue}
+                                deviceType={deviceType}
+                                wrapperClassName="w-full h-full"
+                            >
+                                <img src={originalValue} alt={label} className="w-full h-full object-cover" />
+                            </TrackHelpSplashPreview>
+                        ) : previewType === "trackHelpBackground" && label === "Background" ? (
+                            <TrackHelpBackgroundPreview
+                                imageUrl={originalValue}
+                                deviceType={deviceType}
+                                wrapperClassName="w-full h-full"
+                            >
+                                <img src={originalValue} alt={label} className="w-full h-full object-cover" />
+                            </TrackHelpBackgroundPreview>
+                        ) : previewType === "trackHelpTabletSplash" && label === "Splash Screen" ? (
+                            <TrackHelpTabletSplashPreview
+                                imageUrl={originalValue}
+                                wrapperClassName="w-full h-full"
+                            >
+                                <img src={originalValue} alt={label} className="w-full h-full object-cover" />
+                            </TrackHelpTabletSplashPreview>
+                        ) : previewType === "trackHelpTabletBackground" && label === "Background" ? (
+                            <TrackHelpTabletBackgroundPreview
+                                imageUrl={originalValue}
+                                wrapperClassName="w-full h-full"
+                            >
+                                <img src={originalValue} alt={label} className="w-full h-full object-cover" />
+                            </TrackHelpTabletBackgroundPreview>
+                        ) : (
+                            <img src={originalValue} alt={label} className="w-full h-full object-cover" />
+                        )
                     ) : (
                         <ImageIcon className="w-4 h-4 text-muted-foreground/40" />
                     )}
@@ -120,17 +176,6 @@ const LogoUploader = ({
 
                         {/* ACTIONS */}
                         <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                            {/* <label className="cursor-pointer">
-                                <input
-                                    type="file"
-                                    hidden
-                                    accept="image/*"
-                                    onChange={(e) => {
-                                        if (e.target.files?.[0]) handleFile(e.target.files[0]);
-                                    }}
-                                />
-                            </label> */}
-
                             <Button
                                 size="icon"
                                 variant="destructive"

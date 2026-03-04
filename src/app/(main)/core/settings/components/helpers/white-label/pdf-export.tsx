@@ -125,7 +125,7 @@ export default function PDFExport({
                                         </PopoverContent>
                                     </Popover>
                                     <Input
-                                        value={pdfWhiteLabeling.checklist_scr_border_color.toUpperCase()}
+                                        value={pdfWhiteLabeling.checklist_scr_border_color?.toUpperCase() ?? "#808080"}
                                         onChange={(e) =>
                                             setPdfWhiteLabeling(prev => ({
                                                 ...prev,

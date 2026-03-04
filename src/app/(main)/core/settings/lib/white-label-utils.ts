@@ -42,7 +42,8 @@ export const formatWhiteLabelData = (
 /**
  * Validate hex color code
  */
-export function isValidHexColor(hex: string): boolean {
+export function isValidHexColor(hex?: string): boolean {
+    if (!hex || typeof hex !== "string") return false;
     const sanitized = hex.replace("#", "").toUpperCase();
     return /^[0-9A-F]{6}$/.test(sanitized);
 }

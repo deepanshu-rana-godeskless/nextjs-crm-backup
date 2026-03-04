@@ -61,6 +61,8 @@ export default function DeviceWhiteLabel({
                         }
                         requiredWidth={1179}
                         requiredHeight={2556}
+                        previewType="trackHelpSplash"
+                        deviceType="phone"
                     />
 
                     <LogoUploader
@@ -76,6 +78,8 @@ export default function DeviceWhiteLabel({
                         }
                         requiredWidth={1179}
                         requiredHeight={2556}
+                        previewType="trackHelpBackground"
+                        deviceType="phone"
                     />
                 </div>
             </SettingsCard>
@@ -99,6 +103,7 @@ export default function DeviceWhiteLabel({
                         }
                         requiredWidth={2360}
                         requiredHeight={1640}
+                        previewType="trackHelpTabletSplash"
                     />
 
                     <LogoUploader
@@ -114,6 +119,7 @@ export default function DeviceWhiteLabel({
                         }
                         requiredWidth={2360}
                         requiredHeight={1640}
+                        previewType="trackHelpTabletBackground"
                     />
                 </div>
             </SettingsCard>
