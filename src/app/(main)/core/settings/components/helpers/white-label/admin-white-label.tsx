@@ -120,7 +120,7 @@ export default function AdminWhiteLabel({
             >
                 <div className="grid gap-6">
                     <LogoUploader
-                        label="Login"
+                        label="Login & Side Navbar"
                         sublabel="Used in the login and side navbar"
                         originalValue={adminFiles.login_logo_image}
                         value={adminWhiteLabeling.login_logo_image.url}
