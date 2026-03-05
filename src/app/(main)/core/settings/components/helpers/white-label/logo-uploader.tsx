@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { WhitelabelLogoPreview } from "./whitelabel-logo-preview";
+import { WhitelabelCompositePreview } from "./whitelabel-composite-preview";
 import { SnapHelpLogoPreview } from "./snaphelp-logo-preview";
 import { TrackHelpSplashPreview } from "./trackhelp-splash-preview";
 import { TrackHelpBackgroundPreview } from "./trackhelp-background-preview";
@@ -20,7 +21,7 @@ interface LogoUploaderProps {
     onChange: (data: { url: string | null; file: File | null }) => void;
     requiredWidth?: number;
     requiredHeight?: number;
-    previewType?: "login" | "snapHelp" | "trackHelpSplash" | "trackHelpBackground" | "trackHelpTabletSplash" | "trackHelpTabletBackground";
+    previewType?: "login" | "composite" | "snapHelp" | "trackHelpSplash" | "trackHelpBackground" | "trackHelpTabletSplash" | "trackHelpTabletBackground";
     deviceType?: "phone" | "tablet";
 }
 
@@ -124,7 +125,14 @@ const LogoUploader = ({
                     )}
                     <div className="w-20 h-20 rounded-xl border bg-muted flex items-center justify-center overflow-hidden shadow-inner">
                         {originalValue ? (
-                            previewType === "login" && label === "Login & Side Navbar" ? (
+                            previewType === "composite" && label === "Login & Side Navbar" ? (
+                                <WhitelabelCompositePreview
+                                    imageUrl={originalValue}
+                                    wrapperClassName="w-full h-full"
+                                >
+                                    <img src={originalValue} alt={label} className="w-full h-full object-contain" />
+                                </WhitelabelCompositePreview>
+                            ) : previewType === "login" && label === "Login & Side Navbar" ? (
                                 <WhitelabelLogoPreview
                                     imageUrl={originalValue}
                                     wrapperClassName="w-full h-full"

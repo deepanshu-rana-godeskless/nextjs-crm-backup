@@ -132,7 +132,7 @@ export default function AdminWhiteLabel({
                         }
                         requiredWidth={170}
                         requiredHeight={50}
-                        previewType="login"
+                        previewType="composite"
                     />
 
                     <LogoUploader
