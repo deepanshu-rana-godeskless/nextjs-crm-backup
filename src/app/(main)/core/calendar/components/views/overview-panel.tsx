@@ -84,10 +84,10 @@ const getCardPriority = (priority: string) => {
 // ============ Consolidated Metrics Card ============
 
 const METRICS_CONFIG = [
-  { key: "upcoming_visits" as const, label: "Visits", color: "text-blue-600 dark:text-blue-400", bar: "bg-blue-500" },
-  { key: "unassigned_tickets" as const, label: "Unassigned", color: "text-amber-600 dark:text-amber-400", bar: "bg-amber-500" },
-  { key: "overdue_tickets" as const, label: "Overdue", color: "text-red-600 dark:text-red-400", bar: "bg-red-500" },
-  { key: "high_priority_tickets" as const, label: "High Priority", color: "text-purple-600 dark:text-purple-400", bar: "bg-purple-500" },
+  { key: "upcoming_visits" as const, label: "Upcoming" },
+  { key: "unassigned_tickets" as const, label: "Unassigned" },
+  { key: "overdue_tickets" as const, label: "Overdue" },
+  { key: "high_priority_tickets" as const, label: "High Priority" },
 ] as const;
 
 function MetricsCard({ counts }: { counts: OverviewCounts }) {
@@ -103,11 +103,10 @@ function MetricsCard({ counts }: { counts: OverviewCounts }) {
               i < 2 && "border-b border-border",
             )}
           >
-            <span className={cn("text-2xl font-bold tabular-nums tracking-tight", m.color)}>
+            <span className="text-xl font-semibold tabular-nums tracking-tight">
               {counts[m.key]}
             </span>
-            <div className={cn("w-8 h-[2px] rounded-full mt-1.5 mb-1.5 opacity-50", m.bar)} />
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">
+            <span className="text-[12px] tracking-normal text-muted-foreground font-medium">
               {m.label}
             </span>
           </div>
@@ -280,7 +279,6 @@ function MetricsCardSkeleton() {
             )}
           >
             <Skeleton className="h-7 w-8 rounded-md" />
-            <Skeleton className="h-[2px] w-8 rounded-full mt-1.5 mb-1.5" />
             <Skeleton className="h-3 w-14 rounded-sm" />
           </div>
         ))}
