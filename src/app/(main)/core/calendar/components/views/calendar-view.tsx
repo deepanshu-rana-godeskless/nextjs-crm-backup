@@ -5,6 +5,8 @@ import FullCalendar from "@fullcalendar/react";
 import resourceTimelinePlugin from "@fullcalendar/resource-timeline";
 import interactionPlugin from "@fullcalendar/interaction";
 import type { EventInput } from "@fullcalendar/core";
+import { differenceInCalendarDays, format } from "date-fns";
+import { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -17,15 +19,59 @@ import type { FRAgent, CalendarViewMode } from "../../types/calendar";
 interface CalendarViewProps {
   agents: FRAgent[];
   timezone: string;
+  dateRange: DateRange;
+  onVisibleRangeChange: (from: Date, to: Date) => void;
+}
+
+// ============ Helpers ============
+
+/** Compute which view tabs are allowed based on the date range span */
+function getAvailableViews(dateRange: DateRange): CalendarViewMode[] {
+  if (!dateRange.from || !dateRange.to) return ["day"];
+  const days = differenceInCalendarDays(dateRange.to, dateRange.from) + 1;
+  const views: CalendarViewMode[] = ["day"];
+  if (days >= 3) views.push("3days");
+  if (days >= 7) views.push("week");
+  if (days >= 28) views.push("month");
+  return views;
+}
+
+/** Map CalendarViewMode → FullCalendar view name */
+function getViewName(mode: CalendarViewMode): string {
+  switch (mode) {
+    case "day": return "resourceTimelineDay";
+    case "3days": return "resourceTimeline3Days";
+    case "week": return "resourceTimelineWeek";
+    case "month": return "resourceTimelineMonth";
+    default: return "resourceTimelineDay";
+  }
 }
 
 // ============ Main Component ============
 
-export function CalendarView({ agents, timezone }: CalendarViewProps) {
+export function CalendarView({
+  agents,
+  timezone,
+  dateRange,
+  onVisibleRangeChange,
+}: CalendarViewProps) {
   const calendarRef = useRef<FullCalendar>(null);
   const [viewMode, setViewMode] = useState<CalendarViewMode>("day");
-  const [currentDate, setCurrentDate] = useState<Date>(new Date());
+  const [currentDate, setCurrentDate] = useState<Date>(() => new Date());
   const [isMobile, setIsMobile] = useState(false);
+
+  // No suppressCallback or lastReportedRange needed — range is only reported
+  // from explicit nav handlers, never from datesSet.
+
+  // ---- Available views from date range ----
+  const availableViews = useMemo(() => getAvailableViews(dateRange), [dateRange]);
+
+  // Auto-downgrade viewMode if it becomes unavailable
+  useEffect(() => {
+    if (!availableViews.includes(viewMode)) {
+      setViewMode(availableViews[availableViews.length - 1]);
+    }
+  }, [availableViews, viewMode]);
 
   // Mobile detection
   useEffect(() => {
@@ -35,26 +81,40 @@ export function CalendarView({ agents, timezone }: CalendarViewProps) {
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  // View mode → FullCalendar view name
-  const getViewName = (mode: CalendarViewMode): string => {
-    switch (mode) {
-      case "day": return "resourceTimelineDay";
-      case "3days": return "resourceTimeline3Days";
-      case "week": return "resourceTimelineWeek";
-      case "month": return "resourceTimelineMonth";
-      default: return "resourceTimelineDay";
-    }
-  };
+  // ---- datesSet: ONLY syncs the header date display — never propagates range ----
+  // Range updates are handled exclusively in handlePrev/Next/Today nav handlers.
+  // This prevents: (1) double API call on mount, (2) view-tab clicks mutating the date picker.
+  const handleDatesSet = useCallback(
+    (dateInfo: { start: Date; end: Date; view: { currentStart: Date } }) => {
+      setCurrentDate(dateInfo.view.currentStart);
+    },
+    []
+  );
 
-  // Sync view mode changes
+  // ---- Sync viewMode changes to FullCalendar (pure visualization — no date range side effects) ----
   useEffect(() => {
-    if (calendarRef.current) {
-      const t = setTimeout(() => {
-        calendarRef.current?.getApi().changeView(getViewName(viewMode));
-      }, 0);
-      return () => clearTimeout(t);
-    }
+    if (!calendarRef.current) return;
+    const api = calendarRef.current.getApi();
+    const currentFCView = api.view.type;
+    const targetView = getViewName(viewMode);
+    if (currentFCView === targetView) return;
+    const t = setTimeout(() => {
+      api.changeView(targetView);
+    }, 0);
+    return () => clearTimeout(t);
   }, [viewMode]);
+
+  // ---- When dateRange.from changes (from picker), navigate FC to that start date ----
+  // This keeps FC visually anchored to the picker's selected start date.
+  const prevFromTime = useRef<number>(dateRange.from?.getTime() ?? 0);
+
+  useEffect(() => {
+    const fromTime = dateRange.from?.getTime() ?? 0;
+    if (fromTime === prevFromTime.current) return;
+    prevFromTime.current = fromTime;
+    if (!calendarRef.current || !dateRange.from) return;
+    calendarRef.current.getApi().gotoDate(dateRange.from);
+  }, [dateRange]);
 
   // Transform agents → FullCalendar resources
   const resources = useMemo(() => {
@@ -73,7 +133,6 @@ export function CalendarView({ agents, timezone }: CalendarViewProps) {
   const events = useMemo<EventInput[]>(() => {
     return agents.flatMap((agent) =>
       agent.visits.map((visit) => {
-        // Strip Z suffix — converted times are already in local timezone
         const startTime = visit.expected_start_time_converted?.replace("Z", "") || "";
         const endTime = visit.expected_end_time_converted?.replace("Z", "") || "";
 
@@ -98,30 +157,51 @@ export function CalendarView({ agents, timezone }: CalendarViewProps) {
     );
   }, [agents]);
 
-  // Navigation handlers
+  // Navigation handlers — call onVisibleRangeChange EXPLICITLY after each nav.
+  // This is the ONLY place range changes are reported to the parent.
+  // datesSet is intentionally NOT used for this to avoid double-calls and
+  // view-switch side effects.
   const handlePrev = useCallback(() => {
-    if (calendarRef.current) {
-      calendarRef.current.getApi().prev();
-      setCurrentDate(calendarRef.current.getApi().getDate());
-    }
-  }, []);
+    if (!calendarRef.current) return;
+    const api = calendarRef.current.getApi();
+    api.prev();
+    const view = api.view;
+    // view.activeEnd is exclusive — subtract 1ms for inclusive end
+    const inclusiveEnd = new Date(view.activeEnd.getTime() - 86400000);
+    onVisibleRangeChange(view.activeStart, inclusiveEnd);
+  }, [onVisibleRangeChange]);
 
   const handleNext = useCallback(() => {
-    if (calendarRef.current) {
-      calendarRef.current.getApi().next();
-      setCurrentDate(calendarRef.current.getApi().getDate());
-    }
-  }, []);
+    if (!calendarRef.current) return;
+    const api = calendarRef.current.getApi();
+    api.next();
+    const view = api.view;
+    const inclusiveEnd = new Date(view.activeEnd.getTime() - 86400000);
+    onVisibleRangeChange(view.activeStart, inclusiveEnd);
+  }, [onVisibleRangeChange]);
 
   const handleToday = useCallback(() => {
-    if (calendarRef.current) {
-      calendarRef.current.getApi().today();
-      setCurrentDate(calendarRef.current.getApi().getDate());
-    }
+    if (!calendarRef.current) return;
+    const api = calendarRef.current.getApi();
+    api.today();
+    const view = api.view;
+    const inclusiveEnd = new Date(view.activeEnd.getTime() - 86400000);
+    onVisibleRangeChange(view.activeStart, inclusiveEnd);
+  }, [onVisibleRangeChange]);
+
+  // View mode tab — pure visualization change, no date range side effects
+  const handleViewModeSwitch = useCallback((mode: CalendarViewMode) => {
+    setViewMode(mode);
   }, []);
 
-  // Format header date
+  // Format header date — show range for multi-day views
   const headerDateStr = useMemo(() => {
+    if (dateRange.from && dateRange.to) {
+      const days = differenceInCalendarDays(dateRange.to, dateRange.from) + 1;
+      if (days > 1) {
+        return `${format(dateRange.from, "MMM d, yyyy")} – ${format(dateRange.to, "MMM d, yyyy")}`;
+      }
+    }
     try {
       return currentDate.toLocaleDateString("en-US", {
         weekday: "short",
@@ -138,7 +218,7 @@ export function CalendarView({ agents, timezone }: CalendarViewProps) {
         year: "numeric",
       });
     }
-  }, [currentDate, timezone]);
+  }, [currentDate, timezone, dateRange]);
 
   // Mobile fallback
   if (isMobile) {
@@ -169,14 +249,14 @@ export function CalendarView({ agents, timezone }: CalendarViewProps) {
           <span className="text-sm font-medium ml-2 text-foreground">{headerDateStr}</span>
         </div>
 
-        {/* Right: View Switcher */}
+        {/* Right: View Switcher — only available views */}
         <div className="flex items-center gap-0.5 bg-muted rounded-lg p-0.5">
-          {(["day", "3days", "week", "month"] as CalendarViewMode[]).map((mode) => (
+          {availableViews.map((mode) => (
             <Button
               key={mode}
               variant={viewMode === mode ? "default" : "ghost"}
               size="sm"
-              onClick={() => setViewMode(mode)}
+              onClick={() => handleViewModeSwitch(mode)}
               className={cn(
                 "h-7 text-xs capitalize cursor-pointer rounded-md",
                 viewMode === mode && "shadow-sm",
@@ -234,6 +314,7 @@ export function CalendarView({ agents, timezone }: CalendarViewProps) {
           }}
           nowIndicator={true}
           timeZone="local"
+          datesSet={handleDatesSet}
         />
       </div>
 

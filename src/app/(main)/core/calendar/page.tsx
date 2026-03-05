@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { DateRange } from "react-day-picker";
 import { authUtils } from "@/lib/auth-utils";
 import { toast } from "sonner";
@@ -33,6 +33,9 @@ export default function CalendarPage() {
   // ============ Filter State ============
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
   const [selectedAgentIds, setSelectedAgentIds] = useState<number[]>([]);
+
+  // ============ Loading State ============
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
 
   // ============ Data State ============
   const [groups, setGroups] = useState<GroupData[]>([]);
@@ -164,23 +167,37 @@ export default function CalendarPage() {
     if (!initialLoadDone.current) {
       initialLoadDone.current = true;
       fetchDropdowns();
-      loadAllData(dateRange, selectedGroup, selectedAgentIds);
+      loadAllData(dateRange, selectedGroup, selectedAgentIds).finally(() => {
+        setIsInitialLoading(false);
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ============ Handlers ============
+
+  /** DatePicker changed → update range and load data */
   const handleDateChange = (from: string, to: string) => {
     const newRange: DateRange = { from: new Date(from), to: new Date(to) };
     setDateRange(newRange);
-    // Reset agent selection on date change
     setSelectedAgentIds([]);
     loadAllData(newRange, selectedGroup, []);
   };
 
+  /** Calendar navigation (prev/next/today) or view switch → update picker and load data */
+  const handleVisibleRangeChange = useCallback(
+    (from: Date, to: Date) => {
+      const newRange: DateRange = { from, to };
+      setDateRange(newRange);
+      setSelectedAgentIds([]);
+      loadAllData(newRange, selectedGroup, []);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedGroup]
+  );
+
   const handleGroupChange = (group: string | null) => {
     setSelectedGroup(group);
-    // Reset agent selection when group changes
     setSelectedAgentIds([]);
     loadFRListOnly(dateRange, group, []);
   };
@@ -188,7 +205,6 @@ export default function CalendarPage() {
   const handleAgentIdsChange = (ids: number[]) => {
     setSelectedAgentIds(ids);
     if (ids.length === 0) {
-      // No filter — show all agents from last full fetch
       setCalendarAgents(allAgents);
       toast.success("Showing all field agents");
     } else {
@@ -205,6 +221,7 @@ export default function CalendarPage() {
           counts={counts}
           upcomingVisits={upcomingVisits}
           unassignedTickets={unassignedTickets}
+          isLoading={isInitialLoading}
         />
       </div>
 
@@ -220,7 +237,12 @@ export default function CalendarPage() {
           onAgentIdsChange={handleAgentIdsChange}
           onDateChange={handleDateChange}
         />
-        <CalendarView agents={calendarAgents} timezone={getTimezoneFromCookie()} />
+        <CalendarView
+          agents={calendarAgents}
+          timezone={getTimezoneFromCookie()}
+          dateRange={dateRange}
+          onVisibleRangeChange={handleVisibleRangeChange}
+        />
       </div>
     </div>
   );

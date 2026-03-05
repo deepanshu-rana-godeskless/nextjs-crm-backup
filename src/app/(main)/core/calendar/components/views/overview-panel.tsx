@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { OverviewCounts, UpcomingVisit, UnassignedTicket } from "../../types/calendar";
 
 // ============ Types ============
@@ -23,6 +24,7 @@ interface OverviewPanelProps {
   counts: OverviewCounts;
   upcomingVisits: UpcomingVisit[];
   unassignedTickets: UnassignedTicket[];
+  isLoading?: boolean;
 }
 
 // ============ Metric Card ============
@@ -172,7 +174,20 @@ function EmptyState({ message }: { message: string }) {
 
 // ============ Main Component ============
 
-export function OverviewPanel({ counts, upcomingVisits, unassignedTickets }: OverviewPanelProps) {
+// ============ Skeleton Metric Card ============
+
+function MetricCardSkeleton() {
+  return (
+    <div className="relative rounded-xl border bg-card p-3.5 flex flex-col items-center justify-center gap-1.5 overflow-hidden">
+      <Skeleton className="absolute top-0 left-0 right-0 h-0.5" />
+      <Skeleton className="h-3.5 w-3.5 rounded-full" />
+      <Skeleton className="h-7 w-10 rounded-md" />
+      <Skeleton className="h-3 w-16 rounded-sm" />
+    </div>
+  );
+}
+
+export function OverviewPanel({ counts, upcomingVisits, unassignedTickets, isLoading }: OverviewPanelProps) {
   const [activeTab, setActiveTab] = useState("upcoming");
 
   return (
@@ -185,10 +200,21 @@ export function OverviewPanel({ counts, upcomingVisits, unassignedTickets }: Ove
       {/* Metrics Grid */}
       <div className="px-4 pb-3">
         <div className="grid grid-cols-2 gap-2">
-          <MetricCard count={counts.upcoming_visits} label="Upcoming Visits" icon={CalendarClock} accentColor="bg-blue-500" />
-          <MetricCard count={counts.unassigned_tickets} label="Unassigned" icon={AlertTriangle} accentColor="bg-amber-500" />
-          <MetricCard count={counts.overdue_tickets} label="Overdue" icon={Clock} accentColor="bg-red-500" />
-          <MetricCard count={counts.high_priority_tickets} label="High Priority" icon={Flame} accentColor="bg-purple-500" />
+          {isLoading ? (
+            <>
+              <MetricCardSkeleton />
+              <MetricCardSkeleton />
+              <MetricCardSkeleton />
+              <MetricCardSkeleton />
+            </>
+          ) : (
+            <>
+              <MetricCard count={counts.upcoming_visits} label="Upcoming Visits" icon={CalendarClock} accentColor="bg-blue-500" />
+              <MetricCard count={counts.unassigned_tickets} label="Unassigned" icon={AlertTriangle} accentColor="bg-amber-500" />
+              <MetricCard count={counts.overdue_tickets} label="Overdue" icon={Clock} accentColor="bg-red-500" />
+              <MetricCard count={counts.high_priority_tickets} label="High Priority" icon={Flame} accentColor="bg-purple-500" />
+            </>
+          )}
         </div>
       </div>
 
