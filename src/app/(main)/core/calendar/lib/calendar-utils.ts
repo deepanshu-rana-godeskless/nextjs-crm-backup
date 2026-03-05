@@ -3,19 +3,7 @@
  * Helper functions for calendar operations
  */
 
-import {
-  format,
-  subDays,
-  addDays,
-  isSameDay,
-  differenceInCalendarDays,
-  startOfWeek,
-  endOfWeek,
-  startOfMonth,
-  endOfMonth,
-  getDay,
-} from 'date-fns';
-import type { CalendarViewMode } from '../types/calendar';
+import { format, subDays, addDays } from 'date-fns';
 
 /**
  * Format date to API format (YYYY-MM-DD)
@@ -243,78 +231,5 @@ export const formatDisplayTime = (dateStr: string): string => {
     return format(new Date(dateStr), 'hh:mm a');
   } catch {
     return '';
-  }
-};
-
-/**
- * Infer the best CalendarViewMode from a date range.
- * Smart matching: detects day, 3-day, week, month — otherwise "custom".
- */
-export const inferViewModeFromRange = (from: Date, to: Date): CalendarViewMode => {
-  const diff = differenceInCalendarDays(to, from);
-
-  // Same day → day
-  if (diff === 0 || isSameDay(from, to)) return 'day';
-
-  // Exactly 2-day span (3 calendar days inclusive) starting from today → 3days
-  if (diff === 2) {
-    const today = new Date();
-    if (isSameDay(from, today)) return '3days';
-  }
-
-  // Week detection: from is start of week (Sun or Mon) and to is end of that week
-  // Support both Sunday-start and Monday-start weeks
-  const sunWeekStart = startOfWeek(from, { weekStartsOn: 0 });
-  const sunWeekEnd = endOfWeek(from, { weekStartsOn: 0 });
-  const monWeekStart = startOfWeek(from, { weekStartsOn: 1 });
-  const monWeekEnd = endOfWeek(from, { weekStartsOn: 1 });
-
-  if (
-    (isSameDay(from, sunWeekStart) && isSameDay(to, sunWeekEnd)) ||
-    (isSameDay(from, monWeekStart) && isSameDay(to, monWeekEnd))
-  ) {
-    return 'week';
-  }
-  // Also detect diff === 6 where from is Sun or Mon
-  if (diff === 6 && (getDay(from) === 0 || getDay(from) === 1)) return 'week';
-
-  // Month detection: from is 1st of month, to is last day of same month
-  if (
-    isSameDay(from, startOfMonth(from)) &&
-    isSameDay(to, endOfMonth(from))
-  ) {
-    return 'month';
-  }
-
-  return 'custom';
-};
-
-/**
- * Get the date range that corresponds to a given view mode anchored on a date.
- * Returns null for 'custom' (caller keeps existing range).
- */
-export const getDateRangeFromViewMode = (
-  mode: CalendarViewMode,
-  anchorDate: Date
-): { from: Date; to: Date } | null => {
-  switch (mode) {
-    case 'day':
-      return { from: anchorDate, to: anchorDate };
-    case '3days':
-      return { from: anchorDate, to: addDays(anchorDate, 2) };
-    case 'week':
-      return {
-        from: startOfWeek(anchorDate, { weekStartsOn: 0 }),
-        to: endOfWeek(anchorDate, { weekStartsOn: 0 }),
-      };
-    case 'month':
-      return {
-        from: startOfMonth(anchorDate),
-        to: endOfMonth(anchorDate),
-      };
-    case 'custom':
-      return null;
-    default:
-      return null;
   }
 };
