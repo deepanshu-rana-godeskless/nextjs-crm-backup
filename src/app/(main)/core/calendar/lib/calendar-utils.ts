@@ -3,7 +3,9 @@
  * Helper functions for calendar operations
  */
 
-import { format, subDays, addDays } from 'date-fns';
+import { format, subDays, addDays, differenceInCalendarDays } from 'date-fns';
+import type { DateRange } from 'react-day-picker';
+import type { CalendarViewMode } from '../types/calendar';
 
 /**
  * Format date to API format (YYYY-MM-DD)
@@ -232,4 +234,75 @@ export const formatDisplayTime = (dateStr: string): string => {
   } catch {
     return '';
   }
+};
+
+// ============ Calendar View Helpers ============
+
+/**
+ * Compute which view tabs are allowed based on the date range span
+ */
+export function getAvailableViews(dateRange: DateRange): CalendarViewMode[] {
+  if (!dateRange.from || !dateRange.to) return ["day"];
+  const days = differenceInCalendarDays(dateRange.to, dateRange.from) + 1;
+  const views: CalendarViewMode[] = ["day"];
+  if (days >= 3) views.push("3days");
+  if (days >= 7) views.push("week");
+  if (days >= 28) views.push("month");
+  return views;
+}
+
+/**
+ * Map CalendarViewMode → FullCalendar view name
+ */
+export function getViewName(mode: CalendarViewMode): string {
+  switch (mode) {
+    case "day": return "resourceTimelineDay";
+    case "3days": return "resourceTimeline3Days";
+    case "week": return "resourceTimelineWeek";
+    case "month": return "resourceTimelineMonth";
+    default: return "resourceTimelineDay";
+  }
+}
+
+// ============ Timezone Helpers ============
+
+/**
+ * Get the timezone offset in milliseconds between a named timezone and UTC.
+ * FullCalendar stores externally-dropped event times as wall-clock values
+ * treated as UTC (dropping at "8 PM" yields info.event.start = T20:00:00Z).
+ * Use convertWallClockToUtcIso to get the real UTC time.
+ */
+export const getTimezoneOffsetMs = (timezone: string, date: Date): number => {
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone: timezone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+  const parts = formatter.formatToParts(date);
+  const p = new Map(parts.map((item) => [item.type, item.value]));
+  const utcDate = new Date(Date.UTC(
+    parseInt(p.get('year')!),
+    parseInt(p.get('month')!) - 1,
+    parseInt(p.get('day')!),
+    parseInt(p.get('hour')!),
+    parseInt(p.get('minute')!),
+    parseInt(p.get('second')!),
+  ));
+  return date.getTime() - utcDate.getTime();
+};
+
+/**
+ * Convert a FullCalendar wall-clock Date (stored as fake UTC) to a real UTC ISO string.
+ * e.g. wall-clock 20:00Z in Asia/Kolkata (UTC+5:30) → "2026-03-05T14:30:00Z"
+ * Returns format "YYYY-MM-DDTHH:MM:SSZ" (no milliseconds).
+ */
+export const convertWallClockToUtcIso = (wallClockDate: Date, timezone: string): string => {
+  const offsetMs = getTimezoneOffsetMs(timezone, wallClockDate);
+  const realUtc = new Date(wallClockDate.getTime() + offsetMs);
+  return realUtc.toISOString().replace(/\.\d{3}Z$/, 'Z');
 };

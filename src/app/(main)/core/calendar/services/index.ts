@@ -15,6 +15,13 @@ export const calendarServices = {
     fetchApi({ endpoint: '/api/v2/admin/ticket_dropdown/', token }),
 
   /**
+   * Fetch user access permissions
+   * GET /api/admin/user_access_permission/v2/
+   */
+  getUserAccessPermissions: (token: string) =>
+    fetchApi({ endpoint: '/api/admin/user_access_permission/v2/', token }),
+
+  /**
    * Fetch field rep list with visits for calendar display
    * POST /api/FR/list/
    */

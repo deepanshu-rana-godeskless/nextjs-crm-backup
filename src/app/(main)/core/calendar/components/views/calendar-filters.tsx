@@ -175,53 +175,33 @@ export function CalendarFilters({
   );
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card/50 backdrop-blur-sm px-4 py-3">
-      {/* Left: Group + Field Agent */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <ComboBox
-          options={groupOptions}
-          value={selectedGroup || ""}
-          onChange={(val) => onGroupChange(val === "" ? null : val)}
-          placeholder="Select Group"
-          className="w-[180px]"
-        />
-        <AgentMultiSelect
-          agents={agents}
-          selectedIds={selectedAgentIds}
-          onChange={onAgentIdsChange}
-        />
+    <div className="space-y-3 rounded-xl border bg-card/50 backdrop-blur-sm px-3 md:px-4 py-3">
+      {/* Row 1: Group + Field Agent + Date Picker + Schedule Button */}
+      <div className="flex items-center gap-2 lg:gap-3 flex-wrap lg:flex-nowrap lg:min-w-0">
+        {/* Left: Group + Field Agent (shrink together) */}
+        <div className="flex items-center gap-2 min-w-0 flex-shrink lg:flex-shrink-0 lg:min-w-min">
+          <ComboBox
+            options={groupOptions}
+            value={selectedGroup || ""}
+            onChange={(val) => onGroupChange(val === "" ? null : val)}
+            placeholder="Select Group"
+            className="w-[140px] md:w-[160px] lg:w-[180px]"
+          />
+          <AgentMultiSelect
+            agents={agents}
+            selectedIds={selectedAgentIds}
+            onChange={onAgentIdsChange}
+          />
+        </div>
 
-        {/* Selected Agent Badges (show first 3) */}
-        {selectedAgentIds.length > 0 && (
-          <div className="hidden sm:flex items-center gap-1 flex-wrap">
-            {selectedAgentIds.slice(0, 3).map((id) => {
-              const agent = agents.find((a) => a.user_id === id);
-              return agent ? (
-                <Badge
-                  key={id}
-                  variant="secondary"
-                  className="text-[10px] px-2 py-0.5 gap-1 cursor-pointer hover:bg-destructive/10"
-                  onClick={() => onAgentIdsChange(selectedAgentIds.filter((i) => i !== id))}
-                >
-                  {agent.field_rep_name}
-                  <X className="h-2.5 w-2.5" />
-                </Badge>
-              ) : null;
-            })}
-            {selectedAgentIds.length > 3 && (
-              <Badge variant="secondary" className="text-[10px] px-2 py-0.5">
-                +{selectedAgentIds.length - 3} more
-              </Badge>
-            )}
-          </div>
-        )}
-      </div>
+        {/* Middle: Date Picker (flex-grow on lg, min-width on smaller) */}
+        <div className="flex-1 min-w-[180px] lg:flex-shrink-0 order-last lg:order-none">
+          <DatePickerWithRange value={dateRange} onDateChange={onDateChange} />
+        </div>
 
-      {/* Right: Date Picker + Schedule Button */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <DatePickerWithRange value={dateRange} onDateChange={onDateChange} />
+        {/* Right: Schedule Button (always visible, fixed width) */}
         <Button
-          className="gap-1.5 cursor-pointer font-medium"
+          className="gap-1.5 cursor-pointer font-medium whitespace-nowrap flex-shrink-0"
           onClick={() => {
             if (hasPendingSchedule && onScheduleClick) {
               onScheduleClick();
@@ -231,9 +211,37 @@ export function CalendarFilters({
           }}
         >
           <Plus className="h-4 w-4" />
-          Schedule
+          <span className="hidden md:inline">Schedule</span>
+          <span className="md:hidden">+</span>
         </Button>
       </div>
+
+      {/* Row 2: Selected Agent Badges (show on md+ screens with horizontal scroll) */}
+      {selectedAgentIds.length > 0 && (
+        <div className="hidden md:block">
+          <div className="flex items-center gap-1 overflow-x-auto pb-1 -mx-4 px-4">
+            {selectedAgentIds.slice(0, 5).map((id) => {
+              const agent = agents.find((a) => a.user_id === id);
+              return agent ? (
+                <Badge
+                  key={id}
+                  variant="secondary"
+                  className="text-[10px] px-2 py-0.5 gap-1 cursor-pointer hover:bg-destructive/10 flex-shrink-0"
+                  onClick={() => onAgentIdsChange(selectedAgentIds.filter((i) => i !== id))}
+                >
+                  {agent.field_rep_name}
+                  <X className="h-2.5 w-2.5" />
+                </Badge>
+              ) : null;
+            })}
+            {selectedAgentIds.length > 5 && (
+              <Badge variant="secondary" className="text-[10px] px-2 py-0.5 flex-shrink-0">
+                +{selectedAgentIds.length - 5} more
+              </Badge>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

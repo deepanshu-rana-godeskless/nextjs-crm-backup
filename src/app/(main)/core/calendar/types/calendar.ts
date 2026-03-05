@@ -222,6 +222,7 @@ export interface ScheduleVisitPayload {
   expected_start_time: string; // ISO 8601 e.g. "2025-12-29T10:15:00Z"
   expected_end_time: string;
   timezone: string;
+  date: string; // YYYY-MM-DD format e.g. "2025-12-29"
 }
 
 export interface ScheduleVisitResponse {
@@ -238,6 +239,60 @@ export interface PendingSchedule {
   startTime: Date;
   endTime: Date;
   revert: () => void; // removes the temp event from the calendar
+}
+
+// ============ User Access Permission Types ============
+
+export interface AutoScheduleConfig {
+  include_rating: number;
+  include_all_if_not_found: boolean;
+  schedule_work_order_for_time: number;
+  schedule_work_order_after_time: number;
+  send_work_order_to_how_many_fr: number;
+}
+
+export interface UserAccessPermission {
+  is_asset_allowed: boolean;
+  is_user_allowed: boolean;
+  is_requestor_allowed: boolean;
+  is_ticket_allowed: boolean;
+  is_roles_allowed: boolean;
+  is_groups_allowed: boolean;
+  is_dispatcher_allowed: boolean;
+  is_skill_show: boolean;
+  is_ticket_type_show: boolean;
+  is_customer_trail_expired: boolean;
+  parts_activity: boolean;
+  preferred_time_limit: number;
+  godeskless_tracking: boolean;
+  godeskless_calendar: boolean;
+  nearassetchecked: boolean;
+  recurringvisitenabled: boolean;
+  recurring_visit_days: number;
+  customer_sms_chat: boolean;
+  customer_whatsapp_chat: boolean;
+  whatsapp_from_number: string;
+  sms_from_number: string;
+  cust_using_snaphelp_app: boolean;
+  is_cutomer_chat_enabled: boolean;
+  show_location_fields: boolean;
+  max_visit_interval_limit: number;
+  show_schedule_visit: boolean;
+  snaphelp_onepage_webapp: boolean;
+  auto_schedule: AutoScheduleConfig;
+  service_catalog_manual_flow: boolean;
+  fr_base_location: boolean;
+  is_dedicated_field_agent: boolean;
+  visit_time_interval: number; // in minutes
+  inventory_third_party_sync: boolean;
+  rating_limit: number;
+  requesters_sync: boolean;
+}
+
+export interface UserAccessPermissionResponse {
+  status: boolean;
+  data: UserAccessPermission[];
+  error: Record<string, any>;
 }
 
 // ============ Calendar View Types ============

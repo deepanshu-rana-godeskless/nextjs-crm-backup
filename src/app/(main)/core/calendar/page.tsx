@@ -10,6 +10,7 @@ import {
   formatDateForToast,
   getDefaultDateRange,
   getTimezoneFromCookie,
+  convertWallClockToUtcIso,
 } from "./lib/calendar-utils";
 import type {
   FRAgent,
@@ -18,6 +19,7 @@ import type {
   UpcomingVisit,
   UnassignedTicket,
   PendingSchedule,
+  UserAccessPermissionResponse,
 } from "./types/calendar";
 import { OverviewPanel } from "./components/views/overview-panel";
 import { CalendarFilters } from "./components/views/calendar-filters";
@@ -56,6 +58,7 @@ export default function CalendarPage() {
   const [pendingSchedule, setPendingSchedule] = useState<PendingSchedule | null>(null);
   const [isScheduleDialogOpen, setIsScheduleDialogOpen] = useState(false);
   const [isScheduling, setIsScheduling] = useState(false);
+  const [visitTimeInterval, setVisitTimeInterval] = useState(120); // default 2 hours in minutes
 
   // ============ Refs ============
   const initialLoadDone = useRef(false);
@@ -71,6 +74,22 @@ export default function CalendarPage() {
       }
     } catch (err) {
       console.error("Failed to fetch dropdowns:", err);
+    }
+  };
+
+  // ============ API: Fetch User Access Permissions (once on mount) ============
+  const fetchUserAccessPermissions = async () => {
+    const token = authUtils.getToken();
+    if (!token) return;
+    try {
+      const res: UserAccessPermissionResponse = await calendarServices.getUserAccessPermissions(token);
+      if (res?.status && res?.data?.[0]) {
+        const visitInterval = res.data[0].visit_time_interval || 120;
+        setVisitTimeInterval(visitInterval);
+      }
+    } catch (err) {
+      console.error("Failed to fetch user access permissions:", err);
+      // Keep default visit_time_interval of 120 minutes
     }
   };
 
@@ -174,6 +193,7 @@ export default function CalendarPage() {
     if (!initialLoadDone.current) {
       initialLoadDone.current = true;
       fetchDropdowns();
+      fetchUserAccessPermissions();
       loadAllData(dateRange, selectedGroup, selectedAgentIds).finally(() => {
         setIsInitialLoading(false);
       });
@@ -241,13 +261,22 @@ export default function CalendarPage() {
 
     try {
       const tz = getTimezoneFromCookie();
+
+      // Convert FullCalendar wall-clock dates (fake UTC) to real UTC ISO strings
+      const startTimeStr = convertWallClockToUtcIso(pendingSchedule.startTime, tz);
+      const endTimeStr = convertWallClockToUtcIso(pendingSchedule.endTime, tz);
+
+      // Date as YYYY-MM-DD (wall-clock value already represents local date)
+      const dateStr = pendingSchedule.startTime.toISOString().split('T')[0];
+      
       const res = await calendarServices.scheduleVisit(token, {
         status: pendingSchedule.ticket.status,
         ticket_id: pendingSchedule.ticket.ticket_id,
         assigned_agent_id: pendingSchedule.agentId,
-        expected_start_time: pendingSchedule.startTime.toISOString(),
-        expected_end_time: pendingSchedule.endTime.toISOString(),
+        expected_start_time: startTimeStr,
+        expected_end_time: endTimeStr,
         timezone: tz,
+        date: dateStr,
       });
 
       if (res?.status) {
@@ -289,19 +318,20 @@ export default function CalendarPage() {
 
   // ============ Render ============
   return (
-    <div className="flex flex-col lg:flex-row gap-4 h-[calc(100vh-8rem)] min-h-[500px]">
-      {/* Left Column — Overview Panel (30%) */}
-      <div className="w-full lg:w-[30%] lg:min-w-[280px] flex-shrink-0 h-full overflow-hidden">
+    <div className="flex flex-col lg:flex-row gap-3 md:gap-4 lg:h-[calc(100vh-8rem)] lg:min-h-[500px] min-h-screen">
+      {/* Left Column — Overview Panel (20% on lg+, full-width on smaller) */}
+      <div className="w-full lg:w-[20%] lg:min-w-[240px] lg:flex-shrink-0 lg:h-full lg:overflow-hidden h-auto max-h-[50vh] lg:max-h-none">
         <OverviewPanel
           counts={counts}
           upcomingVisits={upcomingVisits}
           unassignedTickets={unassignedTickets}
           isLoading={isInitialLoading}
+          visitTimeInterval={visitTimeInterval}
         />
       </div>
 
-      {/* Right Column — Filters + Calendar (70%) */}
-      <div className="flex-1 flex flex-col gap-3 min-w-0 overflow-hidden">
+      {/* Right Column — Filters + Calendar (80% on lg+, full-width on smaller) */}
+      <div className="flex-1 flex flex-col gap-3 md:gap-4 min-w-0 lg:overflow-hidden lg:h-full px-3 md:px-4 lg:px-0 mb-4 lg:mb-0">
         <CalendarFilters
           groups={groups}
           agents={allAgents}

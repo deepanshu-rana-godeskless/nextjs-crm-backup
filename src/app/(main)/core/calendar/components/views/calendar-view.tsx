@@ -10,7 +10,7 @@ import { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getEventColor, generateAgentColor } from "../../lib/calendar-utils";
+import { getEventColor, generateAgentColor, getAvailableViews, getViewName } from "../../lib/calendar-utils";
 import { CalendarEventContent } from "../helpers/calendar-event-content";
 import type { FRAgent, CalendarViewMode, UnassignedTicket, PendingSchedule } from "../../types/calendar";
 
@@ -22,30 +22,6 @@ interface CalendarViewProps {
   dateRange: DateRange;
   onVisibleRangeChange: (from: Date, to: Date) => void;
   onTicketDrop?: (pending: PendingSchedule) => void;
-}
-
-// ============ Helpers ============
-
-/** Compute which view tabs are allowed based on the date range span */
-function getAvailableViews(dateRange: DateRange): CalendarViewMode[] {
-  if (!dateRange.from || !dateRange.to) return ["day"];
-  const days = differenceInCalendarDays(dateRange.to, dateRange.from) + 1;
-  const views: CalendarViewMode[] = ["day"];
-  if (days >= 3) views.push("3days");
-  if (days >= 7) views.push("week");
-  if (days >= 28) views.push("month");
-  return views;
-}
-
-/** Map CalendarViewMode → FullCalendar view name */
-function getViewName(mode: CalendarViewMode): string {
-  switch (mode) {
-    case "day": return "resourceTimelineDay";
-    case "3days": return "resourceTimeline3Days";
-    case "week": return "resourceTimelineWeek";
-    case "month": return "resourceTimelineMonth";
-    default: return "resourceTimelineDay";
-  }
 }
 
 // ============ Main Component ============
@@ -127,6 +103,7 @@ export function CalendarView({
         status: agent.status,
         rating: agent.rating,
         color: agent.group_colour || generateAgentColor(agent.agent_id),
+        agent_id: agent.agent_id,
       },
     }));
   }, [agents]);
@@ -212,9 +189,11 @@ export function CalendarView({
       }
 
       // Determine which agent row it was dropped on
-      const resourceIds = info.event.getResources().map((r: any) => r.id);
-      const agentId = resourceIds.length > 0 ? Number(resourceIds[0]) : 0;
-      const agent = agents.find((a) => a.user_id === agentId);
+      const resources = info.event.getResources();
+      const resource = resources.length > 0 ? resources[0] : null;
+      const userId = resource ? Number(resource.id) : 0;
+      const agentId = resource?.extendedProps?.agent_id || 0;
+      const agent = agents.find((a) => a.user_id === userId);
       const agentName = agent?.field_rep_name || "Unknown Agent";
 
       const startTime: Date = info.event.start;
@@ -358,7 +337,7 @@ export function CalendarView({
             info.el.style.borderRadius = "4px";
           }}
           nowIndicator={true}
-          timeZone="local"
+          timeZone={timezone}
           datesSet={handleDatesSet}
         />
       </div>
