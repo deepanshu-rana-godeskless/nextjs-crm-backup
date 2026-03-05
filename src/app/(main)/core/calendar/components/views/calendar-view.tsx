@@ -13,6 +13,9 @@ import { cn } from "@/lib/utils";
 import { getEventColor, generateAgentColor, getAvailableViews, getViewName } from "../../lib/calendar-utils";
 import { CalendarEventContent } from "../helpers/calendar-event-content";
 import type { FRAgent, CalendarViewMode, UnassignedTicket, PendingSchedule } from "../../types/calendar";
+import { toast } from "sonner";
+import { MapPin, Ticket } from "lucide-react";
+import { OverviewPanel } from "./overview-panel";
 
 // ============ Types ============
 
@@ -121,7 +124,7 @@ export function CalendarView({
           start: startTime,
           end: endTime,
           resourceId: String(agent.user_id),
-          color: getEventColor(visit.priority),
+          color: agent.group_colour || generateAgentColor(agent.agent_id),
           extendedProps: {
             ticketId: visit.ticket,
             customerName: visit.customer_name,
@@ -173,6 +176,7 @@ export function CalendarView({
     setViewMode(mode);
   }, []);
 
+
   // ---- External drop: ticket from UT panel landed on the calendar ----
   const handleEventReceive = useCallback(
     (info: any) => {
@@ -199,8 +203,15 @@ export function CalendarView({
       const startTime: Date = info.event.start;
       const endTime: Date = info.event.end || new Date(startTime.getTime() + 2 * 60 * 60 * 1000);
 
-      // Style the temp event with the ticket's priority color
-      const color = getEventColor(ticketData.priority);
+      // Block drops in the past
+      if (startTime < new Date()) {
+        info.revert();
+        toast.error("Cannot schedule visits in the past");
+        return;
+      }
+
+      // Style the temp event with the agent's group color
+      const color = agent?.group_colour || generateAgentColor(agentId) || getEventColor(ticketData.priority);
       info.event.setProp("color", color);
       info.event.setProp("display", "auto");
 
@@ -327,7 +338,7 @@ export function CalendarView({
                   "w-2 h-2 rounded-full shrink-0",
                   info.resource.extendedProps?.status === "available"
                     ? "bg-green-500"
-                    : "bg-red-400"
+                    : "bg-red-500"
                 )}
               />
               <span className="text-xs font-medium truncate">{info.resource.title}</span>
@@ -345,27 +356,11 @@ export function CalendarView({
       {/* Legend */}
       <div className="flex items-center gap-5 px-4 py-2 border-t bg-card/80 text-[11px] text-muted-foreground">
         <div className="flex items-center gap-1.5">
-          <div className="w-2.5 h-2.5 rounded-sm bg-red-500" />
-          <span>Critical</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="w-2.5 h-2.5 rounded-sm bg-orange-500" />
-          <span>High</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="w-2.5 h-2.5 rounded-sm bg-blue-500" />
-          <span>Medium</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="w-2.5 h-2.5 rounded-sm bg-slate-500" />
-          <span>Low</span>
-        </div>
-        <div className="ml-auto flex items-center gap-1.5">
           <div className="w-2 h-2 rounded-full bg-green-500" />
           <span>Available</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <div className="w-2 h-2 rounded-full bg-red-400" />
+          <div className="w-2 h-2 rounded-full bg-red-500" />
           <span>Away</span>
         </div>
       </div>

@@ -24,6 +24,7 @@ interface OverviewPanelProps {
   upcomingVisits: UpcomingVisit[];
   unassignedTickets: UnassignedTicket[];
   isLoading?: boolean;
+  visitTimeInterval?: number; // in minutes, default 120
 }
 
 // ============ Priority Config ============
@@ -116,66 +117,6 @@ function MetricsCard({ counts }: { counts: OverviewCounts }) {
   );
 }
 
-// // ============ Visit Card (Upcoming Work Orders) ============
-
-// function VisitCard({ visit }: { visit: UpcomingVisit }) {
-//   const priority = getCardPriority(visit.priority);
-
-//   return (
-//     <div
-//       className={cn(
-//         "group relative rounded-xl border border-l-[3px] bg-card overflow-hidden",
-//         "transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 cursor-pointer",
-//         priority.accent,
-//       )}
-//     >
-//       <div className="p-4 space-y-3">
-//         {/* Header: Ticket ID + Priority Badge */}
-//         <div className="flex items-center justify-between gap-2">
-//           <div className="flex items-center gap-1 bg-muted/80 rounded-lg px-2.5 py-1">
-//             <Ticket className="h-3.5 w-3.5 text-muted-foreground" />
-//             <span className="text-sm font-bold text-foreground">#{visit.ticket_id}</span>
-//           </div>
-//           <Badge
-//             variant="outline"
-//             className={cn(
-//               "text-[10px] px-2.5 py-1 rounded-full font-semibold border gap-1.5",
-//               priority.bg, priority.text, priority.border,
-//             )}
-//           >
-//             <span className={cn("h-1.5 w-1.5 rounded-full shrink-0", priority.dot, priority.pulse && "animate-pulse")} />
-//             {priority.label}
-//           </Badge>
-//         </div>
-
-//         {/* Customer */}
-//         <div className="flex items-center gap-2.5">
-//           <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center shrink-0 ring-1 ring-primary/5">
-//             <User className="h-3.5 w-3.5 text-primary" />
-//           </div>
-//           <span className="text-sm font-semibold text-foreground truncate">{visit.customer_name}</span>
-//         </div>
-
-//         {/* Address */}
-//         {visit.address && (
-//           <div className="flex items-start gap-2 text-xs text-muted-foreground pl-0.5">
-//             <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-muted-foreground/60" />
-//             <span className="line-clamp-2 leading-relaxed">{visit.address}</span>
-//           </div>
-//         )}
-
-//         {/* Footer: Date & Time */}
-//         <div className="flex items-center gap-2 pt-2.5 border-t border-border/50">
-//           <CalendarDays className="h-3 w-3 text-muted-foreground/50" />
-//           <span className="text-[11px] text-muted-foreground font-medium">{formatDisplayDate(visit.created_at)}</span>
-//           <span className="text-muted-foreground/30 text-[10px]">&middot;</span>
-//           <span className="text-[11px] text-muted-foreground font-medium">{formatDisplayTime(visit.created_at)}</span>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
 function VisitCard({ visit }: { visit: UpcomingVisit }) {
   const priority = getCardPriority(visit.priority);
 
@@ -225,7 +166,8 @@ function VisitCard({ visit }: { visit: UpcomingVisit }) {
       </div>
 
       {/* Divider */}
-      <div className="mx-3 sm:mx-4 border-t border-dashed border-border/80" />
+        <div className="mx-3 sm:mx-4 border-t border-dashed" style={{ borderColor: 'hsl(var(--border) / 0.4)' }} />
+
 
       {/* Body */}
       <div className="px-3 sm:px-4 pt-2 sm:pt-3 pb-3 sm:pb-4 space-y-3">
@@ -279,73 +221,105 @@ function VisitCard({ visit }: { visit: UpcomingVisit }) {
   );
 }
 
-// ============ Unassigned Ticket Card ============
-
+// ============ Unassigned Ticket Card (Draggable) ============
 function UnassignedTicketCard({ ticket }: { ticket: UnassignedTicket }) {
   const priority = getCardPriority(ticket.priority);
 
   return (
     <div
       className={cn(
-        "draggable-ticket group relative rounded-xl border border-l-[3px] bg-card overflow-hidden",
-        "transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 cursor-grab active:cursor-grabbing active:shadow-lg",
-        priority.accent,
+        "draggable-ticket group relative rounded-2xl bg-card overflow-hidden",
+        "border border-border/50 shadow-sm",
+        "transition-all duration-300 hover:shadow-lg hover:-translate-y-1",
+        "cursor-grab active:cursor-grabbing active:shadow-xl active:scale-[0.99]",
       )}
       data-ticket={JSON.stringify(ticket)}
     >
-      <div className="p-3 sm:p-4 space-y-3">
-        {/* Header: Drag handle + Ticket ID + Priority */}
+      {/* Subtle priority strip */}
+      <div className={cn("absolute left-0 top-0 bottom-0 w-[3px] rounded-l-2xl", priority.dot)} />
+
+      <div className="pl-5 pr-4 pt-4 pb-4 space-y-3.5">
+
+        {/* Top row: Ticket ID + Priority badge */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <GripVertical className="h-4 w-4 text-muted-foreground/30 group-hover:text-muted-foreground/60 transition-colors shrink-0" />
-            <div className="flex items-center gap-1 bg-muted/80 rounded-lg px-2.5 py-1 min-w-0">
-              <Ticket className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-              <span className="text-xs sm:text-sm font-bold text-foreground truncate">#{ticket.ticket_id}</span>
+          <div className="flex items-center gap-2">
+            <div className="h-7 w-7 rounded-lg bg-muted/60 flex items-center justify-center ring-1 ring-border/40 shrink-0">
+              <Ticket
+                className="h-5 w-5 text-muted-foreground"
+                style={{ transform: "rotate(-45deg)" }}
+              />
             </div>
+            <span className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
+              #{ticket.ticket_id}
+            </span>
           </div>
-          <Badge
-            variant="outline"
-            className={cn(
-              "text-[10px] px-2.5 py-1 rounded-full font-semibold border gap-1.5 shrink-0",
-              priority.bg, priority.text, priority.border,
-            )}
-          >
-            <span className={cn("h-1.5 w-1.5 rounded-full shrink-0", priority.dot, priority.pulse && "animate-pulse")} />
-            {priority.label}
-          </Badge>
+
+          <div className="flex items-center gap-1.5">
+            {/* Drag handle — subtle, appears on hover */}
+            <GripVertical className="h-3.5 w-3.5 text-muted-foreground/20 group-hover:text-muted-foreground/50 transition-colors shrink-0" />
+            <Badge
+              variant="outline"
+              className={cn(
+                "text-[10px] px-2.5 py-1 rounded-full font-semibold border gap-1.5 flex items-center",
+                priority.bg, priority.text, priority.border,
+              )}
+            >
+              <span className={cn("h-1.5 w-1.5 rounded-full shrink-0", priority.dot, priority.pulse && "animate-pulse")} />
+              {priority.label}
+            </Badge>
+          </div>
         </div>
 
+        {/* Dashed divider */}
+        <div className="border-t border-dashed" style={{ borderColor: 'hsl(var(--border) / 0.4)' }} />
+
         {/* Customer + Status */}
-        <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center shrink-0 ring-1 ring-primary/5">
+            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 ring-2 ring-primary/10">
               <User className="h-3.5 w-3.5 text-primary" />
             </div>
-            <span className="text-xs sm:text-sm font-semibold text-foreground truncate">{ticket.customer_name}</span>
+            <div className="min-w-0">
+              <p className="text-[10px] text-muted-foreground/50 uppercase tracking-wider font-medium leading-none mb-0.5">
+                Customer
+              </p>
+              <p className="text-sm font-semibold text-foreground truncate leading-tight">
+                {ticket.customer_name}
+              </p>
+            </div>
           </div>
+
           <Badge
             variant="outline"
-            className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800 shrink-0"
+            className="text-[10px] px-2.5 py-1 rounded-full font-semibold bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800 shrink-0 capitalize"
           >
             {ticket.status}
           </Badge>
         </div>
 
         {/* Location */}
-        <div className="flex items-start gap-2 text-xs text-muted-foreground">
-          <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-muted-foreground/60" />
-          <span className="line-clamp-2 leading-relaxed">
+        <div className={cn(
+          "flex items-start gap-2 rounded-lg px-2.5 py-2",
+          "bg-muted/40 border border-border/30"
+        )}>
+          <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-muted-foreground/50" />
+          <span className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
             {[ticket.location_name, ticket.city, ticket.state].filter(Boolean).join(", ")}
           </span>
         </div>
 
         {/* Footer: Date & Time */}
-        <div className="flex items-center gap-2 pt-2.5 border-t border-border/50 flex-wrap text-xs sm:text-sm">
-          <CalendarDays className="h-3 w-3 text-muted-foreground/50 shrink-0" />
-          <span className="text-[11px] text-muted-foreground font-medium tabular-nums">{formatDisplayDate(ticket.created_at)}</span>
-          <span className="text-muted-foreground/30 text-[10px]">·</span>
-          <span className="text-[11px] text-muted-foreground font-medium tabular-nums">{formatDisplayTime(ticket.created_at)}</span>
+        <div className="flex items-center gap-1.5">
+          <CalendarDays className="h-3 w-3 text-muted-foreground/40 shrink-0" />
+          <span className="text-[11px] text-muted-foreground/70 font-medium tabular-nums">
+            {formatDisplayDate(ticket.created_at)}
+          </span>
+          <span className="text-muted-foreground/25 select-none text-[10px]">·</span>
+          <span className="text-[11px] text-muted-foreground/70 font-medium tabular-nums">
+            {formatDisplayTime(ticket.created_at)}
+          </span>
         </div>
+
       </div>
     </div>
   );
@@ -415,7 +389,13 @@ function CardSkeleton({ showDragHandle }: { showDragHandle?: boolean }) {
   );
 }
 
-export function OverviewPanel({ counts, upcomingVisits, unassignedTickets, isLoading }: OverviewPanelProps) {
+export function OverviewPanel({
+  counts,
+  upcomingVisits,
+  unassignedTickets,
+  isLoading,
+  visitTimeInterval,
+}: OverviewPanelProps) {
   const [activeTab, setActiveTab] = useState("upcoming");
 
   // Initialize FullCalendar Draggable on document.body so it survives any
@@ -444,7 +424,7 @@ export function OverviewPanel({ counts, upcomingVisits, unassignedTickets, isLoa
     <div className="flex flex-col h-full rounded-xl border bg-card/50 backdrop-blur-sm overflow-hidden">
       {/* Header */}
       <div className="px-2 sm:px-4 pt-3 sm:pt-4 pb-2 sm:pb-3">
-        <h2 className="text-sm sm:text-base font-semibold tracking-tight">Today&apos;s Overview</h2>
+        <h2 className="text-sm sm:text-base font-semibold tracking-tight">Scheduling Board</h2>
       </div>
 
       {/* Consolidated Metrics */}
@@ -460,7 +440,7 @@ export function OverviewPanel({ counts, upcomingVisits, unassignedTickets, isLoa
               value="upcoming" 
               className="text-[11px] sm:text-sm flex items-center justify-center gap-1 sm:gap-2 h-auto py-3 px-1.5 sm:px-4 cursor-pointer rounded-none font-medium transition-all border-b-2 border-b-transparent data-[state=active]:border-b-primary data-[state=active]:text-primary data-[state=active]:bg-transparent hover:bg-muted/50 relative overflow-hidden"
             >
-              <span className="truncate">Upcoming Work Orders</span>
+              <span className="truncate">Upcoming Visits</span>
             </TabsTrigger>
             <TabsTrigger 
               value="unassigned" 
