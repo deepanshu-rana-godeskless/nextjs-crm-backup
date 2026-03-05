@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -14,7 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, CalendarClock, User, MapPin, Ticket, Clock } from "lucide-react";
-import { getPriorityStyle } from "../../lib/calendar-utils";
+import { getPriorityStyle, formatWallClockTimeForDisplay } from "../../lib/calendar-utils";
 import type { PendingSchedule } from "../../types/calendar";
 
 // ============ Types ============
@@ -66,14 +65,6 @@ export function ScheduleDialog({
 
   const { ticket, agentName, startTime, endTime } = pending;
   const style = getPriorityStyle(ticket.priority);
-
-  const formatDateTime = (date: Date) => {
-    try {
-      return format(date, "MMM dd, yyyy · hh:mm a");
-    } catch {
-      return String(date);
-    }
-  };
 
   const location = [ticket.location_name, ticket.city, ticket.state]
     .filter(Boolean)
@@ -141,11 +132,11 @@ export function ScheduleDialog({
             <div className="space-y-0.5">
               <p>
                 <span className="text-muted-foreground text-xs">From:</span>{" "}
-                {formatDateTime(startTime)}
+                {formatWallClockTimeForDisplay(startTime)}
               </p>
               <p>
                 <span className="text-muted-foreground text-xs">To:</span>{" "}
-                {formatDateTime(endTime)}
+                {formatWallClockTimeForDisplay(endTime)}
               </p>
             </div>
           </DetailRow>

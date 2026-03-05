@@ -306,3 +306,34 @@ export const convertWallClockToUtcIso = (wallClockDate: Date, timezone: string):
   const realUtc = new Date(wallClockDate.getTime() + offsetMs);
   return realUtc.toISOString().replace(/\.\d{3}Z$/, 'Z');
 };
+
+/**
+ * Format a FullCalendar wall-clock Date for display without applying timezone conversion.
+ * Wall-clock Dates have their actual values in UTC components (getUTCHours, etc.)
+ * Manually formats to avoid date-fns applying the system timezone.
+ * e.g. wall-clock 21:00Z (9 PM selected on Kolkata calendar) → "Mar 05, 2026 · 09:00 PM"
+ */
+export const formatWallClockTimeForDisplay = (wallClockDate: Date): string => {
+  try {
+    // Extract UTC components, which are the actual wall-clock values
+    const year = wallClockDate.getUTCFullYear();
+    const month = wallClockDate.getUTCMonth();
+    const day = wallClockDate.getUTCDate();
+    const hours = wallClockDate.getUTCHours();
+    const minutes = wallClockDate.getUTCMinutes();
+
+    // Format month name
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const monthStr = monthNames[month];
+
+    // Format time (12-hour with AM/PM) without any timezone conversion
+    const isPM = hours >= 12;
+    const displayHours = hours % 12 || 12; // Convert 0→12, keep others
+    const displayMinutes = String(minutes).padStart(2, '0');
+    const ampm = isPM ? 'PM' : 'AM';
+
+    return `${monthStr} ${String(day).padStart(2, '0')}, ${year} · ${String(displayHours).padStart(2, '0')}:${displayMinutes} ${ampm}`;
+  } catch {
+    return String(wallClockDate);
+  }
+};
