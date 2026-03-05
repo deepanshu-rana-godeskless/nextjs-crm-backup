@@ -39,17 +39,31 @@ export function CalendarEventContent({ eventInfo }: { eventInfo: EventContentArg
 
   const isHighPriority = ["critical", "high"].includes(priorityKey);
 
+  // Check if this is an unscheduled ticket being dragged (has ticketData)
+  // vs a scheduled visit from the API (no ticketData)
+  const isUnscheduled = !!ext.ticketData;
+
+  // Pill component (shown for both scheduled and unscheduled)
+  const pill = (
+    <div className="flex items-center gap-1.5 px-2 py-0.5 h-full min-w-0 rounded-sm">
+      <div className={cn("w-1.5 h-1.5 rounded-full shrink-0", getPriorityDot(ext.priority))} />
+      <span className="text-[11px] font-medium truncate text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.3)]">
+        {event.title?.replace("Work Order: ", "") || "Visit"}
+      </span>
+    </div>
+  );
+
+  // For unscheduled tickets, show pill only (no tooltip)
+  if (isUnscheduled) {
+    return pill;
+  }
+
+  // For scheduled visits, show pill with tooltip
   return (
     <TooltipProvider delayDuration={200}>
       <Tooltip>
         <TooltipTrigger asChild>
-          {/* ── Pill shown inside the calendar cell ── */}
-          <div className="flex items-center gap-1.5 px-2 py-0.5 h-full min-w-0 rounded-sm">
-            <div className={cn("w-1.5 h-1.5 rounded-full shrink-0", getPriorityDot(ext.priority))} />
-            <span className="text-[11px] font-medium truncate text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.3)]">
-              {event.title?.replace("Work Order: ", "") || "Visit"}
-            </span>
-          </div>
+          {pill}
         </TooltipTrigger>
 
         {/* ── Tooltip popover ── */}

@@ -72,8 +72,8 @@ function AgentMultiSelect({
           className="w-[180px] justify-between text-sm font-normal cursor-pointer"
         >
           <Users className="h-4 w-4 mr-2 shrink-0 opacity-60" />
-          <span className="truncate">
-            {selectedIds.length > 0 ? `${selectedIds.length} selected` : "Field Agent"}
+          <span className="truncate text-muted-foreground">
+            {selectedIds.length > 0 ? `${selectedIds.length} selected` : "Select FA's"}
           </span>
           <ChevronsUpDown className="ml-auto h-3.5 w-3.5 shrink-0 opacity-50" />
         </Button>
