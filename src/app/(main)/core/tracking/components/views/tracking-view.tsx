@@ -6,8 +6,7 @@ import { useJsApiLoader } from "@react-google-maps/api";
 import { MultiCombobox } from "@/components/ui/multi-select-combo-box";
 import { ComboBox } from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, X } from "lucide-react";
+import { SlidersHorizontal, X } from "lucide-react";
 
 import UserList from "../helper/user-list";
 import MapView from "../helper/map-view";
@@ -20,6 +19,7 @@ import {
 } from "../container/selected-filters-summary";
 import { authUtils } from "@/lib/auth-utils";
 import { getMappedAgents, getMappedCustomer, getSkillGroupRoleData } from "../../services";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 const TRAVEL_STATUS_OPTIONS = [
     { label: "Start Travel", value: "3" },
@@ -55,8 +55,10 @@ export default function TrackingView() {
     const [agents, setAgents] = useState<any[]>([])
     const [customers, setCustomers] = useState<any[]>([])
     const token = authUtils.getToken() || "";
-
+    const [openFilter, setOpenFilter] = useState(false)
+    const [refreshKey, setRefreshKey] = useState(0);
     // ------------------ FILTERED AGENTS ------------------
+
     const groupOptions = useMemo(
         () =>
             allGroups.map((g) => ({
@@ -220,7 +222,7 @@ export default function TrackingView() {
             }));
 
             setAgents(mappedAgents);
-
+            setRefreshKey((v) => v + 1);
         } catch (err) {
             console.error(err);
         } finally {
@@ -238,6 +240,7 @@ export default function TrackingView() {
         selectedSkills.length === 0 &&
         selectedTravelStatus.length === 0 &&
         !checkinStatus;
+
     const handleRemoveFilter = (item: FilterItem) => {
 
         if (item.type === "group") {
@@ -298,6 +301,70 @@ export default function TrackingView() {
         selectedTravelStatus,
         checkinStatus
     ]);
+
+
+    const filterComponent = mode === "agents" && (
+        <Popover open={openFilter} onOpenChange={setOpenFilter}>
+            <PopoverTrigger asChild>
+                <Button size="icon" variant="outline">
+                    <SlidersHorizontal className="h-4 w-4" />
+                </Button>
+            </PopoverTrigger>
+
+            <PopoverContent className="w-[280px] space-y-3">
+
+                <MultiCombobox
+                    options={groupOptions}
+                    value={selectedGroups}
+                    onChange={setSelectedGroups}
+                    placeholder="Groups"
+
+                />
+
+                <MultiCombobox
+                    options={skillOptions}
+                    value={selectedSkills}
+                    onChange={setSelectedSkills}
+                    placeholder="Skills"
+                />
+
+                <MultiCombobox
+                    options={TRAVEL_STATUS_OPTIONS}
+                    value={selectedTravelStatus}
+                    onChange={setSelectedTravelStatus}
+                    placeholder="Travel Status"
+                />
+
+                <ComboBox
+                    options={CHECKIN_STATUS_OPTIONS}
+                    value={checkinStatus}
+                    onChange={setCheckinStatus}
+                    placeholder="Availability"
+                />
+
+                <div className="flex gap-2 pt-2">
+                    <Button
+                        className="flex-1"
+                        onClick={() => {
+                            getAllFieldAgents();
+                            setOpenFilter(false);
+                        }}
+                    >
+                        Search
+                    </Button>
+
+                    <Button
+                        variant="outline"
+                        className="flex-1"
+                        onClick={clearAllFilters}
+                    >
+                        Reset
+                    </Button>
+                </div>
+
+            </PopoverContent>
+        </Popover>
+    );
     if (!isLoaded) return <div className="p-6">Loading...</div>;
 
     // =======================================================
@@ -305,98 +372,40 @@ export default function TrackingView() {
     // =======================================================
 
     return (
-        <div className="h-screen flex flex-col bg-background">
+        <div className="relative w-full h-screen overflow-hidden">
 
-            {/* HEADER */}
-            <div className="h-16 border-b px-6 flex  justify-between">
-
-                {/* LEFT SIDE - Tabs */}
-                <Tabs value={mode} onValueChange={setMode} className="w-[300] items-center">
-                    <TabsList className="grid grid-cols-2">
-                        <TabsTrigger value="agents">Field Agent</TabsTrigger>
-                        <TabsTrigger value="customers">Customer</TabsTrigger>
-                    </TabsList>
-                </Tabs>
-
-                {/* RIGHT SIDE - Filters */}
-                {mode === "agents" && (
-                    <div className="flex items-center gap-4">
-
-                        <MultiCombobox
-                            options={groupOptions}
-                            value={selectedGroups}
-                            onChange={setSelectedGroups}
-                            placeholder="Select Groups"
-                            width={220}
-                        />
-
-                        <MultiCombobox
-                            options={skillOptions}
-                            value={selectedSkills}
-                            onChange={setSelectedSkills}
-                            placeholder="Select Skills"
-                            width={220}
-                        />
-
-                        <MultiCombobox
-                            options={TRAVEL_STATUS_OPTIONS}
-                            value={selectedTravelStatus}
-                            onChange={setSelectedTravelStatus}
-                            placeholder="Travel Status"
-                            width={220}
-                        />
-
-                        <ComboBox
-                            options={CHECKIN_STATUS_OPTIONS}
-                            value={checkinStatus}
-                            onChange={setCheckinStatus}
-                            placeholder="Availability"
-                            width={200}
-                        />
-                        <Button
-                            onClick={getAllFieldAgents}
-                            disabled={isSearchDisabled || loadingAgents}
-                        >
-                            <Search className="mr-2 h-4 w-4" />
-                            {loadingAgents ? "Searching..." : "Search"}
-                        </Button>
-                        <Button variant="outline" onClick={clearAllFilters}>
-                            <X className="mr-2 h-4 w-4" />
-                            Reset
-                        </Button>
-
-                    </div>
-                )}
-
-            </div>
-
-            {/* FILTER SUMMARY */}
-            {mode === "agents" && (
-                <SelectedFiltersSummary
-                    items={selectedFilterItems}
-                    onRemove={handleRemoveFilter}
-                    onClear={clearAllFilters}
-                />
-            )}
-
-            {/* MAIN CONTENT */}
-            <div className="flex flex-1 overflow-hidden w-350">
-
-                <UserList
-                    agents={displayedData}
-                    search={search}
-                    mode={mode}
-                    setSearch={setSearch}
-                    setSelectedAgent={setSelectedAgent}
-                    loading={loadingAgents}
-                />
-
+            {/* MAP */}
+            <div className="absolute inset-0">
                 <MapView
                     agents={displayedData}
                     selectedAgent={selectedAgent}
                     setSelectedAgent={setSelectedAgent}
-                />
+                    mode={mode}
+                    refreshKey={refreshKey}
 
+                />
+            </div>
+
+            {/* USER LIST */}
+            <div
+                className="
+                    absolute z-10 drop-shadow-2xl
+                    left-2 right-2 bottom-2
+                    md:left-4 md:right-auto md:top-4 md:bottom-4
+                    w-auto md:w-[380px]
+                    "
+                 >
+                <UserList
+                    agents={displayedData}
+                    search={search}
+                    mode={mode}
+                    setMode={setMode}
+                    setSearch={setSearch}
+                    setSelectedAgent={setSelectedAgent}
+                    loading={loadingAgents}
+                    onRefresh={getAllFieldAgents}
+                    filterUI={filterComponent}
+                />
             </div>
 
         </div>

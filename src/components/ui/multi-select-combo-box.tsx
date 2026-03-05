@@ -50,6 +50,10 @@ export function MultiCombobox({
         onChange(value.filter((v) => v !== val))
     }
 
+    const clearAll = () => {
+        onChange([])
+    }
+
     return (
         <Popover>
             <PopoverTrigger asChild>
@@ -58,8 +62,7 @@ export function MultiCombobox({
                     style={{ width }}
                     className="justify-between min-h-[40px] h-auto px-3"
                 >
-                    <div className="flex items-center gap-1 flex-wrap max-w-[180px]">
-
+                    <div className="flex items-center gap-1 flex-1 min-w-0">
                         {value.length === 0 && (
                             <span className="text-muted-foreground text-sm">
                                 {placeholder}
@@ -74,16 +77,9 @@ export function MultiCombobox({
                                 <Badge
                                     key={val}
                                     variant="secondary"
-                                    className="flex items-center gap-1"
+                                    className="flex items-center gap-1 max-w-[140px] truncate"
                                 >
-                                    {label}
-                                    <X
-                                        className="h-3 w-3 cursor-pointer"
-                                        onClick={(e) => {
-                                            e.stopPropagation()
-                                            remove(val)
-                                        }}
-                                    />
+                                    <span className="truncate">{label}</span>
                                 </Badge>
                             )
                         })}
@@ -93,14 +89,48 @@ export function MultiCombobox({
                             </span>
                         )}
                     </div>
-                    <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+                    <div className="flex items-center gap-1">
+                        {value.length > 0 && (
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                onClick={(e) => {
+                                    e.stopPropagation()
+                                    clearAll()
+                                }}
+                            >
+                                <X className="h-4 w-4" />
+                            </Button>
+                        )}
+
+                        <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+                    </div>
                 </Button>
             </PopoverTrigger>
 
             <PopoverContent style={{ width }} className="p-0">
                 <Command>
-                    <CommandInput placeholder="Search..." />
-                    <CommandList>
+                    <div className="flex items-center gap-2 px-3 pt-3">
+                        <div className="flex-1">
+                            <CommandInput placeholder="Search..." />
+                        </div>
+
+                        {value.length > 0 && (
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 px-2 text-xs"
+                                onClick={(e) => {
+                                    e.stopPropagation()
+                                    clearAll()
+                                }}
+                            >
+                                Clear
+                            </Button>
+                        )}
+                    </div>
+                    <CommandList className="mt-2">
                         <CommandEmpty>No results found.</CommandEmpty>
                         <CommandGroup>
                             {options.map((option) => (

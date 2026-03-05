@@ -18,9 +18,52 @@ export default function MapView({
     agents,
     selectedAgent,
     setSelectedAgent,
+    mode,
+    refreshKey
 }: any) {
     const themeMode = usePreferencesStore((s) => s.themeMode);
+    const [map, setMap] = useState<google.maps.Map | null>(null);
+    const [center, setCenter] = useState({
+        lat: 18.5204,
+        lng: 73.8567,
+    });
+    useEffect(() => {
+        if (!navigator.geolocation) return;
 
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                setCenter({
+                    lat: pos.coords.latitude,
+                    lng: pos.coords.longitude,
+                });
+            },
+            () => {
+                console.log("Location permission denied");
+            }
+        );
+    }, []);
+    useEffect(() => {
+        if (!map || !selectedAgent) return;
+
+        map.panTo({
+            lat: selectedAgent.lat,
+            lng: selectedAgent.lng,
+        });
+
+        map.setZoom(Math.max(map.getZoom() ?? 12, 14));
+    }, [selectedAgent, map]);
+    useEffect(() => {
+        if (!map) return;
+
+        if (selectedAgent) {
+            map.panTo({
+                lat: selectedAgent.lat,
+                lng: selectedAgent.lng,
+            });
+        } else {
+            map.panTo(center);
+        }
+    }, [refreshKey]);
     const mapOptions = React.useMemo<google.maps.MapOptions>(
         () => ({
             styles: themeMode === "dark" ? darkMapStyle : undefined,
@@ -29,10 +72,13 @@ export default function MapView({
             mapTypeControl: false,
             streetViewControl: false,
             fullscreenControl: false,
+
+            padding: {
+                left: 40
+            }
         }),
         [themeMode]
     )
-
 
     function getInitials(name: string) {
         if (!name) return "";
@@ -52,14 +98,18 @@ export default function MapView({
         const [imgError, setImgError] = useState(false)
 
         const statusBorder =
-            agent.status === "available"
-                ? "border-emerald-500"
-                : "border-destructive"
+            mode === "customers"
+                ? "border-purple-500"
+                : agent.status === "available"
+                    ? "border-emerald-500"
+                    : "border-destructive";
 
         const statusStem =
-            agent.status === "available"
-                ? "bg-emerald-500"
-                : "bg-destructive"
+            mode === "customers"
+                ? "bg-purple-500"
+                : agent.status === "available"
+                    ? "bg-emerald-500"
+                    : "bg-destructive";
 
         return (
             <div
@@ -72,7 +122,7 @@ export default function MapView({
 
                 {/* Avatar */}
                 <div
-                    className={`w-10 h-10 rounded-full border-4 ${statusBorder}
+                    className={`w-10 h-10 rounded-full border-3 ${statusBorder}
         overflow-hidden shadow-md
         bg-muted
         flex items-center justify-center
@@ -101,22 +151,15 @@ export default function MapView({
     }
 
     return (
-        <div className="flex-1">
+        <div className="w-full h-full flex-1">
             <GoogleMap
                 mapContainerStyle={containerStyle}
-                center={{ lat: 18.5204, lng: 73.8567 }}
+                center={center}
                 zoom={12}
-                onClick={() => setSelectedAgent(null)}
+                onLoad={(mapInstance) => setMap(mapInstance)}
 
                 options={mapOptions}>
-                {/* <MarkerClustererF
-                    options={{
-                        minimumClusterSize: 3,
-                        gridSize: 40,
-                        maxZoom: 16,
-                    }}
-                >
-                    {(clusterer) => ( */}
+               
                 <>
                     {agents.map((agent: any) => (
                         <OverlayViewF
@@ -132,9 +175,6 @@ export default function MapView({
                         </OverlayViewF>
                     ))}
                 </>
-                {/* )}
-                </MarkerClustererF> */}
-
 
                 {selectedAgent && (
                     <OverlayViewF
@@ -157,15 +197,19 @@ export default function MapView({
                                     </p>
 
                                     <button
-                                        onClick={() => setSelectedAgent(null)}
-                                        className="text-muted-foreground hover:text-foreground"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setSelectedAgent(null);
+                                        }}
+                                        className="text-muted-foreground hover:text-foreground curser-pointer"
                                     >
                                         ✕
                                     </button>
                                 </div>
-                                {selectedAgent.job && (
-                                    <p className="text-xs text-muted-foreground">
-                                        {selectedAgent.job}
+                                {selectedAgent.status && (
+                                    <p className="text-xs text-muted-foreground capitalize">
+                                        Availability Status:
+                                        {selectedAgent.status}
                                     </p>
                                 )}
                                 {selectedAgent.location && (
@@ -183,14 +227,6 @@ export default function MapView({
                                     </div>
                                 )}
 
-                                {/* <div className="flex gap-2 pt-2">
-                                    <Button size="sm" variant="outline">
-                                        Message
-                                    </Button>
-                                    <Button size="sm">
-                                        Call
-                                    </Button>
-                                </div> */}
 
                             </div>
 

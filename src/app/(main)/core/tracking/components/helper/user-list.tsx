@@ -5,9 +5,11 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import { Search } from "lucide-react"
+import { RefreshCw, Search } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 type Entity = {
     id: number
@@ -23,18 +25,24 @@ type Props = {
     agents: Entity[]
     search: string
     mode: string
+    setMode: (v: string) => void
     setSearch: (v: string) => void
     setSelectedAgent: (agent: Entity) => void
     loading: boolean;
+    onRefresh?: () => void
+    filterUI?: React.ReactNode
 }
 
 export default function UserList({
     agents,
     search,
     mode,
+    setMode,
     setSearch,
     setSelectedAgent,
-    loading
+    loading,
+    onRefresh,
+    filterUI,
 }: Props) {
     const [imgError, setImgError] = useState(false)
 
@@ -59,7 +67,7 @@ export default function UserList({
         return (
             <>
                 {Array.from({ length: 6 }).map((_, i) => (
-                    <Card key={i} className="border shadow-sm rounded-xl">
+                    <Card key={i} className="border-border shadow-sm rounded-xl">
                         <CardContent className="p-4 flex gap-3">
 
                             <Skeleton className="h-10 w-10 rounded-full" />
@@ -82,25 +90,49 @@ export default function UserList({
         );
     }
     return (
-        <div className="w-[380px] border-r bg-muted/30 flex flex-col">
-
-            {/* SEARCH */}
-            <div className="p-4 border-b bg-background/80 backdrop-blur">
-                <div className="relative">
-                    <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-
-                    <Input
-                        placeholder={`Search ${mode === "customers" ? "customer" : "agent"}...`}
-                        className="pl-9 h-9 rounded-lg"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                    />
+        <div className="h-[65vh] md:h-full w-full bg-muted rounded-xl shadow-xl flex flex-col overflow-hidden">
+            <div className="p-3 border-b bg-background flex items-center flex-col gap-3">
+                <div className="flex justify-center md:hidden py-2">
+                    <div className="w-10 h-1.5 rounded-full bg-muted"></div>
                 </div>
+                <Tabs value={mode} onValueChange={setMode}>
+                    <TabsList className="grid grid-cols-2">
+                        <TabsTrigger value="agents">Field Agent</TabsTrigger>
+                        <TabsTrigger value="customers">Customer</TabsTrigger>
+                    </TabsList>
+                </Tabs>
+
             </div>
+           
+            {mode === "agents" && <div className="px-3 py-2 flex flex-col gap-4">
 
+                <div className="flex gap-2 mt-2">
+
+                    <div className="relative flex-1">
+                        <Search className="absolute left-3 top-2.5 h-4 w-4 " />
+
+                        <Input
+                            placeholder={`Search agent`}
+                            className="pl-9 h-9 rounded-lg"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </div>
+
+                    {filterUI}
+
+                    <Button
+                        size="icon"
+                        variant="outline"
+                        onClick={onRefresh}
+                    >
+                        <RefreshCw className="h-4 w-4" />
+                    </Button>
+
+                </div>
+            </div>}
             {/* LIST */}
-            <ScrollArea className="flex-1 px-3 py-4 overflow-auto">
-
+            <ScrollArea className="flex-1 px-3 py-3 md:py-4 overflow-auto">
                 <div className="space-y-3">
 
                     {loading ? (
@@ -123,47 +155,59 @@ export default function UserList({
                             key={agent.id}
                             onClick={() => setSelectedAgent(agent)}
                             className="
-                            cursor-pointer
-                            border
-                            shadow-sm
-                            hover:shadow-md
-                            transition-all
-                            hover:-translate-y-[1px]
-                            rounded-xl
+                                relative overflow-hidden
+                                rounded-xl
+                                border border-border
+                                bg-card
+                                shadow-sm hover:shadow-md
+                                hover:bg-accent/40
+                                transition cursor-pointer
+                                p-1
                             "
                         >
 
-                            <CardContent className="p-4 flex gap-3">
+                            {/* LEFT STATUS BAR */}
+                            <div
+                                className={`
+                                    absolute left-0 top-0 h-full w-1.5
+                                    ${mode === "customers"
+                                        ? "bg-purple-500"
+                                        : agent.status === "available"
+                                            ? "bg-emerald-500"
+                                            : "bg-red-500"
+                                    }
+                                `}
+                            />
+
+                            <CardContent className="p-4 flex gap-4 items-center">
 
                                 {/* Avatar */}
-                                <Avatar
-                                    className={`h-10 w-10 ring-2 ${agent.status === "available"
-                                        ? "ring-emerald-500"
-                                        : "ring-red-500"
-                                        }`}
-                                >
-                                        <AvatarImage
-                                            src={agent.avatar}
-                                            className="object-cover"
-                                            alt={agent.name}
-                                            // className="w-full h-full object-cover"
-                                            onError={() => setImgError(true)}
-                                        />
-                                    
+                                <Avatar className={`h-12 w-12 ring-2 
+                                ${mode === "customers"
+                                        ? "ring-purple-400"
+                                        : agent.status === "available"
+                                            ? "ring-emerald-400/50"
+                                            : "ring-red-400/50"
+                                    }
+                                `}
+                                    >
+                                    <AvatarImage
+                                        src={agent.avatar}
+                                        alt={agent.name}
+                                        className="object-cover"
+                                        onError={() => setImgError(true)}
+                                    />
                                     <AvatarFallback>
                                         {getInitials(agent.name)}
                                     </AvatarFallback>
                                 </Avatar>
+
                                 {/* Content */}
                                 <div className="flex-1 min-w-0">
 
                                     {/* Name */}
-                                    <p className="font-medium text-sm leading-none truncate">
-                                        {agent.name
-                                            .toLowerCase()
-                                            .split(" ")
-                                            .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-                                            .join(" ")}
+                                    <p className="text-sm font-semibold truncate text-card-foreground capitalize">
+                                        {agent.name}
                                     </p>
 
                                     {/* Subtitle */}
@@ -175,7 +219,6 @@ export default function UserList({
 
                                     {/* Skills */}
                                     {agent.skills && agent.skills.length > 0 && (
-
                                         <div className="flex flex-wrap gap-1 mt-2">
 
                                             {agent.skills.slice(0, 3).map((s) => (
@@ -198,7 +241,6 @@ export default function UserList({
                                             )}
 
                                         </div>
-
                                     )}
 
                                 </div>
