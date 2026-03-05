@@ -215,4 +215,4 @@ export interface TicketsVisitsDataPayload {
 
 // ============ Calendar View Types ============
 
-export type CalendarViewMode = "day" | "3days" | "week" | "month";
+export type CalendarViewMode = "day" | "3days" | "week" | "month" | "custom";

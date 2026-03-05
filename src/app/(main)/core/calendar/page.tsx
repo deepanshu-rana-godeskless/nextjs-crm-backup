@@ -10,10 +10,13 @@ import {
   formatDateForToast,
   getDefaultDateRange,
   getTimezoneFromCookie,
+  inferViewModeFromRange,
+  getDateRangeFromViewMode,
 } from "./lib/calendar-utils";
 import type {
   FRAgent,
   GroupData,
+  CalendarViewMode,
   OverviewCounts,
   UpcomingVisit,
   UnassignedTicket,
@@ -29,6 +32,9 @@ export default function CalendarPage() {
     from: defaultRange.from,
     to: defaultRange.to,
   });
+
+  // ============ View Mode State ============
+  const [viewMode, setViewMode] = useState<CalendarViewMode>("day");
 
   // ============ Filter State ============
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null);
@@ -112,8 +118,19 @@ export default function CalendarPage() {
       const d = overviewRes.value.data?.[0]?.data;
       if (d) {
         setCounts(d.counts || { upcoming_visits: 0, unassigned_tickets: 0, overdue_tickets: 0, high_priority_tickets: 0 });
-        setUpcomingVisits(d.upcoming_visits || []);
-        setUnassignedTickets(d.unassigned_tickets || []);
+        // Deduplicate by ticket_id (keep first occurrence)
+        const uniqueUpcomingVisits: UpcomingVisit[] = Array.from(
+          new Map(
+            (d.upcoming_visits || []).map((v: UpcomingVisit) => [v.ticket_id, v])
+          ).values()
+        ) as UpcomingVisit[];
+        const uniqueUnassignedTickets: UnassignedTicket[] = Array.from(
+          new Map(
+            (d.unassigned_tickets || []).map((t: UnassignedTicket) => [t.ticket_id, t])
+          ).values()
+        ) as UnassignedTicket[];
+        setUpcomingVisits(uniqueUpcomingVisits);
+        setUnassignedTickets(uniqueUnassignedTickets);
       }
       toast.success(
         `Overview Data from ${fromDisplay} to ${toDisplay} has been successfully loaded`
@@ -170,10 +187,47 @@ export default function CalendarPage() {
   }, []);
 
   // ============ Handlers ============
+
+  /**
+   * Flow A: DatePicker changed → infer view mode, update calendar + APIs
+   */
   const handleDateChange = (from: string, to: string) => {
-    const newRange: DateRange = { from: new Date(from), to: new Date(to) };
+    const fromDate = new Date(from);
+    const toDate = new Date(to);
+    const newRange: DateRange = { from: fromDate, to: toDate };
     setDateRange(newRange);
+    // Smart view mode inference
+    const inferred = inferViewModeFromRange(fromDate, toDate);
+    setViewMode(inferred);
     // Reset agent selection on date change
+    setSelectedAgentIds([]);
+    loadAllData(newRange, selectedGroup, []);
+  };
+
+  /**
+   * Flow B-1: Calendar view mode tab clicked → derive date range, update picker + APIs
+   */
+  const handleViewModeChange = (mode: CalendarViewMode) => {
+    setViewMode(mode);
+    if (mode === "custom") return; // custom is only set via DatePicker
+    // Derive the canonical date range for this mode anchored on today
+    const derived = getDateRangeFromViewMode(mode, new Date());
+    if (derived) {
+      const newRange: DateRange = { from: derived.from, to: derived.to };
+      setDateRange(newRange);
+      setSelectedAgentIds([]);
+      loadAllData(newRange, selectedGroup, []);
+    }
+  };
+
+  /**
+   * Flow B-2: Calendar prev/next/today navigation → update picker range + APIs
+   */
+  const handleVisibleRangeChange = (from: Date, to: Date) => {
+    // FullCalendar end date is exclusive, subtract 1 day for inclusive range
+    const inclusiveTo = new Date(to.getTime() - 86400000);
+    const newRange: DateRange = { from, to: inclusiveTo };
+    setDateRange(newRange);
     setSelectedAgentIds([]);
     loadAllData(newRange, selectedGroup, []);
   };
@@ -220,7 +274,14 @@ export default function CalendarPage() {
           onAgentIdsChange={handleAgentIdsChange}
           onDateChange={handleDateChange}
         />
-        <CalendarView agents={calendarAgents} timezone={getTimezoneFromCookie()} />
+        <CalendarView
+          agents={calendarAgents}
+          timezone={getTimezoneFromCookie()}
+          viewMode={viewMode}
+          dateRange={dateRange}
+          onViewModeChange={handleViewModeChange}
+          onVisibleRangeChange={handleVisibleRangeChange}
+        />
       </div>
     </div>
   );

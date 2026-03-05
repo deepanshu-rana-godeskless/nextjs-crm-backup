@@ -171,59 +171,58 @@ export function CalendarFilters({
   );
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card/50 backdrop-blur-sm px-4 py-3">
+    <div className="flex items-center gap-2.5 rounded-xl border bg-card/50 backdrop-blur-sm px-4 py-3 overflow-x-auto">
       {/* Left: Group + Field Agent */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <ComboBox
-          options={groupOptions}
-          value={selectedGroup || ""}
-          onChange={(val) => onGroupChange(val === "" ? null : val)}
-          placeholder="Select Group"
-          className="w-[180px]"
-        />
-        <AgentMultiSelect
-          agents={agents}
-          selectedIds={selectedAgentIds}
-          onChange={onAgentIdsChange}
-        />
+      <ComboBox
+        options={groupOptions}
+        value={selectedGroup || ""}
+        onChange={(val) => onGroupChange(val === "" ? null : val)}
+        placeholder="Select Group"
+        width={180}
+      />
+      <AgentMultiSelect
+        agents={agents}
+        selectedIds={selectedAgentIds}
+        onChange={onAgentIdsChange}
+      />
 
-        {/* Selected Agent Badges (show first 3) */}
-        {selectedAgentIds.length > 0 && (
-          <div className="hidden sm:flex items-center gap-1 flex-wrap">
-            {selectedAgentIds.slice(0, 3).map((id) => {
-              const agent = agents.find((a) => a.user_id === id);
-              return agent ? (
-                <Badge
-                  key={id}
-                  variant="secondary"
-                  className="text-[10px] px-2 py-0.5 gap-1 cursor-pointer hover:bg-destructive/10"
-                  onClick={() => onAgentIdsChange(selectedAgentIds.filter((i) => i !== id))}
-                >
-                  {agent.field_rep_name}
-                  <X className="h-2.5 w-2.5" />
-                </Badge>
-              ) : null;
-            })}
-            {selectedAgentIds.length > 3 && (
-              <Badge variant="secondary" className="text-[10px] px-2 py-0.5">
-                +{selectedAgentIds.length - 3} more
+      {/* Selected Agent Badges (show first 3) */}
+      {selectedAgentIds.length > 0 && (
+        <div className="hidden sm:flex items-center gap-1 shrink-0">
+          {selectedAgentIds.slice(0, 3).map((id) => {
+            const agent = agents.find((a) => a.user_id === id);
+            return agent ? (
+              <Badge
+                key={id}
+                variant="secondary"
+                className="text-[10px] px-2 py-0.5 gap-1 cursor-pointer hover:bg-destructive/10"
+                onClick={() => onAgentIdsChange(selectedAgentIds.filter((i) => i !== id))}
+              >
+                {agent.field_rep_name}
+                <X className="h-2.5 w-2.5" />
               </Badge>
-            )}
-          </div>
-        )}
-      </div>
+            ) : null;
+          })}
+          {selectedAgentIds.length > 3 && (
+            <Badge variant="secondary" className="text-[10px] px-2 py-0.5">
+              +{selectedAgentIds.length - 3} more
+            </Badge>
+          )}
+        </div>
+      )}
+
+      {/* Spacer to push right side */}
+      <div className="flex-1" />
 
       {/* Right: Date Picker + Schedule Button */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <DatePickerWithRange value={dateRange} onDateChange={onDateChange} />
-        <Button
-          className="gap-1.5 cursor-pointer font-medium"
-          onClick={() => toast.info("Schedule feature coming soon")}
-        >
-          <Plus className="h-4 w-4" />
-          Schedule
-        </Button>
-      </div>
+      <DatePickerWithRange value={dateRange} onDateChange={onDateChange} />
+      <Button
+        className="gap-1.5 cursor-pointer font-medium shrink-0"
+        onClick={() => toast.info("Schedule feature coming soon")}
+      >
+        <Plus className="h-4 w-4" />
+        Schedule
+      </Button>
     </div>
   );
 }
