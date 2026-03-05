@@ -12,7 +12,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getEventColor, generateAgentColor } from "../../lib/calendar-utils";
 import { CalendarEventContent } from "../helpers/calendar-event-content";
-import type { FRAgent, CalendarViewMode } from "../../types/calendar";
+import type { FRAgent, CalendarViewMode, UnassignedTicket, PendingSchedule } from "../../types/calendar";
 
 // ============ Types ============
 
@@ -21,6 +21,7 @@ interface CalendarViewProps {
   timezone: string;
   dateRange: DateRange;
   onVisibleRangeChange: (from: Date, to: Date) => void;
+  onTicketDrop?: (pending: PendingSchedule) => void;
 }
 
 // ============ Helpers ============
@@ -54,6 +55,7 @@ export function CalendarView({
   timezone,
   dateRange,
   onVisibleRangeChange,
+  onTicketDrop,
 }: CalendarViewProps) {
   const calendarRef = useRef<FullCalendar>(null);
   const [viewMode, setViewMode] = useState<CalendarViewMode>("day");
@@ -194,6 +196,47 @@ export function CalendarView({
     setViewMode(mode);
   }, []);
 
+  // ---- External drop: ticket from UT panel landed on the calendar ----
+  const handleEventReceive = useCallback(
+    (info: any) => {
+      if (!onTicketDrop) {
+        info.revert();
+        return;
+      }
+
+      const ticketData: UnassignedTicket | undefined =
+        info.event.extendedProps?.ticketData;
+      if (!ticketData) {
+        info.revert();
+        return;
+      }
+
+      // Determine which agent row it was dropped on
+      const resourceIds = info.event.getResources().map((r: any) => r.id);
+      const agentId = resourceIds.length > 0 ? Number(resourceIds[0]) : 0;
+      const agent = agents.find((a) => a.user_id === agentId);
+      const agentName = agent?.field_rep_name || "Unknown Agent";
+
+      const startTime: Date = info.event.start;
+      const endTime: Date = info.event.end || new Date(startTime.getTime() + 2 * 60 * 60 * 1000);
+
+      // Style the temp event with the ticket's priority color
+      const color = getEventColor(ticketData.priority);
+      info.event.setProp("color", color);
+      info.event.setProp("display", "auto");
+
+      onTicketDrop({
+        ticket: ticketData,
+        agentId,
+        agentName,
+        startTime,
+        endTime,
+        revert: () => info.event.remove(),
+      });
+    },
+    [onTicketDrop, agents]
+  );
+
   // Format header date — show range for multi-day views
   const headerDateStr = useMemo(() => {
     if (dateRange.from && dateRange.to) {
@@ -295,6 +338,8 @@ export function CalendarView({
           headerToolbar={false}
           editable={false}
           selectable={false}
+          droppable={true}
+          eventReceive={handleEventReceive}
           eventContent={(info) => <CalendarEventContent eventInfo={info} />}
           resourceLabelContent={(info) => (
             <div className="flex items-center gap-2 px-2 py-1 cursor-default">

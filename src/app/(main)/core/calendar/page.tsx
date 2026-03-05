@@ -17,10 +17,12 @@ import type {
   OverviewCounts,
   UpcomingVisit,
   UnassignedTicket,
+  PendingSchedule,
 } from "./types/calendar";
 import { OverviewPanel } from "./components/views/overview-panel";
 import { CalendarFilters } from "./components/views/calendar-filters";
 import { CalendarView } from "./components/views/calendar-view";
+import { ScheduleDialog } from "./components/helpers/schedule-dialog";
 
 export default function CalendarPage() {
   // ============ Date Range State ============
@@ -49,6 +51,11 @@ export default function CalendarPage() {
   });
   const [upcomingVisits, setUpcomingVisits] = useState<UpcomingVisit[]>([]);
   const [unassignedTickets, setUnassignedTickets] = useState<UnassignedTicket[]>([]);
+
+  // ============ Schedule State ============
+  const [pendingSchedule, setPendingSchedule] = useState<PendingSchedule | null>(null);
+  const [isScheduleDialogOpen, setIsScheduleDialogOpen] = useState(false);
+  const [isScheduling, setIsScheduling] = useState(false);
 
   // ============ Refs ============
   const initialLoadDone = useRef(false);
@@ -212,6 +219,74 @@ export default function CalendarPage() {
     }
   };
 
+  // ============ Schedule Handlers ============
+
+  /** Called when a UT card is dropped onto the calendar */
+  const handleTicketDrop = useCallback((pending: PendingSchedule) => {
+    setPendingSchedule(pending);
+    setIsScheduleDialogOpen(true);
+  }, []);
+
+  /** Confirm schedule → call API → refresh data */
+  const handleConfirmSchedule = useCallback(async () => {
+    if (!pendingSchedule) return;
+
+    const token = authUtils.getToken();
+    if (!token) {
+      toast.error("Authentication required");
+      return;
+    }
+
+    setIsScheduling(true);
+
+    try {
+      const tz = getTimezoneFromCookie();
+      const res = await calendarServices.scheduleVisit(token, {
+        status: pendingSchedule.ticket.status,
+        ticket_id: pendingSchedule.ticket.ticket_id,
+        assigned_agent_id: pendingSchedule.agentId,
+        expected_start_time: pendingSchedule.startTime.toISOString(),
+        expected_end_time: pendingSchedule.endTime.toISOString(),
+        timezone: tz,
+      });
+
+      if (res?.status) {
+        toast.success(
+          `Ticket #${pendingSchedule.ticket.ticket_id} scheduled to ${pendingSchedule.agentName} successfully`
+        );
+        // Close dialog and clear pending state
+        setIsScheduleDialogOpen(false);
+        setPendingSchedule(null);
+        // Silent refresh — reload all data to reflect the new assignment
+        loadAllData(dateRange, selectedGroup, selectedAgentIds);
+      } else {
+        toast.error(res?.error?.msg || "Failed to schedule visit");
+        // Revert the temp event on failure
+        pendingSchedule.revert();
+        setIsScheduleDialogOpen(false);
+        setPendingSchedule(null);
+      }
+    } catch (err) {
+      console.error("Schedule visit failed:", err);
+      toast.error("Failed to schedule visit. Please try again.");
+      pendingSchedule.revert();
+      setIsScheduleDialogOpen(false);
+      setPendingSchedule(null);
+    } finally {
+      setIsScheduling(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingSchedule, dateRange, selectedGroup, selectedAgentIds]);
+
+  /** Cancel schedule → revert temp event → close dialog */
+  const handleCancelSchedule = useCallback(() => {
+    if (pendingSchedule) {
+      pendingSchedule.revert();
+    }
+    setPendingSchedule(null);
+    setIsScheduleDialogOpen(false);
+  }, [pendingSchedule]);
+
   // ============ Render ============
   return (
     <div className="flex flex-col lg:flex-row gap-4 h-[calc(100vh-8rem)] min-h-[500px]">
@@ -233,17 +308,29 @@ export default function CalendarPage() {
           selectedGroup={selectedGroup}
           selectedAgentIds={selectedAgentIds}
           dateRange={dateRange}
+          hasPendingSchedule={!!pendingSchedule}
           onGroupChange={handleGroupChange}
           onAgentIdsChange={handleAgentIdsChange}
           onDateChange={handleDateChange}
+          onScheduleClick={() => pendingSchedule && setIsScheduleDialogOpen(true)}
         />
         <CalendarView
           agents={calendarAgents}
           timezone={getTimezoneFromCookie()}
           dateRange={dateRange}
           onVisibleRangeChange={handleVisibleRangeChange}
+          onTicketDrop={handleTicketDrop}
         />
       </div>
+
+      {/* Schedule Confirmation Dialog */}
+      <ScheduleDialog
+        open={isScheduleDialogOpen}
+        pending={pendingSchedule}
+        isScheduling={isScheduling}
+        onConfirm={handleConfirmSchedule}
+        onCancel={handleCancelSchedule}
+      />
     </div>
   );
 }

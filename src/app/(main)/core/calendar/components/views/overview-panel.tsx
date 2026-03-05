@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { Draggable } from "@fullcalendar/interaction";
 import { cn } from "@/lib/utils";
 import { getPriorityStyle, formatDisplayDate, formatDisplayTime } from "../../lib/calendar-utils";
 import {
@@ -12,6 +13,7 @@ import {
   MapPin,
   CalendarDays,
   Ticket,
+  GripVertical,
 } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -109,12 +111,16 @@ function UnassignedTicketCard({ ticket }: { ticket: UnassignedTicket }) {
   const style = getPriorityStyle(ticket.priority);
 
   return (
-    <div className={cn(
-      "rounded-xl border bg-card p-3.5 space-y-2.5 transition-all hover:shadow-md hover:border-primary/20 cursor-pointer group",
-    )}>
-      {/* Header: Ticket ID + Priority + Status */}
+    <div
+      className={cn(
+        "draggable-ticket rounded-xl border bg-card p-3.5 space-y-2.5 transition-all hover:shadow-md hover:border-primary/20 cursor-grab active:cursor-grabbing group",
+      )}
+      data-ticket={JSON.stringify(ticket)}
+    >
+      {/* Header: Ticket ID + Priority + Drag handle */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
+          <GripVertical className="h-3.5 w-3.5 text-muted-foreground/40 group-hover:text-muted-foreground transition-colors" />
           <Ticket className="h-3.5 w-3.5 text-muted-foreground" />
           <span className="text-xs font-bold text-foreground">#{ticket.ticket_id}</span>
         </div>
@@ -190,6 +196,28 @@ function MetricCardSkeleton() {
 export function OverviewPanel({ counts, upcomingVisits, unassignedTickets, isLoading }: OverviewPanelProps) {
   const [activeTab, setActiveTab] = useState("upcoming");
 
+  // Initialize FullCalendar Draggable on document.body so it survives any
+  // React re-renders / tab toggles. itemSelector scopes it to .draggable-ticket elements.
+  useEffect(() => {
+    const draggable = new Draggable(document.body, {
+      itemSelector: ".draggable-ticket",
+      eventData(eventEl) {
+        try {
+          const ticket = JSON.parse(eventEl.getAttribute("data-ticket") || "{}");
+          return {
+            title: `#${ticket.ticket_id} – ${ticket.customer_name || "Ticket"}`,
+            duration: "02:00",
+            create: true,
+            extendedProps: { ticketData: ticket },
+          };
+        } catch {
+          return { title: "Ticket", duration: "02:00" };
+        }
+      },
+    });
+    return () => draggable.destroy();
+  }, []); // only once on mount — event delegation handles dynamic children
+
   return (
     <div className="flex flex-col h-full rounded-xl border bg-card/50 backdrop-blur-sm overflow-hidden">
       {/* Header */}
@@ -242,30 +270,29 @@ export function OverviewPanel({ counts, upcomingVisits, unassignedTickets, isLoa
         </Tabs>
       </div>
 
-      {/* Scrollable Ticket List */}
+      {/* Scrollable Ticket List — both panels always in DOM for Draggable; hidden via CSS */}
       <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-2">
-        {activeTab === "upcoming" && (
-          <>
-            {upcomingVisits.length === 0 ? (
-              <EmptyState message="No upcoming work orders for this period" />
-            ) : (
-              upcomingVisits.map((visit) => (
-                <VisitCard key={visit.ticket_id} visit={visit} />
-              ))
-            )}
-          </>
-        )}
-        {activeTab === "unassigned" && (
-          <>
-            {unassignedTickets.length === 0 ? (
-              <EmptyState message="No unassigned tickets for this period" />
-            ) : (
-              unassignedTickets.map((ticket) => (
-                <UnassignedTicketCard key={ticket.ticket_id} ticket={ticket} />
-              ))
-            )}
-          </>
-        )}
+        <div className={activeTab !== "upcoming" ? "hidden" : undefined}>
+          {upcomingVisits.length === 0 ? (
+            <EmptyState message="No upcoming work orders for this period" />
+          ) : (
+            upcomingVisits.map((visit) => (
+              <VisitCard key={visit.ticket_id} visit={visit} />
+            ))
+          )}
+        </div>
+
+        <div
+          className={cn("space-y-2", activeTab !== "unassigned" && "hidden")}
+        >
+          {unassignedTickets.length === 0 ? (
+            <EmptyState message="No unassigned tickets for this period" />
+          ) : (
+            unassignedTickets.map((ticket) => (
+              <UnassignedTicketCard key={ticket.ticket_id} ticket={ticket} />
+            ))
+          )}
+        </div>
       </div>
     </div>
   );

@@ -25,9 +25,11 @@ interface CalendarFiltersProps {
   selectedGroup: string | null;
   selectedAgentIds: number[];
   dateRange: DateRange;
+  hasPendingSchedule?: boolean;
   onGroupChange: (group: string | null) => void;
   onAgentIdsChange: (ids: number[]) => void;
   onDateChange: (from: string, to: string) => void;
+  onScheduleClick?: () => void;
 }
 
 // ============ Agent Multi-Select ============
@@ -161,9 +163,11 @@ export function CalendarFilters({
   selectedGroup,
   selectedAgentIds,
   dateRange,
+  hasPendingSchedule,
   onGroupChange,
   onAgentIdsChange,
   onDateChange,
+  onScheduleClick,
 }: CalendarFiltersProps) {
   const groupOptions = useMemo(
     () => groups.map((g) => ({ value: g.name, label: g.name })),
@@ -218,7 +222,13 @@ export function CalendarFilters({
         <DatePickerWithRange value={dateRange} onDateChange={onDateChange} />
         <Button
           className="gap-1.5 cursor-pointer font-medium"
-          onClick={() => toast.info("Schedule feature coming soon")}
+          onClick={() => {
+            if (hasPendingSchedule && onScheduleClick) {
+              onScheduleClick();
+            } else {
+              toast.info("Drag an unassigned ticket onto the calendar to schedule a visit");
+            }
+          }}
         >
           <Plus className="h-4 w-4" />
           Schedule

@@ -213,6 +213,33 @@ export interface TicketsVisitsDataPayload {
   time_zone: string;
 }
 
+// ============ Schedule Visit Types ============
+
+export interface ScheduleVisitPayload {
+  status: string;
+  ticket_id: number;
+  assigned_agent_id: number;
+  expected_start_time: string; // ISO 8601 e.g. "2025-12-29T10:15:00Z"
+  expected_end_time: string;
+  timezone: string;
+}
+
+export interface ScheduleVisitResponse {
+  status: boolean;
+  data: any;
+  error: Record<string, any>;
+}
+
+/** State held while a dropped ticket awaits confirmation */
+export interface PendingSchedule {
+  ticket: UnassignedTicket;
+  agentId: number;
+  agentName: string;
+  startTime: Date;
+  endTime: Date;
+  revert: () => void; // removes the temp event from the calendar
+}
+
 // ============ Calendar View Types ============
 
 export type CalendarViewMode = "day" | "3days" | "week" | "month";
