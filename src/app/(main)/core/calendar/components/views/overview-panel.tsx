@@ -243,6 +243,7 @@ function UnassignedTicketCard({ ticket }: { ticket: UnassignedTicket }) {
         {/* Top row: Ticket ID + Priority badge */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
+            <GripVertical className="h-5 w-5 text-foreground/50 group-hover:text-foreground/80 transition-colors shrink-0" />
             <div className="h-7 w-7 rounded-lg bg-muted/60 flex items-center justify-center ring-1 ring-border/40 shrink-0">
               <Ticket
                 className="h-5 w-5 text-muted-foreground"
@@ -255,8 +256,6 @@ function UnassignedTicketCard({ ticket }: { ticket: UnassignedTicket }) {
           </div>
 
           <div className="flex items-center gap-1.5">
-            {/* Drag handle — subtle, appears on hover */}
-            <GripVertical className="h-3.5 w-3.5 text-muted-foreground/20 group-hover:text-muted-foreground/50 transition-colors shrink-0" />
             <Badge
               variant="outline"
               className={cn(
@@ -453,7 +452,7 @@ export function OverviewPanel({
       </div>
 
       {/* Scrollable Card List — both panels always in DOM for Draggable; hidden via CSS */}
-      <div className="flex-1 overflow-y-auto px-2 sm:px-4 py-3 sm:py-4">
+      <div className="flex-1 overflow-y-auto sidebar-scrollbar px-2 sm:px-4 py-3 sm:py-4">
         <div className={activeTab !== "upcoming" ? "hidden" : "space-y-2"}>
           {isLoading ? (
             <>

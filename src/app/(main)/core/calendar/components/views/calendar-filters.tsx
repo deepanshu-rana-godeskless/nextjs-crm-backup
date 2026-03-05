@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
-import { Check, ChevronsUpDown, Plus, Search, Users, X } from "lucide-react";
+import { Check, ChevronsUpDown, Route, Search, Users, X } from "lucide-react";
 import { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -206,12 +206,12 @@ export function CalendarFilters({
             if (hasPendingSchedule && onScheduleClick) {
               onScheduleClick();
             } else {
-              toast.info("Drag an unassigned ticket onto the calendar to schedule a visit");
+              toast.info("Smart Scheduling Functionality Coming Soon!");
             }
           }}
         >
-          <Plus className="h-4 w-4" />
-          <span className="hidden md:inline">Schedule</span>
+          <Route className="h-4 w-4" />
+          <span className="hidden md:inline">Smart Scheduling</span>
           <span className="md:hidden">+</span>
         </Button>
       </div>
