@@ -1,0 +1,218 @@
+/**
+ * Calendar Page Types
+ * Type definitions for all calendar API responses and data structures
+ */
+
+// ============ FR/list API Types ============
+
+export interface FRVisitGroup {
+  id: number;
+  name: string;
+  group_id: string;
+  description: string;
+  source: string;
+  is_system_generated: boolean;
+  is_deleted: boolean;
+  colour: string | null;
+  read_only: boolean;
+}
+
+export interface FRVisitAddress {
+  id: number;
+  street1: string;
+  street2: string | null;
+  city: string;
+  state: string;
+  pincode: string | null;
+  country: string;
+  latitude: string;
+  longitude: string;
+  is_primary: boolean;
+  location_name: string;
+}
+
+export interface FRVisit {
+  id: number;
+  fr_name: string;
+  is_active: boolean;
+  name: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  scheduled_date?: string;
+  scheduled_slot: number;
+  status: number;
+  description: string;
+  assigned_user: number;
+  ticket: number;
+  priority: string;
+  site_name: string;
+  site_address: string;
+  expected_start_time: string;
+  expected_end_time: string;
+  accept_reject: number;
+  accept_reject_flag: number;
+  visit_type: string;
+  parent_subject: string;
+  expected_start_time_converted: string;
+  expected_end_time_converted: string;
+  group: FRVisitGroup | string;
+  parent_case_address: FRVisitAddress;
+  instance_url: string;
+  customer_name: string;
+  company_name: string;
+  fr_status: string;
+  sub_status: number;
+}
+
+export interface FRAgent {
+  calender_sync: boolean;
+  visits: FRVisit[];
+  agent_id: number;
+  is_admin: boolean;
+  is_supervisor: boolean;
+  user_id: number;
+  is_active: boolean;
+  created_by?: number;
+  created_at: string;
+  total_resolved_issues: number;
+  total_open_issue: number;
+  field_rep_name: string;
+  location_service_active: boolean;
+  base_latitude?: number;
+  base_longitude?: number;
+  current_latitude?: number;
+  current_longitude?: number;
+  status: string;
+  rating: number;
+  skills?: { id: number; name: string; proficiency: string }[];
+  group_colour?: string;
+  read_only: boolean;
+}
+
+export interface FRListResponseData {
+  count: number | null;
+  current_page: number;
+  total_page: number | null;
+  page_size: number | null;
+  results: FRAgent[];
+  autoschedule_data: any;
+  rejected_visit_data: any;
+}
+
+export interface FRListResponse {
+  status: boolean;
+  data: FRListResponseData[];
+  error: Record<string, any>;
+}
+
+// ============ Tickets/Visits Data API Types ============
+
+export interface OverviewCounts {
+  upcoming_visits: number;
+  unassigned_tickets: number;
+  overdue_tickets: number;
+  high_priority_tickets: number;
+}
+
+export interface UpcomingVisit {
+  ticket_id: number;
+  created_at: string;
+  address: string;
+  status: number;
+  customer_id: number;
+  customer_name: string;
+  customer_email: string;
+  priority: string;
+}
+
+export interface UnassignedTicket {
+  location_name: string;
+  street1: string;
+  street2: string | null;
+  city: string;
+  state: string;
+  country: string;
+  pincode: string | null;
+  ticket_id: number;
+  customer_id: number;
+  customer_name: string;
+  customer_email: string;
+  created_at: string;
+  priority: string;
+  status: string;
+}
+
+export interface OverdueVisit {
+  ticket_id: number;
+  address: string;
+  scheduled_date: string;
+  id: number;
+  status: number;
+  customer_id: number;
+  customer_name: string;
+  customer_email: string;
+  priority: string;
+}
+
+export interface TicketsVisitsInnerData {
+  counts: OverviewCounts;
+  upcoming_visits: UpcomingVisit[];
+  unassigned_tickets: UnassignedTicket[];
+  overdue_visits: OverdueVisit[];
+  high_priority_tickets: any[];
+}
+
+export interface TicketsVisitsDataResponse {
+  status: boolean;
+  data: { status: boolean; data: TicketsVisitsInnerData }[];
+  error: Record<string, any>;
+}
+
+// ============ Ticket Dropdown API Types ============
+
+export interface GroupData {
+  id: number;
+  name: string;
+  group_id: string;
+  description?: string;
+  source: string;
+  is_system_generated: boolean;
+  read_only: boolean;
+  colour?: string;
+}
+
+export interface TicketDropdownData {
+  group_data: GroupData[];
+  location_data: any[];
+  skill_data: any[];
+  skill_sublevel: any[];
+  ticket_type_data: any[];
+}
+
+export interface TicketDropdownResponse {
+  status: boolean;
+  data: TicketDropdownData[];
+  error: Record<string, any>;
+}
+
+// ============ Payload Types ============
+
+export interface FRListPayload {
+  start_date: string;
+  end_date: string;
+  group_name: string | null;
+  fr: number[];
+  source: string;
+  timezone: string;
+}
+
+export interface TicketsVisitsDataPayload {
+  from_date: string;
+  to_date: string;
+  time_zone: string;
+}
+
+// ============ Calendar View Types ============
+
+export type CalendarViewMode = "day" | "3days" | "week" | "month";
