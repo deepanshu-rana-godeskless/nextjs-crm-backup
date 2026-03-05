@@ -350,31 +350,22 @@ export function OverviewPanel({ counts, upcomingVisits, unassignedTickets, isLoa
       </div>
 
       {/* Tabs */}
-      <div className="px-4 pb-2">
+      <div className="px-4 pb-2 relative z-10">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="w-full grid grid-cols-2">
-            <TabsTrigger value="upcoming" className="text-xs">
-              UWO
-              {upcomingVisits.length > 0 && (
-                <Badge variant="secondary" className="ml-1.5 text-[9px] px-1.5 py-0 min-w-[18px] h-[16px]">
-                  {upcomingVisits.length}
-                </Badge>
-              )}
+          <TabsList className="w-full grid grid-cols-2 relative z-10 h-auto">
+            <TabsTrigger value="upcoming" className="text-sm flex items-center justify-center gap-2 flex-wrap h-auto py-1.5 cursor-pointer">
+              <span>Upcoming Work Order</span>
+
             </TabsTrigger>
-            <TabsTrigger value="unassigned" className="text-xs">
-              UT
-              {unassignedTickets.length > 0 && (
-                <Badge variant="secondary" className="ml-1.5 text-[9px] px-1.5 py-0 min-w-[18px] h-[16px]">
-                  {unassignedTickets.length}
-                </Badge>
-              )}
+            <TabsTrigger value="unassigned" className="text-sm flex items-center justify-center gap-2 flex-wrap h-auto py-1.5 cursor-pointer">
+              <span>Unassigned Tickets</span>
             </TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
 
       {/* Scrollable Card List — both panels always in DOM for Draggable; hidden via CSS */}
-      <div className="flex-1 overflow-y-auto px-4 pb-4">
+      <div className="flex-1 overflow-y-auto px-4 py-4">
         <div className={activeTab !== "upcoming" ? "hidden" : "space-y-2.5"}>
           {isLoading ? (
             <>
