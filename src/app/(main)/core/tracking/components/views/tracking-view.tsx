@@ -152,7 +152,7 @@ export default function TrackingView() {
                 lng: c.location__longitude,
 
                 role: "Customer",
-
+                ticket_data:c.ticket_data,
                 location: `${c.location__name}`,
 
                 skills: []
@@ -217,7 +217,8 @@ export default function TrackingView() {
 
                 status: agent.status,
                 skills: agent.skills.map((s: any) => s.name),
-
+                ongoing_visit :agent.ongoing_visit,
+                group_colour:agent.group_colour ?? "",
                 job: agent.travel_status?.name ?? ""
             }));
 
