@@ -88,14 +88,12 @@ export const sidebarItems: NavGroup[] = [
         title: "Tracking",
         url: "/core/tracking",
         icon: Navigation,
-        comingSoon: true,
 
       },
       {
         title: "Reports",
         url: "/core/reports",
         icon: FileChartColumnIncreasing,
-        comingSoon: true,
       },
       // {
       //   title: "Analytics Center",
