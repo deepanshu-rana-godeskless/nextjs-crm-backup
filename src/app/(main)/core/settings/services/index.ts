@@ -9,6 +9,7 @@ import type { GetNotificationConfigResponse, UpdateNotificationConfigResponse, C
 import type { ListDataResponse, AgentsListResponse, AgentSearchPayload, SkillProficiencyResponse, LocationSearchResponse, CreateAgentPayload, CreateAgentResponse, GetAgentDetailsResponse, UpdateAgentPayload, UpdateAgentResponse, DeleteAgentPayload, DeleteAgentResponse, BulkUploadAgentsResponse, BulkDeactivateAgentPayload, BulkDeactivateAgentResponse, BulkDeleteAgentPayload, BulkDeleteAgentResponse, ManagerListResponse, DeactivateAgentPayload, DeactivateAgentResponse, ActivateAgentPayload, ActivateAgentResponse } from "../types/agents";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
 import type { ConfigServerParams, GetPaymentConfigResponse, UpdatePaymentConfigResponse } from '../types/payment-settings';
+import { WhiteLabelResponse } from "../types/white-label";
 
 
 export async function getAllServiceCatalog(token: string, pageNo: number, cookies?: string): Promise<AllServiceCatalogResponse> {
@@ -1109,9 +1110,9 @@ export async function editCustomizeResponse(
         token,
         cookies,
     });
-// ============================================================================
-// NOTIFICATION CONFIG API FUNCTIONS
-// ============================================================================
+    // ============================================================================
+    // NOTIFICATION CONFIG API FUNCTIONS
+    // ============================================================================
 }
 /**
  * Get notification configuration settings
@@ -1183,7 +1184,7 @@ export async function getAgentsList(
     const endpoint = status === "suspended"
         ? `/api/admin/deactive/users/list/?page=${page}`
         : `/api/admin/registered/users/list/?page=${page}`;
-    
+
     return fetchApi({
         endpoint,
         method: 'POST',
@@ -1421,54 +1422,92 @@ export async function activateAgent(
  * Get payment configuration settings
  */
 export async function getPaymentConfig(
-  token: string,
-  cookies?: string
+    token: string,
+    cookies?: string
 ): Promise<GetPaymentConfigResponse> {
-  return fetchApi({
-    endpoint: '/api/admin/noti_config_param/',
-    token,
-    cookies,
-  });
+    return fetchApi({
+        endpoint: '/api/admin/noti_config_param/',
+        token,
+        cookies,
+    });
 }
 
 /**
  * Update payment configuration settings
  */
 export async function updatePaymentConfig(
-  token: string,
-  payload: ConfigServerParams,
-  cookies?: string
+    token: string,
+    payload: ConfigServerParams,
+    cookies?: string
 ): Promise<UpdatePaymentConfigResponse> {
-  return fetchApi({
-    endpoint: '/api/admin/noti_config_param/',
-    method: 'POST',
-    body: payload,
-    token,
-    cookies,
-  });
+    return fetchApi({
+        endpoint: '/api/admin/noti_config_param/',
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
 }
 
 /**
  * Validate payment gateway API key
  */
 export async function validateGatewayKey(
-  token: string,
-  payload: {
-    encrypted_api_key: string;
-    gateway: string;
-    currency: string;
-  },
-  cookies?: string
+    token: string,
+    payload: {
+        encrypted_api_key: string;
+        gateway: string;
+        currency: string;
+    },
+    cookies?: string
 ): Promise<{
-  status: boolean;
-  data?: { msg: string }[];
-  error?: { msg: string };
+    status: boolean;
+    data?: { msg: string }[];
+    error?: { msg: string };
 }> {
-  return fetchApi({
-    endpoint: '/api/validate/gateway/key/',
-    method: 'POST',
-    body: payload,
-    token,
-    cookies,
-  });
+    return fetchApi({
+        endpoint: '/api/validate/gateway/key/',
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+// ============================================================================
+// WHITE LABEL API FUNCTIONS
+// ============================================================================
+
+/**
+ * get white label API
+ */
+export async function getWhiteLabelData(
+    token: string,
+    payload: any,
+    cookies?: string
+): Promise<WhiteLabelResponse> {
+    return fetchApi({
+        endpoint: '/api/web/tenant/white/labels/',
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * save white label API
+ */
+export async function saveWhiteLabelImages(
+    token: string,
+    formData: any,
+    cookies?: string
+): Promise<any> {
+    return fetchApi({
+        endpoint: '/api/snaphelp/white/labels/upload_image/',
+        method: 'POST',
+        body: formData,
+        token,
+        isFormData: true,
+        cookies,
+    });
 }
