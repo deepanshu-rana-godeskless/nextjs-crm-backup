@@ -94,7 +94,6 @@ export const sidebarItems: NavGroup[] = [
         title: "Reports",
         url: "/core/reports",
         icon: FileChartColumnIncreasing,
-        comingSoon: true,
       },
       // {
       //   title: "Analytics Center",
