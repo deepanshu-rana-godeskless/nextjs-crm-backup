@@ -80,22 +80,19 @@ export const sidebarItems: NavGroup[] = [
       },
       {
         title: "Calendar",
-        url: "/core/coming-soon",
+        url: "/core/calendar",
         icon: CalendarDays,
-        comingSoon: true,
       },
       {
         title: "Tracking",
         url: "/core/tracking",
         icon: Navigation,
-        comingSoon: true,
 
       },
       {
         title: "Reports",
         url: "/core/reports",
         icon: FileChartColumnIncreasing,
-        comingSoon: true,
       },
       // {
       //   title: "Analytics Center",
