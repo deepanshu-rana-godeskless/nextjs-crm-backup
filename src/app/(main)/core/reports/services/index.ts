@@ -20,7 +20,6 @@ import type {
 
 /**
  * Fetch field agents visit summary report (paginated)
- * POST /api/admin/agent/report/?page={page}
  */
 export async function getAgentVisitSummary(
   token: string,
@@ -43,7 +42,6 @@ export async function getAgentVisitSummary(
 
 /**
  * Fetch group visit summary report (non-paginated)
- * POST /api/admin/groups/report/
  */
 export async function getGroupVisitSummary(
   token: string,
@@ -65,7 +63,6 @@ export async function getGroupVisitSummary(
 
 /**
  * Fetch list of all field agents
- * GET /api/admin/all_fr_list/
  */
 export async function getFieldAgentsList(
   token: string,
@@ -81,7 +78,6 @@ export async function getFieldAgentsList(
 
 /**
  * Fetch field agent at glance report (single agent metrics)
- * POST /api/admin/agent_at_glance_report/
  */
 export async function getAgentAtGlanceReport(
   token: string,
@@ -103,7 +99,6 @@ export async function getAgentAtGlanceReport(
 
 /**
  * Fetch list of all groups
- * GET /api/admin/group_list/
  */
 export async function getGroupsList(
   token: string,
@@ -119,7 +114,6 @@ export async function getGroupsList(
 
 /**
  * Fetch group at glance report (single group metrics)
- * POST /api/admin/group_at_glance_report/
  */
 export async function getGroupAtGlanceReport(
   token: string,
@@ -141,7 +135,6 @@ export async function getGroupAtGlanceReport(
 
 /**
  * Fetch visit ageing report (paginated)
- * POST /api/admin/ticket_ageing_report/?page={page}
  */
 export async function getVisitAgeingReport(
   token: string,
