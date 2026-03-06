@@ -110,10 +110,6 @@ export default function WhiteLabelLayout() {
             document.title = companyName;
             setCompanyNameDetails(companyName);
         }
-        if (data?.admin_header_image) {
-            const favicon = document.querySelector("link[rel~='icon']");
-            favicon?.setAttribute('href', data.admin_header_image);
-        }
         const setterMap = {
             admin: setAdminFiles,
             snapHelp: setSnapHelpFiles,
