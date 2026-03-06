@@ -286,7 +286,7 @@ export interface VisitAgeingReportPayload {
 // FIELD SERVICE RESOLUTION REPORT
 // =========================================================================
 
-/** Agent item from /api/ticket/list/filter/data/ → fr_list */
+
 export interface FilterDataAgent {
   id: number;
   agent_id: number;
@@ -305,12 +305,12 @@ export interface FilterDataAgent {
   location_service_active: boolean;
 }
 
-/** Status item from /api/ticket/list/filter/data/ → status_list */
+
 export interface StatusItem {
   name: string;
 }
 
-/** Combined filter data response from /api/ticket/list/filter/data/ */
+
 export interface FilterDataResponseData {
   fr_list: FilterDataAgent[];
   status_list: StatusItem[];
@@ -324,7 +324,7 @@ export interface FilterDataResponse {
   error: Record<string, any>;
 }
 
-/** Requestor item from /api/requestor/dropdown/list/ */
+
 export interface RequestorItem {
   id: number;
   full_name: string | null;
@@ -336,7 +336,7 @@ export interface RequestorListResponse {
   error: Record<string, any>;
 }
 
-/** Bulk download list payload (POST /api/tickets/bulk_download_list/) */
+
 export interface BulkDownloadPayload {
   fr_id: string;
   from_date: string;
@@ -381,7 +381,7 @@ export interface BulkDownloadResponse {
   error: Record<string, any>;
 }
 
-/** Export zip payload (POST /api/service_catalog/tickets/export/zip/) */
+
 export interface ExportZipPayload {
   ticket_ids: number[];
   combination: number;
@@ -398,7 +398,7 @@ export interface ExportZipResponse {
   error: Record<string, any>;
 }
 
-/** Download history item from /api/downloads/history/ */
+
 export interface DownloadHistoryItem {
   ref_id: number;
   user_name: string;
