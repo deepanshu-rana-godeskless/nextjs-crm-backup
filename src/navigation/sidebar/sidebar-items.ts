@@ -88,7 +88,6 @@ export const sidebarItems: NavGroup[] = [
         title: "Tracking",
         url: "/core/tracking",
         icon: Navigation,
-        comingSoon: true,
 
       },
       {
