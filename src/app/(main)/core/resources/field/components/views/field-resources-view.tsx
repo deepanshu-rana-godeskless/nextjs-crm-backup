@@ -124,14 +124,31 @@ export function FieldResourcesView() {
     const handleCreate = async (payload: any) => {
         setCreateOpen(true);
         setCreating(true);
+        let createdResp;
         try {
-            if (invThirdPartySync) await createNewFreshServiceFieldResource(payload, token);
-            else await createNewFieldResource(payload, token);
-            const res = await getAllFieldResource(token, page);
-            setData(res.data?.[0]?.results ?? []);
+            if (invThirdPartySync) createdResp = await createNewFreshServiceFieldResource(payload, token);
+            else createdResp = await createNewFieldResource(payload, token);
+            if (createdResp.status) {
+                const res = await getAllFieldResource(token, page);
+                const mobileResource = await getMobileResources(token);
+                const limitedagent = await getLimitedAgents(token);
+                setLimitedAgents(limitedagent?.data ?? []);
+                setMobileResources(mobileResource?.data?.[0] ?? []);
+                setData(res.data?.[0]?.results ?? []);
 
-            toast.success("New Field Resource created successfully");
-            return true; // SUCCESS
+                toast.success("New Field Resource created successfully");
+                return true; // SUCCESS
+            } else {
+                const parsed = JSON.parse(createdResp.error.message);
+                const errorMsg = parsed.error?.msg;
+                const errorCode = parsed.error?.error_code;
+                if (errorCode === 3258)
+                    toast.error(errorMsg);
+                else
+                    toast.error("Failed to create resources");
+                setCreateOpen(false);
+                return false;
+            }
         } catch (error) {
             toast.error("Failed to create field resource");
             return false; // FAILURE
