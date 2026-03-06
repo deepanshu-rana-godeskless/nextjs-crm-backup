@@ -1,0 +1,139 @@
+"use client";
+
+import * as React from "react";
+import { CalendarDays } from "lucide-react";
+import { format, subDays, subMonths, subYears, isSameDay } from "date-fns";
+import { DateRange } from "react-day-picker";
+
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+
+interface DatePickerWithRangeProps extends React.HTMLAttributes<HTMLDivElement> {
+  onDateChange?: (from: string, to: string) => void;
+  value?: DateRange;
+}
+
+interface DateRangePreset {
+  label: string;
+  getValue: () => DateRange;
+}
+
+const getPresets = (): DateRangePreset[] => {
+  const today = new Date();
+  return [
+    { label: "Last 7 Days", getValue: () => ({ from: subDays(today, 7), to: today }) },
+    { label: "Last 1 Month", getValue: () => ({ from: subMonths(today, 1), to: today }) },
+    { label: "Last 3 Months", getValue: () => ({ from: subMonths(today, 3), to: today }) },
+    { label: "Last 6 Months", getValue: () => ({ from: subMonths(today, 6), to: today }) },
+    { label: "Last 1 Year", getValue: () => ({ from: subYears(today, 1), to: today }) },
+    { label: "Last 2 Years", getValue: () => ({ from: subYears(today, 2), to: today }) },
+    { label: "Last 3 Years", getValue: () => ({ from: subYears(today, 3), to: today }) },
+    { label: "Last 5 Years", getValue: () => ({ from: subYears(today, 5), to: today }) },
+  ];
+};
+
+function getActivePresetIndex(
+  dateRange: DateRange | undefined,
+  presets: DateRangePreset[]
+): number {
+  if (!dateRange?.from || !dateRange?.to) return -1;
+  for (let i = 0; i < presets.length; i++) {
+    const presetRange = presets[i].getValue();
+    if (
+      presetRange.from &&
+      presetRange.to &&
+      isSameDay(dateRange.from, presetRange.from) &&
+      isSameDay(dateRange.to, presetRange.to)
+    ) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+export function DatePickerWithRange({
+  className,
+  onDateChange,
+  value,
+}: DatePickerWithRangeProps) {
+  const presets = getPresets();
+  const date = value;
+
+  const activePresetIndex = getActivePresetIndex(date, presets);
+
+  const handleSelect = (range: DateRange | undefined) => {
+    if (range?.from && range?.to && onDateChange) {
+      onDateChange(
+        format(range.from, "yyyy-MM-dd"),
+        format(range.to, "yyyy-MM-dd")
+      );
+    }
+  };
+
+  const handlePresetClick = (preset: DateRangePreset) => {
+    handleSelect(preset.getValue());
+  };
+
+  return (
+    <div className={cn("grid gap-2", className)}>
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button
+            id="date"
+            variant="outline"
+            className={cn(
+              "w-full sm:w-[260px] justify-start text-left font-normal text-sm cursor-pointer",
+              !date && "text-muted-foreground"
+            )}
+          >
+            <CalendarDays className="mr-2 h-4 w-4 shrink-0" />
+            {date?.from ? (
+              date.to ? (
+                <>
+                  {format(date.from, "LLL dd, y")} &ndash;{" "}
+                  {format(date.to, "LLL dd, y")}
+                </>
+              ) : (
+                format(date.from, "LLL dd, y")
+              )
+            ) : (
+              <span>Pick a date</span>
+            )}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-0" align="end">
+          <div className="flex flex-col md:flex-row gap-0">
+            <div className="flex md:flex-col gap-1 p-2 border-b md:border-b-0 md:border-r bg-muted/30">
+              {presets.map((preset, index) => (
+                <Button
+                  key={preset.label}
+                  variant={activePresetIndex === index ? "default" : "ghost"}
+                  size="sm"
+                  className="text-sm justify-start md:w-32 cursor-pointer"
+                  onClick={() => handlePresetClick(preset)}
+                >
+                  {preset.label}
+                </Button>
+              ))}
+            </div>
+            <Calendar
+              initialFocus
+              mode="range"
+              defaultMonth={date?.from}
+              selected={date}
+              onSelect={handleSelect}
+              numberOfMonths={2}
+              disabled={(calDate) => calDate > new Date()}
+            />
+          </div>
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+}
