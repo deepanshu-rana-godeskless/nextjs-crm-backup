@@ -145,7 +145,7 @@ function VisitCard({ visit }: { visit: UpcomingVisit }) {
             />
           </div>
           <span className="text-xs font-bold text-muted-foreground tracking-widest uppercase">
-            #{visit.ticket_id}
+            #{visit.id}
           </span>
         </div>
 
@@ -406,7 +406,7 @@ export function OverviewPanel({
         try {
           const ticket = JSON.parse(eventEl.getAttribute("data-ticket") || "{}");
           return {
-            title: `#${ticket.ticket_id} – ${ticket.customer_name || "Ticket"}`,
+            title: `#${ticket.id} – ${ticket.customer_name || "Ticket"}`,
             duration: "02:00",
             create: true,
             extendedProps: { ticketData: ticket },
@@ -463,7 +463,7 @@ export function OverviewPanel({
             <EmptyState message="No upcoming work orders for this period" />
           ) : (
             upcomingVisits.map((visit) => (
-              <VisitCard key={visit.ticket_id} visit={visit} />
+              <VisitCard key={visit.id} visit={visit} />
             ))
           )}
         </div>

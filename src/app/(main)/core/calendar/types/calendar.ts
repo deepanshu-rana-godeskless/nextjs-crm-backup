@@ -116,7 +116,7 @@ export interface OverviewCounts {
 }
 
 export interface UpcomingVisit {
-  ticket_id: number;
+  id: number;
   created_at: string;
   address: string;
   status: number;
