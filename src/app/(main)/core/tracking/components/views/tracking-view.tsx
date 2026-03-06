@@ -8,8 +8,8 @@ import { ComboBox } from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
 import { SlidersHorizontal, X } from "lucide-react";
 
-import UserList from "../helper/user-list";
-import MapView from "../helper/map-view";
+import UserList from "../helpers/user-list";
+import MapView from "../helpers/map-view";
 
 
 
