@@ -186,3 +186,77 @@ These serve as the fallback; there is no separate default.css file. */
 .animate-blink {
   animation: blink 1.5s linear infinite !important;
 }
+
+/* Sidebar scrollbar — always visible, slim and clean */
+.sidebar-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,0,0,0.15) transparent;
+  overflow-y: auto;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 4px 0;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.15);
+  border-radius: 100px;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(0,0,0,0.25);
+}
+
+.dark .sidebar-scrollbar {
+  scrollbar-color: rgba(255,255,255,0.18) transparent;
+}
+
+.dark .sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.18);
+}
+
+.dark .sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,255,255,0.3);
+}
+
+/* FullCalendar scrollbar styling */
+.fc .fc-scroller {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,0,0,0.15) transparent;
+}
+
+.fc .fc-scroller::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.fc .fc-scroller::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 4px 0;
+}
+
+.fc .fc-scroller::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.15);
+  border-radius: 100px;
+}
+
+.fc .fc-scroller::-webkit-scrollbar-thumb:hover {
+  background: rgba(0,0,0,0.25);
+}
+
+.dark .fc .fc-scroller {
+  scrollbar-color: rgba(255, 255, 255, 0.323) transparent;
+}
+
+.dark .fc .fc-scroller::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.18);
+}
+
+.dark .fc .fc-scroller::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,255,255,0.3);
+}
