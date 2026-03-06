@@ -110,7 +110,7 @@ export function ChangePasswordDialog({
                 toastError(resp.error.msg || "Failed to change password");
             }
         } catch (error: any) {
-            toastError(error.msg || "Failed to change password");
+            toastError(error?.error.msg || "Failed to change password");
         } finally {
             setUpdating(false);
         }
