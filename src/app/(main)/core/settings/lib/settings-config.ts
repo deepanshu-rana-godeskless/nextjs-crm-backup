@@ -163,12 +163,14 @@ function getWhiteLabelFlags(): {
   snaphelpWhitelabel: boolean;
   trackhelpGreylabel: boolean;
   adminGreylabel: boolean;
+  pdfWhiteLabel: boolean;
 } {
   if (typeof window === "undefined") {
     return {
       snaphelpWhitelabel: false,
       trackhelpGreylabel: false,
       adminGreylabel: false,
+      pdfWhiteLabel: false
     };
   }
   try {
@@ -176,12 +178,14 @@ function getWhiteLabelFlags(): {
       snaphelpWhitelabel: getPreferenceCookie("snaphelpWhitelabel") === "true",
       trackhelpGreylabel: getPreferenceCookie("trackhelpGreylabel") === "true",
       adminGreylabel: getPreferenceCookie("adminGreylabel") === "true",
+      pdfWhiteLabel: getPreferenceCookie("pdfWhiteLabel") === "true"
     };
   } catch {
     return {
       snaphelpWhitelabel: false,
       trackhelpGreylabel: false,
       adminGreylabel: false,
+      pdfWhiteLabel: false
     };
   }
 }
@@ -280,11 +284,11 @@ export const SETTINGS_CATEGORIES = {
     description: 'Customize branding and white-label settings',
     icon: Palette,
     isVisible: () => {
-      const { snaphelpWhitelabel, trackhelpGreylabel, adminGreylabel } =
+      const { snaphelpWhitelabel, trackhelpGreylabel, adminGreylabel, pdfWhiteLabel } =
         getWhiteLabelFlags();
       return (
         isStaffOrAdmin() &&
-        (snaphelpWhitelabel || trackhelpGreylabel || adminGreylabel)
+        (snaphelpWhitelabel || trackhelpGreylabel || adminGreylabel || pdfWhiteLabel)
       );
     },
   },
