@@ -90,20 +90,19 @@ export default function UserList({
         );
     }
     return (
-        <div className="h-[65vh] md:h-full w-full bg-muted rounded-xl shadow-xl flex flex-col overflow-hidden">
-            <div className="p-3 border-b bg-background flex items-center flex-col gap-3">
-                <div className="flex justify-center md:hidden py-2">
-                    <div className="w-10 h-1.5 rounded-full bg-muted"></div>
-                </div>
-                <Tabs value={mode} onValueChange={setMode}>
-                    <TabsList className="grid grid-cols-2">
-                        <TabsTrigger value="agents">Field Agent</TabsTrigger>
-                        <TabsTrigger value="customers">Customer</TabsTrigger>
-                    </TabsList>
-                </Tabs>
-
+        <div className="h-[65vh] md:h-full w-full bg-muted rounded-xl shadow-xl flex flex-col overflow-hidden **pr-0**">            <div className="p-3 border-b bg-background flex items-center flex-col gap-3">
+            <div className="flex justify-center md:hidden py-2">
+                <div className="w-10 h-1.5 rounded-full bg-muted"></div>
             </div>
-           
+            <Tabs value={mode} onValueChange={setMode}>
+                <TabsList className="grid grid-cols-2">
+                    <TabsTrigger value="agents">Field Agent</TabsTrigger>
+                    <TabsTrigger value="customers">Customer</TabsTrigger>
+                </TabsList>
+            </Tabs>
+
+        </div>
+
             {mode === "agents" && <div className="px-3 py-2 flex flex-col gap-4">
 
                 <div className="flex gap-2 mt-2">
@@ -113,8 +112,7 @@ export default function UserList({
 
                         <Input
                             placeholder={`Search agent`}
-                            className="pl-9 h-9 rounded-lg"
-                            value={search}
+                            className="pl-9 h-9 rounded-lg bg-background border-border focus-visible:ring-1 focus-visible:ring-ring" value={search}
                             onChange={(e) => setSearch(e.target.value)}
                         />
                     </div>
@@ -132,7 +130,8 @@ export default function UserList({
                 </div>
             </div>}
             {/* LIST */}
-            <ScrollArea className="flex-1 px-3 py-3 md:py-4 overflow-auto">
+            <ScrollArea className="flex-1 py-3 md:py-4 overflow-auto  px-3">
+                {/* <ScrollArea className={`flex-1 py-3 md:py-4 overflow-auto px-3 pr-4`}> */}
                 <div className="space-y-3">
 
                     {loading ? (
@@ -162,6 +161,7 @@ export default function UserList({
                                 shadow-sm hover:shadow-md
                                 hover:bg-accent/40
                                 transition cursor-pointer
+                                w-[350]
                                 p-1
                             "
                         >
@@ -169,7 +169,8 @@ export default function UserList({
                             {/* LEFT STATUS BAR */}
                             <div
                                 className={`
-                                    absolute left-0 top-0 h-full w-1.5
+                                    absolute left-[0px] top-[0px] bottom-[0px] w-1.5 
+                                    rounded-l-xl
                                     ${mode === "customers"
                                         ? "bg-purple-500"
                                         : agent.status === "available"
@@ -190,7 +191,7 @@ export default function UserList({
                                             : "ring-red-400/50"
                                     }
                                 `}
-                                    >
+                                >
                                     <AvatarImage
                                         src={agent.avatar}
                                         alt={agent.name}
