@@ -86,6 +86,15 @@ export function FieldResourceTable<TData>({
                   ))}
                 </TableRow>
               ))
+            ) : table.getRowModel().rows.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="text-center py-10 text-muted-foreground"
+                >
+                  No field resources found.
+                </TableCell>
+              </TableRow>
             ) : (
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id}>

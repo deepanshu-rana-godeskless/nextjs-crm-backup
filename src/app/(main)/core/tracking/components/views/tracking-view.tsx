@@ -394,7 +394,7 @@ export default function TrackingView() {
                     md:left-4 md:right-auto md:top-4 md:bottom-4
                     w-auto md:w-[380px]
                     "
-                 >
+            >
                 <UserList
                     agents={displayedData}
                     search={search}

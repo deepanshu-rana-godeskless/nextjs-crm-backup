@@ -67,7 +67,7 @@ export function DisaasociateFieldResourceDialog({
                             onClick={onConfirm}
                             disabled={loading}
                         >
-                            {loading ? "Deleting..." : "Delete"}
+                            {loading ? "Dissociating..." : "Dissociate"}
                         </Button>
                     </div>
                 </div>

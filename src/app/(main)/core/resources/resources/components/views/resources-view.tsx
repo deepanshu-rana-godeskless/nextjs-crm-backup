@@ -116,14 +116,26 @@ export function ResourcesView() {
 
     const handleCreate = async (payload: any) => {
         setCreateOpen(true);
+        let createdData;
         try {
-            if (invThirdPartySync || isWarehouseManager) await createNewFreshServiceResource(payload, token)
-            else await createNewResource(payload, token);
-            const res = await getAllResources(token, page);
-            setData(res.data?.[0]?.results ?? []);
-
-            toast.success("New Resource created successfully");
-            return true; // SUCCESS
+            if (invThirdPartySync || isWarehouseManager) createdData = await createNewFreshServiceResource(payload, token)
+            else createdData = await createNewResource(payload, token);
+            if (createdData.status) {
+                const res = await getAllResources(token, page);
+                setData(res.data?.[0]?.results ?? []);
+                toast.success("New Resource created successfully");
+                return true; // SUCCESS
+            } else {
+                const parsed = JSON.parse(createdData.error.message);
+                const errorMsg = parsed.error?.msg;
+                const errorCode = parsed.error?.error_code;
+                if (errorCode === 3150)
+                    toast.error(errorMsg);
+                else
+                    toast.error("Failed to create resources");
+                setCreateOpen(false);
+                return false;
+            }
         } catch (error) {
             toast.error("Failed to create resource");
             return false; // FAILURE
@@ -167,7 +179,15 @@ export function ResourcesView() {
                 toast.success("Resource updated successfully");
                 setEditOpen(false);
             } else {
-                toast.error("Failed to update resource");
+                const parsed = JSON.parse(updatedResp.error.message);
+                const errorMsg = parsed.error?.msg;
+                const errorCode = parsed.error?.error_code;
+                if (errorCode === 3150)
+                    toast.error(errorMsg);
+                else
+                    toast.error("Failed to update resources");
+                setCreateOpen(false);
+                return false;
             }
         } catch (error) {
             toast.error("Failed to update resource");
@@ -205,7 +225,7 @@ export function ResourcesView() {
             const payload = {
                 // name: searchName || "",
                 // resource_id: searchResourceId || "",
-                search_text: searchNameOrResourceId || "",
+                search_text: searchNameOrResourceId.trim() || "",
                 invresource_type: searchType ? Number(searchType) : "",
                 location_id: searchLocation ? Number(searchLocation) : "",
             };
@@ -230,21 +250,6 @@ export function ResourcesView() {
 
                 {/* LEFT SIDE → stays left */}
                 <div className="flex flex-col md:flex-row gap-4">
-                    {/* <Input
-                        placeholder="Name"
-                        value={searchName}
-                        onChange={(e) => setSearchName(e.target.value)}
-                        className="md:w-[220px] w-180"
-                    />
-
-                    <Input
-                        placeholder="Resource Id"
-                        value={searchResourceId}
-                        onChange={(e) => setSearchResourceId(e.target.value)}
-                        className="md:w-[220px] w-180"
-                    /> */}
-
-
                     <Input
                         placeholder="Enter Name or Resource Id"
                         value={searchNameOrResourceId}

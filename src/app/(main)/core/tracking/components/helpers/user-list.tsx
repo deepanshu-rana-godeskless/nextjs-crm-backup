@@ -67,7 +67,8 @@ export default function UserList({
         return (
             <>
                 {Array.from({ length: 6 }).map((_, i) => (
-                    <Card key={i} className="border-border shadow-sm rounded-xl">
+                    <Card key={i} className="relative overflow-hidden rounded-xl border border-border bg-card
+                                shadow-sm hover:shadow-md hover:bg-accent/40 transition cursor-pointer w-[350] p-1">
                         <CardContent className="p-4 flex gap-3">
 
                             <Skeleton className="h-10 w-10 rounded-full" />

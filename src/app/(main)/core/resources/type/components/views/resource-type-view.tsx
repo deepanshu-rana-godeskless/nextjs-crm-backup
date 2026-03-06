@@ -108,12 +108,25 @@ export function ResourceTypeView() {
         setCreating(true);
         try {
 
-            await createNewResourceType(payload, token);
-            const res = await getAllResourceType(token, page);
-            setData(res.data?.[0]?.results ?? []);
+            const createdData = await createNewResourceType(payload, token);
+            if (createdData.status) {
+                const res = await getAllResourceType(token, page);
+                setData(res.data?.[0]?.results ?? []);
 
-            toast.success("New Resource Type created successfully");
-            return true; // SUCCESS
+                toast.success("New Resource Type created successfully");
+                return true;
+
+            } else {
+                const parsed = JSON.parse(createdData.error.message);
+                const errorMsg = parsed.error?.msg;
+                const errorCode = parsed.error?.error_code;
+                if (errorCode === 3128)
+                    toast.error(errorMsg);
+                else
+                    toast.error("Failed to create resource type");
+                setCreating(false);
+                return false;
+            }
         } catch (error) {
             toast.error("Failed to create resource type");
             return false; // FAILURE
@@ -185,8 +198,8 @@ export function ResourceTypeView() {
             const payload = {
                 // name: searchName || "",
                 // description: searchDescription || "",
-                search_text: searchNameOrDescription || "",
-                ...(searchType && { resource_type: searchType }),
+                search_text: searchNameOrDescription.trim() || "",
+                ...(searchType && { resource_type: searchType.trim() }),
             };
 
             const res = await searchResourceType(payload, page, token);
