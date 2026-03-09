@@ -99,16 +99,16 @@ export default function MapView({
 
         const statusBorder =
             mode === "customers"
-                ? "border-purple-500"
+                ? "border-blue-500"
                 : agent.status === "available"
-                    ? "border-emerald-500"
+                    ? "border-green-700"
                     : "border-destructive";
 
         const statusStem =
             mode === "customers"
-                ? "bg-purple-500"
+                ? "bg-blue-500"
                 : agent.status === "available"
-                    ? "bg-emerald-500"
+                    ? "bg-emerald-700"
                     : "bg-destructive";
 
         return (
@@ -159,7 +159,7 @@ export default function MapView({
                 onLoad={(mapInstance) => setMap(mapInstance)}
 
                 options={mapOptions}>
-               
+
                 <>
                     {agents.map((agent: any) => (
                         <OverlayViewF
@@ -207,9 +207,23 @@ export default function MapView({
                                     </button>
                                 </div>
                                 {selectedAgent.status && (
-                                    <p className="text-xs text-muted-foreground capitalize">
-                                        Availability Status:
-                                        {selectedAgent.status}
+                                    <p className="text-xs text-primary capitalize">
+                                        Availability Status: {"  "}
+
+                                        <Badge
+                                            variant="outline"
+                                            className="
+                                                            shrink-0
+                                                            font-semibold
+                                                            text-xs
+                                                            px-2.5 py-1
+                                                            rounded-md
+                                                            bg-primary/10
+                                                            text-primary
+                                                        "
+                                        >
+                                            {selectedAgent.status}
+                                        </Badge>
                                     </p>
                                 )}
                                 {selectedAgent.location && (
@@ -219,7 +233,7 @@ export default function MapView({
                                 )}
                                 {selectedAgent.skills?.length > 0 && (
                                     <div className="flex gap-1 flex-wrap">
-                                        {selectedAgent.skills.slice(0, 3).map((s: string) => (
+                                        {selectedAgent.skills.map((s: string) => (
                                             <Badge key={s} variant="secondary" className="text-[10px]">
                                                 {s}
                                             </Badge>
