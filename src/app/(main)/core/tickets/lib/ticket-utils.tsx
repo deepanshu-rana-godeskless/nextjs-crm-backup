@@ -74,15 +74,8 @@ export async function handleDeleteTicket(ticket: any, meta: any) {
             const message = result?.data?.[0]?.msg;
             if (message) toastSuccess(message);
 
-            if (meta?.getAllTicketsList && meta?.token && meta?.params) {
-                const updated = await meta.getAllTicketsList(
-                    meta.token,
-                    meta.params,
-                    meta.page,
-                    meta.cookies
-                );
-                meta?.onTicketDeleted?.(updated);
-            }
+            // Let the parent container refetch the ticket list
+            await meta?.onTicketDeleted?.();
         } else {
             toastError("Failed to delete ticket");
         }

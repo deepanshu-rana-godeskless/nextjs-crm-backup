@@ -17,7 +17,7 @@ import {
     useCardClick,
 } from "../../lib/ticket-utils";
 import { cn, formatToIST, getBearerToken } from "@/lib/utils";
-import { deleteTicket, getAllTicketsList } from "../../services";
+import { deleteTicket } from "../../services";
 import type { TicketRow } from "../../types/ticket";
 import { MapPin } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
@@ -95,10 +95,12 @@ function KanbanTicketCard({
     ticket,
     page,
     userRole,
+    onTicketDeleted,
 }: {
     ticket: TicketRow;
     page: number;
     userRole: string | undefined;
+    onTicketDeleted?: () => void;
 }) {
     const goToTicketDetails = useGoToTicketDetails();
     const { handleClick, handleKeyDown } = useCardClick(ticket, goToTicketDetails);
@@ -144,25 +146,8 @@ function KanbanTicketCard({
     /* ----------------------------- DELETE + REFRESH ------------------------- */
 
     const token = getBearerToken();
-    const params = {
-        status: "",
-        fr_id: "",
-        search_text: ""
-    };
+    const params = {};
     const cookies = "";
-
-    const [refreshing, setRefreshing] = React.useState(false);
-
-    const handleDeleteAndRefresh = React.useCallback(async () => {
-        setRefreshing(true);
-
-        try {
-            await deleteTicket(token, ticket.id, cookies);
-            await getAllTicketsList(token, params, page, cookies);
-        } finally {
-            setRefreshing(false);
-        }
-    }, [token, ticket.id, cookies, params, page]);
 
     /* ------------------------------ RENDER ---------------------------------- */
 
@@ -270,12 +255,11 @@ function KanbanTicketCard({
                         ticket={ticket}
                         meta={{
                             deleteTicket,
-                            getAllTicketsList,
                             token,
                             params,
                             page,
                             cookies,
-                            onTicketDeleted: handleDeleteAndRefresh,
+                            onTicketDeleted,
                             goToTicketDetails,
                         }}
                     />
@@ -299,6 +283,7 @@ interface KanbanViewProps {
     pageSize?: number;
     onPageChange?: (page: number) => void;
     isCustomerTrialExpired?: boolean;
+    onTicketDeleted?: () => void;
 }
 
 export default function KanbanView({
@@ -307,6 +292,7 @@ export default function KanbanView({
     error = null,
     isCustomerTrialExpired = false,
     currentPage = 1,
+    onTicketDeleted,
 }: KanbanViewProps) {
     /* ------------------------------ HOOKS ----------------------------------- */
 
@@ -487,6 +473,7 @@ export default function KanbanView({
                                                                     ticket={t}
                                                                     page={currentPage}
                                                                     userRole={userRole}
+                                                                    onTicketDeleted={onTicketDeleted}
                                                                 />
                                                             </div>
                                                         )}

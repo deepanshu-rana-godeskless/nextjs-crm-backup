@@ -8,7 +8,7 @@ import { getTicketDisplayId, getRequesterDisplay, getUserRole, TicketActionsIcon
 import { formatToIST, getBearerToken } from "@/lib/utils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Ticket } from "lucide-react";
-import { deleteTicket, getAllTicketsList } from "../../services";
+import { deleteTicket } from "../../services";
 import {
     Tooltip,
     TooltipContent,
@@ -77,6 +77,7 @@ interface StackViewProps {
     pageSize?: number;
     onPageChange?: (page: number) => void;
     isCustomerTrialExpired?: boolean;
+    onTicketDeleted?: () => void;
 }
 
 export default function StackView({
@@ -89,6 +90,7 @@ export default function StackView({
     pageSize = 20,
     onPageChange,
     isCustomerTrialExpired = false,
+    onTicketDeleted,
 }: StackViewProps) {
     const userRole = getUserRole();
 
@@ -229,11 +231,11 @@ export default function StackView({
                                         <div className="flex items-center justify-end w-10 shrink-0">
                                             <TicketActionsIcons ticket={ticket} meta={{
                                                 deleteTicket,
-                                                getAllTicketsList,
                                                 token,
                                                 params,
                                                 page,
                                                 cookies,
+                                                onTicketDeleted,
                                                 goToTicketDetails: (id: string | number) => goToTicketDetails(id)
                                             }} />
                                         </div>

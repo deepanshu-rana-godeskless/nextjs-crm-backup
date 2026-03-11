@@ -13,7 +13,7 @@ import {
     TicketActionsIcons,
     useCardClick,
 } from "../../lib/ticket-utils";
-import { deleteTicket, getAllTicketsList } from "../../services";
+import { deleteTicket } from "../../services";
 import { Separator } from "@/components/ui/separator";
 import { useGoToTicketDetails } from "../../lib/ticket-utils";
 
@@ -222,7 +222,6 @@ const TicketCard = React.memo(function TicketCard({
                         ticket={ticket}
                         meta={{
                             deleteTicket,
-                            getAllTicketsList,
                             token,
                             params,
                             page,
@@ -252,6 +251,7 @@ interface CardViewProps {
     pageSize?: number;
     onPageChange?: (page: number) => void;
     isCustomerTrialExpired?: boolean;
+    onTicketDeleted?: () => void;
     params?: any;
     cookies?: string;
 }
@@ -266,6 +266,7 @@ export default function CardView({
     pageSize = 20,
     onPageChange,
     isCustomerTrialExpired = false,
+    onTicketDeleted,
     params = {},
     cookies = "",
 }: CardViewProps) {
@@ -352,7 +353,7 @@ export default function CardView({
                             params={params}
                             page={currentPage}
                             cookies={cookies}
-                            onTicketDeleted={() => { }}
+                            onTicketDeleted={onTicketDeleted ?? (() => { })}
                         />
                     ))}
             </div>

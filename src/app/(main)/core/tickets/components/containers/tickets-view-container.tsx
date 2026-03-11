@@ -196,6 +196,36 @@ export function TicketsViewContainer({
         }
     };
 
+    // Handler for refreshing ticket list after successful deletion (shared by all views)
+    const handleTicketDeleted = async () => {
+        setTicketsError(null);
+        try {
+            const token = localStorage.getItem("token");
+            if (!token) throw new Error("No token found");
+            const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            const payload = {
+                from_date: formatDate(filterState.fromDate),
+                to_date: formatDate(filterState.toDate),
+                status: filterState.status || "",
+                fr_id: filterState.agent || "",
+                search_text: filterState.search || "",
+                req_id: filterState.requester || "",
+                timezone,
+            };
+            const resp = await getAllTicketsList(token, payload, currentPageState);
+            if (resp.status && resp.data?.[0]?.results) {
+                setTickets(resp.data[0].results);
+                setTotalPages(resp.data[0].total_pages || 1);
+                setTotalCount(resp.data[0].count || 0);
+            } else {
+                setTickets([]);
+                setTicketsError("No tickets found or API error.");
+            }
+        } catch (err: any) {
+            setTicketsError(err.message || "Error refreshing tickets.");
+        }
+    };
+
     // Handler for refreshing ticket list after successful creation
     const handleTicketCreated = async () => {
         setLoadingTickets(true);
@@ -260,6 +290,7 @@ export function TicketsViewContainer({
                     totalPages={totalPages}
                     totalCount={totalCount}
                     onPageChange={handlePageChange}
+                    onTicketDeleted={handleTicketDeleted}
                 />
             )}
             {view === "card" && (
@@ -273,6 +304,7 @@ export function TicketsViewContainer({
                     pageSize={pageSize}
                     onPageChange={handlePageChange}
                     isCustomerTrialExpired={isCustomerTrialExpired}
+                    onTicketDeleted={handleTicketDeleted}
                 />
             )}
             {view === "stack" && (
@@ -286,6 +318,7 @@ export function TicketsViewContainer({
                     pageSize={pageSize}
                     onPageChange={handlePageChange}
                     isCustomerTrialExpired={isCustomerTrialExpired}
+                    onTicketDeleted={handleTicketDeleted}
                 />
             )}
             {view === "kanban" && (
@@ -299,6 +332,7 @@ export function TicketsViewContainer({
                     pageSize={pageSize}
                     onPageChange={handlePageChange}
                     isCustomerTrialExpired={isCustomerTrialExpired}
+                    onTicketDeleted={handleTicketDeleted}
                 />
             )}
             <TicketFooterPagination

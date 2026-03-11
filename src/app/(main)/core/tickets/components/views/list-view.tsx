@@ -1,8 +1,8 @@
 "use client";
-import React, { useState } from "react";
+import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { TicketsDataTable } from "../helpers/tickets-data-table";
-import { deleteTicket, getAllTicketsList } from "../../services";
+import { deleteTicket } from "../../services";
 // import filter components directly from tickets-filters
 import { columns } from "../helpers/columns";
 import type { TicketRow } from "../../types/ticket";
@@ -19,6 +19,7 @@ interface ListViewProps {
   table?: any;
   setTable?: (table: any) => void;
   isCustomerTrialExpired?: boolean;
+  onTicketDeleted?: () => void;
   params?: any; // filter/search params for ticket list API
   cookies?: string;
 }
@@ -34,12 +35,10 @@ export default function ListView({
   totalCount = 0,
   onPageChange,
   isCustomerTrialExpired = false,
+  onTicketDeleted,
   params = {},
   cookies = "",
 }: ListViewProps) {
-  // Use local state for tickets to enable SPA updates
-  const [localTickets, setLocalTickets] = useState<TicketRow[]>(tickets);
-  const [isRefreshing, setIsRefreshing] = useState(false);
   // Dialog state for Edit Ticket
   const [detailsOpen, setDetailsOpen] = React.useState(false);
   const [selectedTicketId, setSelectedTicketId] = React.useState<string | number | null>(null);
@@ -68,27 +67,6 @@ export default function ListView({
   const trialExpiredMatch = typeof document !== "undefined" ? document.cookie.match(/(?:^|; )trialExpired=([^;]*)/) : null;
   const trialExpired = trialExpiredMatch ? trialExpiredMatch[1] === "true" : false;
 
-   React.useEffect(() => {
-    setLocalTickets(tickets);
-  }, [tickets]);
-
-  // Robust: Show skeleton immediately, fetch fresh data, then update
-  const handleTicketDeleted = async () => {
-    setIsRefreshing(true);
-    setLocalTickets([]); // Show skeleton immediately
-    try {
-      const response = await getAllTicketsList(accessToken, params, currentPage, cookies);
-      // Defensive: check for correct shape
-      const ticketsArray =
-        response?.data?.[0]?.results && Array.isArray(response.data[0].results)
-          ? response.data[0].results
-          : [];
-      setLocalTickets(ticketsArray);
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
-
   const goToTicketDetails = useGoToTicketDetails();
   // Render TicketDetailsDialog globally for this view
   return (
@@ -107,24 +85,23 @@ export default function ListView({
       {/* Table */}
       <TicketsDataTable
         columns={columns}
-        data={localTickets}
+        data={tickets}
         currentPage={currentPage}
         totalPages={totalPages}
         totalCount={totalCount}
-        loading={isRefreshing || loading}
+        loading={loading}
         onPageChange={onPageChange}
         onTableInstance={setTable}
         meta={{
           isCustomerTrialExpired,
           handleEditTicket,
           deleteTicket,
-          getAllTicketsList,
           token: accessToken,
           params,
           page: currentPage,
           cookies,
           trialExpired,
-          onTicketDeleted: handleTicketDeleted,
+          onTicketDeleted,
           goToTicketDetails,
         }}
       />
