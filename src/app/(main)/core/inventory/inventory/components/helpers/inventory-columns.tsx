@@ -33,9 +33,9 @@ export const inventoryColumns = (
     // ====================================================================
     {
         accessorKey: "srNo",
-        header: "Sr.No",
+        header: () => <div className="text-center font-semibold">Sr.No</div>,
         cell: ({ row }) => (
-            <div className="text-sm font-medium tabular-nums">
+            <div className="text-sm font-medium tabular-nums text-center">
                 {row.original.srNo}
             </div>
         ),
@@ -50,10 +50,10 @@ export const inventoryColumns = (
     {
         accessorKey: "name",
         header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Name" />
+            <DataTableColumnHeader column={column} title="Name" className="justify-center" />
         ),
         cell: ({ row }) => (
-            <div className="truncate text-sm font-medium max-w-[180px]" title={row.original.name}>
+            <div className="text-sm font-medium max-w-[160px] break-words whitespace-normal leading-snug text-center mx-auto" title={row.original.name}>
                 {row.original.name}
             </div>
         ),
@@ -66,10 +66,10 @@ export const inventoryColumns = (
     {
         accessorKey: "asset_code",
         header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Asset Code" />
+            <DataTableColumnHeader column={column} title="Asset Code" className="justify-center" />
         ),
         cell: ({ row }) => (
-            <div className="text-sm text-foreground max-w-[140px] truncate" title={row.original.asset_code}>
+            <div className="text-sm text-foreground max-w-[120px] break-words whitespace-normal leading-snug text-center mx-auto" title={row.original.asset_code}>
                 {row.original.asset_code || "-"}
             </div>
         ),
@@ -81,10 +81,10 @@ export const inventoryColumns = (
     {
         accessorKey: "serial_no",
         header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Serial Number" />
+            <DataTableColumnHeader column={column} title="Serial Number" className="justify-center" />
         ),
         cell: ({ row }) => (
-            <div className="text-sm text-foreground max-w-[140px] truncate" title={row.original.serial_no}>
+            <div className="text-sm text-foreground max-w-[120px] break-words whitespace-normal leading-snug text-center mx-auto" title={row.original.serial_no}>
                 {row.original.serial_no || "-"}
             </div>
         ),
@@ -97,16 +97,20 @@ export const inventoryColumns = (
         id: "type",
         accessorFn: (row) => row.inv_asset_type?.[0]?.name || "-",
         header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Type" />
+            <DataTableColumnHeader column={column} title="Type" className="justify-center" />
         ),
         cell: ({ row }) => {
             const typeName = row.original.inv_asset_type?.[0]?.name;
-            return typeName ? (
-                <Badge variant="outline" className="text-xs capitalize">
-                    {typeName}
-                </Badge>
-            ) : (
-                <span className="text-muted-foreground text-sm">-</span>
+            return (
+                <div className="flex justify-center">
+                    {typeName ? (
+                        <Badge variant="outline" className="text-xs capitalize">
+                            {typeName}
+                        </Badge>
+                    ) : (
+                        <span className="text-muted-foreground text-sm">-</span>
+                    )}
+                </div>
             );
         },
     },
@@ -117,10 +121,10 @@ export const inventoryColumns = (
     {
         accessorKey: "checked_out_to",
         header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Assigned To" />
+            <DataTableColumnHeader column={column} title="Assigned To" className="justify-center" />
         ),
         cell: ({ row }) => (
-            <div className="text-sm text-foreground max-w-[140px] truncate" title={row.original.checked_out_to || "-"}>
+            <div className="text-sm text-foreground max-w-[140px] break-words whitespace-normal leading-snug text-center mx-auto" title={row.original.checked_out_to || "-"}>
                 {row.original.checked_out_to || "-"}
             </div>
         ),
@@ -133,10 +137,10 @@ export const inventoryColumns = (
         id: "total_quantity",
         accessorFn: (row) => row.asset_quantity,
         header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Total Quantity" />
+            <DataTableColumnHeader column={column} title="Total Quantity" className="justify-center" />
         ),
         cell: ({ row }) => (
-            <div className="text-sm text-foreground tabular-nums">
+            <div className="text-sm text-foreground tabular-nums text-center leading-snug">
                 {getQuantityDisplay(row.original.root_asset_type_name, row.original.asset_quantity)}
             </div>
         ),
@@ -149,10 +153,10 @@ export const inventoryColumns = (
         id: "available_quantity",
         accessorFn: (row) => row.available_quantity,
         header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Available Quantity" />
+            <DataTableColumnHeader column={column} title="Available Quantity" className="justify-center" />
         ),
         cell: ({ row }) => (
-            <div className="text-sm text-foreground tabular-nums">
+            <div className="text-sm text-foreground tabular-nums text-center leading-snug">
                 {getQuantityDisplay(row.original.root_asset_type_name, row.original.available_quantity)}
             </div>
         ),
@@ -164,10 +168,10 @@ export const inventoryColumns = (
     {
         accessorKey: "asset_location",
         header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Location" />
+            <DataTableColumnHeader column={column} title="Location" className="justify-center" />
         ),
         cell: ({ row }) => (
-            <div className="text-sm text-foreground max-w-[160px] truncate" title={row.original.asset_location || "-"}>
+            <div className="text-sm text-foreground max-w-[160px] break-words whitespace-normal leading-snug text-center mx-auto" title={row.original.asset_location || "-"}>
                 {row.original.asset_location || "-"}
             </div>
         ),
@@ -179,10 +183,10 @@ export const inventoryColumns = (
     {
         accessorKey: "end_of_life",
         header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="End of Life" />
+            <DataTableColumnHeader column={column} title="End of Life" className="justify-center" />
         ),
         cell: ({ row }) => (
-            <div className="text-sm text-foreground">
+            <div className="text-sm text-foreground break-words whitespace-normal leading-snug text-center">
                 {row.original.end_of_life || "-"}
             </div>
         ),
@@ -195,10 +199,10 @@ export const inventoryColumns = (
     {
         accessorKey: "purchase_cost",
         header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Purchase Cost" />
+            <DataTableColumnHeader column={column} title="Purchase Cost" className="justify-center" />
         ),
         cell: ({ row }) => (
-            <div className="text-sm text-foreground tabular-nums">
+            <div className="text-sm text-foreground tabular-nums text-center leading-snug">
                 {formatPurchaseCost(row.original.purchase_cost)}
             </div>
         ),
@@ -210,18 +214,23 @@ export const inventoryColumns = (
     {
         accessorKey: "source",
         header: ({ column }) => (
-            <DataTableColumnHeader column={column} title="Source" />
+            <DataTableColumnHeader column={column} title="Source" className="justify-center" />
         ),
         cell: ({ row }) => {
             const source = row.original.source;
-            return source ? (
-                <Badge variant="outline" className="text-xs capitalize">
-                    {source}
-                </Badge>
-            ) : (
-                <span className="text-muted-foreground text-sm">-</span>
+            return (
+                <div className="flex justify-center">
+                    {source ? (
+                        <Badge variant="outline" className="text-xs capitalize">
+                            {source}
+                        </Badge>
+                    ) : (
+                        <span className="text-muted-foreground text-sm">-</span>
+                    )}
+                </div>
             );
         },
+        enableSorting: false,
     },
 
     // ====================================================================
@@ -243,7 +252,7 @@ export const inventoryColumns = (
                       const canEdit = status === "Idle" || status === "Checked-in";
 
                       return (
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center justify-center gap-2">
                               {canEdit ? (
                                   <Button
                                       variant="ghost"

@@ -82,35 +82,41 @@ export function ChildAssetsDrawer({
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
-                                            <TableHead>Serial Number</TableHead>
-                                            <TableHead>Status</TableHead>
-                                            <TableHead>Assigned To</TableHead>
-                                            <TableHead>Quantity</TableHead>
-                                            <TableHead>Location</TableHead>
-                                            <TableHead>Visit ID</TableHead>
+                                            <TableHead className="text-center">Serial Number</TableHead>
+                                            <TableHead className="text-center">Status</TableHead>
+                                            <TableHead className="text-center">Assigned To</TableHead>
+                                            <TableHead className="text-center">Quantity</TableHead>
+                                            <TableHead className="text-center">Location</TableHead>
+                                            <TableHead className="text-center">Visit ID</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
                                         {childAssets.map((child, index) => (
                                             <TableRow key={`${child.serial_no}-${child.visit_id}-${index}`}>
-                                                <TableCell className="text-sm">
-                                                    {child.serial_no || "-"}
+                                                <TableCell className="text-sm text-center">
+                                                    <div className="max-w-[120px] break-words whitespace-normal leading-snug mx-auto">
+                                                        {child.serial_no || "-"}
+                                                    </div>
                                                 </TableCell>
-                                                <TableCell>
-                                                    <Badge variant={getStatusVariant(child.current_status)}>
-                                                        {child.current_status || "-"}
-                                                    </Badge>
+                                                <TableCell className="text-center">
+                                                    <div className="flex justify-center">
+                                                        <Badge variant={getStatusVariant(child.current_status)}>
+                                                            {child.current_status || "-"}
+                                                        </Badge>
+                                                    </div>
                                                 </TableCell>
-                                                <TableCell className="text-sm">
+                                                <TableCell className="text-sm text-center">
                                                     {child.req_full_name || "-"}
                                                 </TableCell>
-                                                <TableCell className="text-sm tabular-nums">
+                                                <TableCell className="text-sm tabular-nums text-center">
                                                     {child.asset_quantity}
                                                 </TableCell>
-                                                <TableCell className="text-sm max-w-[200px] truncate" title={child.asset_location}>
-                                                    {child.asset_location || "-"}
+                                                <TableCell className="text-sm text-center">
+                                                    <div className="max-w-[160px] break-words whitespace-normal leading-snug mx-auto" title={child.asset_location}>
+                                                        {child.asset_location || "-"}
+                                                    </div>
                                                 </TableCell>
-                                                <TableCell className="text-sm tabular-nums">
+                                                <TableCell className="text-sm tabular-nums text-center">
                                                     {child.visit_id ?? "-"}
                                                 </TableCell>
                                             </TableRow>
