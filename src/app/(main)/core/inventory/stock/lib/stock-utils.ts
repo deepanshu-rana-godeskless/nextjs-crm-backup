@@ -23,7 +23,7 @@ export const STOCK_SEARCH_STATUS_OPTIONS = [
     { value: "Faulty", label: "Faulty" },
     { value: "End of Life", label: "End of Life" },
     { value: "In Transit", label: "In Transit" },
-    { value: "In-repair", label: "In-repair" },
+    { value: "In-repair", label: "Under Repair" },
 ] as const;
 
 // ============================================================================
@@ -33,7 +33,7 @@ export const STOCK_SEARCH_STATUS_OPTIONS = [
 export const STOCK_CURRENT_STATUS_LIST = [
     { value: "Faulty", label: "Faulty" },
     { value: "End of Life", label: "End of Life" },
-    { value: "In-repair", label: "In-repair" },
+    { value: "In-repair", label: "Under Repair" },
 ] as const;
 
 // ============================================================================

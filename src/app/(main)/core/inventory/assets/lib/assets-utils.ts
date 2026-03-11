@@ -24,14 +24,14 @@ export const ASSET_STATUS_OPTIONS = [
     { value: "Deployed", label: "Deployed" },
     { value: "Faulty", label: "Faulty" },
     { value: "End of Life", label: "End of Life" },
-    { value: "In-repair", label: "In-repair" },
+    { value: "In-repair", label: "Under Repair" },
 ] as const;
 
 /** Options shown in the "Update Status" dialog combo box */
 export const CURRENT_STATUS_LIST = [
     { value: "Faulty", label: "Faulty" },
     { value: "End of Life", label: "End of Life" },
-    { value: "In-repair", label: "In-repair" },
+    { value: "In-repair", label: "Under Repair" },
 ] as const;
 
 // ============================================================================
