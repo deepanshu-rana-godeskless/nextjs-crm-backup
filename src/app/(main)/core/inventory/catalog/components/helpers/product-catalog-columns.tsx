@@ -25,9 +25,9 @@ export const productCatalogColumns = (
         // ====================================================================
         {
             accessorKey: "srNo",
-            header: "Sr.No",
+            header: () => <div className="text-center font-semibold">Sr.No</div>,
             cell: ({ row }) => (
-                <div className="text-sm font-medium tabular-nums">
+                <div className="text-sm font-medium tabular-nums text-center">
                     {row.original.srNo}
                 </div>
             ),
@@ -42,10 +42,10 @@ export const productCatalogColumns = (
         {
             accessorKey: "id",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Product ID" />
+                <DataTableColumnHeader column={column} title="Product ID" className="justify-center" />
             ),
             cell: ({ row }) => (
-                <div className="text-sm font-medium tabular-nums">
+                <div className="text-sm font-medium tabular-nums text-center">
                     {row.original.id}
                 </div>
             ),
@@ -59,10 +59,10 @@ export const productCatalogColumns = (
         {
             accessorKey: "product_name",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Product Name" />
+                <DataTableColumnHeader column={column} title="Product Name" className="justify-center" />
             ),
             cell: ({ row }) => (
-                <div className="truncate text-sm font-medium max-w-[220px]">
+                <div className="truncate text-sm font-medium max-w-[220px] text-center mx-auto">
                     {row.original.product_name}
                 </div>
             ),
@@ -75,16 +75,17 @@ export const productCatalogColumns = (
         {
             accessorKey: "description",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Description" />
+                <DataTableColumnHeader column={column} title="Description" className="justify-center" />
             ),
             cell: ({ row }) => (
-                <div className="text-sm text-muted-foreground whitespace-normal break-words max-w-[200px]">
+                <div className="text-sm text-muted-foreground whitespace-normal break-words max-w-[200px] text-center mx-auto">
                     {row.original.description || "-"}
                 </div>
             ),
             size: 100,
             minSize: 80,
             maxSize: 120,
+            enableSorting: false,
         }
         ,
 
@@ -94,13 +95,14 @@ export const productCatalogColumns = (
         {
             accessorKey: "inv_asset_type__name",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Inventory Type" />
+                <DataTableColumnHeader column={column} title="Inventory Type" className="justify-center" />
             ),
             cell: ({ row }) => (
-                <div className="text-sm text-foreground">
+                <div className="text-sm text-foreground text-center">
                     {row.original.inv_asset_type__name || "-"}
                 </div>
             ),
+            enableSorting: false,
         },
     ];
 
@@ -114,10 +116,11 @@ export const productCatalogColumns = (
                 <DataTableColumnHeader
                     column={column}
                     title="FreshService Product ID"
+                    className="justify-center"
                 />
             ),
             cell: ({ row }) => (
-                <div className="text-sm text-foreground tabular-nums">
+                <div className="text-sm text-foreground tabular-nums text-center">
                     {row.original.fs_product_catalog_id ?? "-"}
                 </div>
             ),
@@ -130,7 +133,7 @@ export const productCatalogColumns = (
     if (!hideActions) {
         columns.push({
             id: "actions",
-            header: "Actions",
+            header: () => <div className="text-center font-semibold">Actions</div>,
             cell: ({ row, table }) => {
                 const handleEdit = (e: React.MouseEvent) => {
                     e.stopPropagation();
@@ -145,7 +148,7 @@ export const productCatalogColumns = (
                 };
 
                 return (
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-center gap-2">
                         <Button
                             variant="ghost"
                             size="icon"

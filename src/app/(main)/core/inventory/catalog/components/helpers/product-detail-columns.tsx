@@ -16,9 +16,9 @@ export const productDetailColumns = (): ColumnDef<ProductAssetDetailRow>[] => [
     // ========================================================================
     {
         accessorKey: "srNo",
-        header: "Sr.No",
+        header: () => <div className="text-center font-semibold">Sr.No</div>,
         cell: ({ row }) => (
-            <div className="text-sm font-medium tabular-nums">
+            <div className="text-sm font-medium tabular-nums text-center">
                 {row.original.srNo}
             </div>
         ),
@@ -31,9 +31,9 @@ export const productDetailColumns = (): ColumnDef<ProductAssetDetailRow>[] => [
     // ========================================================================
     {
         accessorKey: "asset_code",
-        header: "Asset Code",
+        header: () => <div className="text-center font-semibold">Asset Code</div>,
         cell: ({ row }) => (
-            <div className="text-sm font-medium">
+            <div className="text-sm font-medium text-center">
                 {row.original.asset_code || "-"}
             </div>
         ),
@@ -44,9 +44,9 @@ export const productDetailColumns = (): ColumnDef<ProductAssetDetailRow>[] => [
     // ========================================================================
     {
         accessorKey: "name",
-        header: "Name",
+        header: () => <div className="text-center font-semibold">Name</div>,
         cell: ({ row }) => (
-            <div className="text-sm font-medium truncate max-w-[180px]">
+            <div className="text-sm font-medium truncate max-w-[180px] text-center mx-auto">
                 {row.original.name || "-"}
             </div>
         ),
@@ -57,9 +57,9 @@ export const productDetailColumns = (): ColumnDef<ProductAssetDetailRow>[] => [
     // ========================================================================
     {
         accessorKey: "asset_status",
-        header: "Status",
+        header: () => <div className="text-center font-semibold">Status</div>,
         cell: ({ row }) => (
-            <div className="text-sm text-foreground">
+            <div className="text-sm text-foreground text-center">
                 {row.original.asset_status || "-"}
             </div>
         ),
@@ -70,10 +70,10 @@ export const productDetailColumns = (): ColumnDef<ProductAssetDetailRow>[] => [
     // ========================================================================
     {
         accessorKey: "asset_location",
-        header: "Location",
+        header: () => <div className="text-center font-semibold">Location</div>,
         cell: ({ row }) => (
             <div
-                className="text-sm text-foreground whitespace-normal break-words w-[160px]"
+                className="text-sm text-foreground whitespace-normal break-words w-[160px] text-center mx-auto"
                 title={row.original.asset_location || "-"}
             >
                 {row.original.asset_location || "-"}
@@ -88,9 +88,9 @@ export const productDetailColumns = (): ColumnDef<ProductAssetDetailRow>[] => [
     // ========================================================================
     {
         accessorKey: "asset_quantity",
-        header: "Total Quantity",
+        header: () => <div className="text-center font-semibold">Total Quantity</div>,
         cell: ({ row }) => (
-            <div className="text-sm font-medium tabular-nums">
+            <div className="text-sm font-medium tabular-nums text-center">
                 {row.original.asset_quantity ?? "-"}
             </div>
         ),
@@ -102,9 +102,9 @@ export const productDetailColumns = (): ColumnDef<ProductAssetDetailRow>[] => [
     // ========================================================================
     {
         accessorKey: "available_quantity",
-        header: "Available Quantity",
+        header: () => <div className="text-center font-semibold">Available Quantity</div>,
         cell: ({ row }) => (
-            <div className="text-sm font-medium tabular-nums">
+            <div className="text-sm font-medium tabular-nums text-center">
                 {row.original.available_quantity ?? "-"}
             </div>
         ),
@@ -116,19 +116,20 @@ export const productDetailColumns = (): ColumnDef<ProductAssetDetailRow>[] => [
     // ========================================================================
     {
         id: "child_assets",
-        header: "Child Assets",
+        header: () => <div className="text-center font-semibold">Child Assets</div>,
         cell: ({ row }) => {
             const childAssets = row.original.child_assets;
 
             if (!childAssets || childAssets.length === 0) {
                 return (
-                    <span className="text-sm text-muted-foreground">
+                    <div className="text-sm text-muted-foreground text-center">
                         Not Available
-                    </span>
+                    </div>
                 );
             }
 
             return (
+                <div className="flex justify-center">
                 <Button
                     variant="ghost"
                     size="sm"
@@ -145,6 +146,7 @@ export const productDetailColumns = (): ColumnDef<ProductAssetDetailRow>[] => [
                         }`}
                     />
                 </Button>
+                </div>
             );
         },
         enableSorting: false,
