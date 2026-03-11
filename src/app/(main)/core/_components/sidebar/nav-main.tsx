@@ -25,7 +25,7 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { type NavGroup, type NavMainItem } from "@/navigation/sidebar/sidebar-items";
+import { type NavGroup, type NavMainItem, type NavSubItem } from "@/navigation/sidebar/sidebar-items";
 
 interface NavMainProps {
   readonly items: readonly NavGroup[];
@@ -35,17 +35,108 @@ const IsComingSoon = () => (
   <span className="ml-auto rounded-md bg-gray-200 px-2 py-1 text-xs dark:text-gray-800">Soon</span>
 );
 
+// Recursive component to render sub-items with optional children
+const SubItemRenderer = ({
+  subItem,
+  isActive,
+  isSubmenuOpen,
+  path,
+}: {
+  subItem: NavSubItem;
+  isActive: (url?: string, children?: NavSubItem[]) => boolean;
+  isSubmenuOpen: (children?: NavSubItem[]) => boolean;
+  path: string;
+}) => {
+  // If item has children (group), render as collapsible
+  if (subItem.children && subItem.children.length > 0) {
+    const defaultOpenState = isSubmenuOpen(subItem.children);
+
+    return (
+      <Collapsible
+        key={subItem.title}
+        asChild
+        defaultOpen={defaultOpenState}
+        className="group/collapsible"
+      >
+        <SidebarMenuSubItem>
+          <CollapsibleTrigger asChild>
+            <SidebarMenuSubButton aria-disabled={subItem.comingSoon}>
+              {subItem.icon && <subItem.icon />}
+              <span className="flex-1">{subItem.title}</span>
+              {subItem.comingSoon && <IsComingSoon />}
+              <ChevronRight className="transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+            </SidebarMenuSubButton>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <SidebarMenuSub>
+              {subItem.children.map((child) => (
+                <SubItemRenderer
+                  key={child.title}
+                  subItem={child}
+                  isActive={isActive}
+                  isSubmenuOpen={isSubmenuOpen}
+                  path={path}
+                />
+              ))}
+            </SidebarMenuSub>
+          </CollapsibleContent>
+        </SidebarMenuSubItem>
+      </Collapsible>
+    );
+  }
+
+  // If item has URL, render as link
+  if (subItem.url) {
+    return (
+      <SidebarMenuSubItem key={subItem.title}>
+        <SidebarMenuSubButton
+          aria-disabled={subItem.comingSoon}
+          isActive={isActive(subItem.url)}
+          asChild
+        >
+          <Link href={subItem.url} target={subItem.newTab ? "_blank" : undefined}>
+            {subItem.icon && <subItem.icon />}
+            <span>{subItem.title}</span>
+            {subItem.comingSoon && <IsComingSoon />}
+          </Link>
+        </SidebarMenuSubButton>
+      </SidebarMenuSubItem>
+    );
+  }
+
+  // Fallback: render as non-clickable item
+  return (
+    <SidebarMenuSubItem key={subItem.title}>
+      <SidebarMenuSubButton aria-disabled={true}>
+        {subItem.icon && <subItem.icon />}
+        <span>{subItem.title}</span>
+        {subItem.comingSoon && <IsComingSoon />}
+      </SidebarMenuSubButton>
+    </SidebarMenuSubItem>
+  );
+};
+
 const NavItemExpanded = ({
   item,
   isActive,
   isSubmenuOpen,
+  path,
 }: {
   item: NavMainItem;
-  isActive: (url: string, subItems?: NavMainItem["subItems"]) => boolean;
-  isSubmenuOpen: (subItems?: NavMainItem["subItems"]) => boolean;
+  isActive: (url?: string, children?: NavSubItem[]) => boolean;
+  isSubmenuOpen: (children?: NavSubItem[]) => boolean;
+  path: string;
 }) => {
+  // Settings item should be open by default
+  const defaultOpenState = item.title === "Settings" ? true : isSubmenuOpen(item.subItems);
+
   return (
-    <Collapsible key={item.title} asChild defaultOpen={isSubmenuOpen(item.subItems)} className="group/collapsible">
+    <Collapsible
+      key={item.title}
+      asChild
+      defaultOpen={defaultOpenState}
+      className="group/collapsible"
+    >
       <SidebarMenuItem>
         <CollapsibleTrigger asChild>
           {item.subItems ? (
@@ -66,7 +157,10 @@ const NavItemExpanded = ({
               isActive={isActive(item.url)}
               tooltip={item.title}
             >
-              <Link href={item.url} target={item.newTab ? "_blank" : undefined}>
+              <Link
+                href={item.url || "#"}
+                target={item.newTab ? "_blank" : undefined}
+              >
                 {item.icon && <item.icon />}
                 <span>{item.title}</span>
                 {item.comingSoon && <IsComingSoon />}
@@ -78,15 +172,13 @@ const NavItemExpanded = ({
           <CollapsibleContent>
             <SidebarMenuSub>
               {item.subItems.map((subItem) => (
-                <SidebarMenuSubItem key={subItem.title}>
-                  <SidebarMenuSubButton aria-disabled={subItem.comingSoon} isActive={isActive(subItem.url)} asChild>
-                    <Link href={subItem.url} target={subItem.newTab ? "_blank" : undefined}>
-                      {subItem.icon && <subItem.icon />}
-                      <span>{subItem.title}</span>
-                      {subItem.comingSoon && <IsComingSoon />}
-                    </Link>
-                  </SidebarMenuSubButton>
-                </SidebarMenuSubItem>
+                <SubItemRenderer
+                  key={subItem.title}
+                  subItem={subItem}
+                  isActive={isActive}
+                  isSubmenuOpen={isSubmenuOpen}
+                  path={path}
+                />
               ))}
             </SidebarMenuSub>
           </CollapsibleContent>
@@ -101,8 +193,39 @@ const NavItemCollapsed = ({
   isActive,
 }: {
   item: NavMainItem;
-  isActive: (url: string, subItems?: NavMainItem["subItems"]) => boolean;
+  isActive: (url?: string, children?: NavSubItem[]) => boolean;
 }) => {
+  // Recursively flatten nested children into a single array for the dropdown
+  const renderDropdownItems = (items: NavSubItem[]): React.ReactNode[] => {
+    return items.flatMap((subItem) => {
+      // If has children, render children items instead (flatten)
+      if (subItem.children && subItem.children.length > 0) {
+        return renderDropdownItems(subItem.children);
+      }
+
+      // If has URL, render as dropdown item
+      if (subItem.url) {
+        return (
+          <DropdownMenuItem key={subItem.title} asChild className="cursor-pointer">
+            <Link
+              href={subItem.url}
+              target={subItem.newTab ? "_blank" : undefined}
+              className="flex items-center gap-2 w-full px-2 py-1.5 text-foreground hover:bg-sidebar-accent rounded-sm transition-colors"
+            >
+              {subItem.icon && (
+                <subItem.icon className="w-4 h-4 shrink-0 text-sidebar-foreground" />
+              )}
+              <span className="truncate text-sm flex-1">{subItem.title}</span>
+              {subItem.comingSoon && <IsComingSoon />}
+            </Link>
+          </DropdownMenuItem>
+        );
+      }
+
+      return [];
+    });
+  };
+
   return (
     <SidebarMenuItem key={item.title}>
       <DropdownMenu>
@@ -117,24 +240,8 @@ const NavItemCollapsed = ({
             <ChevronRight />
           </SidebarMenuButton>
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-50 space-y-1" side="right" align="start">
-          {item.subItems?.map((subItem) => (
-            <DropdownMenuItem key={subItem.title} asChild>
-              <SidebarMenuSubButton
-                key={subItem.title}
-                asChild
-                className="focus-visible:ring-0"
-                aria-disabled={subItem.comingSoon}
-                isActive={isActive(subItem.url)}
-              >
-                <Link href={subItem.url} target={subItem.newTab ? "_blank" : undefined}>
-                  {subItem.icon && <subItem.icon className="[&>svg]:text-sidebar-foreground" />}
-                  <span>{subItem.title}</span>
-                  {subItem.comingSoon && <IsComingSoon />}
-                </Link>
-              </SidebarMenuSubButton>
-            </DropdownMenuItem>
-          ))}
+        <DropdownMenuContent className="w-56 space-y-1" side="right" align="start">
+          {item.subItems && renderDropdownItems(item.subItems)}
         </DropdownMenuContent>
       </DropdownMenu>
     </SidebarMenuItem>
@@ -145,17 +252,45 @@ export function NavMain({ items }: NavMainProps) {
   const path = usePathname();
   const { state, isMobile } = useSidebar();
 
-  const isItemActive = (url: string, subItems?: NavMainItem["subItems"]) => {
+  const isItemActive = (url?: string, children?: NavSubItem[]): boolean => {
     if (!path) return false;
-    if (subItems?.length) {
-      return subItems.some((sub) => path.startsWith(sub.url));
+
+    // Check direct URL match
+    if (url) {
+      const basePath = url.split("?")[0];
+      if (path === basePath) return true;
     }
-    return path === url;
+
+    // Recursively check children
+    if (children?.length) {
+      return children.some((child) => {
+        if (child.url) {
+          const childPath = child.url.split("?")[0];
+          if (path === childPath) return true;
+        }
+        if (child.children?.length) {
+          return isItemActive(undefined, child.children);
+        }
+        return false;
+      });
+    }
+
+    return false;
   };
 
-  const isSubmenuOpen = (subItems?: NavMainItem["subItems"]) => {
-    if (!path) return false;
-    return subItems?.some((sub) => path.startsWith(sub.url)) ?? false;
+  const isSubmenuOpen = (children?: NavSubItem[]): boolean => {
+    if (!path || !children?.length) return false;
+
+    return children.some((child) => {
+      if (child.url) {
+        const childPath = child.url.split("?")[0];
+        if (path.startsWith(childPath)) return true;
+      }
+      if (child.children?.length) {
+        return isSubmenuOpen(child.children);
+      }
+      return false;
+    });
   };
 
   return (
@@ -200,7 +335,10 @@ export function NavMain({ items }: NavMainProps) {
                           tooltip={item.title}
                           isActive={isItemActive(item.url)}
                         >
-                          <Link href={item.url} target={item.newTab ? "_blank" : undefined}>
+                          <Link
+                            href={item.url || "#"}
+                            target={item.newTab ? "_blank" : undefined}
+                          >
                             {item.icon && <item.icon />}
                             <span>{item.title}</span>
                           </Link>
@@ -208,12 +346,20 @@ export function NavMain({ items }: NavMainProps) {
                       </SidebarMenuItem>
                     );
                   }
-                  // Otherwise, render the dropdown as before
-                  return <NavItemCollapsed key={item.title} item={item} isActive={isItemActive} />;
+                  // Otherwise, render the dropdown
+                  return (
+                    <NavItemCollapsed key={item.title} item={item} isActive={isItemActive} />
+                  );
                 }
                 // Expanded view
                 return (
-                  <NavItemExpanded key={item.title} item={item} isActive={isItemActive} isSubmenuOpen={isSubmenuOpen} />
+                  <NavItemExpanded
+                    key={item.title}
+                    item={item}
+                    isActive={isItemActive}
+                    isSubmenuOpen={isSubmenuOpen}
+                    path={path}
+                  />
                 );
               })}
             </SidebarMenu>

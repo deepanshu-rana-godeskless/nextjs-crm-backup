@@ -234,19 +234,21 @@ export function AgentsHeader({
             <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 w-full">
                 
                 {/* Bulk Deactivate Button */}
-                <Button
-                    variant="outline"
-                    onClick={onBulkDeactivate}
-                    disabled={loading || selectedCount === 0}
-                    size="sm"
-                    className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[70px] sm:min-w-[90px] bg-yellow-50 hover:bg-yellow-100 border-yellow-200 text-yellow-700 hover:text-yellow-800 disabled:bg-gray-50 disabled:text-gray-400 disabled:border-gray-200 dark:bg-yellow-950/30 dark:border-yellow-800 dark:text-yellow-400 dark:hover:bg-yellow-950/50 dark:disabled:bg-gray-900/30 dark:disabled:text-gray-600 dark:disabled:border-gray-700 cursor-pointer"
-                    title="Deactivate selected agents"
-                >
-                    <Ban className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
-                    <span className="hidden lg:inline">Bulk Deactivate</span>
-                    <span className="lg:hidden">Deactivate</span>
-                    {selectedCount > 0 && <span className="ml-1 text-sm">({selectedCount})</span>}
-                </Button>
+                {filterState.status !== "suspended" && (
+                    <Button
+                        variant="outline"
+                        onClick={onBulkDeactivate}
+                        disabled={loading || selectedCount === 0}
+                        size="sm"
+                        className="text-xs sm:text-sm h-8 sm:h-9 px-3 sm:px-4 min-w-[70px] sm:min-w-[90px] bg-yellow-50 hover:bg-yellow-100 border-yellow-200 text-yellow-700 hover:text-yellow-800 disabled:bg-gray-50 disabled:text-gray-400 disabled:border-gray-200 dark:bg-yellow-950/30 dark:border-yellow-800 dark:text-yellow-400 dark:hover:bg-yellow-950/50 dark:disabled:bg-gray-900/30 dark:disabled:text-gray-600 dark:disabled:border-gray-700 cursor-pointer"
+                        title="Deactivate selected agents"
+                    >
+                        <Ban className="mr-1 sm:mr-1.5 h-3.5 w-3.5 sm:h-4 sm:w-4 flex-shrink-0" />
+                        <span className="hidden lg:inline">Bulk Deactivate</span>
+                        <span className="lg:hidden">Deactivate</span>
+                        {selectedCount > 0 && <span className="ml-1 text-sm">({selectedCount})</span>}
+                    </Button>
+                )}
 
                 {/* Bulk Delete Button */}
                 <Button

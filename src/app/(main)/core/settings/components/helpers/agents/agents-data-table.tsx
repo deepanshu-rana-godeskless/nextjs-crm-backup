@@ -141,6 +141,7 @@ interface AgentsDataTableProps {
     pageSize: number;
     onPageChange: (page: number) => void;
     onSelectedIdsChange?: (selectedIds: number[]) => void;
+    onRowClick?: (agent: AgentRow) => void;
     meta?: {
         onEditAgent?: (agent: AgentRow) => void;
         onDeleteAgent?: (agentId: number) => void;
@@ -157,6 +158,7 @@ export function AgentsDataTable({
     pageSize,
     onPageChange,
     onSelectedIdsChange,
+    onRowClick,
     meta,
 }: AgentsDataTableProps) {
     const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -304,7 +306,15 @@ export function AgentsDataTable({
                                 <TableRow
                                     key={row.id}
                                     data-state={row.getIsSelected() && "selected"}
-                                    className="hover:bg-muted/50 transition-colors"
+                                    className="hover:bg-muted/50 transition-colors cursor-pointer"
+                                    onClick={(e) => {
+                                        // Don't trigger if clicking on checkbox
+                                        const target = e.target as HTMLElement;
+                                        if (target.closest('[role="checkbox"]')) {
+                                            return;
+                                        }
+                                        onRowClick?.(row.original);
+                                    }}
                                 >
                                     {row.getVisibleCells().map((cell) => (
                                         <TableCell key={cell.id} className="py-3 whitespace-nowrap">

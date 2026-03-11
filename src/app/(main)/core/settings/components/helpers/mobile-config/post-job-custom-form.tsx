@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { uploadLogo } from "../../../services";
+import { uploadAttachment } from "../../../services";
 import Image from "next/image";
 import { Switch } from "@/components/ui/switch";
 
@@ -410,7 +410,7 @@ export default function CustomFormDialog({
 
                         // Upload logo if selected
                         if (logoFile) {
-                            const res = await uploadLogo(token ?? "", logoFile);
+                            const res = await uploadAttachment(token ?? "", logoFile);
                             const link = res.data?.[0]?.attachment;
                             if (link) {
                                 finalWC.customer_logo = link;

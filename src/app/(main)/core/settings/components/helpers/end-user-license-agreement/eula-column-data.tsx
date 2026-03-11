@@ -108,7 +108,7 @@ export const EulaColumns = (
                                 onEdit(row.original);
                             }}
                         >
-                            <Edit className="h-4 w-4" />
+                            <Edit className="h-4 w-4 text-muted text-primary"  />
                         </Button>
                         <Button
                             variant="ghost"
@@ -119,7 +119,7 @@ export const EulaColumns = (
                                 onDelete(row.original);
                             }}
                         >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4 text-muted text-primary" />
                         </Button>   
                     </div>
                 }

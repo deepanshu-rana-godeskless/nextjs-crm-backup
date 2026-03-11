@@ -50,6 +50,8 @@ export default function CustomerChatView({
   isOpen,
   selectedChannel,
   token,
+  isClosedOrResolved,
+  isFAChat,
 }: {
   messages: any[];
   loading: boolean;
@@ -64,6 +66,8 @@ export default function CustomerChatView({
   onSendMessage?: (msg: string, file: any) => void;
   isOpen?: boolean;
   token: string | null;
+  isClosedOrResolved?: boolean;
+  isFAChat?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [showScrollDown, setShowDownScroll] = useState(false);
@@ -249,7 +253,7 @@ export default function CustomerChatView({
 
               {grouped[dateKey].map((msg: any) => {
                 const text = msg.message_text ?? "";
-                const isMe = (msg.sender_role === "Dispatcher") || (msg?.receiver === ticket?.requester_id) || (msg.receiver_name === "Desktop Agent");
+                const isMe = (msg.sender_role === "Dispatcher") || (msg?.receiver === ticket?.requester_id) || (msg.receiver_name === "Desktop Agent") || (msg.sender?.role === "Admin Staff") || (msg.sender?.role === "Dispatcher") || (msg.sender?.role === "Admin") || (msg?.sender_name === "Normal User") || (msg?.sender_name === "Mobile Agent");
 
                 return (
                   <div
@@ -259,8 +263,8 @@ export default function CustomerChatView({
                     <div className={`flex flex-col ${isMe ? "items-end" : "items-start"} gap-1`}>
                       <p className={`text-xs ${isMe ? "text-right" : "text-left"}`}>
                         {isMe
-                          ? ticket?.assign_dispatcher?.full_name ?? msg.sender?.full_name
-                          : ticket?.requester_name ?? msg.receiver?.full_name}
+                          ? ticket?.assign_dispatcher?.full_name ?? msg.reciever?.full_name
+                          : isFAChat ? msg?.sender.full_name ?? msg.receiver_name : ticket?.requester_name ?? msg.receiver?.full_name}
                       </p>
 
                       <div
@@ -358,137 +362,139 @@ export default function CustomerChatView({
         </Button>
       )}
 
-      <div className="border-t p-3 flex flex-wrap items-center gap-2 w-full">
-        {/* hidden input for file selection */}
-        <input
-          type="file"
-          ref={fileInputRef}
-          className="hidden"
-          accept={ACCEPT_STRING}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
+      {isClosedOrResolved && (
+        <div className="border-t p-3 flex flex-wrap items-center gap-2 w-full">
 
-            const ext = file.name.split(".").pop()?.toLowerCase();
+          {/* hidden input for file selection */}
+          <input
+            type="file"
+            ref={fileInputRef}
+            className="hidden"
+            accept={ACCEPT_STRING}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
 
-            if (!ext || !FILE_EXTENSIONS.includes(ext)) {
-              alert("Unsupported file format");
-              e.target.value = ""; // reset input
-              return;
-            }
+              const ext = file.name.split(".").pop()?.toLowerCase();
 
-            setSelectedFile(file);
-          }}
-        />
-
-        {/* Input wrapper – takes full row on tiny screens, shares row on larger */}
-        <div className="relative flex-1 min-w-[180px]">
-          <Textarea
-            placeholder="Write Message"
-            value={inputValue}
-            onChange={(e) => setInputValue(e.target.value)}
-            rows={1}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault(); // ⛔ stop new line
-                handleSend();       // ✅ same logic as button
+              if (!ext || !FILE_EXTENSIONS.includes(ext)) {
+                alert("Unsupported file format");
+                e.target.value = ""; // reset input
+                return;
               }
+
+              setSelectedFile(file);
             }}
-            className={`
+          />
+
+          {/* Input wrapper – takes full row on tiny screens, shares row on larger */}
+          <div className="relative flex-1 min-w-[180px]">
+            <Textarea
+              placeholder="Write Message"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              rows={1}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault(); // ⛔ stop new line
+                  handleSend();       // ✅ same logic as button
+                }
+              }}
+              className={`
               w-full resize-none border shadow-none text-sm
               leading-5
               max-h-[7.5rem]  /* ≈ 5 lines */
               min-h-[2.5rem]
               ${selectedFile ? "pr-20" : "pr-3"}
             `}
-          />
+            />
 
-          {/* File preview inside input */}
-          {selectedFile && (
-            <div
-              className="
+            {/* File preview inside input */}
+            {selectedFile && (
+              <div
+                className="
           absolute right-2 top-1/2 -translate-y-1/2
           flex items-center gap-1
           bg-muted px-2 py-1 rounded-md border shadow-sm
           max-w-[50%] sm:max-w-[180px]
         "
-            >
-              {getAssetType(selectedFile) === 1 ? (
-                <img
-                  src={URL.createObjectURL(selectedFile)}
-                  className="w-5 h-5 object-cover rounded"
-                />
-              ) : getAssetType(selectedFile) === 3 ? (
-                <span className="text-sm">🎬</span>
-              ) : (
-                <span className="text-sm">📄</span>
-              )}
-
-              <button
-                className="text-[10px] bg-zinc-800 text-white rounded-full px-1 leading-none"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedFile(null);
-                }}
               >
-                ✕
-              </button>
-            </div>
-          )}
-        </div>
+                {getAssetType(selectedFile) === 1 ? (
+                  <img
+                    src={URL.createObjectURL(selectedFile)}
+                    className="w-5 h-5 object-cover rounded"
+                  />
+                ) : getAssetType(selectedFile) === 3 ? (
+                  <span className="text-sm">🎬</span>
+                ) : (
+                  <span className="text-sm">📄</span>
+                )}
 
-        {/* Attach button */}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="shrink-0"
-          onClick={() => fileInputRef.current?.click()}
-        >
-          📎
-        </Button>
+                <button
+                  className="text-[10px] bg-zinc-800 text-white rounded-full px-1 leading-none"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedFile(null);
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+          </div>
 
-        {/* Send button */}
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={handleSend}
-        >
-          <span className={uploading ? "hourglass-rotate" : ""}>
-            {uploading ? "⏳" : "➤"}
-          </span>
-        </Button>
-
-        {/* Extra button (chat icon) */}
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="shrink-0"
-              onClick={() => fetchTemplates()}   // ✅ call API first
-
-            >
-              <MessagesSquareIcon />
-            </Button>
-          </PopoverTrigger>
-
-          <PopoverContent
-            side="right"
-            align="center"
-            sideOffset={6}
-            className="w-80 max-h-64 p-2 overflow-y-auto"
+          {/* Attach button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="shrink-0"
+            onClick={() => fileInputRef.current?.click()}
           >
-            {templates.length === 0 ? (
-              <p className="text-sm text-muted-foreground px-2 py-1">
-                No suggestion found
-              </p>
-            ) : (
-              <div className="flex flex-col gap-1">
-                {templates.map((tpl) => (
-                  <button
-                    key={tpl.id}
-                    type="button"
-                    className="
+            📎
+          </Button>
+
+          {/* Send button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleSend}
+          >
+            <span className={uploading ? "hourglass-rotate" : ""}>
+              {uploading ? "⏳" : "➤"}
+            </span>
+          </Button>
+
+          {/* Extra button (chat icon) */}
+          <Popover open={open} onOpenChange={setOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="shrink-0"
+                onClick={() => fetchTemplates()}   // ✅ call API first
+
+              >
+                <MessagesSquareIcon />
+              </Button>
+            </PopoverTrigger>
+
+            <PopoverContent
+              side="right"
+              align="center"
+              sideOffset={6}
+              className="w-80 max-h-64 p-2 overflow-y-auto"
+            >
+              {templates.length === 0 ? (
+                <p className="text-sm text-muted-foreground px-2 py-1">
+                  No suggestion found
+                </p>
+              ) : (
+                <div className="flex flex-col gap-1">
+                  {templates.map((tpl) => (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      className="
                         w-full text-left
                         rounded-lg border
                         px-3 py-2
@@ -498,19 +504,19 @@ export default function CustomerChatView({
                         hover:border-primary/40
                         transition
                       "
-                    onClick={() => {
-                      setInputValue(tpl.msg_text)
-                      setOpen(false)
-                    }}
-                  >
-                    {tpl.msg_text}
-                  </button>
-                ))}
-              </div>
-            )}
-          </PopoverContent>
-        </Popover>
-      </div>
+                      onClick={() => {
+                        setInputValue(tpl.msg_text)
+                        setOpen(false)
+                      }}
+                    >
+                      {tpl.msg_text}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </PopoverContent>
+          </Popover>
+        </div>)}
 
     </div>
   );

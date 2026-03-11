@@ -43,7 +43,9 @@ interface ClientInfo {
 
 interface PlansFeatures {
   quick_response?: number;
-  service_catalog?: number;
+  service_catalog?: {
+    service_catalog?: number;
+  };
   asset_mgmt?: {
     inventory_management?: number;
   };
@@ -94,7 +96,7 @@ function getClientInfo(): ClientInfo {
  * Get plans features from cookies
  */
 function getPlansFeatures(): PlansFeatures {
-  return parseCookieJSON("plansFeatures", {});
+  return parseCookieJSON("plansFeature", {});
 }
 
 /**
@@ -161,12 +163,14 @@ function getWhiteLabelFlags(): {
   snaphelpWhitelabel: boolean;
   trackhelpGreylabel: boolean;
   adminGreylabel: boolean;
+  pdfWhiteLabel: boolean;
 } {
   if (typeof window === "undefined") {
     return {
       snaphelpWhitelabel: false,
       trackhelpGreylabel: false,
       adminGreylabel: false,
+      pdfWhiteLabel: false
     };
   }
   try {
@@ -174,12 +178,14 @@ function getWhiteLabelFlags(): {
       snaphelpWhitelabel: getPreferenceCookie("snaphelpWhitelabel") === "true",
       trackhelpGreylabel: getPreferenceCookie("trackhelpGreylabel") === "true",
       adminGreylabel: getPreferenceCookie("adminGreylabel") === "true",
+      pdfWhiteLabel: getPreferenceCookie("pdfWhiteLabel") === "true"
     };
   } catch {
     return {
       snaphelpWhitelabel: false,
       trackhelpGreylabel: false,
       adminGreylabel: false,
+      pdfWhiteLabel: false
     };
   }
 }
@@ -201,6 +207,7 @@ export interface SettingsSection {
   id: string;
   title: string;
   description: string;
+  icon: LucideIcon;
   items: string[];
 }
 
@@ -277,11 +284,11 @@ export const SETTINGS_CATEGORIES = {
     description: 'Customize branding and white-label settings',
     icon: Palette,
     isVisible: () => {
-      const { snaphelpWhitelabel, trackhelpGreylabel, adminGreylabel } =
+      const { snaphelpWhitelabel, trackhelpGreylabel, adminGreylabel, pdfWhiteLabel } =
         getWhiteLabelFlags();
       return (
         isStaffOrAdmin() &&
-        (snaphelpWhitelabel || trackhelpGreylabel || adminGreylabel)
+        (snaphelpWhitelabel || trackhelpGreylabel || adminGreylabel || pdfWhiteLabel)
       );
     },
   },
@@ -290,7 +297,15 @@ export const SETTINGS_CATEGORIES = {
     title: 'Payment Settings',
     description: 'Configure payment methods and billing settings',
     icon: CreditCard,
-    isVisible: () => isSuperUser() && isPaymentFlowConfigEnabled(),
+    isVisible: () => {
+      const crmType = getCrmType();
+      const isGoDeskless = crmType === "GoDeskless";
+      return (
+        isSuperUser() &&
+        isPaymentFlowConfigEnabled() &&
+        isGoDeskless
+        );
+    },
   },
 
   // User Management
@@ -338,7 +353,7 @@ export const SETTINGS_CATEGORIES = {
     icon: Briefcase,
     isVisible: () => {
       const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.service_catalog);
+       return isFeatureEnabled(plansFeatures.service_catalog?.service_catalog);
     },
   },
   'service-tasks': {
@@ -348,7 +363,7 @@ export const SETTINGS_CATEGORIES = {
     icon: ClipboardList,
     isVisible: () => {
       const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.service_catalog);
+       return isFeatureEnabled(plansFeatures.service_catalog?.service_catalog);
     },
   },
   'checklists': {
@@ -358,140 +373,7 @@ export const SETTINGS_CATEGORIES = {
     icon: CheckSquare,
     isVisible: () => {
       const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.service_catalog);
-    },
-  },
-
-  // Inventory Management
-  'inventory-type': {
-    id: 'inventory-type',
-    title: 'Inventory Type',
-    description: 'Define inventory categories and types',
-    icon: Package,
-    isVisible: () => {
-      const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.asset_mgmt?.inventory_management);
-    },
-  },
-  'inventory': {
-    id: 'inventory',
-    title: 'Inventory',
-    description: 'Manage inventory items and stock levels',
-    icon: Archive,
-    isVisible: () => {
-      const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.asset_mgmt?.inventory_management);
-    },
-  },
-  'assets': {
-    id: 'assets',
-    title: 'Assets',
-    description: 'Manage company assets and equipment',
-    icon: Building,
-    featured: false,
-    isVisible: () => {
-      const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.asset_mgmt?.inventory_management);
-    },
-  },
-  'stock': {
-    id: 'stock',
-    title: 'Stock',
-    description: 'Monitor stock levels and inventory status',
-    icon: Package,
-    isVisible: () => {
-      const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.asset_mgmt?.inventory_management);
-    },
-  },
-  'resource-types': {
-    id: 'resource-types',
-    title: 'Resource Types',
-    description: 'Define different types of resources',
-    icon: Target,
-    isVisible: () => {
-      const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.asset_mgmt?.inventory_management);
-    },
-  },
-  'resources': {
-    id: 'resources',
-    title: 'Resources',
-    description: 'Manage company resources and allocations',
-    icon: Briefcase,
-    isVisible: () => {
-      const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.asset_mgmt?.inventory_management);
-    },
-  },
-  'field-resource': {
-    id: 'field-resource',
-    title: 'Field Resource',
-    description: 'Manage field-specific resources and equipment',
-    icon: Truck,
-    isVisible: () => {
-      const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.asset_mgmt?.inventory_management);
-    },
-  },
-  'warehouse-mapping': {
-    id: 'warehouse-mapping',
-    title: 'Warehouse Mapping',
-    description: 'Configure warehouse locations and mapping',
-    icon: MapPin,
-    isVisible: () => {
-      const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.asset_mgmt?.inventory_management);
-    },
-  },
-  'resource-inventory': {
-    id: 'resource-inventory',
-    title: 'Resource Inventory',
-    description: 'Track resource inventory and availability',
-    icon: BarChart3,
-    isVisible: () => {
-      const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.asset_mgmt?.inventory_management);
-    },
-  },
-  'locations': {
-    id: 'locations',
-    title: 'Locations',
-    description: 'Manage service locations and addresses',
-    icon: MapPin,
-    isVisible: () => {
-      const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.asset_mgmt?.inventory_management);
-    },
-  },
-  'inventory-distribution': {
-    id: 'inventory-distribution',
-    title: 'Inventory Distribution',
-    description: 'Configure inventory distribution workflows',
-    icon: Truck,
-    isVisible: () => {
-      const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.asset_mgmt?.inventory_management);
-    },
-  },
-  'product-catalog': {
-    id: 'product-catalog',
-    title: 'Product Catalog',
-    description: 'Manage product catalog and offerings',
-    icon: Package,
-    isVisible: () => {
-      const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.asset_mgmt?.inventory_management);
-    },
-  },
-  'inventory-map-view': {
-    id: 'inventory-map-view',
-    title: 'Inventory Map View',
-    description: 'View inventory distribution on interactive maps',
-    icon: Map,
-    isVisible: () => {
-      const plansFeatures = getPlansFeatures();
-      return isFeatureEnabled(plansFeatures.asset_mgmt?.inventory_management);
+       return isFeatureEnabled(plansFeatures.service_catalog?.service_catalog);
     },
   },
 } as const;
@@ -501,6 +383,7 @@ export const SETTINGS_SECTIONS: Record<string, SettingsSection> = {
     id: 'general-settings',
     title: 'General Settings',
     description: 'Configure the basic settings that are necessary for your service desk',
+    icon: Settings,
     items: [
       'mobile-configuration',
       'server-configuration',
@@ -518,6 +401,7 @@ export const SETTINGS_SECTIONS: Record<string, SettingsSection> = {
     id: 'user-management',
     title: 'User Management',
     description: 'Manage users, roles, and permissions across your organization',
+    icon: Users,
     items: [
       'requestors',
       'agents',
@@ -526,34 +410,15 @@ export const SETTINGS_SECTIONS: Record<string, SettingsSection> = {
       'skills',
     ],
   },
-  // 'service-catalog': {
-  //   id: 'service-catalog',
-  //   title: 'Service Catalog',
-  //   description: 'Configure service offerings, tasks, and operational workflows',
-  //   items: [
-  //     'service-catalog',
-  //     'service-tasks',
-  //     'checklists',
-  //   ],
-  // },
-  'inventory-management': {
-    id: 'inventory-management',
-    title: 'Inventory Management',
-    description: 'Manage inventory, assets, resources, and warehouse operations',
+  'service-catalog': {
+    id: 'service-catalog',
+    title: 'Service Catalog',
+    description: 'Configure service offerings, tasks, and operational workflows',
+    icon: Briefcase,
     items: [
-      'inventory-type',
-      'inventory',
-      'assets',
-      'stock',
-      'resource-types',
-      'resources',
-      'field-resource',
-      'warehouse-mapping',
-      'resource-inventory',
-      'locations',
-      'inventory-distribution',
-      'product-catalog',
-      'inventory-map-view',
+      'service-catalog',
+      'service-tasks',
+      'checklists',
     ],
   },
 };
@@ -637,4 +502,21 @@ export function getCrmType(): string | undefined {
     } catch {
         return undefined;
     }
+}
+
+/**
+ * Find which section a category belongs to
+ * Returns the section key and section config, or null if not found
+ */
+export function getSectionForCategory(
+  categoryId: string
+): { sectionKey: SettingsSectionKey; section: SettingsSection } | null {
+  const sectionKeys = Object.keys(SETTINGS_SECTIONS) as SettingsSectionKey[];
+  for (const sectionKey of sectionKeys) {
+    const section = SETTINGS_SECTIONS[sectionKey];
+    if (section.items.includes(categoryId)) {
+      return { sectionKey, section };
+    }
+  }
+  return null;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { AuthGuard } from "@/components/auth-guard";
 import { AppSidebar } from "@/app/(main)/core/_components/sidebar/app-sidebar";
 import { Separator } from "@/components/ui/separator";
@@ -11,6 +12,9 @@ import { LayoutControls } from "@/app/(main)/core/_components/sidebar/layout-con
 import { SearchDialog } from "@/app/(main)/core/_components/sidebar/search-dialog";
 import { ThemeSwitcher } from "@/app/(main)/core/_components/sidebar/theme-switcher";
 import type { SidebarVariant, SidebarCollapsible, ContentLayout, NavbarStyle } from "@/types/preferences/layout";
+
+// Routes that should not have content padding
+const NO_PADDING_ROUTES = ["/core/guided-setup"];
 
 interface ClientLayoutProps {
     children: React.ReactNode;
@@ -25,6 +29,13 @@ interface ClientLayoutProps {
 
 export default function ClientLayout({ children, defaultOpen, layoutPreferences }: ClientLayoutProps) {
     const { contentLayout, variant, collapsible, navbarStyle } = layoutPreferences;
+    const pathname = usePathname();
+    
+    // Check if current route should skip padding
+    const shouldSkipPadding = NO_PADDING_ROUTES.some((route) => 
+        pathname === route || pathname.startsWith(`${route}/`)
+    );
+
     return (
         <AuthGuard>
             <SidebarProvider defaultOpen={defaultOpen}>
@@ -56,7 +67,7 @@ export default function ClientLayout({ children, defaultOpen, layoutPreferences 
                             </div>
                         </div>
                     </header>
-                    <div className="h-full p-4 md:p-6">{children}</div>
+                    <div className={cn("h-full", !shouldSkipPadding && "p-4 md:p-6")}>{children}</div>
                 </SidebarInset>
             </SidebarProvider>
         </AuthGuard>

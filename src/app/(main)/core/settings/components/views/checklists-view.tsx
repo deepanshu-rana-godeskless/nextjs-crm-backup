@@ -17,6 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { flexRender } from "@tanstack/react-table";
 import { Skeleton } from "antd";
 import { table } from "console";
+import { ConfirmDeleteDialog } from "../helpers/common/confirm-delete-dialog";
 
 export default function ChecklistView() {
   const [page, setPage] = useState(1);
@@ -39,7 +40,8 @@ export default function ChecklistView() {
   } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
-
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDeleteData, setConfirmDeleteData] = useState<any[]>([]);
 
   const pageSize = 20;
   const token = authUtils.getToken() || "";
@@ -56,7 +58,7 @@ export default function ChecklistView() {
     load();
   }, [page, token]);
 
-  // ✅ View click → open modal + load tasks
+  // View click → open modal + load tasks
   const handleView = async (checklistId: number) => {
     setCatalogId(checklistId);
     setOpen(true);
@@ -83,7 +85,14 @@ export default function ChecklistView() {
         const res = await getAllChecklist(token, page);
         setData(res.data?.[0]?.results ?? []);
 
-        toast.success(deletedChecklist?.data?.[0]?.msg);
+        if (deletedChecklist.data?.[0]?.success_code == 1085) {
+          toast.success(deletedChecklist?.data?.[0]?.msg);
+          // condition matched
+        } else {
+          setConfirmDelete(true);
+          setConfirmDeleteData(deletedChecklist.data);
+        }
+
         setDeleteOpen(false);
         setDeleteTask(null);
       }
@@ -185,7 +194,14 @@ export default function ChecklistView() {
           onUpdate={handleUpdateTask}
         />
 
-
+        <ConfirmDeleteDialog
+          open={confirmDelete}
+          onOpenChange={setConfirmDelete}
+          data={confirmDeleteData}
+          title="Checklist"
+          shortTitle="checklist"
+          type="visit"
+        />
         <AddChecklistDialog
           token={token}
           open={addOpen}
