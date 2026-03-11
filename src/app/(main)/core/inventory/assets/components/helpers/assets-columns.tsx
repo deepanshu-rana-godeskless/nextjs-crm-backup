@@ -48,9 +48,9 @@ export const assetColumns = ({
             // ================================================================
             {
                 accessorKey: "srNo",
-                header: "Sr. No",
+                header: () => <div className="text-center font-semibold">Sr. No</div>,
                 cell: ({ row }) => (
-                    <div className="text-sm font-medium tabular-nums">
+                    <div className="text-sm font-medium tabular-nums text-center">
                         {row.original.srNo}
                     </div>
                 ),
@@ -63,10 +63,10 @@ export const assetColumns = ({
             // ================================================================
             {
                 id: "name",
-                header: "Name",
+                header: () => <div className="text-center font-semibold">Name</div>,
                 accessorFn: (row) => row.inv_asset.name,
                 cell: ({ row }) => (
-                    <div className="text-sm font-medium truncate max-w-[180px]">
+                    <div className="text-sm font-medium max-w-[160px] break-words whitespace-normal leading-snug text-center mx-auto">
                         {row.original.inv_asset.name || "-"}
                     </div>
                 ),
@@ -77,10 +77,12 @@ export const assetColumns = ({
             // ================================================================
             {
                 id: "serial_no",
-                header: "Serial No.",
+                header: () => <div className="text-center font-semibold">Serial No.</div>,
                 accessorFn: (row) => row.inv_asset.serial_no,
                 cell: ({ row }) => (
-                    <div className="text-sm">{row.original.inv_asset.serial_no || "-"}</div>
+                    <div className="text-sm max-w-[80px] break-words whitespace-normal leading-snug text-center mx-auto">
+                        {row.original.inv_asset.serial_no || "-"}
+                    </div>
                 ),
             },
 
@@ -90,10 +92,10 @@ export const assetColumns = ({
             !invThirdPartySync
                 ? {
                       id: "asset_code",
-                      header: "Code",
+                      header: () => <div className="text-center font-semibold">Code</div>,
                       accessorFn: (row: AssetStockRow) => row.inv_asset.asset_code,
                       cell: ({ row }: { row: any }) => (
-                          <div className="text-sm">
+                          <div className="text-sm max-w-[80px] break-words whitespace-normal leading-snug text-center mx-auto">
                               {row.original.inv_asset.asset_code || "-"}
                           </div>
                       ),
@@ -105,10 +107,10 @@ export const assetColumns = ({
             // ================================================================
             {
                 id: "type",
-                header: "Type",
+                header: () => <div className="text-center font-semibold">Type</div>,
                 accessorFn: (row) => row.inv_asset.root_asset_type_name,
                 cell: ({ row }) => (
-                    <div className="text-sm">
+                    <div className="text-sm max-w-[80px] break-words whitespace-normal leading-snug text-center mx-auto">
                         {row.original.inv_asset.root_asset_type_name || "-"}
                     </div>
                 ),
@@ -119,7 +121,7 @@ export const assetColumns = ({
             // ================================================================
             {
                 accessorKey: "current_status",
-                header: "Current Status",
+                header: () => <div className="text-center font-semibold">Current Status</div>,
                 cell: ({ row }) => {
                     const stock = row.original;
                     const status = stock.current_status;
@@ -129,7 +131,7 @@ export const assetColumns = ({
                     const showEdit = !invThirdPartySync && !isConsumable;
 
                     return (
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center justify-center gap-2">
                             <Badge variant={getStatusVariant(status)}>
                                 {status || "-"}
                             </Badge>
@@ -157,11 +159,11 @@ export const assetColumns = ({
             // ================================================================
             {
                 id: "assigned_to",
-                header: "Assigned To",
+                header: () => <div className="text-center font-semibold">Assigned To</div>,
                 accessorFn: (row) =>
                     row.checked_out_to?.[0]?.full_name ?? "-",
                 cell: ({ row }) => (
-                    <div className="text-sm">
+                    <div className="text-sm max-w-[140px] break-words whitespace-normal leading-snug text-center mx-auto">
                         {row.original.checked_out_to?.[0]?.full_name || "-"}
                     </div>
                 ),
@@ -173,11 +175,11 @@ export const assetColumns = ({
             invThirdPartySync
                 ? {
                       id: "total_quantity",
-                      header: "Total Quantity",
+                      header: () => <div className="text-center font-semibold">Total Quantity</div>,
                       cell: ({ row }: { row: any }) => {
                           const stock = row.original as AssetStockRow;
                           return (
-                              <div className="text-sm tabular-nums">
+                              <div className="text-sm tabular-nums text-center">
                                   {stock.inv_asset.root_asset_type_name ===
                                   "Consumable"
                                       ? stock.inv_asset.asset_quantity
@@ -195,11 +197,11 @@ export const assetColumns = ({
             invThirdPartySync
                 ? {
                       id: "available_quantity",
-                      header: "Available Qty",
+                      header: () => <div className="text-center font-semibold">Available Qty</div>,
                       cell: ({ row }: { row: any }) => {
                           const stock = row.original as AssetStockRow;
                           return (
-                              <div className="text-sm tabular-nums">
+                              <div className="text-sm tabular-nums text-center">
                                   {stock.inv_asset.root_asset_type_name ===
                                   "Consumable"
                                       ? stock.inv_asset.available_quantity
@@ -217,12 +219,12 @@ export const assetColumns = ({
             invThirdPartySync
                 ? {
                       id: "end_of_life",
-                      header: "End of Life",
+                      header: () => <div className="text-center font-semibold">End of Life</div>,
                       cell: ({ row }: { row: any }) => {
                           const stock = row.original as AssetStockRow;
                           const eol = stock.inv_asset.end_of_life;
                           return (
-                              <div className="text-sm">
+                              <div className="text-sm text-center leading-snug">
                                   {eol
                                       ? formatToIST(eol, {
                                             second: undefined,
@@ -240,10 +242,10 @@ export const assetColumns = ({
             // ================================================================
             {
                 accessorKey: "req_location",
-                header: "Location",
+                header: () => <div className="text-center font-semibold">Location</div>,
                 cell: ({ row }) => (
                     <div
-                        className="text-sm max-w-[180px] truncate"
+                        className="text-sm max-w-[160px] break-words whitespace-normal leading-snug text-center mx-auto"
                         title={row.original.req_location || "-"}
                     >
                         {row.original.req_location || "-"}
@@ -256,9 +258,11 @@ export const assetColumns = ({
             // ================================================================
             {
                 accessorKey: "source",
-                header: "Source",
+                header: () => <div className="text-center font-semibold">Source</div>,
                 cell: ({ row }) => (
-                    <div className="text-sm">{row.original.source || "-"}</div>
+                    <div className="flex justify-center">
+                        <div className="text-sm">{row.original.source || "-"}</div>
+                    </div>
                 ),
                 size: 100,
             },

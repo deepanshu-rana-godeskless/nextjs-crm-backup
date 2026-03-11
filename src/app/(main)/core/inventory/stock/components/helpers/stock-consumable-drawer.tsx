@@ -172,25 +172,27 @@ function getChildColumns(): ColumnDef<ChildStockAsset>[] {
     return [
         {
             accessorKey: "serial_no",
-            header: "Serial Number",
+            header: () => <div className="text-center font-semibold">Serial Number</div>,
             cell: ({ row }) => (
-                <div className="text-xs">{row.original.serial_no || "-"}</div>
+                <div className="text-xs max-w-[80px] break-words whitespace-normal leading-snug text-center mx-auto">
+                    {row.original.serial_no || "-"}
+                </div>
             ),
         },
         {
             accessorKey: "req_full_name",
-            header: "Assigned To",
+            header: () => <div className="text-center font-semibold">Assigned To</div>,
             cell: ({ row }) => (
-                <div className="text-xs">
+                <div className="text-xs max-w-[140px] break-words whitespace-normal leading-snug text-center mx-auto">
                     {row.original.req_full_name || "-"}
                 </div>
             ),
         },
         {
             accessorKey: "asset_quantity",
-            header: "Quantity",
+            header: () => <div className="text-center font-semibold">Quantity</div>,
             cell: ({ row }) => (
-                <div className="text-xs tabular-nums">
+                <div className="text-xs tabular-nums text-center">
                     {row.original.asset_quantity}
                 </div>
             ),
@@ -198,21 +200,20 @@ function getChildColumns(): ColumnDef<ChildStockAsset>[] {
         },
         {
             accessorKey: "current_status",
-            header: "Status",
+            header: () => <div className="text-center font-semibold">Status</div>,
             cell: ({ row }) => (
-                <Badge variant="outline" className="text-xs">
-                    {row.original.current_status || "-"}
-                </Badge>
+                <div className="flex justify-center">
+                    <Badge variant="outline" className="text-xs">
+                        {row.original.current_status || "-"}
+                    </Badge>
+                </div>
             ),
         },
         {
             accessorKey: "asset_location",
-            header: "Location",
+            header: () => <div className="text-center font-semibold">Location</div>,
             cell: ({ row }) => (
-                <div
-                    className="text-xs max-w-[160px] truncate"
-                    title={row.original.asset_location || "-"}
-                >
+                <div className="text-xs max-w-[120px] break-words whitespace-normal leading-snug text-center mx-auto">
                     {row.original.asset_location || "-"}
                 </div>
             ),
@@ -220,9 +221,9 @@ function getChildColumns(): ColumnDef<ChildStockAsset>[] {
         },
         {
             accessorKey: "visit_id",
-            header: "Visit ID",
+            header: () => <div className="text-center font-semibold">Visit ID</div>,
             cell: ({ row }) => (
-                <div className="text-xs tabular-nums">
+                <div className="text-xs tabular-nums text-center">
                     {row.original.visit_id ?? "-"}
                 </div>
             ),
@@ -230,24 +231,26 @@ function getChildColumns(): ColumnDef<ChildStockAsset>[] {
         },
         {
             id: "view_activity",
-            header: "View Activity",
+            header: () => <div className="text-center font-semibold">View Activity</div>,
             cell: ({ row }) => (
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 w-7 p-0"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        row.toggleExpanded();
-                    }}
-                    title={row.getIsExpanded() ? "Collapse" : "Expand"}
-                >
-                    <ChevronDown
-                        className={`h-4 w-4 transition-transform duration-200 ${
-                            row.getIsExpanded() ? "rotate-180" : ""
-                        }`}
-                    />
-                </Button>
+                <div className="flex justify-center">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 w-7 p-0"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            row.toggleExpanded();
+                        }}
+                        title={row.getIsExpanded() ? "Collapse" : "Expand"}
+                    >
+                        <ChevronDown
+                            className={`h-4 w-4 transition-transform duration-200 ${
+                                row.getIsExpanded() ? "rotate-180" : ""
+                            }`}
+                        />
+                    </Button>
+                </div>
             ),
             enableSorting: false,
             size: 80,
@@ -321,7 +324,7 @@ export function StockConsumableDrawer({
                                                 {hg.headers.map((header) => (
                                                     <TableHead
                                                         key={header.id}
-                                                        className="bg-muted/50 text-xs border-r last:border-r-0"
+                                                        className="bg-muted/50 text-xs border-r last:border-r-0 text-center"
                                                     >
                                                         {header.isPlaceholder
                                                             ? null
