@@ -236,8 +236,6 @@ export const warehouseManagerSidebarItems: NavGroup[] = [
         subItems: [
           { title: "Resource Type", url: "/core/resources/type" },
           { title: "Resources", url: "/core/resources/resources" },
-          { title: "Field Resources", url: "/core/resources/field" },
-          { title: "Warehouse Mapping", url: "/core/resources/warehouse" },
           { title: "Resource Inventory", url: "/core/resources/inventory" },
         ],
       },
