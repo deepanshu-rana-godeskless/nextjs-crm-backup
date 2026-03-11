@@ -28,7 +28,7 @@ export const inventoryTypeColumns = (
             accessorKey: "srNo",
             header: "Sr.No",
             cell: ({ row }) => (
-                <div className="text-sm font-medium tabular-nums">
+                <div className="text-sm font-medium tabular-nums text-center">
                     {row.original.srNo}
                 </div>
             ),
@@ -43,10 +43,10 @@ export const inventoryTypeColumns = (
         {
             accessorKey: "name",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Name" />
+                <DataTableColumnHeader column={column} title="Name" className="justify-center" />
             ),
             cell: ({ row }) => (
-                <div className="truncate block text-sm font-medium max-w-[180px]">
+                <div className="truncate block text-sm font-medium max-w-[180px] text-center mx-auto">
                     {row.original.name}
                 </div>
             ),
@@ -59,14 +59,14 @@ export const inventoryTypeColumns = (
         {
             accessorKey: "description",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Description" />
+                <DataTableColumnHeader column={column} title="Description" className="justify-center" />
             ),
             cell: ({ row }) => {
                 const description = row.original.description;
 
                 return (
                     <div
-                        className="text-sm text-foreground whitespace-normal break-words w-[140px]"
+                        className="text-sm text-foreground whitespace-normal break-words w-[140px] text-center mx-auto"
                         title={description || "-"}
                     >
                         {description ? (
@@ -77,6 +77,7 @@ export const inventoryTypeColumns = (
                     </div>
                 );
             },
+            enableSorting: false,
             enableHiding: true,
             size: 100,
             maxSize: 210,
@@ -93,7 +94,7 @@ export const inventoryTypeColumns = (
                 <DataTableColumnHeader column={column} title="Parent Type" />
             ),
             cell: ({ row }) => (
-                <div className="text-sm text-foreground max-w-[150px]">
+                <div className="text-sm text-foreground max-w-[150px] text-center">
                     {row.original.root_asset_type_name}
                 </div>
             ),
@@ -112,14 +113,19 @@ export const inventoryTypeColumns = (
             cell: ({ row }) => {
                 const source = row.original.source;
 
-                return source ? (
-                    <Badge variant="outline" className="text-sm capitalize">
-                        {source}
-                    </Badge>
-                ) : (
-                    <span className="text-muted-foreground text-sm">-</span>
+                return (
+                    <div className="flex justify-center">
+                        {source ? (
+                            <Badge variant="outline" className="text-sm capitalize">
+                                {source}
+                            </Badge>
+                        ) : (
+                            <span className="text-muted-foreground text-sm">-</span>
+                        )}
+                    </div>
                 );
             },
+            enableSorting: false,
         },
 
         // ============================================================================
@@ -128,12 +134,12 @@ export const inventoryTypeColumns = (
         {
             accessorKey: "created_at",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Created At" />
+                <DataTableColumnHeader column={column} title="Created At" className="justify-center" />
             ),
             cell: ({ row }) => {
                 const createdAt = row.original.created_at;
                 const formatted = formatInventoryTypeDate(createdAt);
-                return <div className="text-sm text-foreground">{formatted}</div>;
+                return <div className="text-sm text-foreground text-center">{formatted}</div>;
             },
         },
 
@@ -143,12 +149,12 @@ export const inventoryTypeColumns = (
         {
             accessorKey: "updated_at",
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title="Last Updated At" />
+                <DataTableColumnHeader column={column} title="Last Updated At" className="justify-center" />
             ),
             cell: ({ row }) => {
                 const updatedAt = row.original.updated_at;
                 const formatted = formatInventoryTypeDate(updatedAt);
-                return <div className="text-sm text-foreground">{formatted}</div>;
+                return <div className="text-sm text-foreground text-center">{formatted}</div>;
             },
         },
 
@@ -178,7 +184,7 @@ export const inventoryTypeColumns = (
                 };
 
                 return (
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-center gap-2">
                         <Button
                             variant="ghost"
                             size="icon"

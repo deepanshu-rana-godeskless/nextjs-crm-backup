@@ -270,7 +270,7 @@ export function InventoryTypeDataTable({
                         {table.getHeaderGroups().map((headerGroup) => (
                             <TableRow key={headerGroup.id}>
                                 {headerGroup.headers.map((header) => (
-                                    <TableHead key={header.id} className="bg-muted/50">
+                                    <TableHead key={header.id} className="bg-muted/50 text-center">
                                         {header.isPlaceholder
                                             ? null
                                             : flexRender(

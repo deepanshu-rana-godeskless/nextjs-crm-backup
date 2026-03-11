@@ -32,6 +32,8 @@ export function DataTableColumnHeader<TData, TValue>({
   title,
   className,
 }: DataTableColumnHeaderProps<TData, TValue>) {
+  const isCentered = className?.includes("justify-center");
+  
   if (!column.getCanSort()) {
     return <div className={cn(className)}>{title}</div>;
   }
@@ -39,7 +41,7 @@ export function DataTableColumnHeader<TData, TValue>({
     <div className={cn("flex items-center space-x-2", className)}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="sm" className="data-[state=open]:bg-accent -ml-3 h-8">
+          <Button variant="ghost" size="sm" className={cn("data-[state=open]:bg-accent h-8", !isCentered && "-ml-3")}>
             <span>{title}</span>
             {getSortIcon(column.getIsSorted())}
           </Button>
