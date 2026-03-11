@@ -14,7 +14,7 @@ import { ThemeSwitcher } from "@/app/(main)/core/_components/sidebar/theme-switc
 import type { SidebarVariant, SidebarCollapsible, ContentLayout, NavbarStyle } from "@/types/preferences/layout";
 
 // Routes that should not have content padding
-const NO_PADDING_ROUTES = ["/core/guided-setup"];
+const NO_PADDING_ROUTES = ["/core/guided-setup", "/core/tracking"];
 
 interface ClientLayoutProps {
     children: React.ReactNode;
