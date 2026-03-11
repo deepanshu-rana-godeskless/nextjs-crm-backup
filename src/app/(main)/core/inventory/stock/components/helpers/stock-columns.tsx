@@ -136,26 +136,26 @@ export const stockColumns = ({
                     const showEdit = !invThirdPartySync && !isConsumable;
 
                     return (
-                        <div className="flex items-center justify-center gap-0">
-                            <div className="min-w-[90px]">
-                                <Badge variant={getStatusVariant(status)}>
-                                    {status || "-"}
-                                </Badge>
+                        <div className="flex items-center justify-center gap-2">
+                            <Badge variant={getStatusVariant(status)} className="w-[110px] justify-center">
+                                {status || "-"}
+                            </Badge>
+                            <div className="w-6 h-6">
+                                {showEdit && (
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-6 w-6 cursor-pointer"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onEditStatus(stock);
+                                        }}
+                                        title="Change status"
+                                    >
+                                        <Pencil className="h-3.5 w-3.5" />
+                                    </Button>
+                                )}
                             </div>
-                            {showEdit && (
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-6 w-6 cursor-pointer"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onEditStatus(stock);
-                                    }}
-                                    title="Change status"
-                                >
-                                    <Pencil className="h-3.5 w-3.5" />
-                                </Button>
-                            )}
                         </div>
                     );
                 },

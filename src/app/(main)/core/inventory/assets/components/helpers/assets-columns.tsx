@@ -132,23 +132,25 @@ export const assetColumns = ({
 
                     return (
                         <div className="flex items-center justify-center gap-2">
-                            <Badge variant={getStatusVariant(status)}>
+                            <Badge variant={getStatusVariant(status)} className="w-[110px] justify-center">
                                 {status || "-"}
                             </Badge>
-                            {showEdit && (
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-6 w-6 cursor-pointer"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        onEditStatus(stock);
-                                    }}
-                                    title="Change status"
-                                >
-                                    <Pencil className="h-3.5 w-3.5" />
-                                </Button>
-                            )}
+                            <div className="w-6 h-6">
+                                {showEdit && (
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-6 w-6 cursor-pointer"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onEditStatus(stock);
+                                        }}
+                                        title="Change status"
+                                    >
+                                        <Pencil className="h-3.5 w-3.5" />
+                                    </Button>
+                                )}
+                            </div>
                         </div>
                     );
                 },
