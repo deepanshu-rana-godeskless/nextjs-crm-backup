@@ -12,7 +12,7 @@ import { Loader2, UserPlus, Users, Shield, AlertTriangle, Edit, Plus, X } from "
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { getCountryDialCodes, getTimezones, getListData, getSkillProficiencyLevels, searchLocations, createAgent, getAgentDetails, updateAgent, getManagersList, } from "../../../services/index";
-import { capitalizeFirstLetter, getFieldAgentLabel } from "../../../lib/agents-utils";
+import { capitalizeFirstLetter, getFieldAgentLabel, validatePhoneNumber, processPhoneNumberInput } from "../../../lib/agents-utils";
 import type { RoleData, GroupData, SkillData, LocationData, SkillWithProficiency, CreateAgentPayload, AgentRow, AgentDetailData, UpdateAgentPayload, ManagerData, } from "../../../types/agents";
 import type { CountryDialCode, Timezone } from "../../../types/requestor";
 
@@ -58,6 +58,7 @@ export function AddAgentDialog({
     const [selectedLocationLabel, setSelectedLocationLabel] = React.useState<string>(""); // Store the display label
     const [selectedLocationObject, setSelectedLocationObject] = React.useState<LocationData | null>(null);
     const [locationSearch, setLocationSearch] = React.useState("");
+    const [phoneNumberError, setPhoneNumberError] = React.useState<string | null>(null);
 
     // ========================================================================
     // EDIT MODE STATE
@@ -398,6 +399,13 @@ export function AddAgentDialog({
     };
 
     // VALIDATION & FORM HELPERS
+    // Phone number handler
+    const handlePhoneNumberChange = (value: string) => {
+        const { digitsOnly, error } = processPhoneNumberInput(value);
+        setPhoneNumber(digitsOnly);
+        setPhoneNumberError(error);
+    };
+
     const isFormValid = isEditMode
         ? firstName.trim() !== "" &&
         lastName.trim() !== "" &&
@@ -421,6 +429,7 @@ export function AddAgentDialog({
         setSelectedCountryCode(null);
         setSelectedCountryCodeId("");
         setPhoneNumber("");
+        setPhoneNumberError(null);
         setSelectedTimezone(null);
         setSelectedSkill(null);
         setSelectedProficiency(null);
@@ -905,11 +914,16 @@ export function AddAgentDialog({
                                 <Label htmlFor="phoneNumber">Phone Number</Label>
                                 <Input
                                     id="phoneNumber"
-                                    placeholder="Enter phone number"
+                                    placeholder="Enter phone number (7-15 digits)"
                                     value={phoneNumber}
-                                    onChange={(e) => setPhoneNumber(e.target.value)}
+                                    onChange={(e) => handlePhoneNumberChange(e.target.value)}
                                     disabled={isDisabled}
+                                    type="tel"
+                                    className={phoneNumberError ? "border-red-500" : ""}
                                 />
+                                {phoneNumberError && (
+                                    <p className="text-xs text-red-500 mt-1">{phoneNumberError}</p>
+                                )}
                             </div>
                         </div>
 

@@ -184,3 +184,52 @@ export const getFieldAgentLabel = (): string | undefined => {
         return undefined;
     }
 };
+
+// ========================================================================
+// PHONE NUMBER VALIDATION
+// ========================================================================
+/**
+ * Validates phone number input
+ * - Only allows digits (0-9)
+ * - Minimum 7 digits, Maximum 15 digits
+ * - Trims leading/trailing spaces
+ * - Rejects any non-digit characters
+ * @param value - Phone number string to validate
+ * @returns Error message or null if valid
+ */
+export function validatePhoneNumber(value: string): string | null {
+    const trimmed = value.trim();
+    
+    // Only allow digits
+    if (!/^\d*$/.test(trimmed)) {
+        return "Phone number must contain only digits (0-9)";
+    }
+    
+    // Check length constraints
+    if (trimmed.length > 0 && trimmed.length < 7) {
+        return "Phone number must be at least 7 digits";
+    }
+    if (trimmed.length > 15) {
+        return "Phone number must not exceed 15 digits";
+    }
+    
+    return null;
+}
+
+/**
+ * Handles phone number input change
+ * - Removes any non-digit characters automatically
+ * - Prevents invalid characters, spaces, hyphens, parentheses, etc.
+ * - Validates input
+ * @param value - Raw input value
+ * @returns Object with digitsOnly and error state
+ */
+export function processPhoneNumberInput(value: string): { digitsOnly: string; error: string | null } {
+    // Remove any non-digit characters automatically
+    const digitsOnly = value.replace(/\D/g, "");
+    
+    // Validate and get error state
+    const error = validatePhoneNumber(digitsOnly);
+    
+    return { digitsOnly, error };
+}
