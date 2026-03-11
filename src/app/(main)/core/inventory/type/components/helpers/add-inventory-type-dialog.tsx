@@ -105,6 +105,67 @@ export function AddInventoryTypeDialog({
     };
 
     // ========================================================================
+    // EXTRACT ERROR MESSAGE FROM VARIOUS RESPONSE FORMATS
+    // ========================================================================
+
+    const extractErrorMessage = (
+        errorObj: any,
+        fallbackMessage: string
+    ): string => {
+        if (!errorObj) return fallbackMessage;
+
+        let extractedMessage = fallbackMessage;
+
+        // Try common error field names in order
+        // 1. Check for "msg" (API's actual field)
+        if (errorObj.msg && typeof errorObj.msg === "string") {
+            extractedMessage = errorObj.msg;
+        }
+        // 2. Check for "detail" (common REST API pattern)
+        else if (errorObj.detail && typeof errorObj.detail === "string") {
+            extractedMessage = errorObj.detail;
+        }
+        // 3. Check for "message" (common generic pattern)
+        else if (errorObj.message && typeof errorObj.message === "string") {
+            const msg = errorObj.message;
+
+            // Defensive: if message looks like stringified JSON (happens due to api-utils issue),
+            // try to parse it and extract the actual error message
+            if (msg.startsWith("{") && msg.endsWith("}")) {
+                try {
+                    const parsed = JSON.parse(msg);
+                    // Try to extract msg from the parsed object
+                    if (parsed.error?.msg) extractedMessage = parsed.error.msg;
+                    else if (parsed.msg) extractedMessage = parsed.msg;
+                    else if (parsed.error?.detail) extractedMessage = parsed.error.detail;
+                    else if (parsed.error?.message) extractedMessage = parsed.error.message;
+                    else extractedMessage = msg;
+                } catch {
+                    // If parsing fails, use the original error message
+                    extractedMessage = msg;
+                }
+            } else {
+                extractedMessage = msg;
+            }
+        }
+        // 4. Check for nested "error" object with its own message
+        else if (errorObj.error && typeof errorObj.error === "object") {
+            return extractErrorMessage(errorObj.error, fallbackMessage);
+        }
+        // 5. If errorObj is a string itself (edge case), return it
+        else if (typeof errorObj === "string" && errorObj.trim()) {
+            extractedMessage = errorObj;
+        }
+
+        // Map specific backend messages to user-friendly messages
+        if (extractedMessage.includes("This asset type is already exist.")) {
+            return "An inventory type with this name already exists. Please use a different name.";
+        }
+
+        return extractedMessage;
+    };
+
+    // ========================================================================
     // HANDLE SUBMIT (CREATE OR UPDATE)
     // ========================================================================
 
@@ -134,11 +195,11 @@ export function AddInventoryTypeDialog({
                 const response = await createInventoryType(token, payload);
 
                 if (!response.status) {
-                    throw new Error(
-                        response.error?.detail ||
-                        response.error?.message ||
+                    const errorMessage = extractErrorMessage(
+                        response.error,
                         "Failed to create inventory type"
                     );
+                    throw new Error(errorMessage);
                 }
 
                 toast.success("Inventory type created successfully");
@@ -155,11 +216,11 @@ export function AddInventoryTypeDialog({
                 const response = await updateInventoryType(token, editData.id, payload);
 
                 if (!response.status) {
-                    throw new Error(
-                        response.error?.detail ||
-                        response.error?.message ||
+                    const errorMessage = extractErrorMessage(
+                        response.error,
                         "Failed to update inventory type"
                     );
+                    throw new Error(errorMessage);
                 }
 
                 toast.success("Inventory type updated successfully");
