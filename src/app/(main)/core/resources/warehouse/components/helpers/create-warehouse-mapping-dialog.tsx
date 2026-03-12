@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { ComboBox, ComboBoxOption } from "@/components/ui/combobox";
 import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
-import { getAssignedWarehousesByManager } from "../services";
+import { getAssignedWarehousesByManager } from "../../services";
 import { authUtils } from "@/lib/auth-utils";
 
 interface Props {

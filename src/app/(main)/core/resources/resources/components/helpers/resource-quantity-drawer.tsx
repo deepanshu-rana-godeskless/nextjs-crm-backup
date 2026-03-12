@@ -17,7 +17,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import { Resource } from "../types/resources";
+import { Resource } from "../../types/resources";
 
 interface Props {
     open: boolean;
