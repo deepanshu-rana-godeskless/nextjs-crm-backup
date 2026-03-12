@@ -8,11 +8,11 @@ import { createNewFieldResource, createNewFreshServiceFieldResource, disassociat
 import { authUtils } from "@/lib/auth-utils";
 import { ComboBox, ComboBoxOption } from "@/components/ui/combobox";
 import { toast } from "sonner";
-import { FieldResourceTable } from "../../helper/field-resource-data-table";
-import { FiledResourceColumns } from "../../helper/field-resources-columns";
-import { UpdateFieldResourceDialog } from "../../helper/update-field-resources-dialog";
-import { CreateFieldResourceDialog } from "../../helper/create-field-resource-dialog";
-import { DisaasociateFieldResourceDialog } from "../../helper/disassociate-field-resource-dialog";
+import { FieldResourceTable } from "../helpers/field-resource-data-table";
+import { FiledResourceColumns } from "../helpers/field-resources-columns";
+import { UpdateFieldResourceDialog } from "../helpers/update-field-resources-dialog";
+import { CreateFieldResourceDialog } from "../helpers/create-field-resource-dialog";
+import { DisaasociateFieldResourceDialog } from "../helpers/disassociate-field-resource-dialog";
 import { getThirdPartyInvSync } from "../../lib/field-resource-utils";
 
 
