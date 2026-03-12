@@ -12,7 +12,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
-    "generate:presets": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' src/scripts/generate-theme-presets.ts"
+    "generate:presets": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' src/scripts/generate-theme-presets.ts",
+    "i18n:find-strings": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' src/scripts/find-hardcoded-strings.ts",
+    "i18n:validate": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' src/scripts/validate-translations.ts",
+    "i18n:check": "npm run i18n:find-strings && npm run i18n:validate"
   },
   "lint-staged": {
     "*.{js,ts,jsx,tsx}": [
