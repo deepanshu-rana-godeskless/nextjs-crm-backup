@@ -2,6 +2,7 @@
 import { createStore } from "zustand/vanilla";
 import type { ThemeMode, ThemePreset } from "@/types/preferences/theme";
 import type { ContentLayout, SidebarVariant, SidebarCollapsible, NavbarStyle } from "@/types/preferences/layout";
+import type { Locale } from "@/types/preferences/locale";
 
 export type PreferencesState = {
   themeMode: ThemeMode;
@@ -17,6 +18,9 @@ export type PreferencesState = {
   setVariant: (variant: SidebarVariant) => void;
   setCollapsible: (collapsible: SidebarCollapsible) => void;
   setNavbarStyle: (style: NavbarStyle) => void;
+
+  locale: Locale;
+  setLocale: (locale: Locale) => void;
 };
 
 
@@ -35,4 +39,7 @@ export const createPreferencesStore = (init?: Partial<PreferencesState>) =>
     setVariant: (variant) => set({ variant }),
     setCollapsible: (collapsible) => set({ collapsible }),
     setNavbarStyle: (style) => set({ navbarStyle: style }),
+
+    locale: init?.locale ?? "en",
+    setLocale: (locale) => set({ locale }),
   }));

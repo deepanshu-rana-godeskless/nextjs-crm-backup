@@ -48,6 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       className={""}
       data-theme-preset={themePreset}
       suppressHydrationWarning
+      id="html-root"
     >
       <body className={`${inter.className} min-h-screen antialiased`}>
         <PreferencesStoreProvider themeMode={themeMode as "light" | "dark"} themePreset={themePreset as import("@/types/preferences/theme").ThemePreset}>

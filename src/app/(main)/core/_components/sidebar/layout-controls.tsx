@@ -15,6 +15,13 @@ import { updateThemeMode, updateThemePreset } from "@/lib/theme-utils";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 import type { SidebarVariant, SidebarCollapsible, ContentLayout, NavbarStyle } from "@/types/preferences/layout";
 import { THEME_PRESET_OPTIONS, type ThemePreset, type ThemeMode } from "@/types/preferences/theme";
+import { LOCALE_OPTIONS, type Locale } from "@/types/preferences/locale";
+import { authUtils } from "@/lib/auth-utils";
+import { setLanguageCodeToCookie } from "../../settings/lib/profile-utils";
+import { updateUserLanguage } from "./services";
+import { toast } from "sonner";
+import { toastSuccess, toastError } from "@/components/ui/sonner";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { BroadcastLayer } from "../../broadcast/BroadcastLayer";
 
@@ -29,6 +36,7 @@ export function LayoutControls(props: LayoutControlsProps) {
   const [isIsraSheetOpen, setIsraSheetOpen] = React.useState(false);
   const { variant, collapsible, contentLayout, navbarStyle } = props;
 
+  const t = useTranslations("settings");
   const themeMode = usePreferencesStore((s) => s.themeMode);
   const setThemeMode = usePreferencesStore((s) => s.setThemeMode);
   const themePreset = usePreferencesStore((s) => s.themePreset);
@@ -37,7 +45,42 @@ export function LayoutControls(props: LayoutControlsProps) {
   const setVariant = usePreferencesStore((s) => s.setVariant);
   const setCollapsible = usePreferencesStore((s) => s.setCollapsible);
   const setNavbarStyle = usePreferencesStore((s) => s.setNavbarStyle);
+  const locale = usePreferencesStore((s) => s.locale);
+  const setLocale = usePreferencesStore((s) => s.setLocale);
+  const [isLanguageUpdating, setIsLanguageUpdating] = React.useState(false);
   const [isBroadcastOpen, setBroadcastOpen] = React.useState(false);
+
+  const handleLanguageChange = async (newLocale: string) => {
+    const token = authUtils.getToken();
+    const user = authUtils.getUser();
+    if (!token || !user?.email) return;
+
+    setIsLanguageUpdating(true);
+    const toastId = toast.loading(t("updatingLanguage"));
+
+    try {
+      const response = await updateUserLanguage(token, {
+        user_email: user.email,
+        language: newLocale as Locale,
+      });
+
+      toast.dismiss(toastId);
+
+      if (response.status) {
+        toastSuccess(t("languageUpdated"));
+        setLocale(newLocale as Locale);
+        setLanguageCodeToCookie(newLocale);
+        localStorage.setItem("language_code", newLocale);
+      } else {
+        toastError(t("languageUpdateFailed"));
+      }
+    } catch {
+      toast.dismiss(toastId);
+      toastError(t("languageUpdateFailed"));
+    } finally {
+      setIsLanguageUpdating(false);
+    }
+  };
 
   const handleValueChange = async (key: string, value: any) => {
     if (key === "theme_mode") {
@@ -136,15 +179,36 @@ export function LayoutControls(props: LayoutControlsProps) {
         <PopoverContent align="end">
           <div className="flex flex-col gap-5">
             <div className="space-y-1.5">
-              <h4 className="text-sm leading-none font-medium">Layout Settings</h4>
-              <p className="text-muted-foreground text-xs">Customize your dashboard layout preferences.</p>
+              <h4 className="text-sm leading-none font-medium">{t("title")}</h4>
+              <p className="text-muted-foreground text-xs">{t("description")}</p>
             </div>
             <div className="space-y-3">
               <div className="space-y-1">
-                <Label className="text-xs font-medium">Preset</Label>
+                <Label className="text-xs font-medium">{t("language")}</Label>
+                <Select
+                  value={locale}
+                  onValueChange={handleLanguageChange}
+                  disabled={isLanguageUpdating}
+                >
+                  <SelectTrigger size="sm" className="w-full text-xs">
+                    <SelectValue placeholder={t("language")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {LOCALE_OPTIONS.map((loc) => (
+                      <SelectItem key={loc.value} className="text-xs" value={loc.value}>
+                        <span>{loc.flag}</span>
+                        {loc.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-xs font-medium">{t("preset")}</Label>
                 <Select value={themePreset} onValueChange={(value) => handleValueChange("theme_preset", value)}>
                   <SelectTrigger size="sm" className="w-full text-xs">
-                    <SelectValue placeholder="Preset" />
+                    <SelectValue placeholder={t("preset")} />
                   </SelectTrigger>
                   <SelectContent>
                     {THEME_PRESET_OPTIONS.map((preset) => (
@@ -163,7 +227,7 @@ export function LayoutControls(props: LayoutControlsProps) {
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs font-medium">Mode</Label>
+                <Label className="text-xs font-medium">{t("mode")}</Label>
                 <ToggleGroup
                   className="w-full"
                   size="sm"
@@ -172,17 +236,17 @@ export function LayoutControls(props: LayoutControlsProps) {
                   value={themeMode}
                   onValueChange={(value) => handleValueChange("theme_mode", value)}
                 >
-                  <ToggleGroupItem className="text-xs" value="light" aria-label="Toggle inset">
-                    Light
+                  <ToggleGroupItem className="text-xs" value="light" aria-label="Toggle light">
+                    {t("light")}
                   </ToggleGroupItem>
-                  <ToggleGroupItem className="text-xs" value="dark" aria-label="Toggle sidebar">
-                    Dark
+                  <ToggleGroupItem className="text-xs" value="dark" aria-label="Toggle dark">
+                    {t("dark")}
                   </ToggleGroupItem>
                 </ToggleGroup>
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs font-medium">Sidebar Variant</Label>
+                <Label className="text-xs font-medium">{t("sidebarVariant")}</Label>
                 <ToggleGroup
                   className="w-full"
                   size="sm"
@@ -192,19 +256,19 @@ export function LayoutControls(props: LayoutControlsProps) {
                   onValueChange={(value) => handleValueChange("sidebar_variant", value)}
                 >
                   <ToggleGroupItem className="text-xs" value="inset" aria-label="Toggle inset">
-                    Inset
+                    {t("inset")}
                   </ToggleGroupItem>
                   <ToggleGroupItem className="text-xs" value="sidebar" aria-label="Toggle sidebar">
-                    Sidebar
+                    {t("sidebar")}
                   </ToggleGroupItem>
                   <ToggleGroupItem className="text-xs" value="floating" aria-label="Toggle floating">
-                    Floating
+                    {t("floating")}
                   </ToggleGroupItem>
                 </ToggleGroup>
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs font-medium">Navbar Style</Label>
+                <Label className="text-xs font-medium">{t("navbarStyle")}</Label>
                 <ToggleGroup
                   className="w-full"
                   size="sm"
@@ -214,16 +278,16 @@ export function LayoutControls(props: LayoutControlsProps) {
                   onValueChange={(value) => handleValueChange("navbar_style", value)}
                 >
                   <ToggleGroupItem className="text-xs" value="sticky" aria-label="Toggle sticky">
-                    Sticky
+                    {t("sticky")}
                   </ToggleGroupItem>
                   <ToggleGroupItem className="text-xs" value="scroll" aria-label="Toggle scroll">
-                    Scroll
+                    {t("scroll")}
                   </ToggleGroupItem>
                 </ToggleGroup>
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs font-medium">Sidebar Collapsible</Label>
+                <Label className="text-xs font-medium">{t("sidebarCollapsible")}</Label>
                 <ToggleGroup
                   className="w-full"
                   size="sm"
@@ -233,16 +297,16 @@ export function LayoutControls(props: LayoutControlsProps) {
                   onValueChange={(value) => handleValueChange("sidebar_collapsible", value)}
                 >
                   <ToggleGroupItem className="text-xs" value="icon" aria-label="Toggle icon">
-                    Icon
+                    {t("icon")}
                   </ToggleGroupItem>
                   <ToggleGroupItem className="text-xs" value="offcanvas" aria-label="Toggle offcanvas">
-                    OffCanvas
+                    {t("offcanvas")}
                   </ToggleGroupItem>
                 </ToggleGroup>
               </div>
 
               <div className="space-y-1">
-                <Label className="text-xs font-medium">Content Layout</Label>
+                <Label className="text-xs font-medium">{t("contentLayout")}</Label>
                 <ToggleGroup
                   className="w-full"
                   size="sm"
@@ -252,10 +316,10 @@ export function LayoutControls(props: LayoutControlsProps) {
                   onValueChange={(value) => handleValueChange("content_layout", value)}
                 >
                   <ToggleGroupItem className="text-xs" value="centered" aria-label="Toggle centered">
-                    Centered
+                    {t("centered")}
                   </ToggleGroupItem>
                   <ToggleGroupItem className="text-xs" value="full-width" aria-label="Toggle full-width">
-                    Full Width
+                    {t("fullWidth")}
                   </ToggleGroupItem>
                 </ToggleGroup>
               </div>
