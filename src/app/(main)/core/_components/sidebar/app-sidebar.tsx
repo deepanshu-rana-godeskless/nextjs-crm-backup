@@ -15,7 +15,9 @@ import {
 } from "@/components/ui/sidebar";
 import { APP_CONFIG } from "@/config/app-config";
 import { rootUser } from "@/data/users";
-import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
+import { getSidebarItemsByRole } from "@/navigation/sidebar/sidebar-items";
+import { useUserRole } from "@/hooks/use-user-role";
+import { getDefaultDashboardRoute } from "@/lib/role-utils";
 
 import { NavMain } from "./nav-main";
 import { NavUser } from "./nav-user";
@@ -58,13 +60,17 @@ const data = {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { role } = useUserRole();
+  const items = getSidebarItemsByRole(role);
+  const dashboardRoute = getDefaultDashboardRoute();
+
   return (
     <Sidebar {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild className="data-[slot=sidebar-menu-button]:!p-1.5">
-              <Link href="/core/dashboard">
+              <Link href={dashboardRoute}>
                 <Command />
                 <span className="text-base font-semibold">{APP_CONFIG.name}</span>
               </Link>
@@ -73,7 +79,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={sidebarItems} />
+        <NavMain items={items} />
         {/* <NavDocuments items={data.documents} /> */}
         {/* <NavSecondary items={data.navSecondary} className="mt-auto" /> */}
       </SidebarContent>

@@ -56,7 +56,7 @@ export function LinkServiceTasksModal({
 
     return (
         <Dialog open={open} onOpenChange={onClose}>
-            <DialogContent className="max-w-3xl p-0 overflow-hidden [&>button]:hidden">
+            <DialogContent className="max-w-3xl p-0 overflow-hidden [&>button]:hidden max-h-[85vh] flex flex-col">
                 {/* HEADER */}
                 <DialogHeader className="flex items justify-between px-4 py-3 sm:px-6 sm:py-4 border-b from-primary/5 bg-gradient-to-t">
                     <DialogTitle className="text">
@@ -78,7 +78,7 @@ export function LinkServiceTasksModal({
                 </DialogHeader>
 
                 {/* BODY */}
-                <div className="p-6">
+                <div className="p-6 overflow-y-auto flex-1">
                     {tasks.length > 0 ? (
                         <div className="rounded-lg border">
                             <table className="w-full border-collapse">

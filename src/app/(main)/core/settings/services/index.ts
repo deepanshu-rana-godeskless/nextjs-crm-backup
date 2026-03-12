@@ -6,8 +6,10 @@ import type { RoleListResponse, SearchRolesPayload, SearchRolesResponse, CreateR
 import type { UserAccessPermissionsResponse as SkillsUserAccessPermissionsResponse, SkillListResponse, SearchSkillsPayload, SearchSkillsResponse, CreateSkillPayload, CreateSkillResponse, UpdateSkillPayload, UpdateSkillResponse, DeleteSkillResponse, SyncSkillsResponse, ToggleSkillStatusPayload, ToggleSkillStatusResponse } from "../types/skills";
 import type { GetKnowledgeBasesResponse, CreateKBPayload, CreateKnowledgeBaseResponse, UpdateKBPayload, UpdateKnowledgeBaseResponse, DeleteKnowledgeBaseResponse, BulkDeleteKnowledgeBasesPayload, BulkDeleteKnowledgeBasesResponse, AssetUploadPayload, AssetUploadResponse, BulkUploadKnowledgeBasesResponse } from "../types/knowledge-base";
 import type { GetNotificationConfigResponse, UpdateNotificationConfigResponse, ConfigServerParam } from "../types/notifications";
-import type { ListDataResponse, AgentsListResponse, AgentSearchPayload, SkillProficiencyResponse, LocationSearchResponse, CreateAgentPayload, CreateAgentResponse, GetAgentDetailsResponse, UpdateAgentPayload, UpdateAgentResponse, DeleteAgentPayload, DeleteAgentResponse, BulkUploadAgentsResponse, BulkDeactivateAgentPayload, BulkDeactivateAgentResponse, BulkDeleteAgentPayload, BulkDeleteAgentResponse, ManagerListResponse } from "../types/agents";
+import type { ListDataResponse, AgentsListResponse, AgentSearchPayload, SkillProficiencyResponse, LocationSearchResponse, CreateAgentPayload, CreateAgentResponse, GetAgentDetailsResponse, UpdateAgentPayload, UpdateAgentResponse, DeleteAgentPayload, DeleteAgentResponse, BulkUploadAgentsResponse, BulkDeactivateAgentPayload, BulkDeactivateAgentResponse, BulkDeleteAgentPayload, BulkDeleteAgentResponse, ManagerListResponse, DeactivateAgentPayload, DeactivateAgentResponse, ActivateAgentPayload, ActivateAgentResponse } from "../types/agents";
 import { getAssetType } from "../../tickets/[ticket_id]/lib/ticket-details-utils";
+import type { ConfigServerParams, GetPaymentConfigResponse, UpdatePaymentConfigResponse } from '../types/payment-settings';
+import { WhiteLabelResponse } from "../types/white-label";
 
 
 export async function getAllServiceCatalog(token: string, pageNo: number, cookies?: string): Promise<AllServiceCatalogResponse> {
@@ -259,7 +261,7 @@ export async function updateMobileConfig(
     });
 }
 
-export async function uploadLogo(token: string, file: any): Promise<any> {
+export async function uploadAttachment(token: string, file: any): Promise<any> {
     console.log("uploadAttachment", file)
     const formData = new FormData();
     formData.append("attachment", file);           // (binary)
@@ -1059,6 +1061,42 @@ export async function getAllAutoResponses(token: string, pageNo: number, cookies
     return fetchApi({ endpoint: `/api/get/all_communication/autoresponse/?page=${pageNo}`, token, cookies });
 }
 
+export async function getLanguageList(token: string): Promise<any> {
+    return fetchApi({
+        endpoint: '/api/language_list/',
+        token,
+    });
+}
+
+export async function getUserProfileInfo(token: string): Promise<any> {
+    return fetchApi({
+        endpoint: '/api/admin/profile/info/',
+        token
+    });
+}
+
+export async function patchUserProfile(token: string, payload: Partial<any>) {
+    return fetchApi({
+        endpoint: '/api/admin/profile/info/',
+        method: "PATCH",
+        body: payload,
+        token
+    });
+}
+
+// Change user password
+export async function changePassword(
+    token: string,
+    payload: any
+) {
+    return fetchApi({
+        endpoint: `/api/admin/change_password/`,
+        method: "POST",
+        body: payload,
+        token
+    });
+}
+
 // Update the customize message APi 
 export async function editCustomizeResponse(
     token: string,
@@ -1072,9 +1110,9 @@ export async function editCustomizeResponse(
         token,
         cookies,
     });
-// ============================================================================
-// NOTIFICATION CONFIG API FUNCTIONS
-// ============================================================================
+    // ============================================================================
+    // NOTIFICATION CONFIG API FUNCTIONS
+    // ============================================================================
 }
 /**
  * Get notification configuration settings
@@ -1146,7 +1184,7 @@ export async function getAgentsList(
     const endpoint = status === "suspended"
         ? `/api/admin/deactive/users/list/?page=${page}`
         : `/api/admin/registered/users/list/?page=${page}`;
-    
+
     return fetchApi({
         endpoint,
         method: 'POST',
@@ -1329,6 +1367,147 @@ export async function getManagersList(
         endpoint: '/api/admin/manager/list/',
         method: 'GET',
         token,
+        cookies,
+    });
+}
+
+/**
+ * Deactivate a single agent
+ * POST /api/user/deactvation/
+ * 
+ * Response can be:
+ * 1. Success: { status: true, data: [{ msg: "User is deactivated successfully.", success_code: 1066 }] }
+ * 2. Has open references: { status: true, data: [{ id, subject, ticket }...] }
+ */
+export async function deactivateAgent(
+    token: string,
+    userId: number,
+    cookies?: string
+): Promise<DeactivateAgentResponse> {
+    return fetchApi({
+        endpoint: '/api/user/deactvation/',
+        method: 'POST',
+        body: { user_id: userId },
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Comment: Activate a single agent
+ * POST /api/user/activation/
+ * 
+ * Response: { status: true, data: [{ msg: "User is activated successfully.", success_code: 1067 }] }
+ */
+export async function activateAgent(
+    token: string,
+    userId: number,
+    cookies?: string
+): Promise<ActivateAgentResponse> {
+    return fetchApi({
+        endpoint: '/api/user/activation/',
+        method: 'POST',
+        body: { user_id: userId },
+        token,
+        cookies,
+    });
+}
+
+
+// ============================================================================
+// PAYMENT CONFIG API FUNCTIONS
+// ============================================================================
+
+/**
+ * Get payment configuration settings
+ */
+export async function getPaymentConfig(
+    token: string,
+    cookies?: string
+): Promise<GetPaymentConfigResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/noti_config_param/',
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Update payment configuration settings
+ */
+export async function updatePaymentConfig(
+    token: string,
+    payload: ConfigServerParams,
+    cookies?: string
+): Promise<UpdatePaymentConfigResponse> {
+    return fetchApi({
+        endpoint: '/api/admin/noti_config_param/',
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * Validate payment gateway API key
+ */
+export async function validateGatewayKey(
+    token: string,
+    payload: {
+        encrypted_api_key: string;
+        gateway: string;
+        currency: string;
+    },
+    cookies?: string
+): Promise<{
+    status: boolean;
+    data?: { msg: string }[];
+    error?: { msg: string };
+}> {
+    return fetchApi({
+        endpoint: '/api/validate/gateway/key/',
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+// ============================================================================
+// WHITE LABEL API FUNCTIONS
+// ============================================================================
+
+/**
+ * get white label API
+ */
+export async function getWhiteLabelData(
+    token: string,
+    payload: any,
+    cookies?: string
+): Promise<WhiteLabelResponse> {
+    return fetchApi({
+        endpoint: '/api/web/tenant/white/labels/',
+        method: 'POST',
+        body: payload,
+        token,
+        cookies,
+    });
+}
+
+/**
+ * save white label API
+ */
+export async function saveWhiteLabelImages(
+    token: string,
+    formData: any,
+    cookies?: string
+): Promise<any> {
+    return fetchApi({
+        endpoint: '/api/snaphelp/white/labels/upload_image/',
+        method: 'POST',
+        body: formData,
+        token,
+        isFormData: true,
         cookies,
     });
 }

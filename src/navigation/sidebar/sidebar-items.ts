@@ -17,13 +17,31 @@ import {
   GraduationCap,
   Ticket,
   type LucideIcon,
+  Cog,
   Settings,
+  SlidersHorizontal,
+  Briefcase,
+  Package,
+  CalendarDays,
+  FileChartColumnIncreasing,
+  Navigation,
+  ChartSpline,
+  PanelsTopLeft,
+  WandSparkles,
+  BaggageClaim,
+  Truck,
+  Store,
+  Boxes,
+  Warehouse,
 } from "lucide-react";
+
+import { UserRole } from "@/lib/role-utils";
 
 export interface NavSubItem {
   title: string;
-  url: string;
+  url?: string;
   icon?: LucideIcon;
+  children?: NavSubItem[];
   comingSoon?: boolean;
   newTab?: boolean;
   isNew?: boolean;
@@ -31,7 +49,7 @@ export interface NavSubItem {
 
 export interface NavMainItem {
   title: string;
-  url: string;
+  url?: string;
   icon?: LucideIcon;
   subItems?: NavSubItem[];
   comingSoon?: boolean;
@@ -61,107 +79,188 @@ export const sidebarItems: NavGroup[] = [
         icon: Ticket,
       },
       {
-        title: "CRM",
-        url: "/core/crm",
-        icon: ChartBar,
-        comingSoon: true,
+        title: "Calendar",
+        url: "/core/calendar",
+        icon: CalendarDays,
       },
       {
-        title: "Finance",
-        url: "/core/finance",
-        icon: Banknote,
-        comingSoon: true,
+        title: "Tracking",
+        url: "/core/tracking",
+        icon: Navigation,
 
       },
       {
-        title: "Analytics",
-        url: "/core/coming-soon",
-        icon: Gauge,
-        comingSoon: true,
+        title: "Reports",
+        url: "/core/reports",
+        icon: FileChartColumnIncreasing,
       },
-      {
-        title: "E-commerce",
-        url: "/core/coming-soon",
-        icon: ShoppingBag,
-        comingSoon: true,
-      },
+      // {
+      //   title: "Analytics Center",
+      //   url: "/core/analytics-center",
+      //   icon: ChartSpline,
+      //   comingSoon: true,
+      // },
     ],
   },
   {
     id: 2,
-    label: "Pages",
+    label: "Admin Settings",
     items: [
       {
-        title: "Email",
-        url: "/core/coming-soon",
-        icon: Mail,
-        comingSoon: true,
+        title: "General Settings",
+        url: "/core/settings?scrollTo=general-settings",
+        icon: SlidersHorizontal,
       },
       {
-        title: "Chat",
-        url: "/core/coming-soon",
-        icon: MessageSquare,
-        comingSoon: true,
-      },
-      {
-        title: "Calendar",
-        url: "/core/coming-soon",
-        icon: Calendar,
-        comingSoon: true,
-      },
-      {
-        title: "Kanban",
-        url: "/core/coming-soon",
-        icon: Kanban,
-        comingSoon: true,
-      },
-      {
-        title: "Invoice",
-        url: "/core/coming-soon",
-        icon: ReceiptText,
-        comingSoon: true,
-      },
-      {
-        title: "Users",
-        url: "/core/coming-soon",
+        title: "User Management",
+        url: "/core/settings?scrollTo=user-management",
         icon: Users,
-        comingSoon: true,
       },
       {
-        title: "Settings",
-        url: "/core/settings",
-        icon: Settings,
+        title: "Service Catalog",
+        url: "/core/settings?scrollTo=service-catalog",
+        icon: Briefcase,
+      },
+      // {
+      //   title: "Authentication",
+      //   url: "/auth",
+      //   icon: Fingerprint,
+      //   subItems: [
+      //     { title: "Login v1", url: "/auth/v1/login", newTab: true },
+      //     { title: "Login v2", url: "/auth/v2/login", newTab: true },
+      //     { title: "Register v1", url: "/auth/v1/register", newTab: true },
+      //     { title: "Register v2", url: "/auth/v2/register", newTab: true },
+      //   ],
+      //   comingSoon: true,
+      // },
+    ],
+  },
+  {
+    id: 3,
+    label: "Asset Management",
+    items: [
+      {
+        title: "Assets Overview",
+        url: "/core/assets-overview",
+        icon: Package,
       },
       {
-        title: "Roles",
-        url: "/core/coming-soon",
-        icon: Lock,
-        comingSoon: true,
+        title: "Guided Setup",
+        url: "/core/guided-setup",
+        icon: WandSparkles,
       },
       {
-        title: "Authentication",
-        url: "/auth",
-        icon: Fingerprint,
+        title: "Inventory",
+        icon: Boxes,
         subItems: [
-          { title: "Login v1", url: "/auth/v1/login", newTab: true },
-          { title: "Login v2", url: "/auth/v2/login", newTab: true },
-          { title: "Register v1", url: "/auth/v1/register", newTab: true },
-          { title: "Register v2", url: "/auth/v2/register", newTab: true },
+          { title: "Inventory Type", url: "/core/inventory/type" },
+          { title: "Product Catalog", url: "/core/inventory/catalog" },
+          { title: "Inventory", url: "/core/inventory/inventory" },
+          { title: "Assets", url: "/core/inventory/assets" },
+          { title: "Stock", url: "/core/inventory/stock" },
         ],
-        comingSoon: true,
+      },
+      {
+        title: "Resource",
+        icon: Store,
+        subItems: [
+          { title: "Resource Type", url: "/core/resources/type" },
+          { title: "Resources", url: "/core/resources/resources" },
+          { title: "Field Resources", url: "/core/resources/field" },
+          { title: "Warehouse Mapping", url: "/core/resources/warehouse" },
+          { title: "Resource Inventory", url: "/core/resources/inventory" },
+        ],
+      },
+      {
+        title: "Distribution",
+        icon: Truck,
+        subItems: [
+          { title: "Inventory Distribution", url: "/core/distribution/inventory" },
+          { title: "Inventory Map View", url: "/core/distribution/map" },
+        ],
+      },
+    ],
+  },
+];
+
+/**
+ * Sidebar items specific to the Warehouse Manager role.
+ * Warehouse Managers see: Dashboard, My Warehouses, and Asset Management.
+ * They do NOT see the default Dashboards group or Admin Settings.
+ */
+export const warehouseManagerSidebarItems: NavGroup[] = [
+  {
+    id: 1,
+    label: "Dashboards",
+    items: [
+      {
+        title: "Dashboard",
+        url: "/core/warehousemanager-dashboard",
+        icon: LayoutDashboard,
+      },
+      {
+        title: "My Warehouses",
+        url: "/core/warehousemanager-mywarehouses",
+        icon: Warehouse,
       },
     ],
   },
   {
     id: 3,
-    label: "Misc",
+    label: "Asset Management",
     items: [
       {
-        title: "Others",
-        url: "/core/coming-soon",
-        icon: SquareArrowUpRight,
-        comingSoon: true,
+        title: "Assets Overview",
+        url: "/core/assets-overview",
+        icon: Package,
+      },
+      {
+        title: "Guided Setup",
+        url: "/core/guided-setup",
+        icon: WandSparkles,
+      },
+      {
+        title: "Inventory",
+        icon: Boxes,
+        subItems: [
+          { title: "Inventory Type", url: "/core/inventory/type" },
+          { title: "Product Catalog", url: "/core/inventory/catalog" },
+          { title: "Inventory", url: "/core/inventory/inventory" },
+          { title: "Assets", url: "/core/inventory/assets" },
+          { title: "Stock", url: "/core/inventory/stock" },
+        ],
+      },
+      {
+        title: "Resource",
+        icon: Store,
+        subItems: [
+          { title: "Resource Type", url: "/core/resources/type" },
+          { title: "Resources", url: "/core/resources/resources" },
+          { title: "Field Resources", url: "/core/resources/field" },
+          { title: "Warehouse Mapping", url: "/core/resources/warehouse" },
+          { title: "Resource Inventory", url: "/core/resources/inventory" },
+        ],
+      },
+      {
+        title: "Distribution",
+        icon: Truck,
+        subItems: [
+          { title: "Inventory Distribution", url: "/core/distribution/inventory" },
+          { title: "Inventory Map View", url: "/core/distribution/map" },
+        ],
       },
     ],
   },
 ];
+
+/**
+ * Returns the sidebar items based on the user's role.
+ * Warehouse Managers get a restricted set of items;
+ * all other roles get the default full sidebar.
+ */
+export function getSidebarItemsByRole(role: string | null): NavGroup[] {
+  if (role === UserRole.WAREHOUSE_MANAGER) {
+    return warehouseManagerSidebarItems;
+  }
+  return sidebarItems;
+}
