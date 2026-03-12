@@ -25,6 +25,7 @@
     "languageUpdateFailed": "Failed to update language"
   },
   "sidebar": {
+    "dashboards": "Dashboards",
     "dashboard": "Dashboard",
     "tickets": "Tickets",
     "calendar": "Calendar",
@@ -38,19 +39,144 @@
     "assetsOverview": "Assets Overview",
     "guidedSetup": "Guided Setup",
     "inventory": "Inventory",
+    "inventoryType": "Inventory Type",
+    "productCatalog": "Product Catalog",
+    "assets": "Assets",
+    "stock": "Stock",
+    "resource": "Resource",
+    "resourceType": "Resource Type",
     "resources": "Resources",
+    "fieldResources": "Field Resources",
+    "warehouseMapping": "Warehouse Mapping",
+    "resourceInventory": "Resource Inventory",
     "distribution": "Distribution",
+    "inventoryDistribution": "Inventory Distribution",
+    "inventoryMapView": "Inventory Map View",
     "finance": "Finance",
     "crm": "CRM",
-    "visits": "Visits"
+    "visits": "Visits",
+    "myWarehouses": "My Warehouses",
+    "soon": "Soon",
+    "quickCreate": "Quick Create",
+    "inbox": "Inbox",
+    "searchPage": "Search Page",
+    "searchPlaceholder": "Search dashboard, tickets, and more…"
+  },
+  "nav": {
+    "account": "Account",
+    "billing": "Billing",
+    "notifications": "Notifications",
+    "logOut": "Log out"
+  },
+  "errors": {
+    "notFound": {
+      "code": "404",
+      "title": "Something's missing",
+      "description": "Sorry, the page you are looking for doesn't exist or has been moved.",
+      "goToDashboard": "Go to Dashboard",
+      "branding": "FieldLink CRM",
+      "company": "GoDeskless Inc."
+    },
+    "unauthorized": {
+      "title": "Unauthorized Access",
+      "description": "You do not have permission to view the requested content. Please contact the site administrator if you believe this is an error.",
+      "goToHomepage": "Go to Homepage"
+    },
+    "comingSoon": {
+      "title": "Page not found.",
+      "description": "This page is under development and will be available in future updates."
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Login",
+      "heading": "Login to your account",
+      "description": "Please enter your details to login.",
+      "welcomeBack": "Welcome back. Enter your email and password, let's hope you remember them this time.",
+      "sidebarGreeting": "Hello again",
+      "sidebarSubtitle": "Login to continue",
+      "loggingIn": "Logging In...",
+      "forgotOrActivate": "Forgot password / Activate Account",
+      "dontHaveAccount": "Don't have an account?",
+      "alreadyHaveAccount": "Already have an account?",
+      "loginFailed": "Login failed",
+      "invalidCredentials": "Invalid credentials or server error.",
+      "unknownError": "Unknown error. Please try again.",
+      "networkError": "No worries — it's just a connection issue. Please check your internet and try again.",
+      "redirecting": "You have successfully logged in. Redirecting to your dashboard...",
+      "termsPrefix": "By clicking sign in, you agree to our",
+      "termsAndConditions": "Terms & Conditions",
+      "and": "and",
+      "privacyPolicy": "Privacy Policy",
+      "continueWithGoogle": "Continue with Google",
+      "brandName": "FieldLink CRM"
+    },
+    "register": {
+      "title": "Register",
+      "description": "Fill in your details below. We promise not to quiz you about your first pet's name (this time).",
+      "sidebarGreeting": "Welcome!",
+      "sidebarSubtitle": "You're in the right place.",
+      "forgotPassword": "Forgot Password",
+      "activateAccount": "Activate Account",
+      "forgotHeading": "Forgot your password?",
+      "forgotSubtext": "Enter your email to receive a reset link.",
+      "activateHeading": "Activate your account",
+      "activateSubtext": "Enter your email to activate your account.",
+      "sendResetLink": "Send Reset Link",
+      "sendActivationLink": "Send Activation Link",
+      "processing": "Processing..."
+    },
+    "form": {
+      "emailLabel": "Email Address",
+      "emailPlaceholder": "you@example.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "••••••••",
+      "hidePassword": "Hide password",
+      "showPassword": "Show password",
+      "invalidEmail": "Invalid email format.",
+      "emailMaxLength": "Email cannot exceed {max} characters.",
+      "passwordMinLength": "Password must be at least 6 characters.",
+      "passwordMaxLength": "Password cannot exceed {max} characters."
+    },
+    "v2": {
+      "whyFieldLink": "Why FieldLink CRM?",
+      "whyFieldLinkDesc": "Streamline field service management, enhance customer relationships, and drive operational excellence—all in one platform.",
+      "getSupport": "Get Support",
+      "getSupportDesc": "Access our help center, explore documentation, or reach out to GoDeskless Inc. for personalized assistance.",
+      "connectManage": "Connect, manage, and grow your field operations with FieldLink CRM.",
+      "langCode": "ENG"
+    }
+  },
+  "dataTable": {
+    "rowsSelected": "{selected} of {total} row(s) selected.",
+    "rowsPerPage": "Rows per page",
+    "pageOf": "Page {current} of {total}",
+    "goToFirstPage": "Go to first page",
+    "goToPreviousPage": "Go to previous page",
+    "goToNextPage": "Go to next page",
+    "goToLastPage": "Go to last page",
+    "view": "View",
+    "toggleColumns": "Toggle columns",
+    "asc": "Asc",
+    "desc": "Desc",
+    "hide": "Hide"
   },
   "common": {
     "search": "Search",
     "save": "Save",
     "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "submit": "Submit",
+    "confirm": "Confirm",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
     "noResults": "No results found.",
     "loading": "Loading...",
     "error": "Something went wrong.",
-    "askIsra": "Ask ISRA"
+    "askIsra": "Ask ISRA",
+    "welcome": "Welcome"
   }
 }

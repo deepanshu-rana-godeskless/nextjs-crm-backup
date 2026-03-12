@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -35,6 +36,7 @@ const FormSchema = z.object({
 
 export function LoginForm() {
   const router = useRouter();
+  const t = useTranslations("auth");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const EMAIL_MAX_LENGTH = 100;
@@ -311,20 +313,20 @@ export function LoginForm() {
         if (response.data[0]?.payment_on !== undefined) {
           localStorage.setItem("payment_on", response.data[0].payment_on);
         }
-        toastSuccess(`Welcome, ${response.data[0].personal_info.full_name || data.email}!`, <span className="text-foreground">
-              You have successfully logged in. Redirecting to your dashboard...
+        toastSuccess(`${t("common.welcome" as any) || "Welcome"}, ${response.data[0].personal_info.full_name || data.email}!`, <span className="text-foreground">
+              {t("login.redirecting")}
             </span>);
         router.push(getDefaultDashboardRoute());
       } else {
-        let errorMsg = "Invalid credentials or server error.";
+        let errorMsg = t("login.invalidCredentials");
         if (result.status === 200 && response.error?.msg) {
           errorMsg = response.error.msg;
         }
         toastError(
-          "Login failed",<span className="text-foreground">{errorMsg}</span> );
+          t("login.loginFailed"),<span className="text-foreground">{errorMsg}</span> );
       }
     } catch (err: any) {
-      let userMessage = "Unknown error. Please try again.";
+      let userMessage = t("login.unknownError");
 
       const isNetworkError =
         err?.message?.toLowerCase().includes("fetch") ||
@@ -332,14 +334,14 @@ export function LoginForm() {
         (typeof navigator !== "undefined" && !navigator.onLine);
 
       if (isNetworkError) {
-        userMessage = "No worries — it’s just a connection issue. Please check your internet and try again.";
+        userMessage = t("login.networkError");
       } else if (err?.message) {
         userMessage = err.message;
       }
 
       console.error("💥 Login error:", err);
 
-      toastError("Login failed", <span className="text-foreground">{userMessage}</span>);
+      toastError(t("login.loginFailed"), <span className="text-foreground">{userMessage}</span>);
     } finally {
       setLoading(false);
     }
@@ -374,7 +376,7 @@ export function LoginForm() {
               className="h-12 mb-2"
             />
           ) : (
-            <span className="font-bold text-2xl mb-2">FieldLink CRM</span>
+            <span className="font-bold text-2xl mb-2">{t("login.brandName")}</span>
           )}
         </div>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -383,25 +385,25 @@ export function LoginForm() {
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Email Address</FormLabel>
+                <FormLabel>{t("form.emailLabel")}</FormLabel>
                 <FormControl>
                   <Input
                     id="email"
                     type="email"
-                    placeholder="you@example.com"
+                    placeholder={t("form.emailPlaceholder")}
                     autoComplete="email"
                     maxLength={EMAIL_MAX_LENGTH + 1}
                     value={field.value}
                     onChange={e => {
                       const value = e.target.value;
                       if (value.length > EMAIL_MAX_LENGTH) {
-                        toastError(`Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`);
+                        toastError(t("form.emailMaxLength", { max: EMAIL_MAX_LENGTH }));
                         return;
                       }
                       // Only show toast if input contains '@' and is not valid
                       if (value && value.includes('@') && !isCustomEmailValid(value)) {
                         field.onChange(value);
-                        toastError("Invalid email format.");
+                        toastError(t("form.invalidEmail"));
                         return;
                       }
                       field.onChange(value);
@@ -417,13 +419,13 @@ export function LoginForm() {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Password</FormLabel>
+                <FormLabel>{t("form.passwordLabel")}</FormLabel>
                 <FormControl>
                   <div className="relative">
                     <Input
                       id="password"
                       type={showPassword ? "text" : "password"}
-                      placeholder="••••••••"
+                      placeholder={t("form.passwordPlaceholder")}
                       autoComplete="current-password"
                       maxLength={PASSWORD_MAX_LENGTH + 1}
                       value={field.value}
@@ -433,7 +435,7 @@ export function LoginForm() {
                           field.onChange(value);
                           return;
                         }
-                        toastError(`Password cannot exceed ${PASSWORD_MAX_LENGTH} characters.`);
+                        toastError(t("form.passwordMaxLength", { max: PASSWORD_MAX_LENGTH }));
                       }}
                       className="pr-10"
                     />
@@ -441,7 +443,7 @@ export function LoginForm() {
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      aria-label={showPassword ? t("form.hidePassword") : t("form.showPassword")}
                     >
                       {showPassword ? (
                         <Eye className="h-4 w-4" />
@@ -457,33 +459,33 @@ export function LoginForm() {
             )}
           />
           <p className="text-xs text-muted-foreground text-center mb-2">
-            By clicking sign in, you agree to our{" "}
+            {t("login.termsPrefix")}{" "}
             <a
               href="https://godeskless.com/termsofuse/"
               target="_blank"
               rel="noopener noreferrer"
               className="underline text-primary hover:text-primary/80"
             >
-              Terms & Conditions
+              {t("login.termsAndConditions")}
             </a>{" "}
-            and{" "}
+            {t("login.and")}{" "}
             <a
               href="https://godeskless.com/privacy-policy/"
               target="_blank"
               rel="noopener noreferrer"
               className="underline text-primary hover:text-primary/80"
             >
-              Privacy Policy
+              {t("login.privacyPolicy")}
             </a>
           </p>
           <Button className="w-full" type="submit" disabled={loading}>
             {loading ? (
               <span className="flex items-center justify-center h-6 gap-2">
                 <SpinnerCustom className="text-secondary size-5" />
-                Logging In...
+                {t("login.loggingIn")}
               </span>
             ) : (
-              "Login"
+              t("login.title")
             )}
           </Button>
         </form>

@@ -1,29 +1,32 @@
 "use client";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Command } from "lucide-react";
 import { RegisterForm } from "../../_components/register-form";
 import { GoogleButton } from "../../_components/social-auth/google-button";
 import { useState } from "react";
 
 export default function RegisterV1() {
+  const t = useTranslations("auth.register");
+  const tLogin = useTranslations("auth.login");
   const [mode, setMode] = useState<"forgot" | "activate">("forgot");
   return (
     <div className="flex h-dvh">
       <div className="bg-background flex w-full items-center justify-center p-8 lg:w-2/3">
         <div className="w-full max-w-md space-y-10 py-24 lg:py-32">
           <div className="space-y-4 text-center">
-            <div className="font-medium tracking-tight">Register</div>
+            <div className="font-medium tracking-tight">{t("title")}</div>
             <div className="text-muted-foreground mx-auto max-w-xl">
-              Fill in your details below. We promise not to quiz you about your first pet&apos;s name (this time).
+              {t("description")}
             </div>
           </div>
           <div className="space-y-4">
             <RegisterForm mode={mode} setMode={setMode} />
             <GoogleButton className="w-full" variant="outline" />
             <p className="text-muted-foreground text-center text-xs">
-              Already have an account?{" "}
+              {tLogin("alreadyHaveAccount")}{" "}
               <Link href="login" className="underline text-primary">
-                Login
+                {tLogin("title")}
               </Link>
             </p>
           </div>
@@ -35,8 +38,8 @@ export default function RegisterV1() {
           <div className="space-y-6">
             <Command className="text-primary-foreground mx-auto size-12" />
             <div className="space-y-2">
-              <h1 className="text-primary-foreground text-5xl font-light">Welcome!</h1>
-              <p className="text-primary-foreground/80 text-xl">You&apos;re in the right place.</p>
+              <h1 className="text-primary-foreground text-5xl font-light">{t("sidebarGreeting")}</h1>
+              <p className="text-primary-foreground/80 text-xl">{t("sidebarSubtitle")}</p>
             </div>
           </div>
         </div>

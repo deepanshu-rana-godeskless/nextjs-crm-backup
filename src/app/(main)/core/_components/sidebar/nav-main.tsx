@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { PlusCircleIcon, MailIcon, ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -31,9 +32,12 @@ interface NavMainProps {
   readonly items: readonly NavGroup[];
 }
 
-const IsComingSoon = () => (
-  <span className="ml-auto rounded-md bg-gray-200 px-2 py-1 text-xs dark:text-gray-800">Soon</span>
-);
+const IsComingSoon = () => {
+  const t = useTranslations("sidebar");
+  return (
+    <span className="ml-auto rounded-md bg-gray-200 px-2 py-1 text-xs dark:text-gray-800">{t("soon")}</span>
+  );
+};
 
 // Recursive component to render sub-items with optional children
 const SubItemRenderer = ({
@@ -47,6 +51,7 @@ const SubItemRenderer = ({
   isSubmenuOpen: (children?: NavSubItem[]) => boolean;
   path: string;
 }) => {
+  const t = useTranslations("sidebar");
   // If item has children (group), render as collapsible
   if (subItem.children && subItem.children.length > 0) {
     const defaultOpenState = isSubmenuOpen(subItem.children);
@@ -62,7 +67,7 @@ const SubItemRenderer = ({
           <CollapsibleTrigger asChild>
             <SidebarMenuSubButton aria-disabled={subItem.comingSoon}>
               {subItem.icon && <subItem.icon />}
-              <span className="flex-1">{subItem.title}</span>
+              <span className="flex-1">{t(subItem.title as any)}</span>
               {subItem.comingSoon && <IsComingSoon />}
               <ChevronRight className="transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
             </SidebarMenuSubButton>
@@ -96,7 +101,7 @@ const SubItemRenderer = ({
         >
           <Link href={subItem.url} target={subItem.newTab ? "_blank" : undefined}>
             {subItem.icon && <subItem.icon />}
-            <span>{subItem.title}</span>
+            <span>{subItem.title && t(subItem.title as any)}</span>
             {subItem.comingSoon && <IsComingSoon />}
           </Link>
         </SidebarMenuSubButton>
@@ -109,7 +114,7 @@ const SubItemRenderer = ({
     <SidebarMenuSubItem key={subItem.title}>
       <SidebarMenuSubButton aria-disabled={true}>
         {subItem.icon && <subItem.icon />}
-        <span>{subItem.title}</span>
+        <span>{subItem.title && t(subItem.title as any)}</span>
         {subItem.comingSoon && <IsComingSoon />}
       </SidebarMenuSubButton>
     </SidebarMenuSubItem>
@@ -127,6 +132,7 @@ const NavItemExpanded = ({
   isSubmenuOpen: (children?: NavSubItem[]) => boolean;
   path: string;
 }) => {
+  const t = useTranslations("sidebar");
   // Settings item should be open by default
   const defaultOpenState = item.title === "Settings" ? true : isSubmenuOpen(item.subItems);
 
@@ -143,10 +149,10 @@ const NavItemExpanded = ({
             <SidebarMenuButton
               disabled={item.comingSoon}
               isActive={isActive(item.url, item.subItems)}
-              tooltip={item.title}
+              tooltip={t(item.title as any)}
             >
               {item.icon && <item.icon />}
-              <span>{item.title}</span>
+              <span>{t(item.title as any)}</span>
               {item.comingSoon && <IsComingSoon />}
               <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
             </SidebarMenuButton>
@@ -155,14 +161,14 @@ const NavItemExpanded = ({
               asChild
               aria-disabled={item.comingSoon}
               isActive={isActive(item.url)}
-              tooltip={item.title}
+              tooltip={t(item.title as any)}
             >
               <Link
                 href={item.url || "#"}
                 target={item.newTab ? "_blank" : undefined}
               >
                 {item.icon && <item.icon />}
-                <span>{item.title}</span>
+                <span>{t(item.title as any)}</span>
                 {item.comingSoon && <IsComingSoon />}
               </Link>
             </SidebarMenuButton>
@@ -195,6 +201,7 @@ const NavItemCollapsed = ({
   item: NavMainItem;
   isActive: (url?: string, children?: NavSubItem[]) => boolean;
 }) => {
+  const t = useTranslations("sidebar");
   // Recursively flatten nested children into a single array for the dropdown
   const renderDropdownItems = (items: NavSubItem[]): React.ReactNode[] => {
     return items.flatMap((subItem) => {
@@ -215,7 +222,7 @@ const NavItemCollapsed = ({
               {subItem.icon && (
                 <subItem.icon className="w-4 h-4 shrink-0 text-sidebar-foreground" />
               )}
-              <span className="truncate text-sm flex-1">{subItem.title}</span>
+              <span className="truncate text-sm flex-1">{t(subItem.title as any)}</span>
               {subItem.comingSoon && <IsComingSoon />}
             </Link>
           </DropdownMenuItem>
@@ -232,11 +239,11 @@ const NavItemCollapsed = ({
         <DropdownMenuTrigger asChild>
           <SidebarMenuButton
             disabled={item.comingSoon}
-            tooltip={item.title}
+            tooltip={t(item.title as any)}
             isActive={isActive(item.url, item.subItems)}
           >
             {item.icon && <item.icon />}
-            <span>{item.title}</span>
+            <span>{t(item.title as any)}</span>
             <ChevronRight />
           </SidebarMenuButton>
         </DropdownMenuTrigger>
@@ -251,6 +258,7 @@ const NavItemCollapsed = ({
 export function NavMain({ items }: NavMainProps) {
   const path = usePathname();
   const { state, isMobile } = useSidebar();
+  const t = useTranslations("sidebar");
 
   const isItemActive = (url?: string, children?: NavSubItem[]): boolean => {
     if (!path) return false;
@@ -300,11 +308,11 @@ export function NavMain({ items }: NavMainProps) {
           <SidebarMenu>
             <SidebarMenuItem className="flex items-center gap-2">
               <SidebarMenuButton
-                tooltip="Quick Create"
+                tooltip={t("quickCreate")}
                 className="bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground min-w-8 duration-200 ease-linear"
               >
                 <PlusCircleIcon />
-                <span>Quick Create</span>
+                <span>{t("quickCreate")}</span>
               </SidebarMenuButton>
               <Button
                 size="icon"
@@ -312,7 +320,7 @@ export function NavMain({ items }: NavMainProps) {
                 variant="outline"
               >
                 <MailIcon />
-                <span className="sr-only">Inbox</span>
+                <span className="sr-only">{t("inbox")}</span>
               </Button>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -320,7 +328,7 @@ export function NavMain({ items }: NavMainProps) {
       </SidebarGroup>
       {items.map((group) => (
         <SidebarGroup key={group.id}>
-          {group.label && <SidebarGroupLabel>{group.label}</SidebarGroupLabel>}
+          {group.label && <SidebarGroupLabel>{t(group.label as any)}</SidebarGroupLabel>}
           <SidebarGroupContent className="flex flex-col gap-2">
             <SidebarMenu>
               {group.items.map((item) => {
@@ -332,7 +340,7 @@ export function NavMain({ items }: NavMainProps) {
                         <SidebarMenuButton
                           asChild
                           aria-disabled={item.comingSoon}
-                          tooltip={item.title}
+                          tooltip={t(item.title as any)}
                           isActive={isItemActive(item.url)}
                         >
                           <Link
@@ -340,7 +348,7 @@ export function NavMain({ items }: NavMainProps) {
                             target={item.newTab ? "_blank" : undefined}
                           >
                             {item.icon && <item.icon />}
-                            <span>{item.title}</span>
+                            <span>{t(item.title as any)}</span>
                           </Link>
                         </SidebarMenuButton>
                       </SidebarMenuItem>

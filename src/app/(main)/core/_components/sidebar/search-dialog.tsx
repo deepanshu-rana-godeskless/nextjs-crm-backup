@@ -2,6 +2,7 @@
 import * as React from "react";
 import { LayoutDashboard, ChartBar, Gauge, ShoppingBag, GraduationCap, Forklift, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   CommandDialog,
@@ -17,18 +18,20 @@ import {
 type SearchItem = {
   group: string;
   icon: React.ElementType;
-  label: string;
+  labelKey: string;
   href: string;
   disabled?: boolean;
 };
 
 const searchItems: SearchItem[] = [
-  { group: "Dashboards", icon: LayoutDashboard, label: "Dashboard", href: "/core/dashboard" },
-  { group: "Dashboards", icon: ChartBar, label: "Tickets", href: "/core/tickets" },
+  { group: "dashboards", icon: LayoutDashboard, labelKey: "dashboard", href: "/core/dashboard" },
+  { group: "dashboards", icon: ChartBar, labelKey: "tickets", href: "/core/tickets" },
 ];
 
 export function SearchDialog() {
   const [open, setOpen] = React.useState(false);
+  const t = useTranslations("sidebar");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   React.useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -49,25 +52,25 @@ export function SearchDialog() {
         onClick={() => setOpen(true)}
       >
         <Search className="size-4" />
-        Search Page
+        {t("searchPage")}
         <kbd className="bg-muted inline-flex h-5 items-end gap-1 rounded border px-1.5 text-[10px] font-medium select-none">
           <span className="text-xs">⌘</span>J
         </kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandInput placeholder="Search dashboard, tickets, and more…" />
+        <CommandInput placeholder={t("searchPlaceholder")} />
         <CommandList>
-          <CommandEmpty>No results found.</CommandEmpty>
+          <CommandEmpty>{tCommon("noResults")}</CommandEmpty>
           {[...new Set(searchItems.map((item) => item.group))].map((group, i) => (
             <React.Fragment key={group}>
               {i !== 0 && <CommandSeparator />}
-              <CommandGroup heading={group} key={group}>
+              <CommandGroup heading={t(group as any)} key={group}>
                 {searchItems
                   .filter((item) => item.group === group)
                   .map((item) => (
                     <CommandItem
                       className="!py-1.5"
-                      key={item.label}
+                      key={item.labelKey}
                       disabled={item.disabled}
                       onSelect={() => {
                         setOpen(false);
@@ -77,7 +80,7 @@ export function SearchDialog() {
                       }}
                     >
                       {item.icon && <item.icon />}
-                      <span>{item.label}</span>
+                      <span>{t(item.labelKey as any)}</span>
                     </CommandItem>
                   ))}
               </CommandGroup>

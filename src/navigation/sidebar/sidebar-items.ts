@@ -63,120 +63,103 @@ export interface NavGroup {
   items: NavMainItem[];
 }
 
+// Title values are translation keys resolved via useTranslations("sidebar") in nav-main.tsx
 export const sidebarItems: NavGroup[] = [
   {
     id: 1,
-    label: "Dashboards",
+    label: "dashboards",
     items: [
       {
-        title: "Dashboard",
+        title: "dashboard",
         url: "/core/dashboard",
         icon: LayoutDashboard,
       },
       {
-        title: "Tickets",
+        title: "tickets",
         url: "/core/tickets",
         icon: Ticket,
       },
       {
-        title: "Calendar",
+        title: "calendar",
         url: "/core/calendar",
         icon: CalendarDays,
       },
       {
-        title: "Tracking",
+        title: "tracking",
         url: "/core/tracking",
         icon: Navigation,
 
       },
       {
-        title: "Reports",
+        title: "reports",
         url: "/core/reports",
         icon: FileChartColumnIncreasing,
       },
-      // {
-      //   title: "Analytics Center",
-      //   url: "/core/analytics-center",
-      //   icon: ChartSpline,
-      //   comingSoon: true,
-      // },
     ],
   },
   {
     id: 2,
-    label: "Admin Settings",
+    label: "adminSettings",
     items: [
       {
-        title: "General Settings",
+        title: "generalSettings",
         url: "/core/settings?scrollTo=general-settings",
         icon: SlidersHorizontal,
       },
       {
-        title: "User Management",
+        title: "userManagement",
         url: "/core/settings?scrollTo=user-management",
         icon: Users,
       },
       {
-        title: "Service Catalog",
+        title: "serviceCatalog",
         url: "/core/settings?scrollTo=service-catalog",
         icon: Briefcase,
       },
-      // {
-      //   title: "Authentication",
-      //   url: "/auth",
-      //   icon: Fingerprint,
-      //   subItems: [
-      //     { title: "Login v1", url: "/auth/v1/login", newTab: true },
-      //     { title: "Login v2", url: "/auth/v2/login", newTab: true },
-      //     { title: "Register v1", url: "/auth/v1/register", newTab: true },
-      //     { title: "Register v2", url: "/auth/v2/register", newTab: true },
-      //   ],
-      //   comingSoon: true,
-      // },
     ],
   },
   {
     id: 3,
-    label: "Asset Management",
+    label: "assetManagement",
     items: [
       {
-        title: "Assets Overview",
+        title: "assetsOverview",
         url: "/core/assets-overview",
         icon: Package,
       },
       {
-        title: "Guided Setup",
+        title: "guidedSetup",
         url: "/core/guided-setup",
         icon: WandSparkles,
       },
       {
-        title: "Inventory",
+        title: "inventory",
         icon: Boxes,
         subItems: [
-          { title: "Inventory Type", url: "/core/inventory/type" },
-          { title: "Product Catalog", url: "/core/inventory/catalog" },
-          { title: "Inventory", url: "/core/inventory/inventory" },
-          { title: "Assets", url: "/core/inventory/assets" },
-          { title: "Stock", url: "/core/inventory/stock" },
+          { title: "inventoryType", url: "/core/inventory/type" },
+          { title: "productCatalog", url: "/core/inventory/catalog" },
+          { title: "inventory", url: "/core/inventory/inventory" },
+          { title: "assets", url: "/core/inventory/assets" },
+          { title: "stock", url: "/core/inventory/stock" },
         ],
       },
       {
-        title: "Resource",
+        title: "resource",
         icon: Store,
         subItems: [
-          { title: "Resource Type", url: "/core/resources/type" },
-          { title: "Resources", url: "/core/resources/resources" },
-          { title: "Field Resources", url: "/core/resources/field" },
-          { title: "Warehouse Mapping", url: "/core/resources/warehouse" },
-          { title: "Resource Inventory", url: "/core/resources/inventory" },
+          { title: "resourceType", url: "/core/resources/type" },
+          { title: "resources", url: "/core/resources/resources" },
+          { title: "fieldResources", url: "/core/resources/field" },
+          { title: "warehouseMapping", url: "/core/resources/warehouse" },
+          { title: "resourceInventory", url: "/core/resources/inventory" },
         ],
       },
       {
-        title: "Distribution",
+        title: "distribution",
         icon: Truck,
         subItems: [
-          { title: "Inventory Distribution", url: "/core/distribution/inventory" },
-          { title: "Inventory Map View", url: "/core/distribution/map" },
+          { title: "inventoryDistribution", url: "/core/distribution/inventory" },
+          { title: "inventoryMapView", url: "/core/distribution/map" },
         ],
       },
     ],
@@ -191,15 +174,15 @@ export const sidebarItems: NavGroup[] = [
 export const warehouseManagerSidebarItems: NavGroup[] = [
   {
     id: 1,
-    label: "Dashboards",
+    label: "dashboards",
     items: [
       {
-        title: "Dashboard",
+        title: "dashboard",
         url: "/core/warehousemanager-dashboard",
         icon: LayoutDashboard,
       },
       {
-        title: "My Warehouses",
+        title: "myWarehouses",
         url: "/core/warehousemanager-mywarehouses",
         icon: Warehouse,
       },
@@ -207,46 +190,46 @@ export const warehouseManagerSidebarItems: NavGroup[] = [
   },
   {
     id: 3,
-    label: "Asset Management",
+    label: "assetManagement",
     items: [
       {
-        title: "Assets Overview",
+        title: "assetsOverview",
         url: "/core/assets-overview",
         icon: Package,
       },
       {
-        title: "Guided Setup",
+        title: "guidedSetup",
         url: "/core/guided-setup",
         icon: WandSparkles,
       },
       {
-        title: "Inventory",
+        title: "inventory",
         icon: Boxes,
         subItems: [
-          { title: "Inventory Type", url: "/core/inventory/type" },
-          { title: "Product Catalog", url: "/core/inventory/catalog" },
-          { title: "Inventory", url: "/core/inventory/inventory" },
-          { title: "Assets", url: "/core/inventory/assets" },
-          { title: "Stock", url: "/core/inventory/stock" },
+          { title: "inventoryType", url: "/core/inventory/type" },
+          { title: "productCatalog", url: "/core/inventory/catalog" },
+          { title: "inventory", url: "/core/inventory/inventory" },
+          { title: "assets", url: "/core/inventory/assets" },
+          { title: "stock", url: "/core/inventory/stock" },
         ],
       },
       {
-        title: "Resource",
+        title: "resource",
         icon: Store,
         subItems: [
-          { title: "Resource Type", url: "/core/resources/type" },
-          { title: "Resources", url: "/core/resources/resources" },
-          { title: "Field Resources", url: "/core/resources/field" },
-          { title: "Warehouse Mapping", url: "/core/resources/warehouse" },
-          { title: "Resource Inventory", url: "/core/resources/inventory" },
+          { title: "resourceType", url: "/core/resources/type" },
+          { title: "resources", url: "/core/resources/resources" },
+          { title: "fieldResources", url: "/core/resources/field" },
+          { title: "warehouseMapping", url: "/core/resources/warehouse" },
+          { title: "resourceInventory", url: "/core/resources/inventory" },
         ],
       },
       {
-        title: "Distribution",
+        title: "distribution",
         icon: Truck,
         subItems: [
-          { title: "Inventory Distribution", url: "/core/distribution/inventory" },
-          { title: "Inventory Map View", url: "/core/distribution/map" },
+          { title: "inventoryDistribution", url: "/core/distribution/inventory" },
+          { title: "inventoryMapView", url: "/core/distribution/map" },
         ],
       },
     ],

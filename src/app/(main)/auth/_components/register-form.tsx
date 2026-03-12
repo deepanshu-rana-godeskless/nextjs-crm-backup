@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -34,6 +35,7 @@ const FormSchema = z.object({
 RegisterForm.Switch = ShadcnSwitch;
 
 export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; setMode: (m: 'forgot' | 'activate') => void }) {
+  const t = useTranslations("auth");
   const [loading, setLoading] = React.useState(false);
   const [responseMsg, setResponseMsg] = React.useState<string | null>(null);
   const EMAIL_MAX_LENGTH = 100;
@@ -66,17 +68,17 @@ export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; s
         setResponseMsg(result.error.msg);
         toastError(result.error.msg);
       } else {
-        setResponseMsg("Unknown error. Please try again.");
-        toastError("Unknown error. Please try again.");
+        setResponseMsg(t("login.unknownError"));
+        toastError(t("login.unknownError"));
       }
     } catch (err: any) {
-      let userMessage = "Unknown error. Please try again.";
+      let userMessage = t("login.unknownError");
       if (
         err?.message?.toLowerCase().includes("fetch") ||
         err?.message?.toLowerCase().includes("network") ||
         (typeof navigator !== "undefined" && !navigator.onLine)
       ) {
-        userMessage = "No worries — it’s just a connection issue. Please check your internet and try again.";
+        userMessage = t("login.networkError");
       } else if (err?.message) {
         userMessage = err.message;
       }
@@ -95,25 +97,25 @@ export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; s
           name="email"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-base">Email Address</FormLabel>
+              <FormLabel className="text-base">{t("form.emailLabel")}</FormLabel>
               <FormControl>
                 <Input
                   id="email"
                   type="email"
-                  placeholder="you@example.com"
+                  placeholder={t("form.emailPlaceholder")}
                   autoComplete="email"
                   maxLength={EMAIL_MAX_LENGTH + 1}
                   value={field.value}
                   onChange={e => {
                     const value = e.target.value;
                     if (value.length > EMAIL_MAX_LENGTH) {
-                      toastError(`Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`);
+                      toastError(t("form.emailMaxLength", { max: EMAIL_MAX_LENGTH }));
                       return;
                     }
                     // Only show toast if input contains '@' and is not valid
                     if (value && value.includes('@') && !isCustomEmailValid(value)) {
                       field.onChange(value);
-                      toastError("Invalid email format.");
+                      toastError(t("form.invalidEmail"));
                       return;
                     }
                     field.onChange(value);
@@ -129,9 +131,9 @@ export function RegisterForm({ mode, setMode }: { mode: 'forgot' | 'activate'; s
           {loading ? (
             <span className="flex items-center justify-center h-6 gap-2">
               <SpinnerCustom className="text-secondary size-5" />
-              Processing...
+              {t("register.processing")}
             </span>
-          ) : mode === 'forgot' ? "Send Reset Link" : "Send Activation Link"}
+          ) : mode === 'forgot' ? t("register.sendResetLink") : t("register.sendActivationLink")}
         </Button>
       </form>
     </Form>

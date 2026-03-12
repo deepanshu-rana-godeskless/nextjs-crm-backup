@@ -25,6 +25,7 @@
     "languageUpdateFailed": "Error al actualizar el idioma"
   },
   "sidebar": {
+    "dashboards": "Paneles",
     "dashboard": "Panel",
     "tickets": "Tickets",
     "calendar": "Calendario",
@@ -38,19 +39,144 @@
     "assetsOverview": "Vista General de Activos",
     "guidedSetup": "Configuración Guiada",
     "inventory": "Inventario",
+    "inventoryType": "Tipo de Inventario",
+    "productCatalog": "Catálogo de Productos",
+    "assets": "Activos",
+    "stock": "Stock",
+    "resource": "Recurso",
+    "resourceType": "Tipo de Recurso",
     "resources": "Recursos",
+    "fieldResources": "Recursos de Campo",
+    "warehouseMapping": "Mapeo de Almacén",
+    "resourceInventory": "Inventario de Recursos",
     "distribution": "Distribución",
+    "inventoryDistribution": "Distribución de Inventario",
+    "inventoryMapView": "Vista de Mapa de Inventario",
     "finance": "Finanzas",
     "crm": "CRM",
-    "visits": "Visitas"
+    "visits": "Visitas",
+    "myWarehouses": "Mis Almacenes",
+    "soon": "Pronto",
+    "quickCreate": "Creación Rápida",
+    "inbox": "Bandeja de Entrada",
+    "searchPage": "Buscar Página",
+    "searchPlaceholder": "Buscar panel, tickets y más…"
+  },
+  "nav": {
+    "account": "Cuenta",
+    "billing": "Facturación",
+    "notifications": "Notificaciones",
+    "logOut": "Cerrar sesión"
+  },
+  "errors": {
+    "notFound": {
+      "code": "404",
+      "title": "Algo falta",
+      "description": "Lo sentimos, la página que buscas no existe o ha sido movida.",
+      "goToDashboard": "Ir al Panel",
+      "branding": "FieldLink CRM",
+      "company": "GoDeskless Inc."
+    },
+    "unauthorized": {
+      "title": "Acceso No Autorizado",
+      "description": "No tienes permiso para ver el contenido solicitado. Contacta al administrador del sitio si crees que esto es un error.",
+      "goToHomepage": "Ir a la Página Principal"
+    },
+    "comingSoon": {
+      "title": "Página no encontrada.",
+      "description": "Esta página está en desarrollo y estará disponible en futuras actualizaciones."
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Iniciar Sesión",
+      "heading": "Inicia sesión en tu cuenta",
+      "description": "Ingresa tus datos para iniciar sesión.",
+      "welcomeBack": "Bienvenido de nuevo. Ingresa tu correo y contraseña, esperemos que los recuerdes esta vez.",
+      "sidebarGreeting": "Hola de nuevo",
+      "sidebarSubtitle": "Inicia sesión para continuar",
+      "loggingIn": "Iniciando sesión...",
+      "forgotOrActivate": "¿Olvidaste tu contraseña / Activar cuenta?",
+      "dontHaveAccount": "¿No tienes una cuenta?",
+      "alreadyHaveAccount": "¿Ya tienes una cuenta?",
+      "loginFailed": "Error de inicio de sesión",
+      "invalidCredentials": "Credenciales inválidas o error del servidor.",
+      "unknownError": "Error desconocido. Inténtalo de nuevo.",
+      "networkError": "No te preocupes — es solo un problema de conexión. Verifica tu internet e inténtalo de nuevo.",
+      "redirecting": "Has iniciado sesión exitosamente. Redirigiendo a tu panel...",
+      "termsPrefix": "Al hacer clic en iniciar sesión, aceptas nuestros",
+      "termsAndConditions": "Términos y Condiciones",
+      "and": "y",
+      "privacyPolicy": "Política de Privacidad",
+      "continueWithGoogle": "Continuar con Google",
+      "brandName": "FieldLink CRM"
+    },
+    "register": {
+      "title": "Registrarse",
+      "description": "Completa tus datos a continuación. Prometemos no preguntarte el nombre de tu primera mascota (esta vez).",
+      "sidebarGreeting": "¡Bienvenido!",
+      "sidebarSubtitle": "Estás en el lugar correcto.",
+      "forgotPassword": "Olvidé mi Contraseña",
+      "activateAccount": "Activar Cuenta",
+      "forgotHeading": "¿Olvidaste tu contraseña?",
+      "forgotSubtext": "Ingresa tu correo para recibir un enlace de restablecimiento.",
+      "activateHeading": "Activa tu cuenta",
+      "activateSubtext": "Ingresa tu correo para activar tu cuenta.",
+      "sendResetLink": "Enviar Enlace de Restablecimiento",
+      "sendActivationLink": "Enviar Enlace de Activación",
+      "processing": "Procesando..."
+    },
+    "form": {
+      "emailLabel": "Correo Electrónico",
+      "emailPlaceholder": "tu@ejemplo.com",
+      "passwordLabel": "Contraseña",
+      "passwordPlaceholder": "••••••••",
+      "hidePassword": "Ocultar contraseña",
+      "showPassword": "Mostrar contraseña",
+      "invalidEmail": "Formato de correo inválido.",
+      "emailMaxLength": "El correo no puede exceder {max} caracteres.",
+      "passwordMinLength": "La contraseña debe tener al menos 6 caracteres.",
+      "passwordMaxLength": "La contraseña no puede exceder {max} caracteres."
+    },
+    "v2": {
+      "whyFieldLink": "¿Por qué FieldLink CRM?",
+      "whyFieldLinkDesc": "Optimiza la gestión de servicios de campo, mejora las relaciones con clientes e impulsa la excelencia operativa, todo en una plataforma.",
+      "getSupport": "Obtener Soporte",
+      "getSupportDesc": "Accede a nuestro centro de ayuda, explora la documentación o contacta a GoDeskless Inc. para asistencia personalizada.",
+      "connectManage": "Conecta, gestiona y haz crecer tus operaciones de campo con FieldLink CRM.",
+      "langCode": "ESP"
+    }
+  },
+  "dataTable": {
+    "rowsSelected": "{selected} de {total} fila(s) seleccionada(s).",
+    "rowsPerPage": "Filas por página",
+    "pageOf": "Página {current} de {total}",
+    "goToFirstPage": "Ir a la primera página",
+    "goToPreviousPage": "Ir a la página anterior",
+    "goToNextPage": "Ir a la siguiente página",
+    "goToLastPage": "Ir a la última página",
+    "view": "Vista",
+    "toggleColumns": "Alternar columnas",
+    "asc": "Asc",
+    "desc": "Desc",
+    "hide": "Ocultar"
   },
   "common": {
     "search": "Buscar",
     "save": "Guardar",
     "cancel": "Cancelar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "submit": "Enviar",
+    "confirm": "Confirmar",
+    "close": "Cerrar",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "previous": "Anterior",
     "noResults": "No se encontraron resultados.",
     "loading": "Cargando...",
     "error": "Algo salió mal.",
-    "askIsra": "Preguntar a ISRA"
+    "askIsra": "Preguntar a ISRA",
+    "welcome": "Bienvenido"
   }
 }
