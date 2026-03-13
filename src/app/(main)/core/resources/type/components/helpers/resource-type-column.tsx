@@ -3,7 +3,7 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { Edit, Eye } from "lucide-react";
-import { Resource, RESOURCE_TYPE_MAP } from "../types/resource-type";
+import { Resource, RESOURCE_TYPE_MAP } from "../../types/resource-type";
 import { Badge } from "@/components/ui/badge";
 
 export const resourceTypeColumns = (
