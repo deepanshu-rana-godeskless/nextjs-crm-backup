@@ -8,10 +8,10 @@ import { createWarehouseMapping, getLimitedAgents, disassociateWarehouseMapping,
 import { authUtils } from "@/lib/auth-utils";
 import { ComboBox, ComboBoxOption } from "@/components/ui/combobox";
 import { toast } from "sonner";
-import { WarehouseMappingColumn } from "../../helper/warehouse-mapping-column";
-import { WarehouseMappingTable } from "../../helper/field-resource-data-table";
-import { CreateWarehouseMappingDialog } from "../../helper/create-field-resource-dialog";
-import { DisaasociatewarehouseMappingDialog } from "../../helper/disassociate-field-resource-dialog";
+import { WarehouseMappingColumn } from "../helpers/warehouse-mapping-column";
+import { WarehouseMappingTable } from "../helpers/warehouse-data-table";
+import { CreateWarehouseMappingDialog } from "../helpers/create-warehouse-mapping-dialog";
+import { DisaasociatewarehouseMappingDialog } from "../helpers/disassociate-warehouse-dialog";
 
 
 export function WarehouseResourcesView() {
