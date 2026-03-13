@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { APP_CONFIG } from "@/config/app-config";
 import { PreferencesStoreProvider } from "@/stores/preferences/preferences-provider";
 import "./globals.css";
+import { LanguageProvider } from "@/providers/language-provider";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -50,10 +51,12 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       suppressHydrationWarning
     >
       <body className={`${inter.className} min-h-screen antialiased`}>
-        <PreferencesStoreProvider themeMode={themeMode as "light" | "dark"} themePreset={themePreset as import("@/types/preferences/theme").ThemePreset}>
-          {children}
-          <Toaster />
-        </PreferencesStoreProvider>
+        <LanguageProvider>
+          <PreferencesStoreProvider themeMode={themeMode as "light" | "dark"} themePreset={themePreset as import("@/types/preferences/theme").ThemePreset}>
+            {children}
+            <Toaster />
+          </PreferencesStoreProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

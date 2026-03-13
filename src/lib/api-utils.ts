@@ -12,7 +12,7 @@ export function getApiBaseUrl(): string {
   // Fallback for SSR: use localhost
   return "http://localhost:3000";
 }
- 
+
 export function getSocketBaseUrl(): string {
   // TEMP: Use remote dev WebSocket for local development
   if (typeof window !== "undefined" && window.location.hostname === "localhost") {

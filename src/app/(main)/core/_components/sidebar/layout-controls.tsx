@@ -1,7 +1,7 @@
 "use client";
 
 import { MessagesSquare, Settings } from "lucide-react";
-import  IsraLogo  from "../../../../../../public/assets/isra-logo.png";
+import IsraLogo from "../../../../../../public/assets/isra-logo.png";
 import { IsraSheet } from "../../isra/components/views/isra-sheet";
 import { useEffect } from "react";
 import React from "react";
@@ -17,7 +17,8 @@ import type { SidebarVariant, SidebarCollapsible, ContentLayout, NavbarStyle } f
 import { THEME_PRESET_OPTIONS, type ThemePreset, type ThemeMode } from "@/types/preferences/theme";
 import Image from "next/image";
 import { BroadcastLayer } from "../../broadcast/BroadcastLayer";
-
+import { LanguagePage } from "../../languages/language-page";
+import { strings } from "@/config/locales/strings";
 type LayoutControlsProps = {
   readonly variant: SidebarVariant;
   readonly collapsible: SidebarCollapsible;
@@ -38,7 +39,6 @@ export function LayoutControls(props: LayoutControlsProps) {
   const setCollapsible = usePreferencesStore((s) => s.setCollapsible);
   const setNavbarStyle = usePreferencesStore((s) => s.setNavbarStyle);
   const [isBroadcastOpen, setBroadcastOpen] = React.useState(false);
-
   const handleValueChange = async (key: string, value: any) => {
     if (key === "theme_mode") {
       updateThemeMode(value);
@@ -161,7 +161,11 @@ export function LayoutControls(props: LayoutControlsProps) {
                   </SelectContent>
                 </Select>
               </div>
+              <div className="space-y-1">
+                <Label className="text-xs font-medium">{strings.language}</Label>
 
+                <LanguagePage />
+              </div>
               <div className="space-y-1">
                 <Label className="text-xs font-medium">Mode</Label>
                 <ToggleGroup
