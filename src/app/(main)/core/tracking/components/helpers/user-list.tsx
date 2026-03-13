@@ -37,6 +37,8 @@ type Entity = {
     avatar?: string
     skills?: string[]
     status?: string
+    lat?: number | null
+    lng?: number | null
     ticket_data?: TicketInfo[]
     ongoing_visit?: {
         total_count?: number | undefined
@@ -203,8 +205,9 @@ export default function UserList({
 
                     ) : (agents.map((agent) => {
                         const hasDropdownData =
-                            (mode === "agents" && (agent.ongoing_visit?.travel_visits?.length ?? 0) > 0) ||
-                            (mode === "customers" && (agent.ticket_data?.length ?? 0) > 0);
+                            (mode === "agents" && (Array.isArray(agent.ongoing_visit?.travel_visits) && agent.ongoing_visit.travel_visits.length > 0)) ||
+                            (mode === "customers" && (Array.isArray(agent.ticket_data) && agent.ticket_data.length > 0));
+                        const hasLocation = agent.lat != null && agent.lng != null;
                         return (
                             <Card
                                 key={agent.id}
@@ -273,8 +276,18 @@ export default function UserList({
                                                 : agent.role}
                                         </p>
 
+                                        {/* No location badge */}
+                                        {mode === "agents" && !hasLocation && (
+                                            <Badge
+                                                variant="outline"
+                                                className="text-[10px] px-1.5 py-[1px] mt-1 text-muted-foreground border-muted-foreground/30"
+                                            >
+                                                No location
+                                            </Badge>
+                                        )}
+
                                         {/* Skills */}
-                                        {agent.skills && agent.skills.length > 0 && (
+                                        {Array.isArray(agent.skills) && agent.skills.length > 0 && (
                                             <div className="flex flex-wrap gap-1 mt-2">
 
                                                 {agent.skills.slice(0, 3).map((s) => (
@@ -352,7 +365,8 @@ export default function UserList({
 
                                             {/* ================= AGENT VISITS ================= */}
                                             {mode === "agents" &&
-                                                agent.ongoing_visit?.travel_visits.map((visit) => (
+                                                Array.isArray(agent.ongoing_visit?.travel_visits) &&
+                                                agent.ongoing_visit.travel_visits.map((visit) => (
                                                     <div
                                                         key={visit.id}
                                                         className="flex gap-3 items-start rounded-lg  py-2 px-1 hover:bg-muted/40 transition"
@@ -405,7 +419,8 @@ export default function UserList({
 
                                             {/* ================= CUSTOMER TICKETS ================= */}
                                             {mode === "customers" &&
-                                                agent.ticket_data?.map((ticket: any) => (
+                                                Array.isArray(agent.ticket_data) &&
+                                                agent.ticket_data.map((ticket: any) => (
                                                     <div
                                                         key={ticket.id}
                                                         className="flex gap-3 items-start rounded-lg  py-2 px-1 hover:bg-muted/40 transition"

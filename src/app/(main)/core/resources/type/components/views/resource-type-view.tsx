@@ -10,11 +10,11 @@ import { authUtils } from "@/lib/auth-utils";
 import { ComboBox, ComboBoxOption } from "@/components/ui/combobox";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
-import { ResourceTypeTable } from "../../helper/resource-type-table";
-import { resourceTypeColumns } from "../../helper/resource-type-column";
+import { ResourceTypeTable } from "../helpers/resource-type-table";
+import { resourceTypeColumns } from "../helpers/resource-type-column";
 import { Resource, RESOURCE_TYPES } from "../../types/resource-type";
-import { UpdateResourceTypeDialog } from "../../helper/update-resource-type-dialog";
-import { CreateResourceTypeDialog } from "../../helper/create-resource-type-dialog";
+import { UpdateResourceTypeDialog } from "../helpers/update-resource-type-dialog";
+import { CreateResourceTypeDialog } from "../helpers/create-resource-type-dialog";
 import { getThirdPartyInvSync, getWarehouseManagerStatus } from "../../lib/resource-type-utils";
 
 
