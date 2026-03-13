@@ -61,7 +61,7 @@ export default function TrackingView() {
 
     const handleSetSelectedAgent = (agent: any) => {
         const hasValidCoords = agent?.lat != null && !isNaN(Number(agent?.lat)) && agent?.lng != null && !isNaN(Number(agent?.lng));
-        if (!hasValidCoords) {
+        if (!hasValidCoords && agent !== null) {
             toast.warning(`${agent?.name ?? "This agent"} has no location data`, {
                 description: "Location coordinates are not available for this agent.",
                 duration: 3000,
