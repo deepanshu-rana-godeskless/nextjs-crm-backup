@@ -1511,3 +1511,25 @@ export async function saveWhiteLabelImages(
         cookies,
     });
 }
+
+// ============================================================================
+// SERVER CONFIGURATION APIs
+// ============================================================================
+
+export async function getServerConfig(token: string, cookies?: string): Promise<any> {
+    return fetchApi({ endpoint: `/api/v2/admin/server_config_param/`, token, cookies });
+}
+
+export async function updateServerConfig(
+    token: string,
+    payload: any,
+    cookies?: string
+) {
+    return fetchApi({
+        endpoint: `/api/v2/admin/server_config_param/`,
+        method: "PATCH",
+        body: payload,
+        token,
+        cookies,
+    });
+}
