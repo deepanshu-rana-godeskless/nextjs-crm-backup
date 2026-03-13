@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { getAssignedWarehousesByManager } from "../services";
+import { getAssignedWarehousesByManager } from "../../services";
 import { authUtils } from "@/lib/auth-utils";
 
 interface Props {

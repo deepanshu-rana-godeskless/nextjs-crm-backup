@@ -12,6 +12,13 @@ import type {
   GroupAtGlancePayload,
   VisitAgeingReportResponse,
   VisitAgeingReportPayload,
+  FilterDataResponse,
+  RequestorListResponse,
+  BulkDownloadResponse,
+  BulkDownloadPayload,
+  ExportZipResponse,
+  ExportZipPayload,
+  DownloadHistoryResponse,
 } from "../types/reports";
 
 // =========================================================================
@@ -146,6 +153,91 @@ export async function getVisitAgeingReport(
     endpoint: `/api/admin/ticket_ageing_report/?page=${page}`,
     method: "POST",
     body: payload,
+    token,
+    cookies,
+  });
+}
+
+// =========================================================================
+// FIELD SERVICE RESOLUTION REPORT
+// =========================================================================
+
+/**
+ * Fetch ticket filter data (agents + statuses)
+ */
+export async function getTicketFilterData(
+  token: string,
+  cookies?: string
+): Promise<FilterDataResponse> {
+  return fetchApi({
+    endpoint: "/api/ticket/list/filter/data/",
+    method: "GET",
+    token,
+    cookies,
+  });
+}
+
+/**
+ * Fetch requestor dropdown list
+ */
+export async function getRequestorDropdownList(
+  token: string,
+  cookies?: string
+): Promise<RequestorListResponse> {
+  return fetchApi({
+    endpoint: "/api/requestor/dropdown/list/",
+    method: "GET",
+    token,
+    cookies,
+  });
+}
+
+/**
+ * Fetch bulk download list (paginated)
+ */
+export async function getBulkDownloadList(
+  token: string,
+  payload: BulkDownloadPayload,
+  page: number = 1,
+  cookies?: string
+): Promise<BulkDownloadResponse> {
+  return fetchApi({
+    endpoint: `/api/tickets/bulk_download_list/?page=${page}`,
+    method: "POST",
+    body: payload,
+    token,
+    cookies,
+  });
+}
+
+/**
+ * Export selected tickets as zip
+ */
+export async function exportTicketsZip(
+  token: string,
+  payload: ExportZipPayload,
+  cookies?: string
+): Promise<ExportZipResponse> {
+  return fetchApi({
+    endpoint: "/api/service_catalog/tickets/export/zip/",
+    method: "POST",
+    body: payload,
+    token,
+    cookies,
+  });
+}
+
+/**
+ * Fetch download history (paginated)
+ */
+export async function getDownloadHistory(
+  token: string,
+  page: number = 1,
+  cookies?: string
+): Promise<DownloadHistoryResponse> {
+  return fetchApi({
+    endpoint: `/api/downloads/history/?page=${page}`,
+    method: "GET",
     token,
     cookies,
   });

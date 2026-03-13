@@ -47,3 +47,14 @@ export function isValidHexColor(hex?: string): boolean {
     const sanitized = hex.replace("#", "").toUpperCase();
     return /^[0-9A-F]{6}$/.test(sanitized);
 }
+
+export function setWhiteLabelDataToSessionStorage(data: any, companyName: string) {
+    const stored = JSON.parse(sessionStorage.getItem('whitelabel') ?? '{}')
+    stored.company_name = companyName;
+    stored.admin_files = stored.admin_files?.map((item: any) => ({
+        ...item,
+        link: data[item.type] ?? item.link
+    }))
+
+    sessionStorage.setItem('whitelabel', JSON.stringify(stored))
+}

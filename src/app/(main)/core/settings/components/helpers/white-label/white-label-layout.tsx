@@ -1,14 +1,13 @@
 "use client"
 
 import { Tabs, TabsContent } from "@/components/ui/tabs"
-import LivePreview from "./live-preview"
 import TabsNav from "./tabs-nav"
 import { useEffect, useState } from "react"
 import PDFExport from "./pdf-export"
 import { authUtils } from "@/lib/auth-utils"
 import { getWhiteLabelData, saveWhiteLabelImages } from "../../../services"
 import { WhiteLabelConfig, WhiteLabelResponse, WhiteLabelType } from "../../../types/white-label"
-import { formatWhiteLabelData } from "../../../lib/white-label-utils"
+import { formatWhiteLabelData, setWhiteLabelDataToSessionStorage } from "../../../lib/white-label-utils"
 import { toastError, toastSuccess } from "@/components/ui/sonner"
 import AdminWhiteLabel from "./admin-white-label"
 import DeviceWhiteLabel from "./devices-white-label"
@@ -111,10 +110,6 @@ export default function WhiteLabelLayout() {
             document.title = companyName;
             setCompanyNameDetails(companyName);
         }
-        if (data?.admin_header_image?.url) {
-            const favicon = document.querySelector("link[rel~='icon']");
-            favicon?.setAttribute('href', data.admin_header_image.url);
-        }
         const setterMap = {
             admin: setAdminFiles,
             snapHelp: setSnapHelpFiles,
@@ -126,6 +121,8 @@ export default function WhiteLabelLayout() {
             ...prev,
             ...data
         }));
+        if(type === 'admin')
+            setWhiteLabelDataToSessionStorage(data, companyName);
     }
 
     return (
@@ -171,8 +168,6 @@ export default function WhiteLabelLayout() {
                         </TabsContent>
                     </Tabs>
                 </div>
-
-                {/* {(activeTab !== "pdf") && <LivePreview />} */}
             </div>
         </div>
     )

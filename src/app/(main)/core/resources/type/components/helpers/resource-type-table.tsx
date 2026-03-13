@@ -36,7 +36,7 @@ interface DataTableProps<TData> {
   loading: boolean;
 }
 
-export function FieldResourceTable<TData>({
+export function ResourceTypeTable<TData>({
   columns,
   data,
   page,
@@ -54,6 +54,7 @@ export function FieldResourceTable<TData>({
   const totalPages = Math.ceil(total / pageSize);
   const start = (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, total);
+  const MAX_LENGTH = 200;
 
   return (
     <div className="space-y-4">
@@ -86,15 +87,21 @@ export function FieldResourceTable<TData>({
                   ))}
                 </TableRow>
               ))
+            ) : table.getRowModel().rows.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="text-center py-10 text-muted-foreground"
+                >
+                  No resource types found.
+                </TableCell>
+              </TableRow>
             ) : (
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id}>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
                 </TableRow>
@@ -111,7 +118,7 @@ export function FieldResourceTable<TData>({
           <div className="text-muted-foreground">
             Showing <span className="font-medium">{start}</span>–
             <span className="font-medium">{end}</span> of{" "}
-            <span className="font-medium">{total}</span> Field Resources
+            <span className="font-medium">{total}</span> Resource Types
           </div>
 
           <div className="flex items-center gap-2">

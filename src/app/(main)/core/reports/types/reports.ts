@@ -281,3 +281,144 @@ export interface VisitAgeingReportPayload {
   from_dt: string;
   to_dt: string;
 }
+
+// =========================================================================
+// FIELD SERVICE RESOLUTION REPORT
+// =========================================================================
+
+
+export interface FilterDataAgent {
+  id: number;
+  agent_id: number;
+  full_name: string;
+  email: string;
+  agent_type: string;
+  profile_picture: string;
+  is_active: boolean;
+  additional_role: string | null;
+  assendents: string | null;
+  manager_id: number | null;
+  manager_name: string | null;
+  eula_signed_version: string | null;
+  eula_latest_version: string | null;
+  is_eula_signed: boolean;
+  location_service_active: boolean;
+}
+
+
+export interface StatusItem {
+  name: string;
+}
+
+
+export interface FilterDataResponseData {
+  fr_list: FilterDataAgent[];
+  status_list: StatusItem[];
+  visit_status_list: StatusItem[];
+  company_list_data: any[];
+}
+
+export interface FilterDataResponse {
+  status: boolean;
+  data: FilterDataResponseData[];
+  error: Record<string, any>;
+}
+
+
+export interface RequestorItem {
+  id: number;
+  full_name: string | null;
+}
+
+export interface RequestorListResponse {
+  status: boolean;
+  data: RequestorItem[];
+  error: Record<string, any>;
+}
+
+
+export interface BulkDownloadPayload {
+  fr_id: string;
+  from_date: string;
+  to_date: string;
+  req_id: string | number;
+  search_text: string;
+  status: string;
+  timezone: string;
+}
+
+/** Single row in bulk download list results */
+export interface BulkDownloadRow {
+  id: number;
+  fw_ticket_id: string | null;
+  name: string;
+  ticket_status: string;
+  reported_date: string;
+  source: string;
+  full_name: string;
+  total_work_order_count: number;
+  closed_work_order_count: number;
+  checklist_count: number;
+  csr_form_count: number;
+}
+
+/** Table row — BulkDownloadRow extended with serial number */
+export interface BulkDownloadTableRow extends BulkDownloadRow {
+  srNo: number;
+}
+
+export interface BulkDownloadDataPage {
+  next: string | null;
+  previous: string | null;
+  count: number;
+  total_pages: number;
+  results: BulkDownloadRow[];
+}
+
+export interface BulkDownloadResponse {
+  status: boolean;
+  data: BulkDownloadDataPage[];
+  error: Record<string, any>;
+}
+
+
+export interface ExportZipPayload {
+  ticket_ids: number[];
+  combination: number;
+}
+
+export interface ExportZipResultItem {
+  ref_id: number;
+  msg: string;
+}
+
+export interface ExportZipResponse {
+  status: boolean;
+  data: ExportZipResultItem[];
+  error: Record<string, any>;
+}
+
+
+export interface DownloadHistoryItem {
+  ref_id: number;
+  user_name: string;
+  combinations: string[];
+  no_of_tickets: number;
+  status: "SUCCESS" | "FAILED" | "IN PROGRESS";
+  created_at: string;
+  attachment_key: string;
+}
+
+export interface DownloadHistoryDataPage {
+  next: string | null;
+  previous: string | null;
+  count: number;
+  total_pages: number;
+  results: {
+    status: boolean;
+    data: DownloadHistoryItem[];
+    error: Record<string, any>;
+  };
+}
+
+export interface DownloadHistoryResponse extends DownloadHistoryDataPage {}

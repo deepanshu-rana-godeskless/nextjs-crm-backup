@@ -36,7 +36,7 @@ interface DataTableProps<TData> {
   loading: boolean;
 }
 
-export function ResourceTypeTable<TData>({
+export function FieldResourceTable<TData>({
   columns,
   data,
   page,
@@ -54,7 +54,6 @@ export function ResourceTypeTable<TData>({
   const totalPages = Math.ceil(total / pageSize);
   const start = (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, total);
-  const MAX_LENGTH = 200;
 
   return (
     <div className="space-y-4">
@@ -87,6 +86,15 @@ export function ResourceTypeTable<TData>({
                   ))}
                 </TableRow>
               ))
+            ) : table.getRowModel().rows.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="text-center py-10 text-muted-foreground"
+                >
+                  No field resources found.
+                </TableCell>
+              </TableRow>
             ) : (
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id}>
@@ -112,7 +120,7 @@ export function ResourceTypeTable<TData>({
           <div className="text-muted-foreground">
             Showing <span className="font-medium">{start}</span>–
             <span className="font-medium">{end}</span> of{" "}
-            <span className="font-medium">{total}</span> Resource Types
+            <span className="font-medium">{total}</span> Field Resources
           </div>
 
           <div className="flex items-center gap-2">

@@ -131,7 +131,7 @@ export function UpdateResourcesDialog({
                     {/* ID (Disabled) */}
                     <div>
                         <label className="text-sm font-medium">Resource Id <span className="text-red-500">*</span></label>
-                        <Input value={initialData?.id ?? ""} disabled />
+                        <Input value={initialData?.resource_id ?? ""} disabled />
                     </div>
 
                     {/* TYPE */}
