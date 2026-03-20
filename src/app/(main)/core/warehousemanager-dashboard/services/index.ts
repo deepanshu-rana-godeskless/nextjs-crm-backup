@@ -134,8 +134,7 @@ export async function searchStock(
   token: string,
   page: number = 1,
   filters: {
-    assetName?: string;
-    assetSerial?: string;
+    search_text?: string;
     assetStatus?: string;
     location?: string | number;
   },
@@ -145,9 +144,7 @@ export async function searchStock(
     endpoint: `/api/inventory/search/stock_status/?page=${page}`,
     method: "POST",
     body: {
-      asset_code: "",
-      serial_no: filters.assetSerial ?? "",
-      asset_name: filters.assetName ?? "",
+      search_Text: filters.search_text ?? "",
       current_status: filters.assetStatus ?? "",
       location: filters.location ?? "",
     },
