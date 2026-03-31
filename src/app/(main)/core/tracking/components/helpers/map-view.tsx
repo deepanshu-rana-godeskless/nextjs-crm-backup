@@ -38,12 +38,12 @@ export default function MapView({
                 });
             },
             () => {
-                console.log("Location permission denied");
             }
         );
     }, []);
     useEffect(() => {
         if (!map || !selectedAgent) return;
+        if (selectedAgent.lat == null || selectedAgent.lng == null) return;
 
         map.panTo({
             lat: selectedAgent.lat,
@@ -55,7 +55,7 @@ export default function MapView({
     useEffect(() => {
         if (!map) return;
 
-        if (selectedAgent) {
+        if (selectedAgent && selectedAgent.lat != null && selectedAgent.lng != null) {
             map.panTo({
                 lat: selectedAgent.lat,
                 lng: selectedAgent.lng,
@@ -161,22 +161,24 @@ export default function MapView({
                 options={mapOptions}>
 
                 <>
-                    {agents.map((agent: any) => (
-                        <OverlayViewF
-                            key={agent.id}
-                            position={{ lat: agent.lat, lng: agent.lng }}
-
-                            mapPaneName="overlayMouseTarget"
-                        >
-                            <AgentMarker
-                                agent={agent}
-                                onClick={() => setSelectedAgent(agent)}
-                            />
-                        </OverlayViewF>
-                    ))}
+                    {agents.map((agent: any) => {
+                        if (agent.lat == null || agent.lng == null) return null;
+                        return (
+                            <OverlayViewF
+                                key={agent.id}
+                                position={{ lat: agent.lat, lng: agent.lng }}
+                                mapPaneName="overlayMouseTarget"
+                            >
+                                <AgentMarker
+                                    agent={agent}
+                                    onClick={() => setSelectedAgent(agent)}
+                                />
+                            </OverlayViewF>
+                        );
+                    })}
                 </>
 
-                {selectedAgent && (
+                {selectedAgent && selectedAgent.lat != null && selectedAgent.lng != null && !isNaN(Number(selectedAgent.lat)) && !isNaN(Number(selectedAgent.lng)) && (
                     <OverlayViewF
                         position={{
                             lat: selectedAgent.lat,
@@ -231,7 +233,7 @@ export default function MapView({
                                         📍 {selectedAgent.location}
                                     </p>
                                 )}
-                                {selectedAgent.skills?.length > 0 && (
+                                {Array.isArray(selectedAgent.skills) && selectedAgent.skills.length > 0 && (
                                     <div className="flex gap-1 flex-wrap">
                                         {selectedAgent.skills.map((s: string) => (
                                             <Badge key={s} variant="secondary" className="text-[10px]">

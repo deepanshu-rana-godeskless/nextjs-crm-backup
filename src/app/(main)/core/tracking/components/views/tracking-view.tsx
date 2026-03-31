@@ -20,6 +20,7 @@ import {
 import { authUtils } from "@/lib/auth-utils";
 import { getMappedAgents, getMappedCustomer, getSkillGroupRoleData } from "../../services";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { toast } from "sonner";
 
 const TRAVEL_STATUS_OPTIONS = [
     { label: "Start Travel", value: "3" },
@@ -57,6 +58,18 @@ export default function TrackingView() {
     const token = authUtils.getToken() || "";
     const [openFilter, setOpenFilter] = useState(false)
     const [refreshKey, setRefreshKey] = useState(0);
+
+    const handleSetSelectedAgent = (agent: any) => {
+        const hasValidCoords = agent?.lat != null && !isNaN(Number(agent?.lat)) && agent?.lng != null && !isNaN(Number(agent?.lng));
+        if (!hasValidCoords && agent !== null) {
+            toast.warning(`${agent?.name ?? "This agent"} has no location data`, {
+                description: "Location coordinates are not available for this agent.",
+                duration: 3000,
+            });
+            return;
+        }
+        setSelectedAgent(agent);
+    };
     // ------------------ FILTERED AGENTS ------------------
 
     const groupOptions = useMemo(
@@ -141,6 +154,10 @@ export default function TrackingView() {
 
             const res = await getMappedCustomer(token)
 
+            if (!Array.isArray(res?.result)) {
+                return;
+            }
+
             const mappedCustomers = res.result.map((c: any) => ({
                 id: c.user_id,
 
@@ -152,7 +169,7 @@ export default function TrackingView() {
                 lng: c.location__longitude,
 
                 role: "Customer",
-                ticket_data:c.ticket_data,
+                ticket_data: Array.isArray(c.ticket_data) ? c.ticket_data : [],
                 location: `${c.location__name}`,
 
                 skills: []
@@ -161,7 +178,6 @@ export default function TrackingView() {
             setCustomers(mappedCustomers)
 
         } catch (err) {
-            console.error(err)
         } finally {
             setLoadingAgents(false)
 
@@ -169,19 +185,21 @@ export default function TrackingView() {
 
     }
     const displayedData = useMemo(() => {
+        const source = mode === "agents" ? agents : customers;
 
-        const source = mode === "agents" ? agents : customers
+        if (!Array.isArray(source)) return [];
 
-        return source.filter((item) =>
-            item.name.toLowerCase().includes(search.toLowerCase())
-        )
-
+        return source.filter((item) => {
+            if (item.name == null) return false;
+            return item.name.toLowerCase().includes(search.toLowerCase());
+        });
     }, [agents, customers, search, mode])
+
     useEffect(() => {
         async function loadTypes() {
             const allData = await getSkillGroupRoleData(token);
-            setAllGroups(allData?.data?.[0]?.group_data)
-            setAllSkills(allData?.data?.[0]?.skill_data)
+            setAllGroups(Array.isArray(allData?.data?.[0]?.group_data) ? allData.data[0].group_data : []);
+            setAllSkills(Array.isArray(allData?.data?.[0]?.skill_data) ? allData.data[0].skill_data : []);
         }
         if (token) {
             loadTypes();
@@ -205,27 +223,37 @@ export default function TrackingView() {
         try {
             const res = await getMappedAgents(payload, token);
 
-            const mappedAgents = res?.data?.map((agent: any) => ({
-                id: agent.agent_id,
-                name: agent.field_rep_name,
-                role: agent.agent_role,
-                group: agent.group_name,
-                avatar: agent.profile_picture,
+            if (!Array.isArray(res?.data)) {
+                setAgents([]);
+                return;
+            }
 
-                lat: agent.current_latitude ?? agent.base_latitude,
-                lng: agent.current_longitude ?? agent.base_longitude,
+            const mappedAgents = res.data.map((agent: any) => {
+                const lat = agent.current_latitude ?? agent.base_latitude;
+                const lng = agent.current_longitude ?? agent.base_longitude;
 
-                status: agent.status,
-                skills: agent.skills.map((s: any) => s.name),
-                ongoing_visit :agent.ongoing_visit,
-                group_colour:agent.group_colour ?? "",
-                job: agent.travel_status?.name ?? ""
-            }));
+                const isValidLat = lat != null && !isNaN(Number(lat));
+                const isValidLng = lng != null && !isNaN(Number(lng));
+
+                return {
+                    id: agent.agent_id,
+                    name: agent.field_rep_name ?? "Unknown Agent",
+                    role: agent.agent_role,
+                    group: agent.group_name,
+                    avatar: agent.profile_picture,
+                    lat: isValidLat ? Number(lat) : null,
+                    lng: isValidLng ? Number(lng) : null,
+                    status: agent.status,
+                    skills: Array.isArray(agent.skills) ? agent.skills.map((s: any) => s?.name).filter(Boolean) : [],
+                    ongoing_visit: agent.ongoing_visit && typeof agent.ongoing_visit === 'object' && Array.isArray(agent.ongoing_visit.travel_visits) ? agent.ongoing_visit : undefined,
+                    group_colour: agent.group_colour ?? "",
+                    job: agent.travel_status?.name ?? ""
+                };
+            });
 
             setAgents(mappedAgents);
             setRefreshKey((v) => v + 1);
         } catch (err) {
-            console.error(err);
         } finally {
             setLoadingAgents(false);
         }
@@ -380,7 +408,7 @@ export default function TrackingView() {
                 <MapView
                     agents={displayedData}
                     selectedAgent={selectedAgent}
-                    setSelectedAgent={setSelectedAgent}
+                    setSelectedAgent={handleSetSelectedAgent}
                     mode={mode}
                     refreshKey={refreshKey}
 
@@ -402,7 +430,7 @@ export default function TrackingView() {
                     mode={mode}
                     setMode={setMode}
                     setSearch={setSearch}
-                    setSelectedAgent={setSelectedAgent}
+                    setSelectedAgent={handleSetSelectedAgent}
                     loading={loadingAgents}
                     onRefresh={getAllFieldAgents}
                     filterUI={filterComponent}
