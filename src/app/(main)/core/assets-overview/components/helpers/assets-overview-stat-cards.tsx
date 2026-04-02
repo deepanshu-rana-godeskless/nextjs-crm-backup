@@ -62,8 +62,8 @@ function StatCard({ card }: { card: StatCardData }) {
                 <span className="text-xl font-bold tabular-nums leading-none">
                     {card.value.toLocaleString()}
                 </span>
-                <ChartContainer config={sparklineChartConfigFull} className="h-7 w-16 shrink-0">
-                    <BarChart data={sparkData} barSize={3}>
+                <ChartContainer config={sparklineChartConfigFull} className="h-18 w-16 shrink-0">
+                    <BarChart data={sparkData} barSize={6}>
                         <ChartTooltip
                             cursor={false}
                             content={<ChartTooltipContent hideLabel />}
@@ -72,14 +72,14 @@ function StatCard({ card }: { card: StatCardData }) {
                             dataKey="filled"
                             stackId="a"
                             fill="var(--color-value)"
-                            radius={[2, 2, 0, 0]}
+                            radius={[4, 4, 4, 4]}
                         />
                         <Bar
                             dataKey="ghost"
                             stackId="a"
                             fill="var(--color-value)"
                             fillOpacity={0.2}
-                            radius={[2, 2, 0, 0]}
+                            radius={[4, 4, 4, 4]}
                         />
                     </BarChart>
                 </ChartContainer>
