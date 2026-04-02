@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { GoogleMap, useJsApiLoader, OverlayViewF } from "@react-google-maps/api";
-import { MapPin, Warehouse, Package, Navigation } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Warehouse, Package, Navigation } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 import { MAP_MARKERS, FEATURED_LOCATION } from "../../lib/assets-overview-data";
@@ -39,26 +39,14 @@ export function AssetsOverviewMapCard() {
     if (!isLoaded) {
         return (
             <Card className="flex flex-col h-full">
-                <CardHeader className="pb-1 pt-3 px-3">
-                    <CardTitle className="flex items-center gap-2 text-xs">
-                        <MapPin className="h-3.5 w-3.5" /> Inventory Map View
-                    </CardTitle>
-                </CardHeader>
-                <CardContent className="flex-1 p-0">
-                    <Skeleton className="h-full w-full rounded-b-xl" />
-                </CardContent>
+                <Skeleton className="h-full w-full rounded-xl" />
             </Card>
         );
     }
 
     return (
-        <Card className="flex flex-col h-full overflow-hidden">
-            <CardHeader className="pb-1 pt-3 px-3">
-                <CardTitle className="flex items-center gap-2 text-xs">
-                    <MapPin className="h-3.5 w-3.5" /> Inventory Map View
-                </CardTitle>
-            </CardHeader>
-            <CardContent className="flex-1 p-0 relative">
+        <Card className="flex flex-col h-full overflow-hidden py-0">
+            <CardContent className="flex-1 p-0 relative h-full">
                 <GoogleMap
                     mapContainerStyle={containerStyle}
                     center={DEFAULT_CENTER}

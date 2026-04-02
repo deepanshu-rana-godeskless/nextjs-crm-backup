@@ -1,7 +1,7 @@
 "use client";
 
 import { TrendingUp } from "lucide-react";
-import { CartesianGrid, Line, LineChart, XAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, XAxis, YAxis, Area, AreaChart } from "recharts";
 import {
     Card,
     CardContent,
@@ -31,47 +31,63 @@ export function AssetsOverviewLifecycleChart({
                 <CardTitle className="text-sm">Asset Lifecycle Trend</CardTitle>
                 <CardDescription className="text-xs">January – December 2025</CardDescription>
             </CardHeader>
-            <CardContent className="flex-1 pb-0">
+            <CardContent className="flex-1 pb-0 px-0">
                 <ChartContainer config={lifecycleChartConfig} className="h-full w-full min-h-[120px]">
-                    <LineChart
+                    <AreaChart
                         accessibilityLayer
                         data={data}
-                        margin={{ left: 12, right: 12 }}
+                        margin={{ left: 30, right: 12, top: 8 }}
                     >
-                        <CartesianGrid vertical={false} />
-                        <XAxis
-                            dataKey="month"
+                        <defs>
+                            <linearGradient id="colorIdle" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="5%" stopColor="#60a5fa" stopOpacity={0.2} />
+                                <stop offset="95%" stopColor="#60a5fa" stopOpacity={0} />
+                            </linearGradient>
+                            <linearGradient id="colorActive" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="5%" stopColor="#c4b5fd" stopOpacity={0.2} />
+                                <stop offset="95%" stopColor="#c4b5fd" stopOpacity={0} />
+                            </linearGradient>
+                            <linearGradient id="colorMaintenance" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="5%" stopColor="#22c55e" stopOpacity={0.2} />
+                                <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
+                            </linearGradient>
+                        </defs>
+                        <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                        <YAxis
                             tickLine={false}
                             axisLine={false}
                             tickMargin={8}
-                            tickFormatter={(value) => value.slice(0, 3)}
+                            width={30}
                         />
                         <ChartTooltip
                             cursor={false}
                             content={<ChartTooltipContent />}
                         />
-                        <Line
+                        <Area
+                            type="linear"
                             dataKey="idle"
-                            type="monotone"
-                            stroke="var(--color-idle)"
-                            strokeWidth={2}
-                            dot={false}
+                            stroke="#60a5fa"
+                            fill="url(#colorIdle)"
+                            strokeWidth={2.5}
+                            isAnimationActive={false}
                         />
-                        <Line
+                        <Area
+                            type="linear"
                             dataKey="active"
-                            type="monotone"
-                            stroke="var(--color-active)"
-                            strokeWidth={2}
-                            dot={false}
+                            stroke="#c4b5fd"
+                            fill="url(#colorActive)"
+                            strokeWidth={2.5}
+                            isAnimationActive={false}
                         />
-                        <Line
+                        <Area
+                            type="linear"
                             dataKey="maintenance"
-                            type="monotone"
-                            stroke="var(--color-maintenance)"
-                            strokeWidth={2}
-                            dot={false}
+                            stroke="#22c55e"
+                            fill="url(#colorMaintenance)"
+                            strokeWidth={2.5}
+                            isAnimationActive={false}
                         />
-                    </LineChart>
+                    </AreaChart>
                 </ChartContainer>
             </CardContent>
             <CardFooter className="pt-2 pb-3">

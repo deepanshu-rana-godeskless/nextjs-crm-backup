@@ -14,9 +14,9 @@ const statusVariant: Record<string, { className: string; dot: string }> = {
 export const inventoryTableColumns: ColumnDef<AssetInventoryRow>[] = [
     {
         accessorKey: "id",
-        header: "No",
+        header: () => <div className="text-center">ID</div>,
         cell: ({ row }) => (
-            <span className="text-sm text-muted-foreground tabular-nums">
+            <span className="text-sm text-muted-foreground tabular-nums text-center block">
                 {row.original.id}
             </span>
         ),
@@ -24,9 +24,9 @@ export const inventoryTableColumns: ColumnDef<AssetInventoryRow>[] = [
     },
     {
         accessorKey: "name",
-        header: "Asset Name",
+        header: () => <div className="text-center">Asset Name</div>,
         cell: ({ row }) => (
-            <div className="flex items-center gap-3">
+            <div className="flex items-center justify-center gap-3">
                 <Avatar className="h-8 w-8 rounded-md">
                     <AvatarImage src={row.original.image} alt={row.original.name} />
                     <AvatarFallback className="rounded-md text-[10px]">
@@ -39,18 +39,18 @@ export const inventoryTableColumns: ColumnDef<AssetInventoryRow>[] = [
     },
     {
         accessorKey: "address",
-        header: "Location / Address",
+        header: () => <div className="text-center">Location / Address</div>,
         cell: ({ row }) => (
-            <span className="text-sm text-muted-foreground">
+            <span className="text-sm text-muted-foreground text-center block">
                 {row.original.address}
             </span>
         ),
     },
     {
         accessorKey: "ownerName",
-        header: "Assigned To",
+        header: () => <div className="text-center">Assigned To</div>,
         cell: ({ row }) => (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center gap-2">
                 <Avatar className="h-6 w-6">
                     <AvatarImage
                         src={row.original.ownerAvatar}
@@ -69,26 +69,28 @@ export const inventoryTableColumns: ColumnDef<AssetInventoryRow>[] = [
     },
     {
         accessorKey: "type",
-        header: "Asset Type",
+        header: () => <div className="text-center">Asset Type</div>,
         cell: ({ row }) => (
-            <span className="text-sm">{row.original.type}</span>
+            <span className="text-sm text-center block">{row.original.type}</span>
         ),
     },
     {
         accessorKey: "status",
-        header: "Status",
+        header: () => <div className="text-center">Status</div>,
         cell: ({ row }) => {
             const status = row.original.status;
             const variant = statusVariant[status] ?? statusVariant.Available;
             return (
-                <Badge
-                    variant="outline"
-                    className={`gap-1.5 font-medium ${variant.className}`}
-                >
-                    <span className={`h-1.5 w-1.5 rounded-full ${variant.dot}`} />
-                    {status}
-                </Badge>
+                <div className="flex justify-center">
+                    <Badge
+                        variant="outline"
+                        className={`gap-1.5 font-medium ${variant.className}`}
+                    >
+                        <span className={`h-1.5 w-1.5 rounded-full ${variant.dot}`} />
+                        {status}
+                    </Badge>
+                </div>
             );
         },
-    },
+    }
 ];

@@ -73,18 +73,18 @@ export function getStatCards(dateFrom: string, dateTo: string): StatCardData[] {
 // ── Lifecycle chart data ───────────────────────────────────────────────────────
 
 const BASE_LIFECYCLE_DATA: AssetLifecycleDataPoint[] = [
-    { month: "Jan", idle: 580, active: 320, maintenance: 120 },
-    { month: "Feb", idle: 540, active: 310, maintenance: 135 },
-    { month: "Mar", idle: 620, active: 350, maintenance: 110 },
-    { month: "Apr", idle: 600, active: 380, maintenance: 150 },
-    { month: "May", idle: 560, active: 360, maintenance: 128 },
-    { month: "Jun", idle: 630, active: 400, maintenance: 142 },
-    { month: "Jul", idle: 580, active: 420, maintenance: 115 },
-    { month: "Aug", idle: 650, active: 390, maintenance: 155 },
-    { month: "Sep", idle: 680, active: 430, maintenance: 130 },
-    { month: "Oct", idle: 640, active: 460, maintenance: 148 },
-    { month: "Nov", idle: 700, active: 440, maintenance: 125 },
-    { month: "Dec", idle: 720, active: 480, maintenance: 140 },
+    { month: "Jan", idle: 520, active: 280, maintenance: 95 },
+    { month: "Feb", idle: 480, active: 320, maintenance: 125 },
+    { month: "Mar", idle: 620, active: 250, maintenance: 85 },
+    { month: "Apr", idle: 450, active: 380, maintenance: 140 },
+    { month: "May", idle: 580, active: 340, maintenance: 105 },
+    { month: "Jun", idle: 520, active: 400, maintenance: 165 },
+    { month: "Jul", idle: 680, active: 290, maintenance: 75 },
+    { month: "Aug", idle: 410, active: 420, maintenance: 180 },
+    { month: "Sep", idle: 550, active: 360, maintenance: 120 },
+    { month: "Oct", idle: 720, active: 480, maintenance: 95 },
+    { month: "Nov", idle: 460, active: 440, maintenance: 155 },
+    { month: "Dec", idle: 630, active: 380, maintenance: 135 },
 ];
 
 export function getLifecycleData(
@@ -106,15 +106,15 @@ export function getLifecycleData(
 export const lifecycleChartConfig = {
     idle: {
         label: "Idle",
-        color: "var(--chart-1)",
+        color: "#60a5fa",
     },
     active: {
         label: "Active",
-        color: "var(--chart-2)",
+        color: "#c4b5fd",
     },
     maintenance: {
         label: "Under Maintenance",
-        color: "var(--chart-3)",
+        color: "#fef08a",
     },
 } satisfies ChartConfig;
 

@@ -52,8 +52,7 @@ function StatCard({ card }: { card: StatCardData }) {
         <Card className="overflow-hidden flex flex-col justify-between">
             <CardHeader className="flex flex-row items-start justify-between space-y-0 px-3 pt-1.5 pb-0">
                 <div className="min-w-0 flex-1">
-                    <CardDescription className="text-xs leading-none truncate">{card.subtitle}</CardDescription>
-                    <CardTitle className="text-sm font-medium leading-tight">{card.title}</CardTitle>
+                    <CardDescription className="text-xs leading-none truncate font-medium text-muted-foreground">{card.subtitle}</CardDescription>
                 </div>
                 <button className="shrink-0 text-muted-foreground hover:text-foreground transition-colors ml-1">
                     <MoreHorizontal className="h-4 w-4" />
