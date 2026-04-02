@@ -27,12 +27,12 @@ export function AssetsOverviewLifecycleChart({
 }: AssetsOverviewLifecycleChartProps) {
     return (
         <Card className="flex flex-col h-full">
-            <CardHeader>
-                <CardTitle>Asset Lifecycle Trend</CardTitle>
-                <CardDescription>January – December 2025</CardDescription>
+            <CardHeader className="pb-1 pt-3">
+                <CardTitle className="text-sm">Asset Lifecycle Trend</CardTitle>
+                <CardDescription className="text-xs">January – December 2025</CardDescription>
             </CardHeader>
-            <CardContent className="flex-1">
-                <ChartContainer config={lifecycleChartConfig} className="h-full w-full min-h-[200px]">
+            <CardContent className="flex-1 pb-0">
+                <ChartContainer config={lifecycleChartConfig} className="h-full w-full min-h-[120px]">
                     <LineChart
                         accessibilityLayer
                         data={data}
@@ -74,14 +74,14 @@ export function AssetsOverviewLifecycleChart({
                     </LineChart>
                 </ChartContainer>
             </CardContent>
-            <CardFooter>
-                <div className="flex w-full items-start gap-2 text-sm">
-                    <div className="grid gap-2">
-                        <div className="flex items-center gap-2 leading-none font-medium">
+            <CardFooter className="pt-2 pb-3">
+                <div className="flex w-full items-start gap-2 text-xs">
+                    <div className="grid gap-1">
+                        <div className="flex items-center gap-1.5 leading-none font-medium">
                             Active assets trending up by 8.4% this quarter{" "}
-                            <TrendingUp className="h-4 w-4" />
+                            <TrendingUp className="h-3.5 w-3.5" />
                         </div>
-                        <div className="flex items-center gap-2 leading-none text-muted-foreground">
+                        <div className="flex items-center gap-1.5 leading-none text-muted-foreground">
                             Showing asset lifecycle status for the last 12 months
                         </div>
                     </div>

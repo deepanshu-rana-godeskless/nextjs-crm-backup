@@ -39,9 +39,9 @@ export function AssetsOverviewMapCard() {
     if (!isLoaded) {
         return (
             <Card className="flex flex-col h-full">
-                <CardHeader className="pb-2">
-                    <CardTitle className="flex items-center gap-2 text-sm">
-                        <MapPin className="h-4 w-4" /> Inventory Map View
+                <CardHeader className="pb-1 pt-3 px-3">
+                    <CardTitle className="flex items-center gap-2 text-xs">
+                        <MapPin className="h-3.5 w-3.5" /> Inventory Map View
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="flex-1 p-0">
@@ -53,9 +53,9 @@ export function AssetsOverviewMapCard() {
 
     return (
         <Card className="flex flex-col h-full overflow-hidden">
-            <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-sm">
-                    <MapPin className="h-4 w-4" /> Inventory Map View
+            <CardHeader className="pb-1 pt-3 px-3">
+                <CardTitle className="flex items-center gap-2 text-xs">
+                    <MapPin className="h-3.5 w-3.5" /> Inventory Map View
                 </CardTitle>
             </CardHeader>
             <CardContent className="flex-1 p-0 relative">
