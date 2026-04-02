@@ -73,18 +73,18 @@ export function getStatCards(dateFrom: string, dateTo: string): StatCardData[] {
 // ── Lifecycle chart data ───────────────────────────────────────────────────────
 
 const BASE_LIFECYCLE_DATA: AssetLifecycleDataPoint[] = [
-    { month: "Jan", idle: 120, active: 680, maintenance: 45 },
-    { month: "Feb", idle: 135, active: 710, maintenance: 52 },
-    { month: "Mar", idle: 110, active: 740, maintenance: 48 },
-    { month: "Apr", idle: 150, active: 760, maintenance: 55 },
-    { month: "May", idle: 128, active: 790, maintenance: 42 },
-    { month: "Jun", idle: 142, active: 820, maintenance: 60 },
-    { month: "Jul", idle: 115, active: 850, maintenance: 38 },
-    { month: "Aug", idle: 160, active: 870, maintenance: 65 },
-    { month: "Sep", idle: 138, active: 900, maintenance: 50 },
-    { month: "Oct", idle: 125, active: 930, maintenance: 58 },
-    { month: "Nov", idle: 148, active: 950, maintenance: 44 },
-    { month: "Dec", idle: 130, active: 980, maintenance: 52 },
+    { month: "Jan", idle: 580, active: 320, maintenance: 120 },
+    { month: "Feb", idle: 540, active: 310, maintenance: 135 },
+    { month: "Mar", idle: 620, active: 350, maintenance: 110 },
+    { month: "Apr", idle: 600, active: 380, maintenance: 150 },
+    { month: "May", idle: 560, active: 360, maintenance: 128 },
+    { month: "Jun", idle: 630, active: 400, maintenance: 142 },
+    { month: "Jul", idle: 580, active: 420, maintenance: 115 },
+    { month: "Aug", idle: 650, active: 390, maintenance: 155 },
+    { month: "Sep", idle: 680, active: 430, maintenance: 130 },
+    { month: "Oct", idle: 640, active: 460, maintenance: 148 },
+    { month: "Nov", idle: 700, active: 440, maintenance: 125 },
+    { month: "Dec", idle: 720, active: 480, maintenance: 140 },
 ];
 
 export function getLifecycleData(

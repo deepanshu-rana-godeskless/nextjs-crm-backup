@@ -57,19 +57,19 @@ export function AssetsOverviewView() {
             />
 
             {/* 2 — Stats / Chart / Map row */}
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 {/* Left: 2×2 stat cards */}
-                <div className="lg:col-span-1">
+                <div className="lg:col-span-4">
                     <AssetsOverviewStatCards cards={statCards} />
                 </div>
 
                 {/* Center: Lifecycle trend chart */}
-                <div className="lg:col-span-2">
+                <div className="lg:col-span-5">
                     <AssetsOverviewLifecycleChart data={lifecycleData} />
                 </div>
 
                 {/* Right: Inventory map */}
-                <div className="lg:col-span-1 min-h-[380px]">
+                <div className="lg:col-span-3 min-h-[380px]">
                     <AssetsOverviewMapCard />
                 </div>
             </div>
