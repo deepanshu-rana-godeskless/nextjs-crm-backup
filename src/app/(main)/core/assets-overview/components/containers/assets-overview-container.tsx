@@ -4,6 +4,7 @@ import { DateRange } from "react-day-picker";
 import { AssetsStatCards } from "../helpers/assets-stat-cards";
 import { AssetsLifecycleTrend } from "../helpers/assets-lifecycle-trend";
 import { AssetsInventoryMap } from "../helpers/assets-inventory-map";
+import { AssetsInventoryTable } from "../helpers/assets-inventory-table";
 
 interface AssetsOverviewContainerProps {
   activeTab: string;
@@ -34,8 +35,8 @@ export function AssetsOverviewContainer({
         </div>
       </div>
 
-      {/* Row 2: Data Table (will be added next) */}
-      {/* <AssetsDataTable /> */}
+      {/* Row 2: Inventory Table */}
+      <AssetsInventoryTable />
     </div>
   );
 }
