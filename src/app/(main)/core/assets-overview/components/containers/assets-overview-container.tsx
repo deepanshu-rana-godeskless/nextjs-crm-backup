@@ -17,10 +17,10 @@ export function AssetsOverviewContainer({
   return (
     <div className="flex flex-col gap-4">
       {/* Row 1: Stat Cards + Lifecycle Trend + Inventory Map */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:min-h-[230px]">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:min-h-[160px]">
         {/* Left: Stat Cards (5 cols) - 2x2 grid */}
         <div className="md:col-span-2 lg:col-span-5 flex flex-col h-full">
-          <AssetsStatCards />
+          <AssetsStatCards activeTab={activeTab} dateRange={dateRange} />
         </div>
 
         {/* Middle: Asset Lifecycle Trend (4 cols) */}

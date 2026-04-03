@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 export function AssetsLifecycleTrend() {
   return (
-    <Card className="flex flex-col h-full min-h-[230px]">
+    <Card className="flex flex-col h-full min-h-[160px]">
       <CardHeader className="pb-1 pt-2 px-4">
         <CardTitle className="text-xs font-semibold">Asset Lifecycle Trend</CardTitle>
         <CardDescription className="text-[10px]">Visual representation of asset lifecycle</CardDescription>
