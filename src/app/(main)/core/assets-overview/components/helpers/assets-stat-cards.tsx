@@ -18,7 +18,7 @@ export function AssetsStatCards() {
   return (
     <div className="grid grid-cols-2 gap-2 h-full">
       {STAT_CARDS.map((card) => (
-        <Card key={card.id} className="flex flex-col min-h-[80px]">
+        <Card key={card.id} className="flex flex-col min-h-[120px]">
           <CardHeader className="pb-0 pt-1.5 px-3">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               {card.title}

@@ -17,9 +17,9 @@ export function AssetsOverviewContainer({
   return (
     <div className="flex flex-col gap-4">
       {/* Row 1: Stat Cards + Lifecycle Trend + Inventory Map */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:min-h-[170px]">
-        {/* Left: Stat Cards (4 cols) - 2x2 grid */}
-        <div className="md:col-span-2 lg:col-span-4 flex flex-col h-full">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12 lg:min-h-[230px]">
+        {/* Left: Stat Cards (5 cols) - 2x2 grid */}
+        <div className="md:col-span-2 lg:col-span-5 flex flex-col h-full">
           <AssetsStatCards />
         </div>
 
@@ -28,8 +28,8 @@ export function AssetsOverviewContainer({
           <AssetsLifecycleTrend />
         </div>
 
-        {/* Right: Inventory Map View (4 cols) */}
-        <div className="md:col-span-1 lg:col-span-4 flex flex-col h-full">
+        {/* Right: Inventory Map View (3 cols) */}
+        <div className="md:col-span-1 lg:col-span-3 flex flex-col h-full">
           <AssetsInventoryMap />
         </div>
       </div>

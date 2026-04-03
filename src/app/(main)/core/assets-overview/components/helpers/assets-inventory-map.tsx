@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 export function AssetsInventoryMap() {
   return (
-    <Card className="flex flex-col h-full min-h-[170px]">
+    <Card className="flex flex-col h-full min-h-[230px]">
       <CardHeader className="pb-1 pt-2 px-4">
         <CardTitle className="text-xs font-semibold">Inventory Map View</CardTitle>
         <CardDescription className="text-[10px]">Geographic distribution of assets</CardDescription>
