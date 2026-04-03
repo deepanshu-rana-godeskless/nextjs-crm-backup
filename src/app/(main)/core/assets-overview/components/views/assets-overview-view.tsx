@@ -2,6 +2,7 @@
 
 import { DateRange } from "react-day-picker";
 import { AssetsHeaderContainer } from "../containers/assets-header-container";
+import { AssetsOverviewContainer } from "../containers/assets-overview-container";
 
 interface AssetsOverviewViewProps {
   activeTab: string;
@@ -26,7 +27,11 @@ export function AssetsOverviewView({
         onDateChange={onDateChange}
       />
 
-      {/* Future sections will go here */}
+      {/* Overview Section: Stat Cards + Charts + Map */}
+      <AssetsOverviewContainer
+        activeTab={activeTab}
+        dateRange={dateRange}
+      />
     </div>
   );
 }

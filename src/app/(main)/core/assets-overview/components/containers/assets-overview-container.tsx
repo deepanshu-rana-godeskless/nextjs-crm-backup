@@ -1,0 +1,41 @@
+"use client";
+
+import { DateRange } from "react-day-picker";
+import { AssetsStatCards } from "../helpers/assets-stat-cards";
+import { AssetsLifecycleTrend } from "../helpers/assets-lifecycle-trend";
+import { AssetsInventoryMap } from "../helpers/assets-inventory-map";
+
+interface AssetsOverviewContainerProps {
+  activeTab: string;
+  dateRange: DateRange | undefined;
+}
+
+export function AssetsOverviewContainer({
+  activeTab,
+  dateRange,
+}: AssetsOverviewContainerProps) {
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Row 1: Stat Cards + Lifecycle Trend + Inventory Map */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-12 lg:min-h-[450px]">
+        {/* Left: Stat Cards (4 cols) - 2x2 grid */}
+        <div className="md:col-span-2 lg:col-span-4 flex flex-col h-full">
+          <AssetsStatCards />
+        </div>
+
+        {/* Middle: Asset Lifecycle Trend (4 cols) */}
+        <div className="md:col-span-1 lg:col-span-4 flex flex-col h-full">
+          <AssetsLifecycleTrend />
+        </div>
+
+        {/* Right: Inventory Map View (4 cols) */}
+        <div className="md:col-span-1 lg:col-span-4 flex flex-col h-full">
+          <AssetsInventoryMap />
+        </div>
+      </div>
+
+      {/* Row 2: Data Table (will be added next) */}
+      {/* <AssetsDataTable /> */}
+    </div>
+  );
+}
