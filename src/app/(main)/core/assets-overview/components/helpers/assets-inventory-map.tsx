@@ -4,12 +4,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 export function AssetsInventoryMap() {
   return (
-    <Card className="flex flex-col h-full">
-      <CardHeader className="pb-2 pt-3 px-4">
-        <CardTitle className="text-sm font-semibold">Inventory Map View</CardTitle>
-        <CardDescription className="text-xs">Geographic distribution of assets</CardDescription>
+    <Card className="flex flex-col h-full min-h-[170px]">
+      <CardHeader className="pb-1 pt-2 px-4">
+        <CardTitle className="text-xs font-semibold">Inventory Map View</CardTitle>
+        <CardDescription className="text-[10px]">Geographic distribution of assets</CardDescription>
       </CardHeader>
-      <CardContent className="flex-1 px-4 pb-3 flex items-center justify-center text-muted-foreground">
+      <CardContent className="flex-1 px-4 py-1 flex items-center justify-center text-muted-foreground text-sm">
         {/* Map content TBA */}
       </CardContent>
     </Card>

@@ -16,15 +16,15 @@ const STAT_CARDS: StatCard[] = [
 
 export function AssetsStatCards() {
   return (
-    <div className="grid grid-cols-2 gap-3 h-full">
+    <div className="grid grid-cols-2 gap-2 h-full">
       {STAT_CARDS.map((card) => (
-        <Card key={card.id} className="flex flex-col">
-          <CardHeader className="pb-2 pt-2 px-3">
-            <CardTitle className="text-xs font-semibold text-muted-foreground">
+        <Card key={card.id} className="flex flex-col min-h-[80px]">
+          <CardHeader className="pb-0 pt-1.5 px-3">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
               {card.title}
             </CardTitle>
           </CardHeader>
-          <CardContent className="flex-1 px-3 pb-2 flex items-center justify-center text-muted-foreground text-sm">
+          <CardContent className="flex-1 px-3 py-1 flex items-center justify-center text-muted-foreground text-xs">
             {/* Content TBA */}
           </CardContent>
         </Card>

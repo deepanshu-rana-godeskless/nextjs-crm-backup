@@ -18,7 +18,7 @@ export function AssetsHeaderContainer({
   onDateChange,
 }: AssetsHeaderContainerProps) {
   return (
-    <div className="flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
+    <div className="flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-center sm:justify-between">
       {/* Left: Tabs */}
       <AssetsTabs value={activeTab} onChange={onTabChange} />
 
