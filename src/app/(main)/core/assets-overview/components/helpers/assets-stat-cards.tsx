@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer } from "recharts";
+import { Area, AreaChart } from "recharts";
+import { ChartContainer, type ChartConfig } from "@/components/ui/chart";
 import { TrendingDown, Boxes, Store, Handshake, MoreHorizontal, ArrowRight, X } from "lucide-react";
 import { DateRange } from "react-day-picker";
 import { differenceInDays } from "date-fns";
@@ -162,25 +163,25 @@ const ACTIVE_ASSETS_DATA: ActiveAssetRecord[] = [
 
 // Idle Inventory Data
 const IDLE_INVENTORY_DATA: IdleInventoryRecord[] = [
-{ inventoryId: "INV001", productName: "MacBook Pro 16", category: "Hardware", serialNumber: "SN12345678", warehouseLocation: "Dallas Central Warehouse (TX, USA)", status: "Idle", createdDate: "15 Nov 2025", aging: "142 days" },
+  { inventoryId: "INV001", productName: "MacBook Pro 16", category: "Hardware", serialNumber: "SN12345678", warehouseLocation: "Dallas Central Warehouse (TX, USA)", status: "Idle", createdDate: "15 Nov 2025", aging: "142 days" },
 
-{ inventoryId: "INV002", productName: "Microsoft Monitor 27", category: "Hardware", serialNumber: "SN87654321", warehouseLocation: "Newark Distribution Hub (NJ, USA)", status: "Idle", createdDate: "01 Dec 2025", aging: "126 days" },
+  { inventoryId: "INV002", productName: "Microsoft Monitor 27", category: "Hardware", serialNumber: "SN87654321", warehouseLocation: "Newark Distribution Hub (NJ, USA)", status: "Idle", createdDate: "01 Dec 2025", aging: "126 days" },
 
-{ inventoryId: "INV003", productName: "USB-C Cables", category: "Consumable", availableQuantity: 250, warehouseLocation: "Bangalore Storage Hub (KA, India)", status: "Idle", createdDate: "20 Dec 2025", aging: "107 days" },
+  { inventoryId: "INV003", productName: "USB-C Cables", category: "Consumable", availableQuantity: 250, warehouseLocation: "Bangalore Storage Hub (KA, India)", status: "Idle", createdDate: "20 Dec 2025", aging: "107 days" },
 
-{ inventoryId: "INV004", productName: "Logitech Keyboard", category: "Hardware", serialNumber: "SN11223344", warehouseLocation: "Phoenix Field Pickup Truck #AZ-214", status: "Idle", createdDate: "05 Jan 2026", aging: "91 days" },
+  { inventoryId: "INV004", productName: "Logitech Keyboard", category: "Hardware", serialNumber: "SN11223344", warehouseLocation: "Phoenix Field Pickup Truck #AZ-214", status: "Idle", createdDate: "05 Jan 2026", aging: "91 days" },
 
-{ inventoryId: "INV005", productName: "Monitor Stand", category: "Hardware", serialNumber: "SN55667788", warehouseLocation: "Mumbai Central Warehouse (MH, India)", status: "Idle", createdDate: "18 Jan 2026", aging: "78 days" },
+  { inventoryId: "INV005", productName: "Monitor Stand", category: "Hardware", serialNumber: "SN55667788", warehouseLocation: "Mumbai Central Warehouse (MH, India)", status: "Idle", createdDate: "18 Jan 2026", aging: "78 days" },
 
-{ inventoryId: "INV006", productName: "Dell Monitor 24", category: "Hardware", serialNumber: "SN99887766", warehouseLocation: "Chicago Logistics Hub (IL, USA)", status: "Idle", createdDate: "25 Jan 2026", aging: "70 days" },
+  { inventoryId: "INV006", productName: "Dell Monitor 24", category: "Hardware", serialNumber: "SN99887766", warehouseLocation: "Chicago Logistics Hub (IL, USA)", status: "Idle", createdDate: "25 Jan 2026", aging: "70 days" },
 
-{ inventoryId: "INV007", productName: "HDMI Cables", category: "Consumable", availableQuantity: 400, warehouseLocation: "Delhi NCR Storage Facility (India)", status: "Idle", createdDate: "10 Feb 2026", aging: "55 days" },
+  { inventoryId: "INV007", productName: "HDMI Cables", category: "Consumable", availableQuantity: 400, warehouseLocation: "Delhi NCR Storage Facility (India)", status: "Idle", createdDate: "10 Feb 2026", aging: "55 days" },
 
-{ inventoryId: "INV008", productName: "Wireless Mouse", category: "Hardware", serialNumber: "SN44332211", warehouseLocation: "San Jose Service Van #CA-992", status: "Idle", createdDate: "05 Feb 2026", aging: "60 days" },
+  { inventoryId: "INV008", productName: "Wireless Mouse", category: "Hardware", serialNumber: "SN44332211", warehouseLocation: "San Jose Service Van #CA-992", status: "Idle", createdDate: "05 Feb 2026", aging: "60 days" },
 
-{ inventoryId: "INV009", productName: "Laptop Bags", category: "Consumable", availableQuantity: 120, warehouseLocation: "Hyderabad Transit Storage (TS, India)", status: "Idle", createdDate: "15 Mar 2026", aging: "20 days" },
+  { inventoryId: "INV009", productName: "Laptop Bags", category: "Consumable", availableQuantity: 120, warehouseLocation: "Hyderabad Transit Storage (TS, India)", status: "Idle", createdDate: "15 Mar 2026", aging: "20 days" },
 
-{ inventoryId: "INV010", productName: "Docking Stations", category: "Hardware", serialNumber: "SN66778899", warehouseLocation: "Atlanta Mobile Pickup Unit #GA-551", status: "Idle", createdDate: "01 Mar 2026", aging: "35 days" },
+  { inventoryId: "INV010", productName: "Docking Stations", category: "Hardware", serialNumber: "SN66778899", warehouseLocation: "Atlanta Mobile Pickup Unit #GA-551", status: "Idle", createdDate: "01 Mar 2026", aging: "35 days" },
 ];
 
 // Low Stock Data
@@ -209,36 +210,53 @@ const CUSTOMER_ASSETS_DATA: CustomerAssetRecord[] = [
   { customerName: "Infosys Campus", totalAssets: 40, assetTypes: "35 Hardware, 5 Consumables", locations: 2, primaryLocation: "Pune Campus", lastDeploymentDate: "01 Apr 2026", accountStatus: "Inactive", healthIndicator: "Attention needed" },
 ];
 
-// Chart data for each card - 4 bars with 1-2 filled
+// Sparkline trend data for each card
 const getChartData = (cardId: number) => {
-  const chartDataMap: Record<number, Array<{ name: string; value: number; isFilled?: boolean }>> = {
+  const chartDataMap: Record<number, Array<{ value: number }>> = {
     1: [
-      { name: "", value: 0, isFilled: false },
-      { name: "", value: 45, isFilled: true },
-      { name: "", value: 0, isFilled: false },
-      { name: "", value: 50, isFilled: true },
+      { value: 30 },
+      { value: 45 },
+      { value: 52 },
+      { value: 58 },
+      { value: 72 },
+      { value: 85 },
+      { value: 100 },
     ],
     2: [
-      { name: "", value: 0, isFilled: false },
-      { name: "", value: 0, isFilled: false },
-      { name: "", value: 38, isFilled: true },
-      { name: "", value: 52, isFilled: true },
+      { value: 30 }, { value: 28 }, { value: 32 }, { value: 25 },
+      { value: 35 }, { value: 40 }, { value: 38 },
     ],
     3: [
-      { name: "", value: 0, isFilled: false },
-      { name: "", value: 0, isFilled: false },
-      { name: "", value: 0, isFilled: false },
-      { name: "", value: 41, isFilled: true },
-    ],
+  { value: 25 },
+  { value: 40 },
+  { value: 20 },
+  { value: 85 },
+  { value: 40 },
+  { value: 62 },
+  { value: 30 },
+],
     4: [
-      { name: "", value: 35, isFilled: true },
-      { name: "", value: 0, isFilled: false },
-      { name: "", value: 48, isFilled: true },
-      { name: "", value: 0, isFilled: false },
+      { value: 15 }, { value: 22 }, { value: 18 }, { value: 28 },
+      { value: 32 }, { value: 30 }, { value: 42 },
     ],
   };
   return chartDataMap[cardId] || chartDataMap[1];
 };
+
+// Chart color per card
+const CARD_CHART_COLORS: Record<number, string> = {
+  1: "#7c3aed",
+  2: "#7c3aed",
+  3: "#f97316",
+  4: "#7c3aed",
+};
+
+const getChartConfig = (cardId: number): ChartConfig => ({
+  value: {
+    label: "Trend",
+    color: CARD_CHART_COLORS[cardId] || "#7c3aed",
+  },
+});
 
 function StatCard({
   cardData,
@@ -292,40 +310,30 @@ function StatCard({
           {/* Top-Left: Meta Description */}
           <p className="text-xs text-foreground col-span-1">{cardData.metaDescription}</p>
 
-          {/* Top-Right: Bars (spans 2 rows) */}
-          <div className="w-full h-full row-span-2 flex items-center justify-end">
-            <div className="w-16 h-14">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={getChartData(cardData.id)}>
-                  <XAxis dataKey="name" hide />
-                  <YAxis hide />
-                  <Bar
-                    dataKey="value"
-                    fill="#5D3FD3"
-                    radius={[4, 4, 4, 4]}
-                    isAnimationActive={false}
-                    maxBarSize={6}
-                    shape={(props: any) => {
-                      const { fill, x, y, width, height, value, payload } = props;
-                      const isFilled = payload?.isFilled ?? false;
-                      const barFill = isFilled ? fill : "#e5e7eb";
-                      
-                      return (
-                        <rect
-                          x={x}
-                          y={y}
-                          width={width}
-                          height={height}
-                          fill={barFill}
-                          rx={4}
-                          ry={4}
-                        />
-                      );
-                    }}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+          {/* Top-Right: Sparkline area chart (spans 2 rows) */}
+          <div className="w-full h-full row-span-2 flex items-end justify-end">
+            <ChartContainer config={getChartConfig(cardData.id)} className="h-12 w-24">
+              <AreaChart
+                data={getChartData(cardData.id)}
+                margin={{ top: 0, right: 0, left: 0, bottom: 0 }}
+              >
+                <defs>
+                  <linearGradient id={`fill-${cardData.id}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={CARD_CHART_COLORS[cardData.id]} stopOpacity={0.35} />
+                    <stop offset="100%" stopColor={CARD_CHART_COLORS[cardData.id]} stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <Area
+                  dataKey="value"
+                  type="linear"
+                  fill={`url(#fill-${cardData.id})`}
+                  stroke={CARD_CHART_COLORS[cardData.id]}
+                  strokeWidth={2}
+                  dot={false}
+                  isAnimationActive={false}
+                />
+              </AreaChart>
+            </ChartContainer>
           </div>
 
           {/* Bottom-Left: Count */}
@@ -385,13 +393,12 @@ function StatCard({
                           <TableCell className="text-xs py-2 text-center">{item.location}</TableCell>
                           <TableCell className="text-xs py-2 text-center">{item.assignedTo}</TableCell>
                           <TableCell className="text-xs py-2 text-center">
-                            <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${
-                              item.healthStatus === "Healthy"
+                            <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${item.healthStatus === "Healthy"
                                 ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
                                 : item.healthStatus === "Warning"
-                                ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-                                : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
-                            }`}>
+                                  ? "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
+                                  : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
+                              }`}>
                               {item.healthStatus}
                             </span>
                           </TableCell>
@@ -467,11 +474,10 @@ function StatCard({
                             </span>
                           </TableCell>
                           <TableCell className="text-xs py-2 text-center">
-                            <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${
-                              item.status === "Critical"
+                            <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${item.status === "Critical"
                                 ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
                                 : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-                            }`}>
+                              }`}>
                               {item.status}
                             </span>
                           </TableCell>
@@ -507,20 +513,18 @@ function StatCard({
                           <TableCell className="text-xs py-2 text-center">{item.primaryLocation}</TableCell>
                           <TableCell className="text-xs py-2 text-center text-muted-foreground">{item.lastDeploymentDate}</TableCell>
                           <TableCell className="text-xs py-2 text-center">
-                            <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${
-                              item.accountStatus === "Active"
+                            <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${item.accountStatus === "Active"
                                 ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
                                 : "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400"
-                            }`}>
+                              }`}>
                               {item.accountStatus}
                             </span>
                           </TableCell>
                           <TableCell className="text-xs py-2 text-center">
-                            <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${
-                              item.healthIndicator === "Good"
+                            <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${item.healthIndicator === "Good"
                                 ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400"
                                 : "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400"
-                            }`}>
+                              }`}>
                               {item.healthIndicator}
                             </span>
                           </TableCell>
