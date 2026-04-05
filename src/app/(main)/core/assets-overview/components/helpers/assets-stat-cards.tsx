@@ -199,17 +199,24 @@ const LOW_STOCK_DATA: LowStockRecord[] = [
 
 // Customer Asset Summary Data
 const CUSTOMER_ASSETS_DATA: CustomerAssetRecord[] = [
-  { customerName: "Acme Corp", totalAssets: 45, assetTypes: "24 Hardware, 21 Consumables", locations: 3, primaryLocation: "New York Office", lastDeploymentDate: "08 Apr 2026", accountStatus: "Active", healthIndicator: "Good" },
-  { customerName: "Miner Green House", totalAssets: 28, assetTypes: "18 Hardware, 10 Consumables", locations: 2, primaryLocation: "Boston HQ", lastDeploymentDate: "05 Apr 2026", accountStatus: "Active", healthIndicator: "Attention needed" },
-  { customerName: "TATA Ace Truck", totalAssets: 15, assetTypes: "12 Hardware, 3 Consumables", locations: 1, primaryLocation: "Industrial Park", lastDeploymentDate: "03 Apr 2026", accountStatus: "Active", healthIndicator: "Attention needed" },
-  { customerName: "GreenField Warehouse", totalAssets: 62, assetTypes: "35 Hardware, 27 Consumables", locations: 4, primaryLocation: "Logistics Center", lastDeploymentDate: "04 Apr 2026", accountStatus: "Active", healthIndicator: "Good" },
-  { customerName: "TechVista Solutions", totalAssets: 32, assetTypes: "28 Hardware, 4 Consumables", locations: 2, primaryLocation: "Tech Park", lastDeploymentDate: "02 Apr 2026", accountStatus: "Inactive", healthIndicator: "Attention needed" },
-  { customerName: "Reliance Retail", totalAssets: 75, assetTypes: "50 Hardware, 25 Consumables", locations: 5, primaryLocation: "Mumbai HQ", lastDeploymentDate: "09 Apr 2026", accountStatus: "Active", healthIndicator: "Good" },
-  { customerName: "Flipkart Warehouse", totalAssets: 54, assetTypes: "30 Hardware, 24 Consumables", locations: 3, primaryLocation: "Bangalore Hub", lastDeploymentDate: "07 Apr 2026", accountStatus: "Active", healthIndicator: "Attention needed" },
-  { customerName: "Amazon Logistics", totalAssets: 88, assetTypes: "60 Hardware, 28 Consumables", locations: 6, primaryLocation: "Delhi NCR", lastDeploymentDate: "06 Apr 2026", accountStatus: "Active", healthIndicator: "Good" },
-  { customerName: "Infosys Campus", totalAssets: 40, assetTypes: "35 Hardware, 5 Consumables", locations: 2, primaryLocation: "Pune Campus", lastDeploymentDate: "01 Apr 2026", accountStatus: "Inactive", healthIndicator: "Attention needed" },
-];
+  { customerName: "John Carter", totalAssets: 45, assetTypes: "24 Hardware, 21 Consumables", locations: 3, primaryLocation: "New York Office", lastDeploymentDate: "08 Apr 2026", accountStatus: "Active", healthIndicator: "Good" },
 
+  { customerName: "Emily Rodriguez", totalAssets: 28, assetTypes: "18 Hardware, 10 Consumables", locations: 2, primaryLocation: "Boston HQ", lastDeploymentDate: "05 Apr 2026", accountStatus: "Active", healthIndicator: "Attention needed" },
+
+  { customerName: "Arjun Mehta", totalAssets: 15, assetTypes: "12 Hardware, 3 Consumables", locations: 1, primaryLocation: "Industrial Park", lastDeploymentDate: "03 Apr 2026", accountStatus: "Active", healthIndicator: "Attention needed" },
+
+  { customerName: "Sophie Müller", totalAssets: 62, assetTypes: "35 Hardware, 27 Consumables", locations: 4, primaryLocation: "Logistics Center", lastDeploymentDate: "04 Apr 2026", accountStatus: "Active", healthIndicator: "Good" },
+
+  { customerName: "Luca Rossi", totalAssets: 32, assetTypes: "28 Hardware, 4 Consumables", locations: 2, primaryLocation: "Tech Park", lastDeploymentDate: "02 Apr 2026", accountStatus: "Inactive", healthIndicator: "Attention needed" },
+
+  { customerName: "Rohan Sharma", totalAssets: 75, assetTypes: "50 Hardware, 25 Consumables", locations: 5, primaryLocation: "Mumbai HQ", lastDeploymentDate: "09 Apr 2026", accountStatus: "Active", healthIndicator: "Good" },
+
+  { customerName: "Priya Nair", totalAssets: 54, assetTypes: "30 Hardware, 24 Consumables", locations: 3, primaryLocation: "Bangalore Hub", lastDeploymentDate: "07 Apr 2026", accountStatus: "Active", healthIndicator: "Attention needed" },
+
+  { customerName: "Michael Thompson", totalAssets: 88, assetTypes: "60 Hardware, 28 Consumables", locations: 6, primaryLocation: "Delhi NCR", lastDeploymentDate: "06 Apr 2026", accountStatus: "Active", healthIndicator: "Good" },
+
+  { customerName: "Ananya Gupta", totalAssets: 40, assetTypes: "35 Hardware, 5 Consumables", locations: 2, primaryLocation: "Pune Campus", lastDeploymentDate: "01 Apr 2026", accountStatus: "Inactive", healthIndicator: "Attention needed" },
+];
 // Sparkline trend data for each card
 const getChartData = (cardId: number) => {
   const chartDataMap: Record<number, Array<{ value: number }>> = {
