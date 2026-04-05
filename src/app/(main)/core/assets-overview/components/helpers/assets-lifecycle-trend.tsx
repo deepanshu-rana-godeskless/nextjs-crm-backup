@@ -124,7 +124,7 @@ export function AssetsLifecycleTrend({ data = SAMPLE_DATA }: AssetsLifecycleTren
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
                   data={data}
-                  margin={{ top: 5, right: 30, left: 0, bottom: 35 }}
+                  margin={{ top: 5, right: 15, left: -10, bottom: 25 }}
                 >
                 <defs>
                   <linearGradient id="colorActive" x1="0" y1="0" x2="0" y2="1">
@@ -205,19 +205,19 @@ export function AssetsLifecycleTrend({ data = SAMPLE_DATA }: AssetsLifecycleTren
 
             <Separator className="my-2" />
 
-            {/* Custom Legend */}
-            <div className="flex items-center justify-center gap-6 text-sm py-2">
+            {/* Custom Legend - Responsive */}
+            <div className="flex flex-wrap items-center justify-center gap-3 lg:gap-6 text-sm py-2">
               <div className="flex items-center gap-2">
                 <div className="w-3 h-0.5 bg-blue-500"></div>
-                <span className="text-muted-foreground">Active</span>
+                <span className="text-muted-foreground text-xs lg:text-sm">Active</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-0.5 bg-purple-500"></div>
-                <span className="text-muted-foreground">Idle</span>
+                <span className="text-muted-foreground text-xs lg:text-sm">Idle</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className="w-3 h-0.5 bg-green-500"></div>
-                <span className="text-muted-foreground">Maintenance</span>
+                <span className="text-muted-foreground text-xs lg:text-sm">Maintenance</span>
               </div>
             </div>
           </>
