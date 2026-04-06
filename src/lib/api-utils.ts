@@ -1,5 +1,5 @@
 // Centralized API base URL resolver for client and server environments
-export const INSTANCE_NAME = "circledev";
+export const INSTANCE_NAME = "mi";
 export function getApiBaseUrl(): string {
   // TEMP: Use remote dev API for local development
   if (typeof window !== "undefined" && window.location.hostname === "localhost") {

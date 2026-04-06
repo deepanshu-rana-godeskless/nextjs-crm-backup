@@ -5,8 +5,14 @@ import { Card } from "@/components/ui/card";
 import { GoogleMap, Marker, useJsApiLoader } from "@react-google-maps/api";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 import { darkMapStyle } from "@/app/(main)/core/tickets/[ticket_id]/lib/ticket-details-utils";
-import { MapPin, Box, Clock, ChevronRight } from "lucide-react";
+import { MapPin, ChevronRight, Maximize } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import Image from "next/image";
 
 // ──────────── Types ────────────
@@ -39,8 +45,8 @@ const DEMO_LOCATIONS: CustomerLocation[] = [
     id: "loc-1",
     name: "Acme Corp HQ",
     address: "1234 E Purwokerto South East, 2374",
-    lat: 28.6139,
-    lng: 77.209,
+    lat: 28.6232,
+    lng: 77.2178,
     health: "healthy",
     totalAssets: 24,
     activeAssets: 24,
@@ -51,8 +57,8 @@ const DEMO_LOCATIONS: CustomerLocation[] = [
     id: "loc-2",
     name: "Miner Green House",
     address: "456 Industrial Blvd, Sector 18",
-    lat: 28.6239,
-    lng: 77.219,
+    lat: 28.6248,
+    lng: 77.2195,
     health: "warning",
     totalAssets: 18,
     activeAssets: 15,
@@ -65,8 +71,8 @@ const DEMO_LOCATIONS: CustomerLocation[] = [
     id: "loc-3",
     name: "TATA Ace Truck",
     address: "789 Innovation Park, Block C",
-    lat: 28.6339,
-    lng: 77.199,
+    lat: 28.6255,
+    lng: 77.2168,
     health: "critical",
     totalAssets: 12,
     activeAssets: 3,
@@ -79,8 +85,8 @@ const DEMO_LOCATIONS: CustomerLocation[] = [
     id: "loc-4",
     name: "GreenField Warehouse",
     address: "321 Logistics Ave, Zone 4",
-    lat: 28.6039,
-    lng: 77.225,
+    lat: 28.6222,
+    lng: 77.2208,
     health: "healthy",
     totalAssets: 31,
     activeAssets: 31,
@@ -88,14 +94,6 @@ const DEMO_LOCATIONS: CustomerLocation[] = [
     image: "/fieldlink/assets/locations/greenfield.png",
   },
 ];
-
-// ──────────── Pin Colors ────────────
-
-const PIN_COLORS: Record<AssetHealth, string> = {
-  healthy: "#22c55e",
-  warning: "#f59e0b",
-  critical: "#ef4444",
-};
 
 // ──────────── Map Config ────────────
 
@@ -105,19 +103,43 @@ const containerStyle = {
 };
 
 const defaultCenter = {
-  lat: 28.6189,
-  lng: 77.212,
+  lat: 28.624,
+  lng: 77.2188,
 };
 
-// ──────────── Pin SVG Generator ────────────
+// ──────────── Label Marker SVG Generator ────────────
 
-function getPinIcon(health: AssetHealth): string {
-  const color = PIN_COLORS[health];
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="36" viewBox="0 0 28 36">
-    <path d="M14 0C6.268 0 0 6.268 0 14c0 10.5 14 22 14 22s14-11.5 14-22C28 6.268 21.732 0 14 0z" fill="${color}"/>
-    <circle cx="14" cy="14" r="6" fill="white"/>
-  </svg>`;
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+function getLabelMarker(
+  label: string,
+  isSelected: boolean,
+  isDark: boolean
+) {
+  const bgColor = isSelected ? "#7c3aed" : isDark ? "#27272a" : "#ffffff";
+  const textColor = isSelected ? "#ffffff" : isDark ? "#fafafa" : "#18181b";
+  const borderColor = isSelected ? "#6d28d9" : isDark ? "#3f3f46" : "#d4d4d8";
+  const dotColor = isDark ? "#fafafa" : "#18181b";
+
+  const charWidth = 7.2;
+  const horizontalPad = 24;
+  const bubbleW = Math.max(label.length * charWidth + horizontalPad, 44);
+  const bubbleH = 30;
+  const bubbleRx = bubbleH / 2;
+  const arrowH = 6;
+  const dotGap = 4;
+  const dotR = 3.5;
+  const svgW = bubbleW + 8;
+  const svgH = bubbleH + arrowH + dotGap + dotR * 2 + 4;
+  const cx = svgW / 2;
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}">
+<rect x="4" y="2" width="${bubbleW}" height="${bubbleH}" rx="${bubbleRx}" fill="${bgColor}" stroke="${borderColor}" stroke-width="0.75"/>
+<polygon points="${cx - 4},${bubbleH + 1} ${cx},${bubbleH + arrowH + 1} ${cx + 4},${bubbleH + 1}" fill="${bgColor}"/>
+<circle cx="${cx}" cy="${svgH - dotR - 1}" r="${dotR}" fill="${dotColor}"/>
+<text x="${cx}" y="${bubbleH / 2 + 6}" text-anchor="middle" font-size="12" font-weight="600" fill="${textColor}" font-family="system-ui,-apple-system,sans-serif">${label}</text>
+</svg>`;
+
+  const url = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  return { url, width: svgW, height: svgH, anchorX: cx, anchorY: svgH };
 }
 
 // ──────────── Health Signal Text ────────────
@@ -195,7 +217,7 @@ function LocationPreview({
           </p>
 
           {/* Line 3: Quick stats */}
-          <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-muted-foreground">
+          {/* <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-muted-foreground">
             <span className="flex items-center gap-1">
               <Box className="w-3 h-3" />
               {location.totalAssets}
@@ -205,7 +227,7 @@ function LocationPreview({
               <Clock className="w-3 h-3" />
               Last active {location.lastActivity}
             </span>
-          </div>
+          </div> */}
         </div>
 
         {/* Chevron */}
@@ -249,14 +271,36 @@ export function AssetsInventoryMap({
 
   const [selectedLocation, setSelectedLocation] =
     React.useState<CustomerLocation | null>(null);
+  const [expanded, setExpanded] = React.useState(false);
   const mapRef = React.useRef<google.maps.Map | null>(null);
+  const dialogMapRef = React.useRef<google.maps.Map | null>(null);
+  const isDark = themeMode === "dark";
 
-  const handleMarkerClick = React.useCallback((location: CustomerLocation) => {
-    setSelectedLocation(location);
-    if (mapRef.current) {
-      mapRef.current.panTo({ lat: location.lat, lng: location.lng });
-    }
-  }, []);
+  const renderMarkers = (
+    mapRefToUse: React.MutableRefObject<google.maps.Map | null>
+  ) =>
+    locations.map((loc) => {
+      const marker = getLabelMarker(
+        String(loc.totalAssets),
+        selectedLocation?.id === loc.id,
+        isDark
+      );
+      return (
+        <Marker
+          key={loc.id}
+          position={{ lat: loc.lat, lng: loc.lng }}
+          icon={{
+            url: marker.url,
+            scaledSize: new window.google.maps.Size(marker.width, marker.height),
+            anchor: new window.google.maps.Point(marker.anchorX, marker.anchorY),
+          }}
+          onClick={() => {
+            setSelectedLocation(loc);
+            mapRefToUse.current?.panTo({ lat: loc.lat, lng: loc.lng });
+          }}
+        />
+      );
+    });
 
   if (!isLoaded) {
     return (
@@ -267,50 +311,84 @@ export function AssetsInventoryMap({
   }
 
   return (
-    <Card className="h-full py-0 min-h-[160px] overflow-hidden relative rounded-xl">
-      {/* Locations badge overlay */}
-      <div className="absolute top-4 left-2 z-10">
-        <Badge
-          variant="outline"
-          className="bg-background/90 backdrop-blur-sm text-xs gap-1"
+    <>
+      <Card className="h-full py-0 min-h-[160px] overflow-hidden relative rounded-xl">
+        {/* Locations badge */}
+        <div className="absolute top-5 left-3 z-10">
+          <Badge
+            variant="outline"
+            className="bg-background/90 backdrop-blur-sm text-sm font-semibold gap-1.5 rounded-sm px-3 py-1 shadow-sm"
+          >
+            <MapPin className="w-6.5 h-6.5" />
+            Inventory Map View
+          </Badge>
+        </div>
+
+        {/* Expand button */}
+        <div className="absolute top-5 right-3 z-10">
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-8 bg-background/80 backdrop-blur-sm shadow-sm rounded-lg"
+            onClick={() => setExpanded(true)}
+          >
+            <Maximize className="size-4.5" />
+          </Button>
+        </div>
+
+        {/* Google Map filling entire card */}
+        <GoogleMap
+          mapContainerStyle={containerStyle}
+          center={defaultCenter}
+          zoom={16}
+          options={mapOptions}
+          onLoad={(map) => {
+            mapRef.current = map;
+          }}
+          onClick={() => setSelectedLocation(null)}
         >
-          <MapPin className="w-3 h-3" />
-          Inventory Map View
-        </Badge>
-      </div>
+          {renderMarkers(mapRef)}
+        </GoogleMap>
 
-      {/* Google Map filling entire card */}
-      <GoogleMap
-        mapContainerStyle={containerStyle}
-        center={defaultCenter}
-        zoom={13}
-        options={mapOptions}
-        onLoad={(map) => {
-          mapRef.current = map;
-        }}
-        onClick={() => setSelectedLocation(null)}
-      >
-        {locations.map((loc) => (
-          <Marker
-            key={loc.id}
-            position={{ lat: loc.lat, lng: loc.lng }}
-            icon={{
-              url: getPinIcon(loc.health),
-              scaledSize: new window.google.maps.Size(28, 36),
-              anchor: new window.google.maps.Point(14, 36),
-            }}
-            onClick={() => handleMarkerClick(loc)}
+        {/* Detail preview overlay inside map container */}
+        {selectedLocation && (
+          <LocationPreview
+            location={selectedLocation}
+            onViewDetail={onViewDetail}
           />
-        ))}
-      </GoogleMap>
+        )}
+      </Card>
 
-      {/* Detail preview overlay inside map container */}
-      {selectedLocation && (
-        <LocationPreview
-          location={selectedLocation}
-          onViewDetail={onViewDetail}
-        />
-      )}
-    </Card>
+      {/* Expanded map dialog */}
+      <Dialog open={expanded} onOpenChange={setExpanded}>
+        <DialogContent className="sm:max-w-6xl h-[80vh] p-0 overflow-hidden gap-0 rounded-xl">
+          <DialogTitle className="sr-only">Locations Map</DialogTitle>
+          <div className="relative w-full h-full">
+            <GoogleMap
+              mapContainerStyle={containerStyle}
+              center={
+                selectedLocation
+                  ? { lat: selectedLocation.lat, lng: selectedLocation.lng }
+                  : defaultCenter
+              }
+              zoom={16}
+              options={mapOptions}
+              onLoad={(map) => {
+                dialogMapRef.current = map;
+              }}
+              onClick={() => setSelectedLocation(null)}
+            >
+              {renderMarkers(dialogMapRef)}
+            </GoogleMap>
+            {selectedLocation && (
+              <LocationPreview
+                location={selectedLocation}
+                onViewDetail={onViewDetail}
+              />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
