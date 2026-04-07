@@ -3,7 +3,7 @@
 import * as React from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import Image from "next/image";
-import { Search, SlidersHorizontal, Check, X as XIcon } from "lucide-react";
+import { Search, SlidersHorizontal, Check, X as XIcon, ChevronDown, MapPin, Warehouse, Truck } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,14 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { DataTable } from "@/components/data-table/data-table";
 import { DataTablePagination } from "@/components/data-table/data-table-pagination";
 import { useDataTableInstance } from "@/hooks/use-data-table-instance";
@@ -636,11 +644,371 @@ const replenishmentColumns: ColumnDef<ReplenishmentRequest>[] = [
   },
 ];
 
+// ══════════════════════════════════════════════════════════════════
+// Inventory by Location
+// ══════════════════════════════════════════════════════════════════
+
+type LocationType = "Warehouse" | "Storage" | "Vehicle";
+type NestedItemStatus = "Idle" | "Deployed" | "Maintenance";
+
+interface NestedInventoryItem {
+  inventoryId: string;
+  productName: string;
+  category: "Hardware" | "Consumable";
+  quantity?: number;
+  serialNumber?: string;
+  status: NestedItemStatus;
+  aging: string;
+  lastMovement: string;
+}
+
+interface LocationInventory {
+  id: string;
+  locationName: string;
+  locationType: LocationType;
+  city: string;
+  state: string;
+  hardwareCount: number;
+  consumableCount: number;
+  lowStockItems: number;
+  lastUpdated: string;
+  inventory: NestedInventoryItem[];
+}
+
+const LOCATION_TYPE_STYLES: Record<LocationType, string> = {
+  Warehouse:
+    "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/40 dark:text-blue-400 dark:border-blue-800",
+  Storage:
+    "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/40 dark:text-violet-400 dark:border-violet-800",
+  Vehicle:
+    "bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-950/40 dark:text-slate-400 dark:border-slate-800",
+};
+
+const LOCATION_TYPE_ICON: Record<LocationType, React.ReactNode> = {
+  Warehouse: <Warehouse className="w-3 h-3" />,
+  Storage: <MapPin className="w-3 h-3" />,
+  Vehicle: <Truck className="w-3 h-3" />,
+};
+
+const NESTED_STATUS_STYLES: Record<NestedItemStatus, string> = {
+  Idle: "bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-950/40 dark:text-slate-400 dark:border-slate-800",
+  Deployed:
+    "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800",
+  Maintenance:
+    "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800",
+};
+
+const NESTED_STATUS_DOT: Record<NestedItemStatus, string> = {
+  Idle: "bg-slate-500",
+  Deployed: "bg-emerald-500",
+  Maintenance: "bg-amber-500",
+};
+
+const DEMO_LOCATION_INVENTORY: LocationInventory[] = [
+  {
+    id: "li-1",
+    locationName: "Phoenix Warehouse",
+    locationType: "Warehouse",
+    city: "Phoenix",
+    state: "AZ",
+    hardwareCount: 42,
+    consumableCount: 128,
+    lowStockItems: 5,
+    lastUpdated: "2h ago",
+    inventory: [
+      { inventoryId: "INV-1001", productName: "Fiber Optic Splicer", category: "Hardware", serialNumber: "FOS-AZ-4821", status: "Deployed", aging: "14 months", lastMovement: "Apr 3, 2026" },
+      { inventoryId: "INV-1002", productName: "Thermal Camera TI-450", category: "Hardware", serialNumber: "TC-AZ-7712", status: "Idle", aging: "3 months", lastMovement: "Mar 28, 2026" },
+      { inventoryId: "INV-1003", productName: "Safety Harness Kit", category: "Consumable", quantity: 45, status: "Idle", aging: "6 months", lastMovement: "Mar 15, 2026" },
+      { inventoryId: "INV-1004", productName: "PPE Helmet Batch", category: "Consumable", quantity: 12, status: "Deployed", aging: "2 months", lastMovement: "Apr 5, 2026" },
+      { inventoryId: "INV-1005", productName: "Cable Tester Pro", category: "Hardware", serialNumber: "CT-AZ-3309", status: "Maintenance", aging: "18 months", lastMovement: "Apr 1, 2026" },
+    ],
+  },
+  {
+    id: "li-2",
+    locationName: "Mesa Distribution Center",
+    locationType: "Warehouse",
+    city: "Mesa",
+    state: "AZ",
+    hardwareCount: 28,
+    consumableCount: 95,
+    lowStockItems: 3,
+    lastUpdated: "4h ago",
+    inventory: [
+      { inventoryId: "INV-2001", productName: "Power Drill DeWalt 20V", category: "Hardware", serialNumber: "PD-AZ-5510", status: "Idle", aging: "8 months", lastMovement: "Mar 20, 2026" },
+      { inventoryId: "INV-2002", productName: "Multimeter Fluke 87V", category: "Hardware", serialNumber: "MF-AZ-2204", status: "Deployed", aging: "11 months", lastMovement: "Apr 2, 2026" },
+      { inventoryId: "INV-2003", productName: "Utility Truck Brake Pads", category: "Consumable", quantity: 34, status: "Idle", aging: "1 month", lastMovement: "Apr 4, 2026" },
+      { inventoryId: "INV-2004", productName: "Ladder Extension 28ft", category: "Hardware", serialNumber: "LE-AZ-8891", status: "Maintenance", aging: "22 months", lastMovement: "Mar 12, 2026" },
+    ],
+  },
+  {
+    id: "li-3",
+    locationName: "Scottsdale Field Truck #9",
+    locationType: "Vehicle",
+    city: "Scottsdale",
+    state: "AZ",
+    hardwareCount: 8,
+    consumableCount: 22,
+    lowStockItems: 2,
+    lastUpdated: "30m ago",
+    inventory: [
+      { inventoryId: "INV-3001", productName: "Cable Tester Pro", category: "Hardware", serialNumber: "CT-AZ-4417", status: "Deployed", aging: "5 months", lastMovement: "Apr 6, 2026" },
+      { inventoryId: "INV-3002", productName: "PPE Helmet Batch", category: "Consumable", quantity: 6, status: "Deployed", aging: "1 month", lastMovement: "Apr 6, 2026" },
+      { inventoryId: "INV-3003", productName: "Fiber Splice Connectors", category: "Consumable", quantity: 3, status: "Idle", aging: "2 months", lastMovement: "Mar 30, 2026" },
+    ],
+  },
+  {
+    id: "li-4",
+    locationName: "Tempe Storage Facility",
+    locationType: "Storage",
+    city: "Tempe",
+    state: "AZ",
+    hardwareCount: 15,
+    consumableCount: 64,
+    lowStockItems: 1,
+    lastUpdated: "1d ago",
+    inventory: [
+      { inventoryId: "INV-4001", productName: "Diesel Generator 500kVA", category: "Hardware", serialNumber: "DG-AZ-9023", status: "Idle", aging: "26 months", lastMovement: "Feb 18, 2026" },
+      { inventoryId: "INV-4002", productName: "Safety Harness Kit", category: "Consumable", quantity: 18, status: "Idle", aging: "4 months", lastMovement: "Mar 10, 2026" },
+      { inventoryId: "INV-4003", productName: "Thermal Camera TI-450", category: "Hardware", serialNumber: "TC-AZ-1150", status: "Maintenance", aging: "20 months", lastMovement: "Mar 22, 2026" },
+    ],
+  },
+  {
+    id: "li-5",
+    locationName: "Chandler Logistics Hub",
+    locationType: "Warehouse",
+    city: "Chandler",
+    state: "AZ",
+    hardwareCount: 35,
+    consumableCount: 110,
+    lowStockItems: 7,
+    lastUpdated: "6h ago",
+    inventory: [
+      { inventoryId: "INV-5001", productName: "Power Drill DeWalt 20V", category: "Hardware", serialNumber: "PD-AZ-6621", status: "Deployed", aging: "9 months", lastMovement: "Apr 4, 2026" },
+      { inventoryId: "INV-5002", productName: "Multimeter Fluke 87V", category: "Hardware", serialNumber: "MF-AZ-7733", status: "Idle", aging: "3 months", lastMovement: "Mar 25, 2026" },
+      { inventoryId: "INV-5003", productName: "PPE Helmet Batch", category: "Consumable", quantity: 8, status: "Maintenance", aging: "7 months", lastMovement: "Mar 18, 2026" },
+      { inventoryId: "INV-5004", productName: "Diesel Generator 500kVA", category: "Hardware", serialNumber: "DG-AZ-1102", status: "Idle", aging: "30 months", lastMovement: "Jan 5, 2026" },
+      { inventoryId: "INV-5005", productName: "Utility Truck Brake Pads", category: "Consumable", quantity: 5, status: "Idle", aging: "2 months", lastMovement: "Apr 1, 2026" },
+    ],
+  },
+  {
+    id: "li-6",
+    locationName: "Gilbert Service Depot",
+    locationType: "Storage",
+    city: "Gilbert",
+    state: "AZ",
+    hardwareCount: 12,
+    consumableCount: 48,
+    lowStockItems: 0,
+    lastUpdated: "3h ago",
+    inventory: [
+      { inventoryId: "INV-6001", productName: "Fiber Optic Splicer", category: "Hardware", serialNumber: "FOS-AZ-3302", status: "Idle", aging: "6 months", lastMovement: "Mar 15, 2026" },
+      { inventoryId: "INV-6002", productName: "Cable Tester Pro", category: "Hardware", serialNumber: "CT-AZ-8804", status: "Deployed", aging: "12 months", lastMovement: "Apr 5, 2026" },
+      { inventoryId: "INV-6003", productName: "Safety Harness Kit", category: "Consumable", quantity: 22, status: "Idle", aging: "5 months", lastMovement: "Mar 8, 2026" },
+    ],
+  },
+  {
+    id: "li-7",
+    locationName: "Glendale Field Truck #14",
+    locationType: "Vehicle",
+    city: "Glendale",
+    state: "AZ",
+    hardwareCount: 5,
+    consumableCount: 15,
+    lowStockItems: 4,
+    lastUpdated: "20m ago",
+    inventory: [
+      { inventoryId: "INV-7001", productName: "Multimeter Fluke 87V", category: "Hardware", serialNumber: "MF-AZ-1190", status: "Deployed", aging: "4 months", lastMovement: "Apr 6, 2026" },
+      { inventoryId: "INV-7002", productName: "Fiber Splice Connectors", category: "Consumable", quantity: 2, status: "Deployed", aging: "1 month", lastMovement: "Apr 5, 2026" },
+    ],
+  },
+  {
+    id: "li-8",
+    locationName: "Surprise Regional Depot",
+    locationType: "Storage",
+    city: "Surprise",
+    state: "AZ",
+    hardwareCount: 10,
+    consumableCount: 38,
+    lowStockItems: 2,
+    lastUpdated: "8h ago",
+    inventory: [
+      { inventoryId: "INV-8001", productName: "Thermal Camera TI-450", category: "Hardware", serialNumber: "TC-AZ-5540", status: "Idle", aging: "15 months", lastMovement: "Feb 25, 2026" },
+      { inventoryId: "INV-8002", productName: "Ladder Extension 28ft", category: "Hardware", serialNumber: "LE-AZ-4419", status: "Idle", aging: "10 months", lastMovement: "Mar 5, 2026" },
+      { inventoryId: "INV-8003", productName: "PPE Helmet Batch", category: "Consumable", quantity: 15, status: "Idle", aging: "2 months", lastMovement: "Mar 28, 2026" },
+      { inventoryId: "INV-8004", productName: "Power Drill DeWalt 20V", category: "Hardware", serialNumber: "PD-AZ-9903", status: "Maintenance", aging: "24 months", lastMovement: "Mar 1, 2026" },
+    ],
+  },
+];
+
+function InventoryByLocationTable({ search }: { search: string }) {
+  const [expandedId, setExpandedId] = React.useState<string | null>(null);
+
+  const filtered = React.useMemo(() => {
+    if (!search.trim()) return DEMO_LOCATION_INVENTORY;
+    const q = search.toLowerCase();
+    return DEMO_LOCATION_INVENTORY.filter(
+      (loc) =>
+        loc.locationName.toLowerCase().includes(q) ||
+        loc.city.toLowerCase().includes(q) ||
+        loc.locationType.toLowerCase().includes(q)
+    );
+  }, [search]);
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow className="hover:bg-transparent">
+          <TableHead className="text-center">Location Name</TableHead>
+          <TableHead className="text-center">City, State</TableHead>
+          <TableHead className="text-center">Total Inventory</TableHead>
+          <TableHead className="text-center">Hardware Count</TableHead>
+          <TableHead className="text-center">Consumable Count</TableHead>
+          <TableHead className="text-center">Low Stock Items</TableHead>
+          <TableHead className="text-center">Last Updated</TableHead>
+          <TableHead className="text-center w-[120px]">View Inventory</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {filtered.length === 0 ? (
+          <TableRow>
+            <TableCell colSpan={8} className="h-24 text-center text-sm text-muted-foreground">
+              No locations found.
+            </TableCell>
+          </TableRow>
+        ) : (
+          filtered.map((loc) => {
+            const isExpanded = expandedId === loc.id;
+            return (
+              <React.Fragment key={loc.id}>
+                <TableRow
+                  className={`transition-colors ${isExpanded ? "border-b-0 bg-muted/40" : ""}`}
+                >
+                  <TableCell className="text-center text-sm font-medium">
+                    {loc.locationName}
+                  </TableCell>
+                  <TableCell className="text-center text-sm text-muted-foreground">
+                    {loc.city}, {loc.state}
+                  </TableCell>
+                  <TableCell className="text-center text-sm tabular-nums font-medium">
+                    {loc.hardwareCount + loc.consumableCount}
+                  </TableCell>
+                  <TableCell className="text-center text-sm tabular-nums">
+                    {loc.hardwareCount}
+                  </TableCell>
+                  <TableCell className="text-center text-sm tabular-nums">
+                    {loc.consumableCount}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <span
+                      className={`text-sm tabular-nums font-medium ${
+                        loc.lowStockItems >= 5
+                          ? "text-red-600 dark:text-red-400"
+                          : loc.lowStockItems > 0
+                            ? "text-amber-600 dark:text-amber-400"
+                            : "text-emerald-600 dark:text-emerald-400"
+                      }`}
+                    >
+                      {loc.lowStockItems}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-center text-sm text-muted-foreground">
+                    {loc.lastUpdated}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <button
+                      type="button"
+                      className="inline-flex items-center justify-center cursor-pointer rounded-md p-1.5 hover:bg-muted transition-colors"
+                      onClick={() => setExpandedId(isExpanded ? null : loc.id)}
+                    >
+                      <ChevronDown
+                        className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
+                      />
+                    </button>
+                  </TableCell>
+                </TableRow>
+
+                {/* Expanded nested table */}
+                {isExpanded && (
+                  <TableRow className="hover:bg-transparent bg-muted/20 dark:bg-muted/10">
+                    <TableCell colSpan={8} className="p-0">
+                      <div className="overflow-hidden animate-in slide-in-from-top-1 fade-in duration-200">
+                        <div className="px-8 py-4">
+                          <p className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider">
+                            Inventory at {loc.locationName}
+                          </p>
+                          <div className="rounded-md border overflow-hidden">
+                            <Table>
+                              <TableHeader>
+                                <TableRow className="bg-muted/50 hover:bg-muted/50">
+                                  <TableHead className="text-center text-xs">Inventory ID</TableHead>
+                                  <TableHead className="text-center text-xs">Product Name</TableHead>
+                                  <TableHead className="text-center text-xs">Category</TableHead>
+                                  <TableHead className="text-center text-xs">Qty / Serial</TableHead>
+                                  <TableHead className="text-center text-xs">Status</TableHead>
+                                  <TableHead className="text-center text-xs">Aging</TableHead>
+                                  <TableHead className="text-center text-xs">Last Movement</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {loc.inventory.map((item) => (
+                                  <TableRow key={item.inventoryId} className="hover:bg-muted/30">
+                                    <TableCell className="text-center text-xs tabular-nums font-medium">
+                                      {item.inventoryId}
+                                    </TableCell>
+                                    <TableCell className="text-center text-xs font-medium">
+                                      {item.productName}
+                                    </TableCell>
+                                    <TableCell className="text-center text-xs text-muted-foreground">
+                                      {item.category}
+                                    </TableCell>
+                                    <TableCell className="text-center text-xs tabular-nums">
+                                      {item.category === "Consumable"
+                                        ? `${item.quantity}`
+                                        : item.serialNumber}
+                                    </TableCell>
+                                    <TableCell className="text-center">
+                                      <div className="flex justify-center">
+                                        <Badge
+                                          variant="outline"
+                                          className={`text-[10px] font-medium ${NESTED_STATUS_STYLES[item.status]}`}
+                                        >
+                                          <span
+                                            className={`w-1.5 h-1.5 rounded-full ${NESTED_STATUS_DOT[item.status]}`}
+                                          />
+                                          {item.status}
+                                        </Badge>
+                                      </div>
+                                    </TableCell>
+                                    <TableCell className="text-center text-xs text-muted-foreground">
+                                      {item.aging}
+                                    </TableCell>
+                                    <TableCell className="text-center text-xs text-muted-foreground">
+                                      {item.lastMovement}
+                                    </TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </div>
+                        </div>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </React.Fragment>
+            );
+          })
+        )}
+      </TableBody>
+    </Table>
+  );
+}
+
 // ──────────── Main Component ────────────
 
 export function AssetsInventoryTable() {
   const [search, setSearch] = React.useState("");
-  const [activeTab, setActiveTab] = React.useState<"inventory" | "replenishment">("inventory");
+  const [activeTab, setActiveTab] = React.useState<"inventory" | "replenishment" | "byLocation">("inventory");
 
   const filtered = React.useMemo(() => {
     if (!search.trim()) return DEMO_ASSETS;
@@ -701,7 +1069,7 @@ export function AssetsInventoryTable() {
         <Tabs
           value={activeTab}
           onValueChange={(v) => {
-            setActiveTab(v as "inventory" | "replenishment");
+            setActiveTab(v as "inventory" | "replenishment" | "byLocation");
             setSearch("");
           }}
         >
@@ -713,6 +1081,9 @@ export function AssetsInventoryTable() {
                 {DEMO_REPLENISHMENT.length}
               </Badge>
             </TabsTrigger>
+            <TabsTrigger value="byLocation">
+              Inventory by Location
+            </TabsTrigger>
           </TabsList>
         </Tabs>
 
@@ -723,7 +1094,9 @@ export function AssetsInventoryTable() {
               placeholder={
                 activeTab === "inventory"
                   ? "Search for inventory..."
-                  : "Search requests..."
+                  : activeTab === "replenishment"
+                    ? "Search requests..."
+                    : "Search locations..."
               }
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -746,13 +1119,15 @@ export function AssetsInventoryTable() {
               <DataTablePagination table={table} />
             </div>
           </>
-        ) : (
+        ) : activeTab === "replenishment" ? (
           <>
             <DataTable table={replenishmentTable} columns={replenishmentColumns} />
             <div className="py-3">
               <DataTablePagination table={replenishmentTable} />
             </div>
           </>
+        ) : (
+          <InventoryByLocationTable search={search} />
         )}
       </CardContent>
     </Card>
