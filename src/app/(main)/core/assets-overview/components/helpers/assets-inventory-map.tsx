@@ -14,6 +14,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import Image from "next/image";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 // ──────────── Types ────────────
 
@@ -30,6 +36,8 @@ interface CustomerLocation {
   lastActivity: string;
   /** Short label shown on the map marker bubble */
   mapLabel: string;
+  /** Matching location ID in the Inventory by Location table */
+  inventoryLocationId?: string;
   /** Thumbnail image path — place images in /public/assets/locations/ */
   image?: string;
   // Health-specific fields
@@ -53,6 +61,7 @@ const DEMO_LOCATIONS: CustomerLocation[] = [
     totalAssets: 24,
     activeAssets: 24,
     mapLabel: "Mesa Booth",
+    inventoryLocationId: "li-2",
     lastActivity: "2h ago",
     image: "/fieldlink/assets/locations/acme.png",
   },
@@ -68,6 +77,7 @@ const DEMO_LOCATIONS: CustomerLocation[] = [
     inMaintenance: 3,
     noCheckInDays: 62,
     mapLabel: "Chandler Booth",
+    inventoryLocationId: "li-5",
     lastActivity: "6h ago",
     image: "/fieldlink/assets/locations/miner.png",
   },
@@ -83,6 +93,7 @@ const DEMO_LOCATIONS: CustomerLocation[] = [
     faultyAssets: 9,
     inRepair: 2,
     mapLabel: "F-150 #7",
+    inventoryLocationId: "li-3",
     lastActivity: "3d ago",
     image: "/fieldlink/assets/locations/techvista.png",
   },
@@ -96,6 +107,7 @@ const DEMO_LOCATIONS: CustomerLocation[] = [
     totalAssets: 31,
     activeAssets: 31,
     mapLabel: "Tempe Booth",
+    inventoryLocationId: "li-4",
     lastActivity: "1h ago",
     image: "/fieldlink/assets/locations/greenfield.png",
   },
@@ -109,6 +121,7 @@ const DEMO_LOCATIONS: CustomerLocation[] = [
     totalAssets: 8,
     activeAssets: 8,
     mapLabel: "Silverado #3",
+    inventoryLocationId: "li-1",
     lastActivity: "45m ago",
     image: "/fieldlink/assets/locations/acme.png",
   },
@@ -124,6 +137,7 @@ const DEMO_LOCATIONS: CustomerLocation[] = [
     inMaintenance: 3,
     noCheckInDays: 30,
     mapLabel: "Gilbert Booth",
+    inventoryLocationId: "li-6",
     lastActivity: "4h ago",
     image: "/fieldlink/assets/locations/miner.png",
   },
@@ -137,6 +151,7 @@ const DEMO_LOCATIONS: CustomerLocation[] = [
     totalAssets: 6,
     activeAssets: 6,
     mapLabel: "Ram TRX #12",
+    inventoryLocationId: "li-7",
     lastActivity: "20m ago",
     image: "/fieldlink/assets/locations/greenfield.png",
   },
@@ -152,6 +167,7 @@ const DEMO_LOCATIONS: CustomerLocation[] = [
     faultyAssets: 6,
     inRepair: 3,
     mapLabel: "Surprise Booth",
+    inventoryLocationId: "li-8",
     lastActivity: "1d ago",
     image: "/fieldlink/assets/locations/techvista.png",
   },
@@ -231,9 +247,11 @@ function getHealthSignal(location: CustomerLocation): { dot: string; text: strin
 function LocationPreview({
   location,
   onViewDetail,
+  onViewLocationInventory,
 }: {
   location: CustomerLocation;
   onViewDetail?: (customerId: string) => void;
+  onViewLocationInventory?: (inventoryLocationId: string) => void;
 }) {
   const healthSignal = getHealthSignal(location);
 
@@ -242,10 +260,8 @@ function LocationPreview({
       className="absolute bottom-3 left-3 right-3 z-10 animate-in fade-in slide-in-from-bottom-2 duration-200"
       style={{ pointerEvents: "auto" }}
     >
-      <button
-        type="button"
-        onClick={() => onViewDetail?.(location.id)}
-        className="w-full flex items-center gap-3 bg-background rounded-xl shadow-lg p-3 text-left hover:shadow-xl transition-shadow cursor-pointer border"
+      <div
+        className="w-full flex items-center gap-3 bg-background rounded-xl shadow-lg p-3 text-left hover:shadow-xl transition-shadow border"
       >
         {/* Thumbnail */}
         <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-white dark:bg-zinc-800 relative">
@@ -277,24 +293,32 @@ function LocationPreview({
             <span>{healthSignal.dot}</span>{" "}
             <span className="text-muted-foreground">{healthSignal.text}</span>
           </p>
-
-          {/* Line 3: Quick stats */}
-          {/* <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <Box className="w-3 h-3" />
-              {location.totalAssets}
-            </span>
-            <span className="text-muted-foreground/40">·</span>
-            <span className="flex items-center gap-1">
-              <Clock className="w-3 h-3" />
-              Last active {location.lastActivity}
-            </span>
-          </div> */}
         </div>
 
-        {/* Chevron */}
-        <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0" />
-      </button>
+        {/* Chevron — navigates to inventory table */}
+        <TooltipProvider delayDuration={200}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                className="flex-shrink-0 p-1.5 -m-1 rounded-md hover:bg-muted transition-colors cursor-pointer"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (location.inventoryLocationId) {
+                    onViewLocationInventory?.(location.inventoryLocationId);
+                  }
+                }}
+                aria-label="View location inventory"
+              >
+                <ChevronRight className="w-4 h-4 text-muted-foreground" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="top" className="text-xs">
+              View Inventory
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
     </div>
   );
 }
@@ -304,11 +328,13 @@ function LocationPreview({
 interface AssetsInventoryMapProps {
   locations?: CustomerLocation[];
   onViewDetail?: (customerId: string) => void;
+  onViewLocationInventory?: (inventoryLocationId: string) => void;
 }
 
 export function AssetsInventoryMap({
   locations = DEMO_LOCATIONS,
   onViewDetail,
+  onViewLocationInventory,
 }: AssetsInventoryMapProps) {
   const { isLoaded } = useJsApiLoader({
     googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "",
@@ -417,6 +443,7 @@ export function AssetsInventoryMap({
           <LocationPreview
             location={selectedLocation}
             onViewDetail={onViewDetail}
+            onViewLocationInventory={onViewLocationInventory}
           />
         )}
       </Card>
@@ -446,6 +473,7 @@ export function AssetsInventoryMap({
               <LocationPreview
                 location={selectedLocation}
                 onViewDetail={onViewDetail}
+                onViewLocationInventory={onViewLocationInventory}
               />
             )}
           </div>

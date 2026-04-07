@@ -840,8 +840,21 @@ const DEMO_LOCATION_INVENTORY: LocationInventory[] = [
   },
 ];
 
-function InventoryByLocationTable({ search }: { search: string }) {
+function InventoryByLocationTable({
+  search,
+  expandedLocationId,
+}: {
+  search: string;
+  expandedLocationId?: string | null;
+}) {
   const [expandedId, setExpandedId] = React.useState<string | null>(null);
+
+  // Sync external expandedLocationId when it changes
+  React.useEffect(() => {
+    if (expandedLocationId) {
+      setExpandedId(expandedLocationId);
+    }
+  }, [expandedLocationId]);
 
   const filtered = React.useMemo(() => {
     if (!search.trim()) return DEMO_LOCATION_INVENTORY;
@@ -1006,9 +1019,22 @@ function InventoryByLocationTable({ search }: { search: string }) {
 
 // ──────────── Main Component ────────────
 
-export function AssetsInventoryTable() {
+export interface AssetsInventoryTableHandle {
+  navigateToLocation: (locationId: string) => void;
+}
+
+export const AssetsInventoryTable = React.forwardRef<AssetsInventoryTableHandle>(
+  function AssetsInventoryTable(_props, ref) {
   const [search, setSearch] = React.useState("");
   const [activeTab, setActiveTab] = React.useState<"inventory" | "replenishment" | "byLocation">("inventory");
+  const [expandedLocationId, setExpandedLocationId] = React.useState<string | null>(null);
+
+  React.useImperativeHandle(ref, () => ({
+    navigateToLocation(locationId: string) {
+      setActiveTab("byLocation");
+      setExpandedLocationId(locationId);
+    },
+  }));
 
   const filtered = React.useMemo(() => {
     if (!search.trim()) return DEMO_ASSETS;
@@ -1127,9 +1153,9 @@ export function AssetsInventoryTable() {
             </div>
           </>
         ) : (
-          <InventoryByLocationTable search={search} />
+          <InventoryByLocationTable search={search} expandedLocationId={expandedLocationId} />
         )}
       </CardContent>
     </Card>
   );
-}
+});

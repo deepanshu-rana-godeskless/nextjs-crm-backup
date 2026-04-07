@@ -1,10 +1,14 @@
 "use client";
 
+import * as React from "react";
 import { DateRange } from "react-day-picker";
 import { AssetsStatCards } from "../helpers/assets-stat-cards";
 import { AssetsLifecycleTrend } from "../helpers/assets-lifecycle-trend";
 import { AssetsInventoryMap } from "../helpers/assets-inventory-map";
-import { AssetsInventoryTable } from "../helpers/assets-inventory-table";
+import {
+  AssetsInventoryTable,
+  AssetsInventoryTableHandle,
+} from "../helpers/assets-inventory-table";
 
 interface AssetsOverviewContainerProps {
   activeTab: string;
@@ -15,6 +19,23 @@ export function AssetsOverviewContainer({
   activeTab,
   dateRange,
 }: AssetsOverviewContainerProps) {
+  const tableRef = React.useRef<AssetsInventoryTableHandle>(null);
+  const tableWrapperRef = React.useRef<HTMLDivElement>(null);
+
+  const handleViewLocationInventory = React.useCallback(
+    (inventoryLocationId: string) => {
+      tableRef.current?.navigateToLocation(inventoryLocationId);
+      // Small delay to allow tab switch to render, then scroll
+      setTimeout(() => {
+        tableWrapperRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }, 100);
+    },
+    []
+  );
+
   return (
     <div className="flex flex-col gap-4">
       {/* Row 1: Stat Cards + Alerts & Notifications + Inventory Map */}
@@ -31,12 +52,16 @@ export function AssetsOverviewContainer({
 
         {/* Right: Inventory Map View (3 cols) */}
         <div className="md:col-span-1 lg:col-span-3 flex flex-col h-full">
-          <AssetsInventoryMap />
+          <AssetsInventoryMap
+            onViewLocationInventory={handleViewLocationInventory}
+          />
         </div>
       </div>
 
       {/* Row 2: Inventory Table */}
-      <AssetsInventoryTable />
+      <div ref={tableWrapperRef}>
+        <AssetsInventoryTable ref={tableRef} />
+      </div>
     </div>
   );
 }
