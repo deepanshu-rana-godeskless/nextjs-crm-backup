@@ -10,6 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { DataTable } from "@/components/data-table/data-table";
 import { DataTablePagination } from "@/components/data-table/data-table-pagination";
 import { useDataTableInstance } from "@/hooks/use-data-table-instance";
@@ -400,8 +403,12 @@ const DEMO_REPLENISHMENT: ReplenishmentRequest[] = [
   },
 ];
 
+const MAX_REJECT_REASON = 100;
+
 function ReplenishmentActionCell({ requestId }: { requestId: string }) {
   const [action, setAction] = React.useState<ReplenishmentAction>("pending");
+  const [rejectOpen, setRejectOpen] = React.useState(false);
+  const [rejectReason, setRejectReason] = React.useState("");
 
   if (action !== "pending") {
     return (
@@ -431,15 +438,76 @@ function ReplenishmentActionCell({ requestId }: { requestId: string }) {
         <Check className="w-3 h-3" />
         Approve
       </Button>
-      <Button
-        variant="outline"
-        size="sm"
-        className="h-7 px-2.5 text-xs gap-1 text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40 cursor-pointer"
-        onClick={() => setAction("rejected")}
-      >
-        <XIcon className="w-3 h-3" />
-        Reject
-      </Button>
+
+      <Popover open={rejectOpen} onOpenChange={setRejectOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-7 px-2.5 text-xs gap-1 text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40 cursor-pointer"
+          >
+            <XIcon className="w-3 h-3" />
+            Reject
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-80 p-4">
+          <div className="space-y-3">
+            <div>
+              <h4 className="text-sm font-semibold">Reject Replenishment Request</h4>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Provide a reason for rejecting {requestId}
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor={`reject-reason-${requestId}`} className="text-xs">
+                Reason
+              </Label>
+              <Textarea
+                id={`reject-reason-${requestId}`}
+                placeholder="Enter reason for rejection..."
+                value={rejectReason}
+                onChange={(e) => {
+                  if (e.target.value.length <= MAX_REJECT_REASON) {
+                    setRejectReason(e.target.value);
+                  }
+                }}
+                className="min-h-[72px] text-sm resize-none"
+              />
+              <p className="text-[11px] text-muted-foreground text-right tabular-nums">
+                {rejectReason.length}/{MAX_REJECT_REASON} chars
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-7 text-xs cursor-pointer"
+                onClick={() => {
+                  setRejectOpen(false);
+                  setRejectReason("");
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                className="h-7 text-xs cursor-pointer"
+                disabled={rejectReason.trim().length === 0}
+                onClick={() => {
+                  setAction("rejected");
+                  setRejectOpen(false);
+                  setRejectReason("");
+                }}
+              >
+                Confirm Reject
+              </Button>
+            </div>
+          </div>
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }
@@ -621,8 +689,8 @@ export function AssetsInventoryTable() {
   return (
     <Card>
       {/* Header */}
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4 px-3">
-        <div>
+      <CardHeader className="flex flex-col gap-3 space-y-0 pb-4 px-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="shrink-0">
           <h3 className="text-base font-semibold">Inventory Management</h3>
           <p className="text-sm text-muted-foreground">
             Here&apos;s your asset inventory details
@@ -648,7 +716,7 @@ export function AssetsInventoryTable() {
           </TabsList>
         </Tabs>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
@@ -659,7 +727,7 @@ export function AssetsInventoryTable() {
               }
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 h-8 w-[220px] text-sm"
+              className="pl-8 h-8 w-full sm:w-[220px] text-sm"
             />
           </div>
           <Button variant="outline" size="sm" className="h-8 gap-1.5">
