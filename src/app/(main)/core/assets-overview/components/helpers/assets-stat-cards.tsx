@@ -36,14 +36,14 @@ interface StatCardData {
 const STAT_CARDS_CONFIG: StatCardData[] = [
   {
     id: 1,
-    title: "Total Active Assets",
+    title: "Active Assets",
     metaDescription: "Assets in the Field",
     icon: <Boxes className="w-5 h-5" />,
     baseCount: 2458,
   },
   {
     id: 2,
-    title: "Total Idle Inventory",
+    title: "Deployable Inventory",
     metaDescription: "Ready to Deploy",
     icon: <Store className="w-5 h-5" />,
     baseCount: 847,
@@ -57,7 +57,7 @@ const STAT_CARDS_CONFIG: StatCardData[] = [
   },
   {
     id: 4,
-    title: "Customers With Active Assets",
+    title: "Active Customers",
     metaDescription: "Active Accounts",
     icon: <Handshake className="w-5 h-5" />,
     baseCount: 742,

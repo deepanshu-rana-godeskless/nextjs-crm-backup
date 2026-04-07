@@ -28,6 +28,8 @@ interface CustomerLocation {
   health: AssetHealth;
   totalAssets: number;
   lastActivity: string;
+  /** Short label shown on the map marker bubble */
+  mapLabel: string;
   /** Thumbnail image path — place images in /public/assets/locations/ */
   image?: string;
   // Health-specific fields
@@ -43,55 +45,115 @@ interface CustomerLocation {
 const DEMO_LOCATIONS: CustomerLocation[] = [
   {
     id: "loc-1",
-    name: "Acme Corp HQ",
-    address: "1234 E Purwokerto South East, 2374",
-    lat: 28.6232,
-    lng: 77.2178,
+    name: "Mesa Convention Center Polling Booth",
+    address: "263 N Center St, Mesa, AZ 85201",
+    lat: 33.4152,
+    lng: -111.8315,
     health: "healthy",
     totalAssets: 24,
     activeAssets: 24,
+    mapLabel: "Mesa Booth",
     lastActivity: "2h ago",
     image: "/fieldlink/assets/locations/acme.png",
   },
   {
     id: "loc-2",
-    name: "Miner Green House",
-    address: "456 Industrial Blvd, Sector 18",
-    lat: 28.6248,
-    lng: 77.2195,
+    name: "Chandler City Hall Polling Booth",
+    address: "175 S Arizona Ave, Chandler, AZ 85225",
+    lat: 33.3062,
+    lng: -111.8413,
     health: "warning",
     totalAssets: 18,
     activeAssets: 15,
     inMaintenance: 3,
     noCheckInDays: 62,
+    mapLabel: "Chandler Booth",
     lastActivity: "6h ago",
     image: "/fieldlink/assets/locations/miner.png",
   },
   {
     id: "loc-3",
-    name: "TATA Ace Truck",
-    address: "789 Innovation Park, Block C",
-    lat: 28.6255,
-    lng: 77.2168,
+    name: "Ford F-150 Lightning — Unit 7",
+    address: "Roaming · Last seen: Scottsdale Rd & Shea Blvd",
+    lat: 33.5811,
+    lng: -111.926,
     health: "critical",
     totalAssets: 12,
     activeAssets: 3,
     faultyAssets: 9,
     inRepair: 2,
+    mapLabel: "F-150 #7",
     lastActivity: "3d ago",
     image: "/fieldlink/assets/locations/techvista.png",
   },
   {
     id: "loc-4",
-    name: "GreenField Warehouse",
-    address: "321 Logistics Ave, Zone 4",
-    lat: 28.6222,
-    lng: 77.2208,
+    name: "Tempe Community Center Polling Booth",
+    address: "3500 S Rural Rd, Tempe, AZ 85282",
+    lat: 33.3942,
+    lng: -111.9261,
     health: "healthy",
     totalAssets: 31,
     activeAssets: 31,
+    mapLabel: "Tempe Booth",
     lastActivity: "1h ago",
     image: "/fieldlink/assets/locations/greenfield.png",
+  },
+  {
+    id: "loc-5",
+    name: "Chevrolet Silverado 1500 — Unit 3",
+    address: "Roaming · Last seen: W Camelback Rd & I-17",
+    lat: 33.5095,
+    lng: -112.0741,
+    health: "healthy",
+    totalAssets: 8,
+    activeAssets: 8,
+    mapLabel: "Silverado #3",
+    lastActivity: "45m ago",
+    image: "/fieldlink/assets/locations/acme.png",
+  },
+  {
+    id: "loc-6",
+    name: "Gilbert Regional Park Polling Booth",
+    address: "3005 E Queen Creek Rd, Gilbert, AZ 85298",
+    lat: 33.2461,
+    lng: -111.7563,
+    health: "warning",
+    totalAssets: 14,
+    activeAssets: 11,
+    inMaintenance: 3,
+    noCheckInDays: 30,
+    mapLabel: "Gilbert Booth",
+    lastActivity: "4h ago",
+    image: "/fieldlink/assets/locations/miner.png",
+  },
+  {
+    id: "loc-7",
+    name: "Ram 1500 TRX — Unit 12",
+    address: "Roaming · Last seen: N Pima Rd & E Pinnacle Peak",
+    lat: 33.7282,
+    lng: -111.8895,
+    health: "healthy",
+    totalAssets: 6,
+    activeAssets: 6,
+    mapLabel: "Ram TRX #12",
+    lastActivity: "20m ago",
+    image: "/fieldlink/assets/locations/greenfield.png",
+  },
+  {
+    id: "loc-8",
+    name: "Surprise Recreation Campus Polling Booth",
+    address: "15960 N Bullard Ave, Surprise, AZ 85374",
+    lat: 33.6292,
+    lng: -112.3679,
+    health: "critical",
+    totalAssets: 10,
+    activeAssets: 4,
+    faultyAssets: 6,
+    inRepair: 3,
+    mapLabel: "Surprise Booth",
+    lastActivity: "1d ago",
+    image: "/fieldlink/assets/locations/techvista.png",
   },
 ];
 
@@ -103,8 +165,8 @@ const containerStyle = {
 };
 
 const defaultCenter = {
-  lat: 28.624,
-  lng: 77.2188,
+  lat: 33.4484,
+  lng: -112.074,
 };
 
 // ──────────── Label Marker SVG Generator ────────────
@@ -281,7 +343,7 @@ export function AssetsInventoryMap({
   ) =>
     locations.map((loc) => {
       const marker = getLabelMarker(
-        String(loc.totalAssets),
+        loc.mapLabel,
         selectedLocation?.id === loc.id,
         isDark
       );
@@ -312,7 +374,7 @@ export function AssetsInventoryMap({
 
   return (
     <>
-      <Card className="h-full py-0 min-h-[160px] overflow-hidden relative rounded-xl">
+      <Card className="h-full py-0 min-h-[160px] overflow-hidden relative rounded-sm">
         {/* Locations badge */}
         <div className="absolute top-5 left-3 z-10">
           <Badge
@@ -340,7 +402,7 @@ export function AssetsInventoryMap({
         <GoogleMap
           mapContainerStyle={containerStyle}
           center={defaultCenter}
-          zoom={16}
+          zoom={9}
           options={mapOptions}
           onLoad={(map) => {
             mapRef.current = map;
@@ -371,7 +433,7 @@ export function AssetsInventoryMap({
                   ? { lat: selectedLocation.lat, lng: selectedLocation.lng }
                   : defaultCenter
               }
-              zoom={16}
+              zoom={9}
               options={mapOptions}
               onLoad={(map) => {
                 dialogMapRef.current = map;
